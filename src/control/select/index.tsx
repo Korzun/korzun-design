@@ -24,7 +24,7 @@ export type SelectProps = {
   layout?: 'horizontal' | 'vertical' | 'inline';
   /** Shows a spinner and "Loading…"; can't open. */
   loading?: boolean;
-  /** Only lands on the search box while it is open: form data never carries the selection. See [Forms](#forms). */
+  /** Submits the selected `value` with a surrounding `<form>`, through a hidden input (an empty string when nothing is selected). Not submitted while `disabled`, like a native field. */
   name: string;
   /** Receives the option's `value`, `undefined` from the clear button, or the trimmed typed text from "Add:". Not an event. */
   onChange?: (value: string | undefined) => void;
@@ -66,7 +66,7 @@ const surfaceByDepth = ['page', 'card', 'inset'] as const;
 
 /**
  * Controlled single-value picker with an optional search box and "Add:" entry,
- * its list in a `Popover`. No hidden input: submit `value` from state.
+ * its list in a `Popover`. A hidden input carries `value` into form data.
  */
 export const Select = ({
   allowCreate = false,
@@ -225,7 +225,6 @@ export const Select = ({
             <input
               ref={inputRef}
               id={inputId}
-              name={name}
               autoComplete="off"
               className={style.searchInput}
               aria-label="Search"
@@ -335,6 +334,7 @@ export const Select = ({
           </div>
         </Popover>
       </div>
+      <input type="hidden" name={name} value={value ?? ''} disabled={disabled} />
     </div>
   );
 };

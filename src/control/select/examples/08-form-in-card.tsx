@@ -2,7 +2,7 @@
  * A `Select` with no label sits directly on the `Page` and labelled ones in the
  * `Card`. Fit is a required plain list; Series takes new values with
  * `allowCreate` and shows `loading` while its options arrive. The selections are
- * state, so submit `value`: native form data never carries it.
+ * state; each also submits its `value` under its `name` with a native form.
  */
 import { Card, Page, Space, Text } from '@korzun/design/component';
 import { Button, Select } from '@korzun/design/control';

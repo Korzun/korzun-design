@@ -36,9 +36,9 @@ Follow [corners](../corners.md):
 
 ### Forms
 
-There is no hidden input carrying `value`: native `FormData` will not contain
-the selection (only the search text while open). Keep `value` in state and
-submit that. The `<label>` targets the search box, so it is not the closed
+A hidden input carries `value` under `name`, so native `FormData` holds the
+selection (an empty string when nothing is selected, and nothing while
+`disabled`); the search text never goes with it. The `<label>` targets the search box, so it is not the closed
 trigger's accessible name; the trigger announces the selected label or
 placeholder.
 
@@ -355,7 +355,7 @@ export default function LoadingAndDisabled() {
 A `Select` with no label sits directly on the `Page` and labelled ones in the
 `Card`. Fit is a required plain list; Series takes new values with
 `allowCreate` and shows `loading` while its options arrive. The selections are
-state, so submit `value`: native form data never carries it.
+state; each also submits its `value` under its `name` with a native form.
 
 ```tsx
 import { Card, Page, Space, Text } from '@korzun/design/component';
@@ -480,7 +480,7 @@ export default function InDialog() {
 | `label` | `string` |  | Visible label. It targets the search box, so it is not the closed trigger's accessible name; see [Forms](#forms). |
 | `layout` | `'horizontal' \| 'vertical' \| 'inline'` | `'horizontal'` | `'horizontal'` and `'vertical'` paint a `bg.cardHeader` row; `'inline'` does not. |
 | `loading` | `boolean` | `false` | Shows a spinner and "Loading…"; can't open. |
-| `name` (required) | `string` |  | Only lands on the search box while it is open: form data never carries the selection. See [Forms](#forms). |
+| `name` (required) | `string` |  | Submits the selected `value` with a surrounding `<form>`, through a hidden input (an empty string when nothing is selected). Not submitted while `disabled`, like a native field. |
 | `onChange` | `(value: string \| undefined) => void` | `() => {}` | Receives the option's `value`, `undefined` from the clear button, or the trimmed typed text from "Add:". Not an event. |
 | `options` (required) | [SelectOption](#types)`[]` |  | Strings or `{ label, value, description? }` objects, mixed freely. |
 | `placeholder` | `string` | `'Select…'` | Shown when nothing is selected. |
@@ -546,6 +546,7 @@ type SelectOption = string | {
 
 ## Changelog
 
+- **0.7.0** (2026-11-26): Submits its value with a native form: a hidden input carries `value` under `name` (an empty string when nothing is selected, nothing while `disabled`). Before, `name` sat on the search box, so form data held the typed query while open and never the selection.
 - **0.7.0** (2026-11-26): The option list matches `Menu`: a 4px inset pad, 4px-rounded options with a 2px gap, 14px text (was 12.8px), the flat `cardStack` shadow (was `hoverLift`) and `bg.hover` on hover (was `bg.cardHeader`). The keyboard highlight is unchanged.
 - **0.7.0** (2026-11-26): Dark `color.border.light` is `#333439` (was `#2B2C30`, 1.10:1 on `bg.page` and 1.23:1 on `bg.card`, so hairline rules all but vanished); it is now 1.24:1 and 1.39:1, at or above light mode's step. A loading `Select`'s border in dark is a shade lighter. Light is unchanged.
 - **0.5.0** (2026-11-24): Surface depth: corners are concentric site-wide with no radius props. `Page` provides depth 0, `Dialog` 1, and `Card`, `CardRow` and `Alert` each provide one level deeper than where they sit; `Popover` (so `Menu` and the `Select` list) provides a fixed 2. Depth 0 is `radius.lg`, 1 is `md`, 2 and deeper is `sm`. `Button`, `Select`, `Card`, `CardRow` and `Alert` follow it; an explicit `Button radius` or `Select surface` still wins. With no `Page`, `Dialog`, `Card`, `CardRow`, `Alert` or `Surface` above it, a component keeps its 0.4.0 look; a bare `Card` (no `Page`) still counts as depth 0 and gives its contents depth 1, so its Buttons and nested Cards change as below.

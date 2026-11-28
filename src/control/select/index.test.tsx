@@ -439,6 +439,48 @@ describe('Select', () => {
   });
 });
 
+describe('Select in a form', () => {
+  const renderInForm = (props: Partial<Parameters<typeof Select>[0]> = {}) => {
+    const { container } = renderWithProviders(
+      <form>
+        <Select name="genre" options={options} value="Horror" {...props} />
+      </form>
+    );
+    return () => new FormData(container.querySelector('form')!);
+  };
+
+  it('submits the selected value under name', () => {
+    const data = renderInForm();
+    expect(data().getAll('genre')).toEqual(['Horror']);
+  });
+
+  it('submits an object option by its value, not its label', () => {
+    const data = renderInForm({
+      options: [{ label: 'Science Fiction', value: 'sci-fi' }],
+      value: 'sci-fi',
+    });
+    expect(data().getAll('genre')).toEqual(['sci-fi']);
+  });
+
+  it('submits an empty string when nothing is selected', () => {
+    const data = renderInForm({ value: undefined });
+    expect(data().getAll('genre')).toEqual(['']);
+  });
+
+  it('while the search box is open, submits the value, not the typed query', async () => {
+    const data = renderInForm();
+    const user = userEvent.setup();
+    await user.click(screen.getByRole('button', { name: 'Horror' }));
+    await user.keyboard('Thr');
+    expect(data().getAll('genre')).toEqual(['Horror']);
+  });
+
+  it('a disabled select does not submit, like a disabled native field', () => {
+    const data = renderInForm({ disabled: true });
+    expect(data().getAll('genre')).toEqual([]);
+  });
+});
+
 describe('Select surface follows depth', () => {
   const triggerStyle = () => getComputedStyle(screen.getByRole('button', { name: 'Apple' }));
   const select = (surface?: 'card' | 'page' | 'inset') => (
