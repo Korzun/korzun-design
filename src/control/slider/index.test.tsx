@@ -156,6 +156,33 @@ describe('Slider', () => {
     expect(screen.getByText('Full')).toBeInTheDocument();
   });
 
+  it('the label of the detent the value sits on turns primary', () => {
+    renderSlider({
+      value: 40,
+      detents: [
+        { value: 12, label: 'One' },
+        { value: 40, label: 'Two' },
+        { value: 80, label: 'Three' },
+      ],
+    });
+    const colour = (t: string) => channels(getComputedStyle(screen.getByText(t)).color);
+    expect(colour('Two')).toEqual(channels(lightTheme.color.text.primary));
+    expect(colour('One')).toEqual(channels(lightTheme.color.text.faint));
+    expect(colour('Three')).toEqual(channels(lightTheme.color.text.faint));
+  });
+
+  it('a value between detents selects no label', () => {
+    renderSlider({
+      value: 30,
+      detents: [
+        { value: 12, label: 'One' },
+        { value: 40, label: 'Two' },
+      ],
+    });
+    expect(screen.getByText('One')).not.toHaveAttribute('data-selected');
+    expect(screen.getByText('Two')).not.toHaveAttribute('data-selected');
+  });
+
   it('shows detent, start and end labels', () => {
     renderSlider({
       detents: [{ value: 50, label: 'Half' }],
@@ -282,6 +309,21 @@ describe('Slider dragging', () => {
     expect(onChange).toHaveBeenLastCalledWith(12);
     const active = screen.getAllByTestId('slider-tick').map((t) => t.hasAttribute('data-active'));
     expect(active).toEqual([true, false, false]);
+  });
+
+  it('while dragging, the label of the detent under the pointer is selected', () => {
+    const { rail } = setup({
+      step: null,
+      detents: [
+        { value: 12, label: 'One' },
+        { value: 40, label: 'Two' },
+        { value: 80, label: 'Three' },
+      ],
+      value: 12,
+    });
+    fireEvent.pointerDown(rail, at(150));
+    expect(screen.getByText('Three')).toHaveAttribute('data-selected');
+    expect(screen.getByText('One')).not.toHaveAttribute('data-selected');
   });
 
   it('pointer cancel ends the drag without onChangeEnd and returns to the value', () => {

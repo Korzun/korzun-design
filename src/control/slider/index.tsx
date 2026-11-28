@@ -15,7 +15,7 @@ import { useStyle } from './style.js';
 export type SliderDetent = {
   /** Where the detent sits, between `min` and `max`. Any value: detents need not be evenly spaced. */
   value: number;
-  /** Shown under the tick, centred on it (or lined up with the track end at `min` or `max`). */
+  /** Shown under the tick, centred on it (or lined up with the track end at `min` or `max`). Turns from faint to the primary text colour while the value sits on this detent. */
   label?: ReactNode;
 };
 
@@ -270,6 +270,7 @@ export const Slider = ({
                 d.value === hi && style.atEnd
               )}
               style={{ left: `${pct(d.value)}%` }}
+              data-selected={d.value === snappedDrag ? '' : undefined}
             >
               {d.label}
             </span>

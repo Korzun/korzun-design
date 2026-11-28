@@ -109,6 +109,8 @@ export const useStyle = createUseStyles((theme: Theme) => ({
     top: 0,
     transform: 'translateX(-50%)',
     whiteSpace: 'nowrap',
+    // The detent the value sits on: its label reads as chosen.
+    '&[data-selected]': { color: theme.color.text.primary },
   },
   // Labels at the very ends line up with the track ends instead of overflowing.
   atStart: { transform: 'none' },

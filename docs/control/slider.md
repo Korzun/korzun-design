@@ -73,6 +73,8 @@ from the thumb state's `focusVisible`.
 - Do write an `ariaLabel` that says what the slider sets, and an
   `ariaValueText` when the number alone means nothing ("Chapter 3").
 - Do save in `onChangeEnd`, not `onChange`, to avoid a request per stop.
+- Do label the detents people pick between: the label of the detent the
+  value sits on turns to the primary text colour, which shows the choice.
 - Don't use detent labels for more than a few short words; they do not wrap.
 - Don't make a custom thumb focusable or clickable itself; the slider already is.
 - Don't pass `focusRing={false}` without drawing a focus indicator from
@@ -344,7 +346,7 @@ A stop on the track: a tick at `value`, with an optional label under it.
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `label` | `ReactNode` |  | Shown under the tick, centred on it (or lined up with the track end at `min` or `max`). |
+| `label` | `ReactNode` |  | Shown under the tick, centred on it (or lined up with the track end at `min` or `max`). Turns from faint to the primary text colour while the value sits on this detent. |
 | `value` (required) | `number` |  | Where the detent sits, between `min` and `max`. Any value: detents need not be evenly spaced. |
 
 ### SliderThumbState
@@ -371,6 +373,7 @@ What a custom `thumb` is drawn for.
 | `theme.color.border.strong` | `#DDDDDD` | `#48494F` |
 | `theme.color.brand.default` | `#1777FF` | `#3696fe` |
 | `theme.color.text.faint` | `#9ca3af` | `#6E7480` |
+| `theme.color.text.primary` | `#111` | `#F5F5F7` |
 | `theme.fontSize.xs` | `0.7rem` | `0.7rem` |
 | `theme.radius.circle` | `50%` | `50%` |
 | `theme.recipe.focusRing` | [recipe](../tokens.md#recipe) | [recipe](../tokens.md#recipe) |
@@ -382,6 +385,6 @@ What a custom `thumb` is drawn for.
 
 ## Changelog
 
-- **0.7.0** (2026-11-26): New `Slider` (control): one value between `min` and `max` on a draggable, keyboard-operable track. It snaps to `step`, or with `step={null}` only to `detents`, which can sit at any positions and draw ticks with optional labels. `startLabel` and `endLabel` go under the ends, `thumb` draws a custom handle from its state (with `focusRing={false}` when it draws its own focus indicator), `onChange` reports each snapped value and `onChangeEnd` the final one, `ariaValueText` names the value, and `name` submits it with a form.
+- **0.7.0** (2026-11-26): New `Slider` (control): one value between `min` and `max` on a draggable, keyboard-operable track. It snaps to `step`, or with `step={null}` only to `detents`, which can sit at any positions and draw ticks with optional labels (the label of the detent the value sits on shows in the primary text colour). `startLabel` and `endLabel` go under the ends, `thumb` draws a custom handle from its state (with `focusRing={false}` when it draws its own focus indicator), `onChange` reports each snapped value and `onChangeEnd` the final one, `ariaValueText` names the value, and `name` submits it with a form.
 
 <!-- /generated:changelog -->
