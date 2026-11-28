@@ -1,6 +1,6 @@
 import { fireEvent, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { createRef } from 'react';
+import { createRef, useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { renderWithProviders } from '../../test-utils.js';
@@ -362,6 +362,40 @@ describe('Slider dragging', () => {
     fireEvent.pointerCancel(rail, at(100));
     expect(onChangeEnd).not.toHaveBeenCalled();
     expect(thumbLeft()).toBe('30%');
+  });
+
+  it('pointer cancel puts a parent that kept the dragged value back where the drag started', () => {
+    const onChangeEnd = vi.fn();
+    const Parent = () => {
+      const [value, setValue] = useState(30);
+      return (
+        <Slider value={value} onChange={setValue} onChangeEnd={onChangeEnd} ariaLabel="Volume" />
+      );
+    };
+    renderWithProviders(<Parent />);
+    const rail = screen.getByTestId('slider-rail');
+    rail.getBoundingClientRect = () =>
+      ({ left: 0, width: 200, top: 0, height: 40, right: 200, bottom: 40 }) as DOMRect;
+    rail.setPointerCapture = () => {};
+    fireEvent.pointerDown(rail, at(100));
+    fireEvent.pointerMove(rail, at(160));
+    expect(screen.getByRole('slider')).toHaveAttribute('aria-valuenow', '80');
+    fireEvent.pointerCancel(rail, at(160));
+    expect(screen.getByRole('slider')).toHaveAttribute('aria-valuenow', '30');
+    expect(thumbLeft()).toBe('30%');
+    expect(onChangeEnd).not.toHaveBeenCalled();
+  });
+
+  it('pointer cancel reports the starting value once, and nothing if the value never moved', () => {
+    const { rail, onChange } = setup();
+    fireEvent.pointerDown(rail, at(100));
+    fireEvent.pointerCancel(rail, at(100));
+    expect(onChange.mock.calls).toEqual([[50], [30]]);
+
+    onChange.mockClear();
+    fireEvent.pointerDown(rail, at(60));
+    fireEvent.pointerCancel(rail, at(60));
+    expect(onChange).not.toHaveBeenCalled();
   });
 
   it('disabled: pressing does nothing', () => {

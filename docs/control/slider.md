@@ -36,6 +36,9 @@ not set (`ProgressCircle`).
   value (during a drag, on a track press, on a key press); `onChangeEnd`
   fires once when the interaction ends (pointer release, or right after
   `onChange` for a key). Save in `onChangeEnd`.
+- A drag the system cancels (a scroll or other gesture takes the pointer)
+  undoes itself: `onChange` reports the value the drag started from, and
+  `onChangeEnd` does not fire.
 - While dragging, the thumb and fill follow the pointer exactly and the ticks
   colour from the snapped value; on release the thumb slides to the value
   (instantly under reduced motion).
@@ -333,7 +336,7 @@ export default function InAForm() {
 | `max` | `number` | `100` | The highest value. A `max` not above `min` is treated as `min + 1`. |
 | `min` | `number` | `0` | The lowest value. |
 | `name` | `string` |  | Submits the value with a surrounding `<form>`, through a hidden input. Not submitted while `disabled`, like a native field. |
-| `onChange` (required) | `(value: number) => void` |  | Receives the new snapped value (not an event) each time it changes: during a drag, on a track press, and on each key press. |
+| `onChange` (required) | `(value: number) => void` |  | Receives the new snapped value (not an event) each time it changes: during a drag, on a track press, and on each key press. A cancelled drag reports the value it started from, once. |
 | `onChangeEnd` | `(value: number) => void` |  | Receives the final value once an interaction ends: on pointer release, and right after `onChange` for a key press. Save here rather than in `onChange` to avoid a request per pixel. |
 | `ref` | `Ref<HTMLDivElement>` |  | The outer element. |
 | `startLabel` | `ReactNode` |  | Under the start of the track ("Not started", "0"). Turns brand while the value is at `min`. |
@@ -385,6 +388,6 @@ What a custom `thumb` is drawn for.
 
 ## Changelog
 
-- **0.7.0** (2026-11-26): New `Slider` (control): one value between `min` and `max` on a draggable, keyboard-operable track. It snaps to `step`, or with `step={null}` only to `detents`, which can sit at any positions and draw ticks with optional labels (the label of the detent the value sits on turns brand, as do the start and end labels at `min` and `max`). `startLabel` and `endLabel` go under the ends, `thumb` draws a custom handle from its state (with `focusRing={false}` when it draws its own focus indicator), `onChange` reports each snapped value and `onChangeEnd` the final one, `ariaValueText` names the value, and `name` submits it with a form.
+- **0.7.0** (2026-11-26): New `Slider` (control): one value between `min` and `max` on a draggable, keyboard-operable track. It snaps to `step`, or with `step={null}` only to `detents`, which can sit at any positions and draw ticks with optional labels (the label of the detent the value sits on turns brand, as do the start and end labels at `min` and `max`). `startLabel` and `endLabel` go under the ends, `thumb` draws a custom handle from its state (with `focusRing={false}` when it draws its own focus indicator), `onChange` reports each snapped value (and, on a cancelled drag, the starting value again) and `onChangeEnd` the final one, `ariaValueText` names the value, and `name` submits it with a form.
 
 <!-- /generated:changelog -->

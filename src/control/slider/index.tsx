@@ -36,7 +36,7 @@ export type SliderThumbState = {
 export type SliderProps = {
   /** The value, between `min` and `max`. Controlled: the thumb shows this, so update it from `onChange`. Out-of-range values are clamped; a value that is not a finite number shows as `min`. */
   value: number;
-  /** Receives the new snapped value (not an event) each time it changes: during a drag, on a track press, and on each key press. */
+  /** Receives the new snapped value (not an event) each time it changes: during a drag, on a track press, and on each key press. A cancelled drag reports the value it started from, once. */
   onChange: (value: number) => void;
   /** Receives the final value once an interaction ends: on pointer release, and right after `onChange` for a key press. Save here rather than in `onChange` to avoid a request per pixel. */
   onChangeEnd?: (value: number) => void;
@@ -104,6 +104,8 @@ export const Slider = ({
   // The pointer's position (0–100) while dragging; null at rest.
   const [dragPct, setDragPct] = useState<number | null>(null);
   const reported = useRef<number | null>(null);
+  // The value when the drag began, reported again if the drag is cancelled.
+  const startValue = useRef<number | null>(null);
   const railRef = useRef<HTMLDivElement>(null);
   const thumbRef = useRef<HTMLDivElement>(null);
   const [lo, hi] = clampRange(min, max);
@@ -147,6 +149,7 @@ export const Slider = ({
     thumbRef.current?.focus();
     pressing.current = false;
     reported.current = current;
+    startValue.current = current;
     track(e.clientX);
   };
 
@@ -161,8 +164,13 @@ export const Slider = ({
     const last = reported.current;
     setDragPct(null);
     if (!wasDragging) return;
+    const start = startValue.current;
     reported.current = null;
+    startValue.current = null;
     if (finished && last !== null) onChangeEnd?.(last);
+    // A cancelled drag (the system took the pointer, e.g. a scroll gesture)
+    // undoes itself: the parent already has the dragged value from onChange.
+    if (!finished && start !== null && last !== start) onChange(start);
   };
 
   const commit = (next: number) => {

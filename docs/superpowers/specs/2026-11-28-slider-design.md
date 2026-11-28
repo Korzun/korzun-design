@@ -98,7 +98,9 @@ pointer and starts a drag (pointer capture, `touch-action: none`). While
 dragging, the thumb and fill follow the pointer exactly (unsnapped), and
 `onChange` reports the snapped value as it changes. On release the thumb
 animates to the snapped value and `onChangeEnd` fires. Pointer cancel ends
-the drag without `onChangeEnd`, and the thumb returns to `value`.
+the drag without `onChangeEnd`, and `onChange` reports the starting value
+again so the parent's value returns to where the drag began (amended after the
+0.7.0 adoption sweep: the parent already holds the dragged value).
 
 Default look: Bookplate's geometry and colours above, mapped to tokens where
 one exists; the remaining literals are listed at the top of `style.ts`.
