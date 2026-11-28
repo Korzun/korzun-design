@@ -5921,7 +5921,7 @@
         "SliderThumbState"
       ],
       "importLine": "import { Slider, type SliderDetent, type SliderProps, type SliderThumbState } from '@korzun/design/control'",
-      "body": "A track with a draggable thumb that picks one number between `min` and `max`.\nIt snaps to multiples of `step`, or with `step={null}` to `detents` only,\nwhich can sit at any positions (chapters in a book, not just even steps).\nDetents draw ticks, filled up to the value, with optional labels under them;\n`startLabel` and `endLabel` sit under the ends. `thumb` draws your own handle.\n\nUse something else for: one of a few named options (`SegmentedControl`), an\nexact number the user types (`NumberInput`), showing progress the user does\nnot set (`ProgressCircle`).\n\n## Usage\n\n### Behaviour\n\n- Controlled: the thumb shows `value`. `onChange` fires with each new snapped\n  value (during a drag, on a track press, on a key press); `onChangeEnd`\n  fires once when the interaction ends (pointer release, or right after\n  `onChange` for a key). Save in `onChangeEnd`.\n- While dragging, the thumb and fill follow the pointer exactly and the ticks\n  colour from the snapped value; on release the thumb slides to the value\n  (instantly under reduced motion).\n- `value` is a position, never a detent index: give each detent the value it\n  stands for, and map the value back yourself (`ariaValueText` names it).\n- A value between snap points is drawn where it is; the next arrow key moves\n  it to the nearest snap point in that direction.\n- A detent at exactly `min` or `max` draws no tick; its label still shows.\n  Detent labels are centred on their tick (lined up with the track end at\n  `min` and `max`) and may overlap when detents crowd.\n- Left to right only.\n\n### Keyboard\n\nOn the focused thumb: ArrowRight/ArrowUp and ArrowLeft/ArrowDown move to the\nnext snap point; Page Up/Page Down move 10% of the range (with `step={null}`,\none detent); Home and End go to the first and last snap point.\n\n### Forms\n\n`name` adds a hidden input, so the value submits with a surrounding `<form>`\nas `name=value`.\n\n### Styling\n\n`className` lands on the outer element; override with `'&&'`. The default\nthumb is an 18px brand circle; a custom `thumb` replaces all of it, while the\nslider keeps a focusable target of at least 24px with the focus ring. The ring\nshows for keyboard focus only, not after a press. When a custom thumb's shape\nsuits a ring of its own (a pill, say), pass `focusRing={false}` and draw it\nfrom the thumb state's `focusVisible`.\n\n## Do / don't\n\n- Do write an `ariaLabel` that says what the slider sets, and an\n  `ariaValueText` when the number alone means nothing (\"Chapter 3\").\n- Do save in `onChangeEnd`, not `onChange`, to avoid a request per stop.\n- Do label the detents people pick between: the label of the detent the\n  value sits on turns to the primary text colour, which shows the choice.\n- Don't use detent labels for more than a few short words; they do not wrap.\n- Don't make a custom thumb focusable or clickable itself; the slider already is.\n- Don't pass `focusRing={false}` without drawing a focus indicator from\n  `focusVisible`; keyboard users would lose track of the slider.",
+      "body": "A track with a draggable thumb that picks one number between `min` and `max`.\nIt snaps to multiples of `step`, or with `step={null}` to `detents` only,\nwhich can sit at any positions (chapters in a book, not just even steps).\nDetents draw ticks, filled up to the value, with optional labels under them;\n`startLabel` and `endLabel` sit under the ends. `thumb` draws your own handle.\n\nUse something else for: one of a few named options (`SegmentedControl`), an\nexact number the user types (`NumberInput`), showing progress the user does\nnot set (`ProgressCircle`).\n\n## Usage\n\n### Behaviour\n\n- Controlled: the thumb shows `value`. `onChange` fires with each new snapped\n  value (during a drag, on a track press, on a key press); `onChangeEnd`\n  fires once when the interaction ends (pointer release, or right after\n  `onChange` for a key). Save in `onChangeEnd`.\n- While dragging, the thumb and fill follow the pointer exactly and the ticks\n  colour from the snapped value; on release the thumb slides to the value\n  (instantly under reduced motion).\n- `value` is a position, never a detent index: give each detent the value it\n  stands for, and map the value back yourself (`ariaValueText` names it).\n- A value between snap points is drawn where it is; the next arrow key moves\n  it to the nearest snap point in that direction.\n- A detent at exactly `min` or `max` draws no tick; its label still shows.\n  Detent labels are centred on their tick (lined up with the track end at\n  `min` and `max`) and may overlap when detents crowd.\n- Left to right only.\n\n### Keyboard\n\nOn the focused thumb: ArrowRight/ArrowUp and ArrowLeft/ArrowDown move to the\nnext snap point; Page Up/Page Down move 10% of the range (with `step={null}`,\none detent); Home and End go to the first and last snap point.\n\n### Forms\n\n`name` adds a hidden input, so the value submits with a surrounding `<form>`\nas `name=value`.\n\n### Styling\n\n`className` lands on the outer element; override with `'&&'`. The default\nthumb is an 18px brand circle; a custom `thumb` replaces all of it, while the\nslider keeps a focusable target of at least 24px with the focus ring. The ring\nshows for keyboard focus only, not after a press. When a custom thumb's shape\nsuits a ring of its own (a pill, say), pass `focusRing={false}` and draw it\nfrom the thumb state's `focusVisible`.\n\n## Do / don't\n\n- Do write an `ariaLabel` that says what the slider sets, and an\n  `ariaValueText` when the number alone means nothing (\"Chapter 3\").\n- Do save in `onChangeEnd`, not `onChange`, to avoid a request per stop.\n- Do label the detents people pick between: the label of the detent the\n  value sits on turns brand, which shows the choice. The start and end\n  labels do the same at `min` and `max`.\n- Don't use detent labels for more than a few short words; they do not wrap.\n- Don't make a custom thumb focusable or clickable itself; the slider already is.\n- Don't pass `focusRing={false}` without drawing a focus indicator from\n  `focusVisible`; keyboard users would lose track of the slider.",
       "examples": [
         {
           "file": "src/control/slider/examples/01-basic.tsx",
@@ -6021,7 +6021,7 @@
               "name": "endLabel",
               "type": "ReactNode",
               "required": false,
-              "description": "Under the end of the track (\"Completed\", \"100\")."
+              "description": "Under the end of the track (\"Completed\", \"100\"). Turns brand while the value is at `max`."
             },
             {
               "name": "focusRing",
@@ -6072,7 +6072,7 @@
               "name": "startLabel",
               "type": "ReactNode",
               "required": false,
-              "description": "Under the start of the track (\"Not started\", \"0\")."
+              "description": "Under the start of the track (\"Not started\", \"0\"). Turns brand while the value is at `min`."
             },
             {
               "name": "step",
@@ -6103,7 +6103,7 @@
               "name": "label",
               "type": "ReactNode",
               "required": false,
-              "description": "Shown under the tick, centred on it (or lined up with the track end at `min` or `max`). Turns from faint to the primary text colour while the value sits on this detent."
+              "description": "Shown under the tick, centred on it (or lined up with the track end at `min` or `max`). Turns from faint to brand while the value sits on this detent."
             },
             {
               "name": "value",
@@ -6178,12 +6178,6 @@
           "dark": "#6E7480"
         },
         {
-          "path": "color.text.primary",
-          "kind": "color",
-          "light": "#111",
-          "dark": "#F5F5F7"
-        },
-        {
           "path": "fontSize.xs",
           "kind": "value",
           "light": "0.7rem",
@@ -6215,7 +6209,7 @@
           "tags": [
             "Slider"
           ],
-          "text": "New `Slider` (control): one value between `min` and `max` on a draggable, keyboard-operable track. It snaps to `step`, or with `step={null}` only to `detents`, which can sit at any positions and draw ticks with optional labels (the label of the detent the value sits on shows in the primary text colour). `startLabel` and `endLabel` go under the ends, `thumb` draws a custom handle from its state (with `focusRing={false}` when it draws its own focus indicator), `onChange` reports each snapped value and `onChangeEnd` the final one, `ariaValueText` names the value, and `name` submits it with a form."
+          "text": "New `Slider` (control): one value between `min` and `max` on a draggable, keyboard-operable track. It snaps to `step`, or with `step={null}` only to `detents`, which can sit at any positions and draw ticks with optional labels (the label of the detent the value sits on turns brand, as do the start and end labels at `min` and `max`). `startLabel` and `endLabel` go under the ends, `thumb` draws a custom handle from its state (with `focusRing={false}` when it draws its own focus indicator), `onChange` reports each snapped value and `onChangeEnd` the final one, `ariaValueText` names the value, and `name` submits it with a form."
         }
       ]
     },
@@ -11736,7 +11730,7 @@
           "tags": [
             "Slider"
           ],
-          "text": "New `Slider` (control): one value between `min` and `max` on a draggable, keyboard-operable track. It snaps to `step`, or with `step={null}` only to `detents`, which can sit at any positions and draw ticks with optional labels (the label of the detent the value sits on shows in the primary text colour). `startLabel` and `endLabel` go under the ends, `thumb` draws a custom handle from its state (with `focusRing={false}` when it draws its own focus indicator), `onChange` reports each snapped value and `onChangeEnd` the final one, `ariaValueText` names the value, and `name` submits it with a form."
+          "text": "New `Slider` (control): one value between `min` and `max` on a draggable, keyboard-operable track. It snaps to `step`, or with `step={null}` only to `detents`, which can sit at any positions and draw ticks with optional labels (the label of the detent the value sits on turns brand, as do the start and end labels at `min` and `max`). `startLabel` and `endLabel` go under the ends, `thumb` draws a custom handle from its state (with `focusRing={false}` when it draws its own focus indicator), `onChange` reports each snapped value and `onChangeEnd` the final one, `ariaValueText` names the value, and `name` submits it with a form."
         },
         {
           "version": "0.7.0",

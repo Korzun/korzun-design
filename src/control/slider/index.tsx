@@ -15,7 +15,7 @@ import { useStyle } from './style.js';
 export type SliderDetent = {
   /** Where the detent sits, between `min` and `max`. Any value: detents need not be evenly spaced. */
   value: number;
-  /** Shown under the tick, centred on it (or lined up with the track end at `min` or `max`). Turns from faint to the primary text colour while the value sits on this detent. */
+  /** Shown under the tick, centred on it (or lined up with the track end at `min` or `max`). Turns from faint to brand while the value sits on this detent. */
   label?: ReactNode;
 };
 
@@ -48,9 +48,9 @@ export type SliderProps = {
   step?: number | null;
   /** Stops drawn as ticks, filled up to the value, each with an optional label. A detent at exactly `min` or `max` draws no tick, but its label shows. Labels may overlap when detents crowd; space them yourself. */
   detents?: SliderDetent[];
-  /** Under the start of the track ("Not started", "0"). */
+  /** Under the start of the track ("Not started", "0"). Turns brand while the value is at `min`. */
   startLabel?: ReactNode;
-  /** Under the end of the track ("Completed", "100"). */
+  /** Under the end of the track ("Completed", "100"). Turns brand while the value is at `max`. */
   endLabel?: ReactNode;
   /** Draws your own thumb in place of the default circle. The slider keeps the focusable, at least 24px target around it, centred on the value, so the node is only the visible part. */
   thumb?: (state: SliderThumbState) => ReactNode;
@@ -260,7 +260,7 @@ export const Slider = ({
       </div>
       {(startLabel !== undefined || endLabel !== undefined || labelled.length > 0) && (
         <div className={style.labels}>
-          <span>{startLabel}</span>
+          <span data-selected={snappedDrag === lo ? '' : undefined}>{startLabel}</span>
           {labelled.map((d, i) => (
             <span
               key={i}
@@ -275,7 +275,7 @@ export const Slider = ({
               {d.label}
             </span>
           ))}
-          <span>{endLabel}</span>
+          <span data-selected={snappedDrag === hi ? '' : undefined}>{endLabel}</span>
         </div>
       )}
       {name !== undefined && (

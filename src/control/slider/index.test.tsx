@@ -156,7 +156,7 @@ describe('Slider', () => {
     expect(screen.getByText('Full')).toBeInTheDocument();
   });
 
-  it('the label of the detent the value sits on turns primary', () => {
+  it('the label of the detent the value sits on turns brand', () => {
     renderSlider({
       value: 40,
       detents: [
@@ -166,7 +166,7 @@ describe('Slider', () => {
       ],
     });
     const colour = (t: string) => channels(getComputedStyle(screen.getByText(t)).color);
-    expect(colour('Two')).toEqual(channels(lightTheme.color.text.primary));
+    expect(colour('Two')).toEqual(channels(lightTheme.color.brand.default));
     expect(colour('One')).toEqual(channels(lightTheme.color.text.faint));
     expect(colour('Three')).toEqual(channels(lightTheme.color.text.faint));
   });
@@ -181,6 +181,30 @@ describe('Slider', () => {
     });
     expect(screen.getByText('One')).not.toHaveAttribute('data-selected');
     expect(screen.getByText('Two')).not.toHaveAttribute('data-selected');
+  });
+
+  it.each([
+    [0, 'Not started', 'Completed'],
+    [100, 'Completed', 'Not started'],
+  ])('at %s the %s label turns brand', (value, lit, unlit) => {
+    renderSlider({ value, startLabel: 'Not started', endLabel: 'Completed' });
+    expect(channels(getComputedStyle(screen.getByText(lit)).color)).toEqual(
+      channels(lightTheme.color.brand.default)
+    );
+    expect(screen.getByText(unlit)).not.toHaveAttribute('data-selected');
+  });
+
+  it('disabled: the selected label stays faint, like the greyed knob', () => {
+    renderSlider({ value: 0, startLabel: 'Not started', disabled: true });
+    expect(channels(getComputedStyle(screen.getByText('Not started')).color)).toEqual(
+      channels(lightTheme.color.text.faint)
+    );
+  });
+
+  it('between the ends neither end label is selected', () => {
+    renderSlider({ value: 50, startLabel: 'Not started', endLabel: 'Completed' });
+    expect(screen.getByText('Not started')).not.toHaveAttribute('data-selected');
+    expect(screen.getByText('Completed')).not.toHaveAttribute('data-selected');
   });
 
   it('shows detent, start and end labels', () => {
@@ -324,6 +348,12 @@ describe('Slider dragging', () => {
     fireEvent.pointerDown(rail, at(150));
     expect(screen.getByText('Three')).toHaveAttribute('data-selected');
     expect(screen.getByText('One')).not.toHaveAttribute('data-selected');
+  });
+
+  it('while dragging to the end, the end label is selected', () => {
+    const { rail } = setup({ value: 30, endLabel: 'Completed' });
+    fireEvent.pointerDown(rail, at(200));
+    expect(screen.getByText('Completed')).toHaveAttribute('data-selected');
   });
 
   it('pointer cancel ends the drag without onChangeEnd and returns to the value', () => {

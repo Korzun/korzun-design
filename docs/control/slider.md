@@ -74,7 +74,8 @@ from the thumb state's `focusVisible`.
   `ariaValueText` when the number alone means nothing ("Chapter 3").
 - Do save in `onChangeEnd`, not `onChange`, to avoid a request per stop.
 - Do label the detents people pick between: the label of the detent the
-  value sits on turns to the primary text colour, which shows the choice.
+  value sits on turns brand, which shows the choice. The start and end
+  labels do the same at `min` and `max`.
 - Don't use detent labels for more than a few short words; they do not wrap.
 - Don't make a custom thumb focusable or clickable itself; the slider already is.
 - Don't pass `focusRing={false}` without drawing a focus indicator from
@@ -327,7 +328,7 @@ export default function InAForm() {
 | `className` | `string` |  | On the outer element. Override with `'&&'` specificity, never `!important`. |
 | `detents` | [SliderDetent](#sliderdetent)`[]` | `[]` | Stops drawn as ticks, filled up to the value, each with an optional label. A detent at exactly `min` or `max` draws no tick, but its label shows. Labels may overlap when detents crowd; space them yourself. |
 | `disabled` | `boolean` | `false` | Ignores pointer and keys, leaves the tab order, and greys the default thumb. |
-| `endLabel` | `ReactNode` |  | Under the end of the track ("Completed", "100"). |
+| `endLabel` | `ReactNode` |  | Under the end of the track ("Completed", "100"). Turns brand while the value is at `max`. |
 | `focusRing` | `boolean` | `true` | Draws the focus ring around the thumb while it has keyboard focus (never after a press). Turn it off only when your `thumb` draws its own indicator from `focusVisible`: keyboard users need one. |
 | `max` | `number` | `100` | The highest value. A `max` not above `min` is treated as `min + 1`. |
 | `min` | `number` | `0` | The lowest value. |
@@ -335,7 +336,7 @@ export default function InAForm() {
 | `onChange` (required) | `(value: number) => void` |  | Receives the new snapped value (not an event) each time it changes: during a drag, on a track press, and on each key press. |
 | `onChangeEnd` | `(value: number) => void` |  | Receives the final value once an interaction ends: on pointer release, and right after `onChange` for a key press. Save here rather than in `onChange` to avoid a request per pixel. |
 | `ref` | `Ref<HTMLDivElement>` |  | The outer element. |
-| `startLabel` | `ReactNode` |  | Under the start of the track ("Not started", "0"). |
+| `startLabel` | `ReactNode` |  | Under the start of the track ("Not started", "0"). Turns brand while the value is at `min`. |
 | `step` | `number \| null` | `1` | A number snaps to `min + k·step` (and to every detent). `null` snaps to the detents only, which suits uneven stops such as chapters; with no detents it then snaps to the two ends. |
 | `thumb` | `(state:` [SliderThumbState](#sliderthumbstate)`) => ReactNode` |  | Draws your own thumb in place of the default circle. The slider keeps the focusable, at least 24px target around it, centred on the value, so the node is only the visible part. |
 | `value` (required) | `number` |  | The value, between `min` and `max`. Controlled: the thumb shows this, so update it from `onChange`. Out-of-range values are clamped; a value that is not a finite number shows as `min`. |
@@ -346,7 +347,7 @@ A stop on the track: a tick at `value`, with an optional label under it.
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `label` | `ReactNode` |  | Shown under the tick, centred on it (or lined up with the track end at `min` or `max`). Turns from faint to the primary text colour while the value sits on this detent. |
+| `label` | `ReactNode` |  | Shown under the tick, centred on it (or lined up with the track end at `min` or `max`). Turns from faint to brand while the value sits on this detent. |
 | `value` (required) | `number` |  | Where the detent sits, between `min` and `max`. Any value: detents need not be evenly spaced. |
 
 ### SliderThumbState
@@ -373,7 +374,6 @@ What a custom `thumb` is drawn for.
 | `theme.color.border.strong` | `#DDDDDD` | `#48494F` |
 | `theme.color.brand.default` | `#1777FF` | `#3696fe` |
 | `theme.color.text.faint` | `#9ca3af` | `#6E7480` |
-| `theme.color.text.primary` | `#111` | `#F5F5F7` |
 | `theme.fontSize.xs` | `0.7rem` | `0.7rem` |
 | `theme.radius.circle` | `50%` | `50%` |
 | `theme.recipe.focusRing` | [recipe](../tokens.md#recipe) | [recipe](../tokens.md#recipe) |
@@ -385,6 +385,6 @@ What a custom `thumb` is drawn for.
 
 ## Changelog
 
-- **0.7.0** (2026-11-26): New `Slider` (control): one value between `min` and `max` on a draggable, keyboard-operable track. It snaps to `step`, or with `step={null}` only to `detents`, which can sit at any positions and draw ticks with optional labels (the label of the detent the value sits on shows in the primary text colour). `startLabel` and `endLabel` go under the ends, `thumb` draws a custom handle from its state (with `focusRing={false}` when it draws its own focus indicator), `onChange` reports each snapped value and `onChangeEnd` the final one, `ariaValueText` names the value, and `name` submits it with a form.
+- **0.7.0** (2026-11-26): New `Slider` (control): one value between `min` and `max` on a draggable, keyboard-operable track. It snaps to `step`, or with `step={null}` only to `detents`, which can sit at any positions and draw ticks with optional labels (the label of the detent the value sits on turns brand, as do the start and end labels at `min` and `max`). `startLabel` and `endLabel` go under the ends, `thumb` draws a custom handle from its state (with `focusRing={false}` when it draws its own focus indicator), `onChange` reports each snapped value and `onChangeEnd` the final one, `ariaValueText` names the value, and `name` submits it with a form.
 
 <!-- /generated:changelog -->

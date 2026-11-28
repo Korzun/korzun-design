@@ -93,6 +93,7 @@ export const useStyle = createUseStyles((theme: Theme) => ({
     // The library's disabled fade, as Button.
     '& $rail': { cursor: 'default', opacity: 0.5 },
     '& $knob': { background: theme.color.text.faint },
+    '& $labels [data-selected]': { color: theme.color.text.faint },
   },
   labels: {
     position: 'relative',
@@ -103,14 +104,15 @@ export const useStyle = createUseStyles((theme: Theme) => ({
     marginTop: theme.space.xs,
     fontSize: theme.fontSize.xs,
     color: theme.color.text.faint,
+    // The label of the stop the value sits on (a detent or an end) reads as
+    // chosen, in the fill's colour.
+    '& [data-selected]': { color: theme.color.brand.default },
   },
   detentLabel: {
     position: 'absolute',
     top: 0,
     transform: 'translateX(-50%)',
     whiteSpace: 'nowrap',
-    // The detent the value sits on: its label reads as chosen.
-    '&[data-selected]': { color: theme.color.text.primary },
   },
   // Labels at the very ends line up with the track ends instead of overflowing.
   atStart: { transform: 'none' },
