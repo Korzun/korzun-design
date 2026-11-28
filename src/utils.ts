@@ -41,7 +41,10 @@ export function applyTransparency(color: string, alpha: number): string {
   throw new Error(`Unsupported color format: "${color}"`);
 }
 
-export const isNumeric = (value: string) =>
-  typeof value !== 'string'
-    ? false
-    : !isNaN(value as unknown as number) && !isNaN(parseFloat(value));
+// Plain decimal text only: an optional sign, digits with an optional point
+// ("5." and ".5" included), an optional exponent, spaces around. Number()
+// alone also takes hex, binary, octal and Infinity, which parseFloat then
+// reads differently ("0x10" as 0).
+const DECIMAL = /^\s*[+-]?(\d+\.?\d*|\.\d+)(e[+-]?\d+)?\s*$/i;
+
+export const isNumeric = (value: string) => typeof value === 'string' && DECIMAL.test(value);

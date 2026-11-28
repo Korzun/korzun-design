@@ -39,6 +39,25 @@ describe('NumberInput', () => {
     expect(onValidChange).toHaveBeenCalledWith('idx', false);
   });
 
+  it('treats hex text as invalid instead of reporting 0', async () => {
+    const user = userEvent.setup();
+    const onChange = vi.fn();
+    const onValidChange = vi.fn();
+    renderWithProviders(
+      <NumberInput
+        label="Index"
+        name="idx"
+        value={undefined}
+        onChange={onChange}
+        onValidChange={onValidChange}
+      />
+    );
+    await user.type(screen.getByLabelText('Index'), '0x10');
+    expect(onValidChange).toHaveBeenLastCalledWith('idx', false);
+    // Only the leading "0" is a number; "0x1" and "0x10" report nothing.
+    expect(onChange).toHaveBeenCalledTimes(1);
+  });
+
   it('calls onValidChange(name, true) when the field recovers from invalid', async () => {
     const user = userEvent.setup();
     const onValidChange = vi.fn();

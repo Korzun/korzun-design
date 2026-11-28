@@ -5014,7 +5014,7 @@
               "type": "(newValue: string) => boolean",
               "required": false,
               "description": "Receives the raw text. Replacing it drops the built-in check, so include one.",
-              "default": "accepts empty or numeric text",
+              "default": "accepts empty or plain decimal text (`-3.5`, `.5`, `1e3`); not hex, binary, octal or `Infinity`",
               "defaultProse": true
             },
             {
@@ -5095,6 +5095,14 @@
         }
       ],
       "changelog": [
+        {
+          "version": "0.7.0",
+          "date": "2026-11-26",
+          "tags": [
+            "NumberInput"
+          ],
+          "text": "The default check accepts plain decimal text only. Before, `0x10`, `0b1`, `0o7` and `Infinity` passed it and were reported as `0` (or `Infinity`)."
+        },
         {
           "version": "0.7.0",
           "date": "2026-11-26",
@@ -11732,6 +11740,14 @@
       "version": "0.7.0",
       "date": "2026-11-26",
       "entries": [
+        {
+          "version": "0.7.0",
+          "date": "2026-11-26",
+          "tags": [
+            "NumberInput"
+          ],
+          "text": "The default check accepts plain decimal text only. Before, `0x10`, `0b1`, `0o7` and `Infinity` passed it and were reported as `0` (or `Infinity`)."
+        },
         {
           "version": "0.7.0",
           "date": "2026-11-26",

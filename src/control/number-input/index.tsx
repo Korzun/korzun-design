@@ -22,7 +22,7 @@ export type NumberInputProps = {
   placeholder?: string;
   /**
    * Receives the raw text. Replacing it drops the built-in check, so include one.
-   * @default accepts empty or numeric text
+   * @default accepts empty or plain decimal text (`-3.5`, `.5`, `1e3`); not hex, binary, octal or `Infinity`
    */
   validate?: (newValue: string) => boolean;
   /** Current number. Re-syncs into the field only when the prop changes. */

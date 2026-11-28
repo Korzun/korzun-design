@@ -256,7 +256,7 @@ export default function WithoutLabel() {
 | `onChange` | `(newValue: number \| undefined) => void` | `() => {}` | Receives `parseFloat(text)`, or `undefined` when emptied; not called while `validate` fails. |
 | `onValidChange` | `(fieldName: string, newValid: boolean) => void` | `() => {}` | Called with `name` and the new validity; fires only when validity flips. |
 | `placeholder` | `string` |  | Placeholder text for the input. |
-| `validate` | `(newValue: string) => boolean` | accepts empty or numeric text | Receives the raw text. Replacing it drops the built-in check, so include one. |
+| `validate` | `(newValue: string) => boolean` | accepts empty or plain decimal text (`-3.5`, `.5`, `1e3`); not hex, binary, octal or `Infinity` | Receives the raw text. Replacing it drops the built-in check, so include one. |
 | `value` (required) | `number \| undefined` |  | Current number. Re-syncs into the field only when the prop changes. |
 
 <!-- /generated:props -->
@@ -285,6 +285,7 @@ export default function WithoutLabel() {
 
 ## Changelog
 
+- **0.7.0** (2026-11-26): The default check accepts plain decimal text only. Before, `0x10`, `0b1`, `0o7` and `Infinity` passed it and were reported as `0` (or `Infinity`).
 - **0.7.0** (2026-11-26): Corners follow surface depth, like `Button` and `Select`: `lg` directly on a `Page`, `md` in a Card or Dialog (unchanged), `sm` two or more levels in (a nested Card, a `CardRow` or `Surface` in a Card, a Popover). A field's shaded row and the field in it take the same radius; `ChipsInput` chips and a horizontal `Switch`'s `inset` track are a step squarer than their box. With no surface above, each keeps its 0.6.0 look. **Visible changes:** fields and Tags placed directly on a Page get 16px corners, and Tags inside a `CardRow` in a Card get 4px. A text field, `ChipsInput` box or field label directly on a Page also moves its text 16px in from the edge (8px elsewhere), the inset `Button` keeps, so it clears the deeper corner.
 - **0.5.2** (2026-11-26): The visible `label` is linked to its field (`htmlFor` and a generated `id`), so it names the field and clicking it focuses the field. A new `ariaLabel` prop names a field that has no visible `label`; with a `label` it is ignored.
 
