@@ -63,7 +63,10 @@ as `name=value`.
 
 `className` lands on the outer element; override with `'&&'`. The default
 thumb is an 18px brand circle; a custom `thumb` replaces all of it, while the
-slider keeps a focusable target of at least 24px with the focus ring.
+slider keeps a focusable target of at least 24px with the focus ring. The ring
+shows for keyboard focus only, not after a press. When a custom thumb's shape
+suits a ring of its own (a pill, say), pass `focusRing={false}` and draw it
+from the thumb state's `focusVisible`.
 
 ## Do / don't
 
@@ -72,6 +75,8 @@ slider keeps a focusable target of at least 24px with the focus ring.
 - Do save in `onChangeEnd`, not `onChange`, to avoid a request per stop.
 - Don't use detent labels for more than a few short words; they do not wrap.
 - Don't make a custom thumb focusable or clickable itself; the slider already is.
+- Don't pass `focusRing={false}` without drawing a focus indicator from
+  `focusVisible`; keyboard users would lose track of the slider.
 
 <!-- generated:examples -->
 
@@ -179,7 +184,7 @@ export default function DetentsOnly() {
 
 ### Custom thumb
 
-`thumb` draws the handle from its state (`value`, `dragging`, `focused`, `disabled`). The slider keeps the focusable, 24px target around it and centres it on the value, so the node is only what you see. This one is a pill showing the value, which grows while dragging.
+`thumb` draws the handle from its state (`value`, `dragging`, `focused`, `focusVisible`, `disabled`). The slider keeps the focusable, 24px target around it and centres it on the value, so the node is only what you see. This one is a pill showing the value, which grows while dragging. `focusRing={false}` drops the slider's round focus ring, and the pill draws its own ring from `focusVisible` instead, so keyboard users still see focus.
 
 ```tsx
 import { Space } from '@korzun/design/component';
@@ -200,6 +205,10 @@ const useStyle = createUseStyles((theme: Theme) => ({
     transition: `transform ${theme.transition.fast}`,
   },
   dragging: { transform: 'scale(1.15)' },
+  focusVisible: {
+    outline: `2px solid ${theme.color.border.focus}`,
+    outlineOffset: '2px',
+  },
 }));
 
 export default function CustomThumb() {
@@ -212,8 +221,19 @@ export default function CustomThumb() {
         onChange={setValue}
         step={5}
         ariaLabel="Brightness"
+        focusRing={false}
         thumb={(s) => (
-          <span className={`${styles.pill} ${s.dragging ? styles.dragging : ''}`}>{s.value}</span>
+          <span
+            className={[
+              styles.pill,
+              s.dragging && styles.dragging,
+              s.focusVisible && styles.focusVisible,
+            ]
+              .filter(Boolean)
+              .join(' ')}
+          >
+            {s.value}
+          </span>
         )}
       />
     </Space>
@@ -306,6 +326,7 @@ export default function InAForm() {
 | `detents` | [SliderDetent](#sliderdetent)`[]` | `[]` | Stops drawn as ticks, filled up to the value, each with an optional label. A detent at exactly `min` or `max` draws no tick, but its label shows. Labels may overlap when detents crowd; space them yourself. |
 | `disabled` | `boolean` | `false` | Ignores pointer and keys, leaves the tab order, and greys the default thumb. |
 | `endLabel` | `ReactNode` |  | Under the end of the track ("Completed", "100"). |
+| `focusRing` | `boolean` | `true` | Draws the focus ring around the thumb while it has keyboard focus (never after a press). Turn it off only when your `thumb` draws its own indicator from `focusVisible`: keyboard users need one. |
 | `max` | `number` | `100` | The highest value. A `max` not above `min` is treated as `min + 1`. |
 | `min` | `number` | `0` | The lowest value. |
 | `name` | `string` |  | Submits the value with a surrounding `<form>`, through a hidden input. Not submitted while `disabled`, like a native field. |
@@ -334,7 +355,8 @@ What a custom `thumb` is drawn for.
 | --- | --- | --- | --- |
 | `disabled` (required) | `boolean` |  | The slider is disabled. |
 | `dragging` (required) | `boolean` |  | A pointer is dragging the thumb. |
-| `focused` (required) | `boolean` |  | The thumb has keyboard focus. |
+| `focused` (required) | `boolean` |  | The thumb has focus, from the keyboard or from a press. |
+| `focusVisible` (required) | `boolean` |  | The thumb has focus from the keyboard: draw a focus indicator now. False after a press, true again on the next key. |
 | `value` (required) | `number` |  | The value the thumb shows: the snapped value under the pointer while dragging. |
 
 <!-- /generated:props -->
@@ -360,6 +382,6 @@ What a custom `thumb` is drawn for.
 
 ## Changelog
 
-- **0.7.0** (2026-11-26): New `Slider` (control): one value between `min` and `max` on a draggable, keyboard-operable track. It snaps to `step`, or with `step={null}` only to `detents`, which can sit at any positions and draw ticks with optional labels. `startLabel` and `endLabel` go under the ends, `thumb` draws a custom handle from its state, `onChange` reports each snapped value and `onChangeEnd` the final one, `ariaValueText` names the value, and `name` submits it with a form.
+- **0.7.0** (2026-11-26): New `Slider` (control): one value between `min` and `max` on a draggable, keyboard-operable track. It snaps to `step`, or with `step={null}` only to `detents`, which can sit at any positions and draw ticks with optional labels. `startLabel` and `endLabel` go under the ends, `thumb` draws a custom handle from its state (with `focusRing={false}` when it draws its own focus indicator), `onChange` reports each snapped value and `onChangeEnd` the final one, `ariaValueText` names the value, and `name` submits it with a form.
 
 <!-- /generated:changelog -->

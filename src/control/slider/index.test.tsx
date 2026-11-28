@@ -4,6 +4,7 @@ import { createRef } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { renderWithProviders } from '../../test-utils.js';
+import { lightTheme } from '../../theme/theme.js';
 import { Slider, type SliderProps } from './index.js';
 
 const renderSlider = (props: Partial<SliderProps> = {}) => {
@@ -22,6 +23,18 @@ const renderSlider = (props: Partial<SliderProps> = {}) => {
 };
 
 const thumbLeft = () => screen.getByTestId('slider-thumb').style.left;
+/** A colour's red, green and blue channels, from hex or rgb() alike. */
+const channels = (color: string): number[] => {
+  const hex = color.match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i);
+  if (hex) {
+    const full = hex[1].length === 3 ? [...hex[1]].map((c) => c + c).join('') : hex[1];
+    return [0, 2, 4].map((i) => parseInt(full.slice(i, i + 2), 16));
+  }
+  return (color.match(/[\d.]+/g) ?? []).map(Number).slice(0, 3);
+};
+const ringColour = () =>
+  channels(getComputedStyle(screen.getByTestId('slider-thumb')).outlineColor);
+const RING = channels(lightTheme.color.border.focus);
 
 const CHAPTERS = [{ value: 12 }, { value: 40 }, { value: 80 }];
 
@@ -168,6 +181,22 @@ describe('Slider', () => {
     expect(slider).toHaveTextContent('on');
   });
 
+  it('Tab shows the focus ring', async () => {
+    renderSlider();
+    await userEvent.setup().tab();
+    expect(ringColour()).toEqual(RING);
+  });
+
+  it('focusRing={false} draws no ring; a custom thumb hears focusVisible to draw its own', async () => {
+    const { slider } = renderSlider({
+      focusRing: false,
+      thumb: (s) => <span>{s.focusVisible ? 'ring' : 'plain'}</span>,
+    });
+    await userEvent.setup().tab();
+    expect(ringColour()).not.toEqual(RING);
+    expect(slider).toHaveTextContent('ring');
+  });
+
   it('disabled: marked disabled, out of the tab order, keys do nothing', async () => {
     const user = userEvent.setup();
     const { slider, onChange } = renderSlider({ disabled: true });
@@ -304,6 +333,44 @@ describe('Slider dragging', () => {
     expect(slider).toHaveTextContent('drag');
     fireEvent.pointerUp(rail, at(100));
     expect(slider).toHaveTextContent('rest');
+  });
+});
+
+describe('Slider focus from a pointer', () => {
+  const setup = (props: Partial<SliderProps> = {}) => {
+    const utils = renderSlider(props);
+    const rail = screen.getByTestId('slider-rail');
+    rail.getBoundingClientRect = () =>
+      ({ left: 0, width: 200, top: 0, height: 40, right: 200, bottom: 40 }) as DOMRect;
+    rail.setPointerCapture = () => {};
+    return { ...utils, rail };
+  };
+  const at = (clientX: number) => ({ clientX, pointerId: 1, button: 0 });
+
+  it('pressing focuses the thumb without the keyboard focus ring', () => {
+    const { rail, slider } = setup({
+      thumb: (s) => <span>{s.focusVisible ? 'ring' : 'plain'}</span>,
+    });
+    fireEvent.pointerDown(rail, at(100));
+    fireEvent.pointerUp(rail, at(100));
+    expect(slider).toHaveFocus();
+    expect(ringColour()).not.toEqual(RING);
+    expect(slider).toHaveTextContent('plain');
+  });
+
+  it('pressing after Tab hides the ring', async () => {
+    const { rail } = setup();
+    await userEvent.setup().tab();
+    fireEvent.pointerDown(rail, at(100));
+    expect(ringColour()).not.toEqual(RING);
+  });
+
+  it('a key press after pressing brings the ring back', () => {
+    const { rail, slider } = setup();
+    fireEvent.pointerDown(rail, at(100));
+    fireEvent.pointerUp(rail, at(100));
+    fireEvent.keyDown(slider, { key: 'ArrowRight' });
+    expect(ringColour()).toEqual(RING);
   });
 });
 

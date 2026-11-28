@@ -67,7 +67,11 @@ export const useStyle = createUseStyles((theme: Theme) => ({
     transform: 'translate(-50%, -50%)',
     borderRadius: theme.radius.circle,
     transition: `left ${SNAP}`,
-    '&:focus-visible': { outlineColor: theme.color.border.focus },
+  },
+  // Keyboard focus, worked out in the component rather than by :focus-visible
+  // (see there).
+  ring: {
+    '&:focus': { outlineColor: theme.color.border.focus },
   },
   // While dragging the thumb and fill track the pointer exactly; the snap
   // animates only on release. Reduced motion never animates.

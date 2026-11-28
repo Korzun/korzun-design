@@ -25,8 +25,10 @@ export type SliderThumbState = {
   value: number;
   /** A pointer is dragging the thumb. */
   dragging: boolean;
-  /** The thumb has keyboard focus. */
+  /** The thumb has focus, from the keyboard or from a press. */
   focused: boolean;
+  /** The thumb has focus from the keyboard: draw a focus indicator now. False after a press, true again on the next key. */
+  focusVisible: boolean;
   /** The slider is disabled. */
   disabled: boolean;
 };
@@ -52,6 +54,8 @@ export type SliderProps = {
   endLabel?: ReactNode;
   /** Draws your own thumb in place of the default circle. The slider keeps the focusable, at least 24px target around it, centred on the value, so the node is only the visible part. */
   thumb?: (state: SliderThumbState) => ReactNode;
+  /** Draws the focus ring around the thumb while it has keyboard focus (never after a press). Turn it off only when your `thumb` draws its own indicator from `focusVisible`: keyboard users need one. */
+  focusRing?: boolean;
   /** Accessible name of the slider: say what it sets ("Reading progress for Middlemarch"). */
   ariaLabel: string;
   /** Turns the value into words for screen readers (`(v) => \`Chapter ${n}\``); without it they hear the number. */
@@ -82,6 +86,7 @@ export const Slider = ({
   startLabel,
   endLabel,
   thumb,
+  focusRing = true,
   ariaLabel,
   ariaValueText,
   disabled = false,
@@ -91,6 +96,11 @@ export const Slider = ({
 }: SliderProps) => {
   const style = useStyle();
   const [focused, setFocused] = useState(false);
+  // Keyboard focus, as :focus-visible means it. Tracked here because the
+  // browsers disagree about focus moved by script after a press (Safari shows
+  // the ring), and a press always moves focus that way.
+  const [focusVisible, setFocusVisible] = useState(false);
+  const pressing = useRef(false);
   // The pointer's position (0–100) while dragging; null at rest.
   const [dragPct, setDragPct] = useState<number | null>(null);
   const reported = useRef<number | null>(null);
@@ -132,7 +142,10 @@ export const Slider = ({
     if (disabled || e.button !== 0) return;
     e.preventDefault();
     e.currentTarget.setPointerCapture(e.pointerId);
+    setFocusVisible(false);
+    pressing.current = true;
     thumbRef.current?.focus();
+    pressing.current = false;
     reported.current = current;
     track(e.clientX);
   };
@@ -160,6 +173,7 @@ export const Slider = ({
 
   const handleKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
     if (disabled) return;
+    setFocusVisible(true);
     const byDetent = step === null;
     const page = (dir: 1 | -1) => {
       const next = nextPoint(points, current, dir);
@@ -185,7 +199,7 @@ export const Slider = ({
     commit(move());
   };
 
-  const state: SliderThumbState = { value: snappedDrag, dragging, focused, disabled };
+  const state: SliderThumbState = { value: snappedDrag, dragging, focused, focusVisible, disabled };
   const shownPct = dragging ? dragPct : pct(current);
   const ticks = detents.filter((d) => d.value > lo && d.value < hi);
   const labelled = detents.filter((d) => d.label !== undefined && d.value >= lo && d.value <= hi);
@@ -228,11 +242,17 @@ export const Slider = ({
           aria-valuetext={ariaValueText?.(current)}
           aria-orientation="horizontal"
           aria-disabled={disabled || undefined}
-          className={style.thumb}
+          className={cx(style.thumb, focusRing && focusVisible && style.ring)}
           style={{ left: `${shownPct}%` }}
           onKeyDown={handleKeyDown}
-          onFocus={() => setFocused(true)}
-          onBlur={() => setFocused(false)}
+          onFocus={() => {
+            setFocused(true);
+            setFocusVisible(!pressing.current);
+          }}
+          onBlur={() => {
+            setFocused(false);
+            setFocusVisible(false);
+          }}
           data-testid="slider-thumb"
         >
           {thumb ? thumb(state) : <span className={style.knob} data-testid="slider-knob" />}
