@@ -35,7 +35,23 @@ describe('CodeBlock', () => {
     vi.useRealTimers();
     localStorage.clear();
     Reflect.deleteProperty(navigator, 'clipboard');
+    Reflect.deleteProperty(document, 'execCommand');
   });
+
+  /** Stands in for the legacy copy command, recording what was selected when it ran. */
+  const legacyCopy = (works: boolean) => {
+    const copied: string[] = [];
+    Object.defineProperty(document, 'execCommand', {
+      configurable: true,
+      value: vi.fn((command: string) => {
+        const el = document.activeElement as HTMLTextAreaElement | null;
+        if (command === 'copy' && el?.tagName === 'TEXTAREA')
+          copied.push(el.value.slice(el.selectionStart, el.selectionEnd));
+        return works;
+      }),
+    });
+    return copied;
+  };
 
   it('shows code as plain text in a pre', () => {
     const { container } = renderWithProviders(<CodeBlock code="npm install" />);
@@ -99,8 +115,38 @@ describe('CodeBlock', () => {
     expect(vi.getTimerCount()).toBe(0);
   });
 
-  it('without a clipboard it says Could not copy', async () => {
+  it('without a clipboard (plain HTTP) it copies through the legacy command', async () => {
     Object.defineProperty(navigator, 'clipboard', { value: undefined, configurable: true });
+    const copied = legacyCopy(true);
+    renderWithProviders(<CodeBlock code="npm i @korzun/design" copyable />);
+    await press('Copy code');
+    expect(copied).toEqual(['npm i @korzun/design']);
+    expect(screen.getByRole('button')).toHaveTextContent('Copied');
+  });
+
+  it('falls back to the legacy command when writeText rejects', async () => {
+    writeText.mockRejectedValue(new Error('denied'));
+    const copied = legacyCopy(true);
+    renderWithProviders(<CodeBlock code="x" copyable />);
+    await press('Copy code');
+    expect(copied).toEqual(['x']);
+    expect(screen.getByRole('button')).toHaveTextContent('Copied');
+  });
+
+  it('the legacy copy leaves no textarea behind and gives focus back to the button', async () => {
+    Object.defineProperty(navigator, 'clipboard', { value: undefined, configurable: true });
+    legacyCopy(true);
+    renderWithProviders(<CodeBlock code="x" copyable />);
+    const button = screen.getByRole('button', { name: 'Copy code' });
+    button.focus();
+    await press('Copy code');
+    expect(document.querySelector('textarea')).toBeNull();
+    expect(button).toHaveFocus();
+  });
+
+  it('without a clipboard it says Could not copy when the legacy command fails too', async () => {
+    Object.defineProperty(navigator, 'clipboard', { value: undefined, configurable: true });
+    legacyCopy(false);
     renderWithProviders(<CodeBlock code="x" copyable />);
     await press('Copy code');
     expect(screen.getByRole('button')).toHaveTextContent('Could not copy');

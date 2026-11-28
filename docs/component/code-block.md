@@ -57,8 +57,11 @@ wrapper to set the same ten variables.
 
 `copyable` adds a text button that reads Copy. Pressed, it writes `code` to the
 clipboard and reads Copied with a check for 2 seconds; pressing again restarts
-the 2 seconds. Where there is no clipboard (an insecure page) or the write is
-refused, it reads Could not copy for 2 seconds and throws nothing. A visually
+the 2 seconds. Where there is no clipboard (a page on plain HTTP, such as an
+app on a LAN address or inside Home Assistant) or the write is refused, it
+copies through the browser's older copy command instead, and gives focus back
+to the button. Only if that fails too does it read Could not copy for 2
+seconds; it throws nothing. A visually
 hidden status region announces the result. `copyLabel` is the idle button's
 accessible name.
 
@@ -199,6 +202,6 @@ export default function Wrap() {
 
 ## Changelog
 
-- **0.7.0** (2026-11-26): New `CodeBlock` (component): a block of code in mono type on a `bg.cardHeader` box that scrolls sideways (with a fade at the edge while more is hidden) or wraps with `wrap`. `code` is the plain text; `children` replace what shows (highlighted spans) while Copy still copies `code`. `copyable` adds a Copy button that becomes Copied with a check, or Could not copy, for 2 seconds and announces it in a status region; `copyLabel` names it. It sets the `--code-*` variables Shiki's css-variables theme emits, from `color.code`. Corners follow surface depth, and in dark mode directly on a Page it gets a 1px `border.default` edge.
+- **0.7.0** (2026-11-26): New `CodeBlock` (component): a block of code in mono type on a `bg.cardHeader` box that scrolls sideways (with a fade at the edge while more is hidden) or wraps with `wrap`. `code` is the plain text; `children` replace what shows (highlighted spans) while Copy still copies `code`. `copyable` adds a Copy button that becomes Copied with a check, or Could not copy, for 2 seconds (on plain HTTP, where the clipboard API is missing, it copies through the older copy command) and announces it in a status region; `copyLabel` names it. It sets the `--code-*` variables Shiki's css-variables theme emits, from `color.code`. Corners follow surface depth, and in dark mode directly on a Page it gets a 1px `border.default` edge.
 
 <!-- /generated:changelog -->
