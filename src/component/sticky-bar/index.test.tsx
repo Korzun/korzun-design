@@ -209,6 +209,29 @@ describe('StickyBar', () => {
       }
     });
 
+    it('restarts the fallback timer when the bar closes soon after opening', () => {
+      vi.useFakeTimers();
+      try {
+        const { rerender } = renderWithProviders(<Page>{bar(false)}</Page>);
+        rerender(<Page>{bar(true)}</Page>);
+        act(() => {
+          vi.advanceTimersByTime(400);
+        });
+        rerender(<Page>{bar(false)}</Page>);
+        // 300ms after the close is 700ms after the open: the open's timer must not end it.
+        act(() => {
+          vi.advanceTimersByTime(300);
+        });
+        expect(screen.getByRole('main').className).toMatch(/stickyBarEasing/);
+        act(() => {
+          vi.advanceTimersByTime(300);
+        });
+        expect(screen.getByRole('main').className).not.toMatch(/stickyBarEasing/);
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+
     it('does not ease when a second bar opens or one resizes while another stays open', () => {
       heights();
       const { rerender } = renderWithProviders(two(true, false));

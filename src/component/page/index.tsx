@@ -116,7 +116,7 @@ export const Page = ({
     if (!easing) return;
     const timer = setTimeout(() => setEasing(false), EASING_MS);
     return () => clearTimeout(timer);
-  }, [easing]);
+  }, [easing, barOpen]);
   const stickyBar = useMemo(() => ({ width, bottomNav, reserve }), [width, bottomNav, reserve]);
 
   const hasHeaderActions = headerActions !== undefined && headerActions.length > 0;
