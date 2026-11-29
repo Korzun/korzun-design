@@ -557,6 +557,7 @@ type SelectOption = string | {
 | `theme.color.text.faint` | `#9ca3af` | `#6E7480` |
 | `theme.color.text.muted` | `#6E6E6E` | `#9CA1AB` |
 | `theme.color.text.primary` | `#111` | `#F5F5F7` |
+| `theme.color.text.secondary` | `#5A6375` | `#C8CBD2` |
 | `theme.fontFamily.body` | `system-ui, sans-serif` | `system-ui, sans-serif` |
 | `theme.fontSize.md` | `0.875rem` | `0.875rem` |
 | `theme.fontSize.sm` | `0.75rem` | `0.75rem` |
@@ -582,7 +583,7 @@ type SelectOption = string | {
 
 ## Changelog
 
-- **0.8.0** (2026-11-28): Options can be `disabled` (object form: `{ label, value, disabled: true }`): shown faint, `aria-disabled`, skipped by the arrow keys and by the opening highlight, and a click on one does nothing. Home and End jump to the first and last enabled option when `searchable={false}`. The "Add:" entry stays enabled.
+- **0.8.0** (2026-11-28): Options can be `disabled` (object form: `{ label, value, disabled: true }`): shown faint (label and description; an enabled option's description is `text.secondary`, not `text.faint`, about 2.4:1 in light, and `Combobox` follows), `aria-disabled`, skipped by the arrow keys and by the opening highlight, and a click on one does nothing. Home and End jump to the first and last enabled option when `searchable={false}`. The "Add:" entry stays enabled.
 - **0.8.0** (2026-11-28): Its match highlighting and disabled-option skipping moved to an internal file shared with `Combobox`; no behaviour change.
 - **0.7.0** (2026-11-28): Submits its value with a native form: a hidden input carries `value` under `name` (an empty string when nothing is selected, nothing while `disabled`). Before, `name` sat on the search box, so form data held the typed query while open and never the selection.
 - **0.7.0** (2026-11-28): The option list matches `Menu`: a 4px inset pad, 4px-rounded options with a 2px gap, 14px text (was 12.8px), the flat `cardStack` shadow (was `hoverLift`) and `bg.hover` on hover (was `bg.cardHeader`). The keyboard highlight is unchanged.

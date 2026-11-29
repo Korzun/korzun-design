@@ -643,7 +643,7 @@ describe('Select disabled options', () => {
       expect(onChange).toHaveBeenCalledWith('b');
     });
 
-    it('ArrowDown skips a disabled option, and ArrowUp skips it back', async () => {
+    it('ArrowDown skips a disabled option', async () => {
       const { onChange, user } = setup({ searchable });
       await user.click(screen.getByRole('button', { name: 'Pick…' }));
       await user.keyboard('{ArrowDown}'); // Beta -> Delta, over Gamma
@@ -744,7 +744,7 @@ describe('Select disabled options', () => {
     expect(rules[0][2].trim()).toBe('background-color: transparent;');
   });
 
-  it('keeps a disabled option description as legible as an enabled one (same token, no extra dimming)', async () => {
+  it("draws a description in text.secondary, and a disabled option's in text.faint, with no opacity dimming", async () => {
     const { user } = setup({
       searchable: false,
       options: [
@@ -755,8 +755,8 @@ describe('Select disabled options', () => {
     await user.click(screen.getByRole('button', { name: 'Pick…' }));
     const off = getComputedStyle(screen.getByText('Switched off here.'));
     const on = getComputedStyle(screen.getByText('Available.'));
+    expect(channels(on.color)).toEqual(channels(lightTheme.color.text.secondary));
     expect(channels(off.color)).toEqual(channels(lightTheme.color.text.faint));
-    expect(channels(off.color)).toEqual(channels(on.color));
     // Dimming by opacity would fade the text below its token's contrast.
     for (const li of [screen.getByRole('option', { name: /Off/ })]) {
       expect(['', '1']).toContain(getComputedStyle(li).opacity);

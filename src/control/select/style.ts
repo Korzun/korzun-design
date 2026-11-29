@@ -166,6 +166,9 @@ export const useStyle = createUseStyles((theme: Theme) => ({
     '&$selected': { fontWeight: theme.fontWeight.semibold },
     '&$optionDisabled': {
       color: theme.color.text.faint,
+      // Faint like the label (disabled text is exempt from contrast); an enabled
+      // option's description is text.secondary.
+      '& $optionDescription': { color: theme.color.text.faint },
       cursor: 'not-allowed',
       '&:hover': { backgroundColor: 'transparent' },
     },
@@ -180,7 +183,7 @@ export const useStyle = createUseStyles((theme: Theme) => ({
     marginTop: theme.space.xxs,
     fontSize: theme.fontSize.sm,
     fontWeight: 400,
-    color: theme.color.text.faint,
+    color: theme.color.text.secondary,
     whiteSpace: 'normal',
   },
   matchHighlight: {
