@@ -16,8 +16,17 @@ export {
   type MetaLinePair,
   type MetaLineProps,
 } from './meta-line/index.js';
-export { NavDesktop, type NavDesktopProps } from './nav-desktop/index.js';
-export { NavMobile, type NavMobileProps, type NavPill } from './nav-mobile/index.js';
+export {
+  NAV_DESKTOP_MOBILE_HEIGHT,
+  NavDesktop,
+  type NavDesktopProps,
+} from './nav-desktop/index.js';
+export {
+  NavMobile,
+  type NavIconItem,
+  type NavMobileProps,
+  type NavPill,
+} from './nav-mobile/index.js';
 export type { NavItem } from './nav-types.js';
 export { Page, type PageProps, type PageTypeValue, type PageWidthValue } from './page/index.js';
 export {

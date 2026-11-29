@@ -50,6 +50,7 @@ for (const area of ['control', 'component']) {
   );
   for (const name of values) {
     if (!/^[A-Z]/.test(name)) continue; // hooks and helpers take arguments, not props
+    if (/^[A-Z0-9_]+$/.test(name)) continue; // constants (NAV_DESKTOP_MOBILE_HEIGHT) are not components
     test(`${area} barrel exports ${name}Props`, () => {
       assert.ok(
         types.has(`${name}Props`),

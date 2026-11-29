@@ -321,34 +321,11 @@ export const useStyle = createUseStyles((theme: Theme) => {
       alignItems: 'center',
       justifyContent: 'center',
     },
-    // A real pill, matching `nav-desktop`. This style used to be shared with
-    // the dot below — an 8x8 box with no padding — so a numeric badge was
-    // squeezed into a dot and clipped.
-    badge: {
-      position: 'absolute',
-      top: '-6px',
-      right: '-8px',
-      minWidth: '16px',
-      height: '16px',
-      padding: `0 ${theme.space.xs}`,
-      boxSizing: 'border-box',
-      borderRadius: theme.radius.pill,
-      backgroundColor: theme.color.danger.default,
-      color: theme.color.bg.page,
-      fontSize: '0.65rem',
-      lineHeight: '16px',
-      textAlign: 'center',
-      pointerEvents: 'none',
-    },
-    badgeDot: {
-      position: 'absolute',
-      top: '-3px',
-      right: '-4px',
-      width: '8px',
-      height: '8px',
-      borderRadius: theme.radius.pill,
-      backgroundColor: theme.color.danger.default,
-      pointerEvents: 'none',
+    // An icon-less tab: the label, and its badge after it.
+    labelRow: {
+      display: 'inline-flex',
+      alignItems: 'center',
+      gap: theme.space.xs,
     },
   };
 });

@@ -4,8 +4,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { MINIMIZE_SPEED } from '../../hooks/use-minimize-on-scroll/index.js';
 import { BookIcon, SettingsIcon, UploadIcon } from '../../icon/index.js';
 import { renderWithProviders } from '../../test-utils.js';
-import type { NavItem } from '../nav-types.js';
-import { NavMobile } from './index.js';
+import type { NavIconItem, NavItem } from '../nav-types.js';
+import { NavMobile, type NavPill } from './index.js';
 
 const items = (activeLabel: string | null): NavItem[] =>
   [
@@ -39,10 +39,15 @@ const collectCss = (): string => {
  * the real ones: `main` is the side under test, `settings` is a side with
  * nothing to expand into — exactly the shape a reader's settings side has.
  */
-const HOME: NavItem = { to: '/library', label: 'Back to library', Icon: BookIcon, active: false };
+const HOME: NavIconItem = {
+  to: '/library',
+  label: 'Back to library',
+  Icon: BookIcon,
+  active: false,
+};
 // Deliberately NOT 'Settings': `items` already has a tab by that name, and two
 // links sharing an accessible name make every role query here ambiguous.
-const GEAR: NavItem = {
+const GEAR: NavIconItem = {
   to: '/settings',
   label: 'Open settings',
   Icon: SettingsIcon,
@@ -362,5 +367,78 @@ describe('NavMobile minimized by scrolling', () => {
     for (const button of Array.from(buttons)) {
       expect(button.textContent).not.toContain('4');
     }
+  });
+});
+
+/**
+ * Icon-less tabs. The capsule shows their labels; the circles cannot, so
+ * `collapsed` must carry an icon and a pill with icon-less tabs never
+ * minimises to the active tab's icon.
+ */
+describe('NavMobile items without an icon', () => {
+  const plain: NavItem[] = [
+    { to: '/guides', label: 'Guides', active: true },
+    { to: '/tokens', label: 'Tokens', active: false },
+  ];
+
+  it('rejects a collapsed item without an Icon at the type level', () => {
+    const pill: NavPill = {
+      items: [],
+      // @ts-expect-error `collapsed` is drawn as an icon alone, so it needs one.
+      collapsed: { to: '/', label: 'Home', active: false },
+    };
+    expect(pill.items).toEqual([]);
+  });
+
+  it('renders the labels with no icons in the capsule', () => {
+    renderBar(plain);
+    const link = screen.getByRole('link', { name: 'Guides' });
+    expect(link).toHaveTextContent('Guides');
+    expect(link.querySelector('svg')).toBeNull();
+  });
+
+  it('marks a section item with aria-current="true"', () => {
+    renderBar([{ to: '/guides', label: 'Guides', active: 'section' }]);
+    expect(screen.getByRole('link', { name: 'Guides' })).toHaveAttribute('aria-current', 'true');
+  });
+
+  it('never minimises a pill whose tabs lack icons', () => {
+    let now = 1000;
+    vi.spyOn(performance, 'now').mockImplementation(() => now);
+    Object.defineProperty(document.documentElement, 'scrollHeight', {
+      value: 5000,
+      configurable: true,
+    });
+    const scrolledTo = (y: number) => {
+      now += 16;
+      Object.defineProperty(window, 'scrollY', { value: y, writable: true, configurable: true });
+      fireEvent.scroll(window);
+    };
+    renderBar(plain);
+    act(() => {
+      fireEvent.touchStart(document.body, { touches: [{ clientX: 0, clientY: 0 }] });
+      scrolledTo(100);
+      scrolledTo(100 + Math.ceil(MINIMIZE_SPEED * 16) + 1);
+    });
+    expect(screen.getByRole('link', { name: 'Guides' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Show navigation' })).not.toBeInTheDocument();
+    Object.defineProperty(window, 'scrollY', { value: 0, writable: true, configurable: true });
+  });
+
+  it('names a collapsed circle with its badge text while it shows the badge', () => {
+    renderWithProviders(
+      <NavMobile
+        main={{ items: items('Library'), collapsed: HOME }}
+        settings={{ items: [], collapsed: { ...GEAR, badge: 'dot' } }}
+        expanded="main"
+      />
+    );
+    expect(screen.getByRole('link', { name: 'Open settings, New' })).toBeInTheDocument();
+  });
+
+  it('gives a capsule badge accessible text and caps it', () => {
+    renderBar([{ to: '/inbox', label: 'Inbox', Icon: UploadIcon, active: false, badge: 12 }]);
+    expect(screen.getByRole('link', { name: /Inbox.*12 new/ })).toBeInTheDocument();
+    expect(within(screen.getByRole('link', { name: /Inbox/ })).getByText('9+')).toBeInTheDocument();
   });
 });

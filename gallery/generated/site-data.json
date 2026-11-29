@@ -2398,17 +2398,18 @@
       "entry": "@korzun/design/component",
       "docPath": "docs/component/nav-desktop.md",
       "title": "NavDesktop",
-      "description": "The app's top navigation on wide screens: a centred row of icon and label links with the active one underlined.",
+      "description": "The top navigation bar: a centred row of icon tabs for an app, or a site header with a brand, text links and a trailing slot.",
       "category": "Navigation",
       "values": [
+        "NAV_DESKTOP_MOBILE_HEIGHT",
         "NavDesktop"
       ],
       "types": [
         "NavDesktopProps",
         "NavItem"
       ],
-      "importLine": "import { NavDesktop, type NavDesktopProps, type NavItem } from '@korzun/design/component'",
-      "body": "The app's top navigation on wide screens: a centred row of icon + label links\non the page background, the active one underlined. Hidden below the mobile\nbreakpoint (`max-width: 640px`), so render it alongside `NavMobile` and let CSS\npick. Each item is a react-router `<Link>`, so it **must render inside a\nrouter**.\n\nUse something else for: mobile navigation (`NavMobile`), in-page tabs or a\nmode switch (`SegmentedControl`), page-level actions (`Page` `headerActions`).\n\n## Usage\n\n### Items\n\nEach item is a `NavItem`, shared with `NavMobile`; its fields are in the\ngenerated tables below. `active` is yours to compute from the route, in one\nplace, and both navs take the same items:\n\n```tsx\nconst { pathname } = useLocation();\nconst items: NavItem[] = [\n  { to: '/library', label: 'Library', Icon: BookIcon, active: pathname.startsWith('/library') },\n  { to: '/upload', label: 'Upload', Icon: UploadIcon, active: pathname === '/upload', badge: pendingFixes },\n];\n\n// In the layout route, above <Outlet />.\n<NavDesktop items={items} />\n<NavMobile main={{ items, collapsed: items[0] }} settings={…} expanded=\"main\" />\n<Outlet />\n```\n\n### Styling\n\nNo `className`.\n\n### Behaviour to know\n\n- It is **not** fixed or sticky; it is a normal `<header>` in flow at the top\n  of the document, so render it before your routes' content.\n- Badges are visual only: the count has no accessible label, and a dot has no\n  text at all. Put the meaning in `label` if it matters to screen readers.\n\n## Do / don't\n\n- Do render both `NavDesktop` and `NavMobile`; each hides itself at the other's\n  breakpoint.\n- Do derive `active` from the current route in one place and share the items.\n- Don't pass an element as `Icon` (`Icon: <HomeIcon />`); pass the component.\n- Don't render it outside a react-router `Router`.",
+      "importLine": "import { NAV_DESKTOP_MOBILE_HEIGHT, NavDesktop, type NavDesktopProps, type NavItem } from '@korzun/design/component'",
+      "body": "The top navigation bar: a centred row of icon tabs for an app, or a site\nheader with a brand, text links and a trailing slot. The default\n`variant=\"tabs\"` is a centred row of icon + label links on the page\nbackground, the active one underlined. By default it is hidden below the\nmobile breakpoint (`max-width: 640px`), so render it alongside `NavMobile`\nand let CSS pick. Each item is a react-router `<Link>`, so it **must render\ninside a router**.\n\nUse something else for: mobile navigation (`NavMobile`), in-page tabs or a\nmode switch (`SegmentedControl`), page-level actions (`Page` `headerActions`).\n\n## Usage\n\n### Items\n\nEach item is a `NavItem`, shared with `NavMobile`; its fields are in the\ngenerated tables below. `active` is yours to compute from the route, in one\nplace, and both navs take the same items:\n\n```tsx\nconst { pathname } = useLocation();\nconst items: NavItem[] = [\n  { to: '/library', label: 'Library', Icon: BookIcon, active: pathname.startsWith('/library') },\n  { to: '/upload', label: 'Upload', Icon: UploadIcon, active: pathname === '/upload', badge: pendingFixes },\n];\n\n// In the layout route, above <Outlet />.\n<NavDesktop items={items} />\n<NavMobile main={{ items, collapsed: { ...items[0], Icon: BookIcon } }} settings={…} expanded=\"main\" />\n<Outlet />\n```\n\n### Variants and slots\n\n- `variant=\"tabs\"` (the default): centred tabs, icons and labels, the active\n  one underlined, on `bg.page`. `brand` and `end` sit at the far left and\n  right, and the tabs stay centred between them.\n- `variant=\"links\"`: a site header. `brand` leads, the text links follow it\n  in `text.secondary` with the current one in `brand.default` and no\n  underline, and `end` (a theme switch, an account menu) trails, on\n  `bg.card` with a bottom rule. The content sits in a 1200px column. See\n  [Links](#links).\n- `mobile=\"scroll\"` keeps the bar on phones as a sticky header: `brand` and\n  `end` on a 44px first row, the links on a 44px second row that scrolls\n  sideways, each link at least 44px square. Its height is exported as\n  `NAV_DESKTOP_MOBILE_HEIGHT`; offset anchor targets by it\n  (`scroll-margin-top`) so the header does not cover them.\n- The `<nav>` is labelled `ariaLabel` (\"Main\" unless set). Name it after\n  what it lists (\"Site\") when a page has more than one.\n\n### Styling\n\nNo `className`.\n\n### Behaviour to know\n\n- On a wide screen it is **not** fixed or sticky; it is a normal `<header>` in\n  flow at the top of the document, so render it before your routes' content.\n- An item without `Icon` shows its label alone.\n- `active: true` sets `aria-current=\"page\"`; `active: 'section'` sets\n  `aria-current=\"true\"`, for a page inside the item's section. Both are drawn\n  as current.\n- A count above `badgeMax` (9 unless set) reads `9+`. Screen readers hear the\n  label, then `badgeLabel` (\"12 new\" for a count, \"New\" for a dot, unless set);\n  the visible count is left out of the link's name.\n\n## Do / don't\n\n- Do render both `NavDesktop` and `NavMobile`; each hides itself at the other's\n  breakpoint.\n- Do derive `active` from the current route in one place and share the items.\n- Don't pass an element as `Icon` (`Icon: <HomeIcon />`); pass the component.\n- Don't use `mobile=\"scroll\"` alongside `NavMobile`; pick one phone navigation.\n- Don't render it outside a react-router `Router`.",
       "examples": [
         {
           "file": "src/component/nav-desktop/examples/01-basic.tsx",
@@ -2423,8 +2424,16 @@
           "slug": "badges",
           "order": 2,
           "title": "Badges",
-          "description": "A positive `badge` number draws a red count on the icon's corner and `0` draws\nnothing, so a count can be passed as it is. `'dot'` draws a red dot.",
-          "code": "import { Space, NavDesktop, type NavItem } from '@korzun/design/component';\nimport { Button } from '@korzun/design/control';\nimport { BookIcon, SettingsIcon, UploadIcon } from '@korzun/design/icon';\nimport { useState } from 'react';\n\nexport default function Badges() {\n  const [pending, setPending] = useState(3);\n  const items: NavItem[] = [\n    { to: '/library', label: 'Library', Icon: BookIcon, active: true },\n    { to: '/upload', label: 'Upload', Icon: UploadIcon, active: false, badge: pending },\n    { to: '/settings', label: 'Settings', Icon: SettingsIcon, active: false, badge: 'dot' },\n  ];\n  return (\n    <Space direction=\"vertical\">\n      <NavDesktop items={items} />\n      <Space>\n        <Button onClick={() => setPending((n) => n + 1)}>Add a fix</Button>\n        <Button onClick={() => setPending(0)}>Clear fixes</Button>\n      </Space>\n    </Space>\n  );\n}\n"
+          "description": "A positive `badge` number draws a red count on the icon's corner and `0` draws\nnothing, so a count can be passed as it is. Above `badgeMax` (9 unless set)\nit reads `9+`. `'dot'` draws a red dot. Screen readers hear the label,\nthen `badgeLabel`: \"Inbox 12 new\" by default, \"Upload 3 pending fixes\"\nhere. Without an `Icon` the badge follows the label.",
+          "code": "import { Space, NavDesktop, type NavItem } from '@korzun/design/component';\nimport { Button } from '@korzun/design/control';\nimport { BookIcon, SettingsIcon, UploadIcon } from '@korzun/design/icon';\nimport { useState } from 'react';\n\nexport default function Badges() {\n  const [pending, setPending] = useState(3);\n  const items: NavItem[] = [\n    { to: '/library', label: 'Library', Icon: BookIcon, active: true },\n    {\n      to: '/upload',\n      label: 'Upload',\n      Icon: UploadIcon,\n      active: false,\n      badge: pending,\n      badgeLabel: `${pending} pending fixes`,\n    },\n    { to: '/settings', label: 'Settings', Icon: SettingsIcon, active: false, badge: 'dot' },\n    { to: '/inbox', label: 'Inbox', active: false, badge: 12 },\n  ];\n  return (\n    <Space direction=\"vertical\">\n      <NavDesktop items={items} />\n      <Space>\n        <Button onClick={() => setPending((n) => n + 1)}>Add a fix</Button>\n        <Button onClick={() => setPending((n) => n + 5)}>Add five</Button>\n        <Button onClick={() => setPending(0)}>Clear fixes</Button>\n      </Space>\n    </Space>\n  );\n}\n"
+        },
+        {
+          "file": "src/component/nav-desktop/examples/03-links.tsx",
+          "slug": "links",
+          "order": 3,
+          "title": "Links",
+          "description": "`variant=\"links\"` is a site header: `brand` on the leading side, text links\nafter it with the current one in brand colour, and `end` on the trailing\nside. Items need no `Icon`. `active: 'section'` marks a page inside a\nsection (`aria-current=\"true\"`), drawn like the page itself. With\n`mobile=\"scroll\"` the bar stays on phones as a sticky header whose links\nscroll sideways.",
+          "code": "import { NavDesktop, Text, type NavItem } from '@korzun/design/component';\nimport { SegmentedControl } from '@korzun/design/control';\nimport { useThemeSetting } from '@korzun/design/theme';\n\nconst items: NavItem[] = [\n  { to: '/', label: 'Components', active: false },\n  { to: '/guides', label: 'Guides', active: 'section' },\n  { to: '/tokens', label: 'Tokens', active: false },\n  { to: '/changelog', label: 'Changelog', active: false },\n];\n\nconst THEMES = [\n  { value: 'light', label: 'Light' },\n  { value: 'dark', label: 'Dark' },\n  { value: 'auto', label: 'Auto' },\n] as const;\n\nexport default function Links() {\n  const [setting, setSetting] = useThemeSetting();\n  return (\n    <NavDesktop\n      variant=\"links\"\n      mobile=\"scroll\"\n      ariaLabel=\"Site\"\n      brand={<Text weight=\"semibold\">Handbook</Text>}\n      end={\n        <SegmentedControl label=\"Theme\" value={setting} options={THEMES} onChange={setSetting} />\n      }\n      items={items}\n    />\n  );\n}\n"
         }
       ],
       "preview": {
@@ -2442,10 +2451,43 @@
           "kind": "props",
           "rows": [
             {
+              "name": "ariaLabel",
+              "type": "string",
+              "required": false,
+              "description": "The `<nav>` landmark's accessible name.",
+              "default": "'Main'"
+            },
+            {
+              "name": "brand",
+              "type": "ReactNode",
+              "required": false,
+              "description": "A logo or name on the leading side, such as a link home."
+            },
+            {
+              "name": "end",
+              "type": "ReactNode",
+              "required": false,
+              "description": "Content on the trailing side, such as a theme switch or an account menu."
+            },
+            {
               "name": "items",
               "type": "NavItem[]",
               "required": true,
               "description": "Destinations, rendered in order and keyed by `to`, so each `to` must be unique."
+            },
+            {
+              "name": "mobile",
+              "type": "'hide' | 'scroll'",
+              "required": false,
+              "description": "Below the mobile breakpoint: `'hide'` hides the bar (pair it with `NavMobile`); `'scroll'` keeps it as a sticky header, brand and end on the first row and the links on a second that scrolls sideways, `NAV_DESKTOP_MOBILE_HEIGHT` tall.",
+              "default": "'hide'"
+            },
+            {
+              "name": "variant",
+              "type": "'tabs' | 'links'",
+              "required": false,
+              "description": "`'tabs'`: centred icon and label tabs on `bg.page`, the active one underlined. `'links'`: a site header, text links left-aligned after `brand` on `bg.card` with a rule under it, the active one in brand colour.",
+              "default": "'tabs'"
             }
           ]
         },
@@ -2455,21 +2497,33 @@
           "rows": [
             {
               "name": "active",
-              "type": "boolean",
+              "type": "boolean | 'section'",
               "required": true,
-              "description": "You compute this, for example from `useLocation().pathname`: the nav does not match routes. Sets `aria-current=\"page\"` and marks the item as current."
+              "description": "You compute this, for example from `useLocation().pathname`: the nav does not match routes. `true` is the current page (`aria-current=\"page\"`); `'section'` is a page inside this item's section (`aria-current=\"true\"`). Both are drawn as current."
             },
             {
               "name": "badge",
               "type": "number | 'dot'",
               "required": false,
-              "description": "A positive number draws a red count on the icon's corner and `0` draws nothing. `'dot'` draws a red dot for \"active, nothing to decide yet\"."
+              "description": "A positive number draws a red count (on the icon's corner, or after the label without an icon) and `0` draws nothing. `'dot'` draws a red dot for \"active, nothing to decide yet\"."
+            },
+            {
+              "name": "badgeLabel",
+              "type": "string",
+              "required": false,
+              "description": "What screen readers hear for the badge, read after the label. Defaults to `` `${badge} new` `` for a count and `'New'` for a dot."
+            },
+            {
+              "name": "badgeMax",
+              "type": "number",
+              "required": false,
+              "description": "The largest count shown as it is; above it the badge reads `9+` (for the default 9)."
             },
             {
               "name": "Icon",
               "type": "(props: IconProps) => ReactElement",
-              "required": true,
-              "description": "An icon component (`HomeIcon`), not an element. Drawn at 14×14 in a tab and 18×18 in a `NavMobile` circle."
+              "required": false,
+              "description": "An icon component (`HomeIcon`), not an element. Drawn at 14×14 in a tab and 18×18 in a `NavMobile` circle. Without one the item shows its label alone."
             },
             {
               "name": "label",
@@ -2495,16 +2549,28 @@
           "dark": "@media (max-width: 640px)"
         },
         {
+          "path": "color.bg.card",
+          "kind": "color",
+          "light": "#FCFCFC",
+          "dark": "#1A1B1E"
+        },
+        {
           "path": "color.bg.page",
           "kind": "color",
           "light": "#F6F6F9",
           "dark": "#242527"
         },
         {
-          "path": "color.danger.default",
+          "path": "color.border.default",
           "kind": "color",
-          "light": "#FF4D4F",
-          "dark": "#FF4D4F"
+          "light": "#D9D9D9",
+          "dark": "#3A3B40"
+        },
+        {
+          "path": "color.brand.default",
+          "kind": "color",
+          "light": "#1777FF",
+          "dark": "#3696fe"
         },
         {
           "path": "color.text.primary",
@@ -2513,16 +2579,40 @@
           "dark": "#F5F5F7"
         },
         {
-          "path": "radius.pill",
+          "path": "color.text.secondary",
+          "kind": "color",
+          "light": "#5A6375",
+          "dark": "#C8CBD2"
+        },
+        {
+          "path": "fontSize.md",
           "kind": "value",
-          "light": "999px",
-          "dark": "999px"
+          "light": "0.875rem",
+          "dark": "0.875rem"
+        },
+        {
+          "path": "space.lg",
+          "kind": "value",
+          "light": "0.625rem",
+          "dark": "0.625rem"
         },
         {
           "path": "space.md",
           "kind": "value",
           "light": "0.5rem",
           "dark": "0.5rem"
+        },
+        {
+          "path": "space.sm",
+          "kind": "value",
+          "light": "0.375rem",
+          "dark": "0.375rem"
+        },
+        {
+          "path": "space.xl",
+          "kind": "value",
+          "light": "0.75rem",
+          "dark": "0.75rem"
         },
         {
           "path": "space.xs",
@@ -2543,13 +2633,72 @@
           "dark": "1.5rem"
         },
         {
+          "path": "space.xxxxxl",
+          "kind": "value",
+          "light": "2rem",
+          "dark": "2rem"
+        },
+        {
           "path": "zIndex.header",
           "kind": "value",
           "light": "10",
           "dark": "10"
         }
       ],
-      "changelog": []
+      "changelog": [
+        {
+          "version": "0.8.0",
+          "date": "2026-11-28",
+          "tags": [
+            "NavDesktop",
+            "NavMobile"
+          ],
+          "text": "`NavItem.Icon` is optional: without one, NavDesktop shows the label alone and a NavMobile tab shows its label in the pill."
+        },
+        {
+          "version": "0.8.0",
+          "date": "2026-11-28",
+          "tags": [
+            "NavDesktop",
+            "NavMobile"
+          ],
+          "text": "`NavItem.active` also takes `'section'`, which sets `aria-current=\"true\"` (a page inside that section) and is drawn as current; `true` still sets `aria-current=\"page\"`."
+        },
+        {
+          "version": "0.8.0",
+          "date": "2026-11-28",
+          "tags": [
+            "NavDesktop",
+            "NavMobile"
+          ],
+          "text": "A badge count above the new `badgeMax` (default 9) now shows as `9+`; before, every count was shown in full."
+        },
+        {
+          "version": "0.8.0",
+          "date": "2026-11-28",
+          "tags": [
+            "NavDesktop",
+            "NavMobile"
+          ],
+          "text": "Badges now have accessible text: the new `badgeLabel` (default \"`n` new\" for a count, \"New\" for a dot) is read after the label, and the link's name leaves out the visible count. Before, a screen reader heard the bare number run into the label. On an item with no icon the badge sits after the label."
+        },
+        {
+          "version": "0.8.0",
+          "date": "2026-11-28",
+          "tags": [
+            "NavDesktop"
+          ],
+          "text": "New `variant`: `'tabs'` (default) is the 0.7.0 look; `'links'` is a site header with left-aligned text links, the current one in brand colour with no underline, on `bg.card` with a bottom rule."
+        },
+        {
+          "version": "0.8.0",
+          "date": "2026-11-28",
+          "tags": [
+            "NavDesktop"
+          ],
+          "text": "New `brand` and `end` slots (a logo or name before the links; a theme switch or account menu after them), `ariaLabel` (default \"Main\"; the `<nav>` was unnamed before) and `mobile`: `'hide'` (default) is the 0.7.0 behaviour, `'scroll'` keeps the bar on phones as a sticky header with the links on a second row that scrolls sideways. New `NAV_DESKTOP_MOBILE_HEIGHT` export, that header's height, for anchor offsets. The root now carries `data-testid=\"nav-desktop\"`."
+        }
+      ]
     },
     {
       "id": "component/nav-mobile",
@@ -2563,11 +2712,12 @@
         "NavMobile"
       ],
       "types": [
+        "NavIconItem",
         "NavMobileProps",
         "NavPill"
       ],
-      "importLine": "import { NavMobile, type NavMobileProps, type NavPill } from '@korzun/design/component'",
-      "body": "The app's bottom navigation on phones: a `position: fixed` bar floating above\nthe bottom edge, holding two frosted-glass pills. The **expanded** side is a\ncapsule of tabs with a glass lens sliding to the active one; the other side is\na circle that links to a single destination. Scrolling down fast minimizes the\nexpanded side to a circle too (iOS-tab-bar style); scrolling up, reaching the\ntop, tapping the circle, or a route change brings it back. Hidden at\n`min-width: 641px`, so render it alongside `NavDesktop`. Uses react-router\n`Link` and `useLocation`, so it **must render inside a router**.\n\nUse something else for: desktop navigation (`NavDesktop`), page actions\n(`Page` `headerActions` / `footerActions`).\n\n## Usage\n\n### Sides and items\n\nEach side is a `NavPill`: `items` are its tabs while it is the `expanded` side,\nand `collapsed` is the one destination its circle links to. A tab is a\n`NavItem`, documented with [NavDesktop](nav-desktop.md#navitem); tab icons are\ndrawn at 14px. Derive `expanded` and every `active` from the route in one place (`main` and `settingsItems` are `NavItem[]` lists as in [Expanded side](#expanded-side)):\n\n```tsx\nconst { pathname } = useLocation();\nconst inSettings = pathname === '/settings' || pathname === '/users';\n\n<NavMobile\n  main={{ items: main, collapsed: { to: '/library', label: 'Back to library', Icon: HomeIcon, active: false } }}\n  settings={{ items: settingsItems, collapsed: { to: '/settings', label: 'Settings', Icon: SettingsIcon, active: pathname === '/settings' } }}\n  expanded={inSettings ? 'settings' : 'main'}\n/>\n```\n\n### Styling\n\nNo `className`.\n\n### Behaviour to know\n\n- **The page must make room for it:** pass `bottomNav` to every `<Page>` that\n  shows this bar, or the last rows sit under it. Toasts already clear it on\n  mobile.\n- Tabs are equal-width columns sized to the widest label. Five short labels fit\n  at 320px; six do not (Bookplate measured \"Library\"/\"Settings\" clipping), so\n  move extra destinations into the other side.\n- The minimized circle is a `<button aria-label=\"Show navigation\">`, not a\n  link: tapping it only re-expands the bar. It shows the active tab's icon (or\n  `collapsed.Icon` when no tab is active) and the active tab's badge, else a\n  dot if any hidden sibling has a badge.\n- Minimizing only reacts to user-driven scroll (after a touch or wheel on this\n  route), so scroll restoration on navigation never minimizes it. Tuning\n  constants live in [`useMinimizeOnScroll`](../hooks/use-minimize-on-scroll.md) (`MINIMIZE_SPEED`, `EXPAND_AFTER`).\n- Hidden shapes are `inert` and `aria-hidden`; only what is on screen is in\n  the tab order.\n- A side with `items: []` is a circle for good (Bookplate does this for a\n  non-admin's settings side).\n\n## Do / don't\n\n- Do render it once, in the layout route, next to `NavDesktop`.\n- Do set `bottomNav` on each `Page` under that layout.\n- Do drive `expanded` from the URL so Back behaves.\n- Don't keep more than about five tabs on one side.\n- Don't also call `useMinimizeOnScroll` for the same bar; NavMobile owns it.",
+      "importLine": "import { NavMobile, type NavIconItem, type NavMobileProps, type NavPill } from '@korzun/design/component'",
+      "body": "The app's bottom navigation on phones: a `position: fixed` bar floating above\nthe bottom edge, holding two frosted-glass pills. The **expanded** side is a\ncapsule of tabs with a glass lens sliding to the active one; the other side is\na circle that links to a single destination. Scrolling down fast minimizes the\nexpanded side to a circle too (iOS-tab-bar style); scrolling up, reaching the\ntop, tapping the circle, or a route change brings it back. Hidden at\n`min-width: 641px`, so render it alongside `NavDesktop`. Uses react-router\n`Link` and `useLocation`, so it **must render inside a router**.\n\nUse something else for: desktop navigation (`NavDesktop`), page actions\n(`Page` `headerActions` / `footerActions`).\n\n## Usage\n\n### Sides and items\n\nEach side is a `NavPill`: `items` are its tabs while it is the `expanded` side,\nand `collapsed` is the one destination its circle links to. A tab is a\n`NavItem`, documented with [NavDesktop](nav-desktop.md#navitem); tab icons are\ndrawn at 14px, and a tab without `Icon` shows its label alone. `collapsed`\nis a `NavIconItem`, a `NavItem` whose `Icon` is required, because the circle\ndraws the icon alone. Derive `expanded` and every `active` from the route in one place (`main` and `settingsItems` are `NavItem[]` lists as in [Expanded side](#expanded-side)):\n\n```tsx\nconst { pathname } = useLocation();\nconst inSettings = pathname === '/settings' || pathname === '/users';\n\n<NavMobile\n  main={{ items: main, collapsed: { to: '/library', label: 'Back to library', Icon: HomeIcon, active: false } }}\n  settings={{ items: settingsItems, collapsed: { to: '/settings', label: 'Settings', Icon: SettingsIcon, active: pathname === '/settings' } }}\n  expanded={inSettings ? 'settings' : 'main'}\n/>\n```\n\n### Styling\n\nNo `className`.\n\n### Behaviour to know\n\n- **The page must make room for it:** pass `bottomNav` to every `<Page>` that\n  shows this bar, or the last rows sit under it. Toasts already clear it on\n  mobile.\n- Tabs are equal-width columns sized to the widest label. Five short labels fit\n  at 320px; six do not (Bookplate measured \"Library\"/\"Settings\" clipping), so\n  move extra destinations into the other side.\n- The minimized circle is a `<button aria-label=\"Show navigation\">`, not a\n  link: tapping it only re-expands the bar. It shows the active tab's icon (or\n  `collapsed.Icon` when no tab is active) and the active tab's badge, else a\n  dot if any hidden sibling has a badge.\n- A side with any tab lacking an `Icon` never minimizes: the circle would\n  have no icon to show.\n- `active: 'section'` sets `aria-current=\"true\"` and lights the tab as\n  `true` does. A count above `badgeMax` (9 unless set) reads `9+`, and\n  screen readers hear `badgeLabel` (\"3 new\" unless set) after the label.\n- Minimizing only reacts to user-driven scroll (after a touch or wheel on this\n  route), so scroll restoration on navigation never minimizes it. Tuning\n  constants live in [`useMinimizeOnScroll`](../hooks/use-minimize-on-scroll.md) (`MINIMIZE_SPEED`, `EXPAND_AFTER`).\n- Hidden shapes are `inert` and `aria-hidden`; only what is on screen is in\n  the tab order.\n- A side with `items: []` is a circle for good (Bookplate does this for a\n  non-admin's settings side).\n\n## Do / don't\n\n- Do render it once, in the layout route, next to `NavDesktop`.\n- Do set `bottomNav` on each `Page` under that layout.\n- Do drive `expanded` from the URL so Back behaves.\n- Don't keep more than about five tabs on one side.\n- Don't also call `useMinimizeOnScroll` for the same bar; NavMobile owns it.",
       "examples": [
         {
           "file": "src/component/nav-mobile/examples/01-basic.tsx",
@@ -2575,7 +2725,7 @@
           "order": 1,
           "title": "Basic",
           "description": "The bar floats above the bottom edge: the `main` side is a capsule of tabs with\na lens on the active one, and `settings` is a circle linking to its `collapsed`\ndestination.",
-          "code": "import { Card, NavMobile, Page, Text, type NavItem } from '@korzun/design/component';\nimport { BookIcon, HomeIcon, ListCheckIcon, SettingsIcon, UploadIcon } from '@korzun/design/icon';\n\nconst items: NavItem[] = [\n  { to: '/library', label: 'Library', Icon: BookIcon, active: true },\n  { to: '/upload', label: 'Upload', Icon: UploadIcon, active: false },\n  { to: '/request', label: 'Request', Icon: ListCheckIcon, active: false },\n];\nconst home: NavItem = { to: '/library', label: 'Back to library', Icon: HomeIcon, active: false };\nconst settings: NavItem = { to: '/settings', label: 'Settings', Icon: SettingsIcon, active: false };\n\nexport default function Basic() {\n  return (\n    <>\n      <Page bottomNav>\n        <Card title=\"Library\">\n          <Text>Your books are listed here.</Text>\n        </Card>\n      </Page>\n      <NavMobile\n        main={{ items, collapsed: home }}\n        settings={{ items: [], collapsed: settings }}\n        expanded=\"main\"\n      />\n    </>\n  );\n}\n",
+          "code": "import {\n  Card,\n  NavMobile,\n  Page,\n  Text,\n  type NavIconItem,\n  type NavItem,\n} from '@korzun/design/component';\nimport { BookIcon, HomeIcon, ListCheckIcon, SettingsIcon, UploadIcon } from '@korzun/design/icon';\n\nconst items: NavItem[] = [\n  { to: '/library', label: 'Library', Icon: BookIcon, active: true },\n  { to: '/upload', label: 'Upload', Icon: UploadIcon, active: false },\n  { to: '/request', label: 'Request', Icon: ListCheckIcon, active: false },\n];\nconst home: NavIconItem = {\n  to: '/library',\n  label: 'Back to library',\n  Icon: HomeIcon,\n  active: false,\n};\nconst settings: NavIconItem = {\n  to: '/settings',\n  label: 'Settings',\n  Icon: SettingsIcon,\n  active: false,\n};\n\nexport default function Basic() {\n  return (\n    <>\n      <Page bottomNav>\n        <Card title=\"Library\">\n          <Text>Your books are listed here.</Text>\n        </Card>\n      </Page>\n      <NavMobile\n        main={{ items, collapsed: home }}\n        settings={{ items: [], collapsed: settings }}\n        expanded=\"main\"\n      />\n    </>\n  );\n}\n",
           "viewport": "mobile"
         },
         {
@@ -2592,8 +2742,8 @@
           "slug": "badges",
           "order": 3,
           "title": "Badges",
-          "description": "A tab's `badge` shows on its icon, and the `collapsed` item's `badge` shows\nonly while its side is a circle. An empty `items` makes a side a circle for\ngood.",
-          "code": "import { Card, Space, NavMobile, Page, Text, type NavItem } from '@korzun/design/component';\nimport { Button } from '@korzun/design/control';\nimport { BookIcon, HomeIcon, ListCheckIcon, SettingsIcon, UploadIcon } from '@korzun/design/icon';\nimport { useState } from 'react';\n\nexport default function Badges() {\n  const [pending, setPending] = useState(3);\n  const items: NavItem[] = [\n    { to: '/library', label: 'Library', Icon: BookIcon, active: true },\n    { to: '/upload', label: 'Upload', Icon: UploadIcon, active: false, badge: pending },\n    { to: '/request', label: 'Request', Icon: ListCheckIcon, active: false, badge: 'dot' },\n  ];\n  return (\n    <>\n      <Page bottomNav>\n        <Card title=\"Navigation\">\n          <Space direction=\"vertical\">\n            <Space>\n              <Button onClick={() => setPending((n) => n + 1)}>Add a fix</Button>\n              <Button onClick={() => setPending(0)}>Clear fixes</Button>\n            </Space>\n            <Text tone=\"muted\">Pending fixes: {pending}</Text>\n          </Space>\n        </Card>\n      </Page>\n      <NavMobile\n        main={{\n          items,\n          collapsed: { to: '/library', label: 'Back to library', Icon: HomeIcon, active: false },\n        }}\n        settings={{\n          items: [],\n          collapsed: {\n            to: '/settings',\n            label: 'Settings',\n            Icon: SettingsIcon,\n            active: false,\n            badge: 'dot',\n          },\n        }}\n        expanded=\"main\"\n      />\n    </>\n  );\n}\n",
+          "description": "A tab's `badge` shows on its icon, and the `collapsed` item's `badge` shows\nonly while its side is a circle. Above `badgeMax` (9 unless set) a count\nreads `9+`, and screen readers hear `badgeLabel` (\"3 new\" unless set) after\nthe label. An empty `items` makes a side a circle for good.",
+          "code": "import { Card, Space, NavMobile, Page, Text, type NavItem } from '@korzun/design/component';\nimport { Button } from '@korzun/design/control';\nimport { BookIcon, HomeIcon, ListCheckIcon, SettingsIcon, UploadIcon } from '@korzun/design/icon';\nimport { useState } from 'react';\n\nexport default function Badges() {\n  const [pending, setPending] = useState(3);\n  const items: NavItem[] = [\n    { to: '/library', label: 'Library', Icon: BookIcon, active: true },\n    { to: '/upload', label: 'Upload', Icon: UploadIcon, active: false, badge: pending },\n    { to: '/request', label: 'Request', Icon: ListCheckIcon, active: false, badge: 'dot' },\n  ];\n  return (\n    <>\n      <Page bottomNav>\n        <Card title=\"Navigation\">\n          <Space direction=\"vertical\">\n            <Space>\n              <Button onClick={() => setPending((n) => n + 1)}>Add a fix</Button>\n              <Button onClick={() => setPending((n) => n + 5)}>Add five</Button>\n              <Button onClick={() => setPending(0)}>Clear fixes</Button>\n            </Space>\n            <Text tone=\"muted\">Pending fixes: {pending}</Text>\n          </Space>\n        </Card>\n      </Page>\n      <NavMobile\n        main={{\n          items,\n          collapsed: { to: '/library', label: 'Back to library', Icon: HomeIcon, active: false },\n        }}\n        settings={{\n          items: [],\n          collapsed: {\n            to: '/settings',\n            label: 'Settings',\n            Icon: SettingsIcon,\n            active: false,\n            badge: 'dot',\n          },\n        }}\n        expanded=\"main\"\n      />\n    </>\n  );\n}\n",
           "viewport": "mobile"
         }
       ],
@@ -2603,7 +2753,7 @@
         "order": 0,
         "title": "Preview",
         "description": "",
-        "code": "import { NavMobile, type NavItem } from '@korzun/design/component';\nimport { BookIcon, HomeIcon, ListCheckIcon, SettingsIcon, UploadIcon } from '@korzun/design/icon';\n\nconst items: NavItem[] = [\n  { to: '/library', label: 'Library', Icon: BookIcon, active: true },\n  { to: '/upload', label: 'Upload', Icon: UploadIcon, active: false },\n  { to: '/request', label: 'Request', Icon: ListCheckIcon, active: false },\n];\nconst home: NavItem = { to: '/library', label: 'Back to library', Icon: HomeIcon, active: false };\nconst settings: NavItem = { to: '/settings', label: 'Settings', Icon: SettingsIcon, active: false };\n\nexport default function Preview() {\n  return (\n    <NavMobile\n      main={{ items, collapsed: home }}\n      settings={{ items: [], collapsed: settings }}\n      expanded=\"main\"\n    />\n  );\n}\n",
+        "code": "import { NavMobile, type NavIconItem, type NavItem } from '@korzun/design/component';\nimport { BookIcon, HomeIcon, ListCheckIcon, SettingsIcon, UploadIcon } from '@korzun/design/icon';\n\nconst items: NavItem[] = [\n  { to: '/library', label: 'Library', Icon: BookIcon, active: true },\n  { to: '/upload', label: 'Upload', Icon: UploadIcon, active: false },\n  { to: '/request', label: 'Request', Icon: ListCheckIcon, active: false },\n];\nconst home: NavIconItem = {\n  to: '/library',\n  label: 'Back to library',\n  Icon: HomeIcon,\n  active: false,\n};\nconst settings: NavIconItem = {\n  to: '/settings',\n  label: 'Settings',\n  Icon: SettingsIcon,\n  active: false,\n};\n\nexport default function Preview() {\n  return (\n    <NavMobile\n      main={{ items, collapsed: home }}\n      settings={{ items: [], collapsed: settings }}\n      expanded=\"main\"\n    />\n  );\n}\n",
         "viewport": "mobile"
       },
       "tables": [
@@ -2632,20 +2782,69 @@
           ]
         },
         {
+          "name": "NavIconItem",
+          "kind": "object",
+          "rows": [
+            {
+              "name": "active",
+              "type": "boolean | 'section'",
+              "required": true,
+              "description": "You compute this, for example from `useLocation().pathname`: the nav does not match routes. `true` is the current page (`aria-current=\"page\"`); `'section'` is a page inside this item's section (`aria-current=\"true\"`). Both are drawn as current."
+            },
+            {
+              "name": "badge",
+              "type": "number | 'dot'",
+              "required": false,
+              "description": "A positive number draws a red count (on the icon's corner, or after the label without an icon) and `0` draws nothing. `'dot'` draws a red dot for \"active, nothing to decide yet\"."
+            },
+            {
+              "name": "badgeLabel",
+              "type": "string",
+              "required": false,
+              "description": "What screen readers hear for the badge, read after the label. Defaults to `` `${badge} new` `` for a count and `'New'` for a dot."
+            },
+            {
+              "name": "badgeMax",
+              "type": "number",
+              "required": false,
+              "description": "The largest count shown as it is; above it the badge reads `9+` (for the default 9)."
+            },
+            {
+              "name": "Icon",
+              "type": "NonNullable<NavItem['Icon']>",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "label",
+              "type": "string",
+              "required": true,
+              "description": "Visible text."
+            },
+            {
+              "name": "to",
+              "type": "string",
+              "required": true,
+              "description": "Route path passed to react-router `<Link to>`. Must be unique within a list, as it is the key."
+            }
+          ],
+          "description": "A `NavItem` whose `Icon` is required: for the shapes that draw the icon alone, such as `NavPill.collapsed`."
+        },
+        {
           "name": "NavPill",
           "kind": "object",
           "rows": [
             {
               "name": "collapsed",
-              "type": "NavItem",
+              "type": "NavIconItem",
               "required": true,
-              "description": "The single destination the side collapses to. Its `label` is the circle's `aria-label` and its `Icon` is drawn at 18px; its `badge` shows only while collapsed and its `active` lights the circle."
+              "description": "The single destination the side collapses to. Its `label` is the circle's `aria-label` and its `Icon`, required here, is drawn at 18px; its `badge` shows only while collapsed and its `active` lights the circle."
             },
             {
               "name": "items",
               "type": "NavItem[]",
               "required": true,
-              "description": "Destinations shown while this side is expanded. `[]` makes the side a circle for good."
+              "description": "Destinations shown while this side is expanded. `[]` makes the side a circle for good. A tab without an `Icon` shows its label alone, and a side with any such tab never minimises on scroll, as the minimised circle has only the active tab's icon to show."
             }
           ],
           "description": "One side of the bar. Both its shapes, the capsule of `items` and the circle for `collapsed`, are always rendered, so the pill morphs between them instead of cross-fading."
@@ -2659,22 +2858,10 @@
           "dark": "@media (min-width: 641px)"
         },
         {
-          "path": "color.bg.page",
-          "kind": "color",
-          "light": "#F6F6F9",
-          "dark": "#242527"
-        },
-        {
           "path": "color.brand.default",
           "kind": "color",
           "light": "#1777FF",
           "dark": "#3696fe"
-        },
-        {
-          "path": "color.danger.default",
-          "kind": "color",
-          "light": "#FF4D4F",
-          "dark": "#FF4D4F"
         },
         {
           "path": "color.text.primary",
@@ -2755,7 +2942,52 @@
           "dark": "1000"
         }
       ],
-      "changelog": []
+      "changelog": [
+        {
+          "version": "0.8.0",
+          "date": "2026-11-28",
+          "tags": [
+            "NavDesktop",
+            "NavMobile"
+          ],
+          "text": "`NavItem.Icon` is optional: without one, NavDesktop shows the label alone and a NavMobile tab shows its label in the pill."
+        },
+        {
+          "version": "0.8.0",
+          "date": "2026-11-28",
+          "tags": [
+            "NavDesktop",
+            "NavMobile"
+          ],
+          "text": "`NavItem.active` also takes `'section'`, which sets `aria-current=\"true\"` (a page inside that section) and is drawn as current; `true` still sets `aria-current=\"page\"`."
+        },
+        {
+          "version": "0.8.0",
+          "date": "2026-11-28",
+          "tags": [
+            "NavDesktop",
+            "NavMobile"
+          ],
+          "text": "A badge count above the new `badgeMax` (default 9) now shows as `9+`; before, every count was shown in full."
+        },
+        {
+          "version": "0.8.0",
+          "date": "2026-11-28",
+          "tags": [
+            "NavDesktop",
+            "NavMobile"
+          ],
+          "text": "Badges now have accessible text: the new `badgeLabel` (default \"`n` new\" for a count, \"New\" for a dot) is read after the label, and the link's name leaves out the visible count. Before, a screen reader heard the bare number run into the label. On an item with no icon the badge sits after the label."
+        },
+        {
+          "version": "0.8.0",
+          "date": "2026-11-28",
+          "tags": [
+            "NavMobile"
+          ],
+          "text": "Breaking for TypeScript: `NavPill.collapsed` takes a `NavIconItem` (a `NavItem` whose `Icon` is required, new type export), as the circle draws the icon alone. A side whose tabs include one without an icon no longer minimises on scroll."
+        }
+      ]
     },
     {
       "id": "component/code",
@@ -11912,6 +12144,66 @@
             "Page"
           ],
           "text": "New `width` (`'default'` 800px, `'wide'` 1400px, `'full'` no limit); new `PageWidthValue` type export. Under a `DocumentTitleProvider`, `documentTitle` is the page part of the app's title; without one it still sets the tab to exactly that text."
+        },
+        {
+          "version": "0.8.0",
+          "date": "2026-11-28",
+          "tags": [
+            "NavDesktop",
+            "NavMobile"
+          ],
+          "text": "`NavItem.Icon` is optional: without one, NavDesktop shows the label alone and a NavMobile tab shows its label in the pill."
+        },
+        {
+          "version": "0.8.0",
+          "date": "2026-11-28",
+          "tags": [
+            "NavDesktop",
+            "NavMobile"
+          ],
+          "text": "`NavItem.active` also takes `'section'`, which sets `aria-current=\"true\"` (a page inside that section) and is drawn as current; `true` still sets `aria-current=\"page\"`."
+        },
+        {
+          "version": "0.8.0",
+          "date": "2026-11-28",
+          "tags": [
+            "NavDesktop",
+            "NavMobile"
+          ],
+          "text": "A badge count above the new `badgeMax` (default 9) now shows as `9+`; before, every count was shown in full."
+        },
+        {
+          "version": "0.8.0",
+          "date": "2026-11-28",
+          "tags": [
+            "NavDesktop",
+            "NavMobile"
+          ],
+          "text": "Badges now have accessible text: the new `badgeLabel` (default \"`n` new\" for a count, \"New\" for a dot) is read after the label, and the link's name leaves out the visible count. Before, a screen reader heard the bare number run into the label. On an item with no icon the badge sits after the label."
+        },
+        {
+          "version": "0.8.0",
+          "date": "2026-11-28",
+          "tags": [
+            "NavMobile"
+          ],
+          "text": "Breaking for TypeScript: `NavPill.collapsed` takes a `NavIconItem` (a `NavItem` whose `Icon` is required, new type export), as the circle draws the icon alone. A side whose tabs include one without an icon no longer minimises on scroll."
+        },
+        {
+          "version": "0.8.0",
+          "date": "2026-11-28",
+          "tags": [
+            "NavDesktop"
+          ],
+          "text": "New `variant`: `'tabs'` (default) is the 0.7.0 look; `'links'` is a site header with left-aligned text links, the current one in brand colour with no underline, on `bg.card` with a bottom rule."
+        },
+        {
+          "version": "0.8.0",
+          "date": "2026-11-28",
+          "tags": [
+            "NavDesktop"
+          ],
+          "text": "New `brand` and `end` slots (a logo or name before the links; a theme switch or account menu after them), `ariaLabel` (default \"Main\"; the `<nav>` was unnamed before) and `mobile`: `'hide'` (default) is the 0.7.0 behaviour, `'scroll'` keeps the bar on phones as a sticky header with the links on a second row that scrolls sideways. New `NAV_DESKTOP_MOBILE_HEIGHT` export, that header's height, for anchor offsets. The root now carries `data-testid=\"nav-desktop\"`."
         }
       ]
     },
@@ -12986,6 +13278,7 @@
     "NavDesktopProps": "nav-desktop",
     "NavItem": "nav-desktop",
     "NavMobileProps": "nav-mobile",
+    "NavIconItem": "nav-mobile",
     "NavPill": "nav-mobile",
     "CodeProps": "code",
     "HeadingProps": "heading",

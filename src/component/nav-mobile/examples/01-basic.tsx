@@ -4,7 +4,14 @@
  * destination.
  * @viewport mobile
  */
-import { Card, NavMobile, Page, Text, type NavItem } from '@korzun/design/component';
+import {
+  Card,
+  NavMobile,
+  Page,
+  Text,
+  type NavIconItem,
+  type NavItem,
+} from '@korzun/design/component';
 import { BookIcon, HomeIcon, ListCheckIcon, SettingsIcon, UploadIcon } from '@korzun/design/icon';
 
 const items: NavItem[] = [
@@ -12,8 +19,18 @@ const items: NavItem[] = [
   { to: '/upload', label: 'Upload', Icon: UploadIcon, active: false },
   { to: '/request', label: 'Request', Icon: ListCheckIcon, active: false },
 ];
-const home: NavItem = { to: '/library', label: 'Back to library', Icon: HomeIcon, active: false };
-const settings: NavItem = { to: '/settings', label: 'Settings', Icon: SettingsIcon, active: false };
+const home: NavIconItem = {
+  to: '/library',
+  label: 'Back to library',
+  Icon: HomeIcon,
+  active: false,
+};
+const settings: NavIconItem = {
+  to: '/settings',
+  label: 'Settings',
+  Icon: SettingsIcon,
+  active: false,
+};
 
 export default function Basic() {
   return (

@@ -6,6 +6,13 @@
 - [ThemeProvider] New `extend` ({ light, dark }): the app's own tokens, merged deeply over the library's theme for each mode, to override a library token or add keys (type them by augmenting `Theme`). Define it at module level; the theme is rebuilt only when an object you pass changes. New `ThemeExtension` type export.
 - [DocumentTitleProvider] New `DocumentTitleProvider` (component): `appName` and an optional `format` (default "Page · App") give every `Page` below it one tab-title scheme. A `Page` with no `documentTitle` shows the app name.
 - [Page] New `width` (`'default'` 800px, `'wide'` 1400px, `'full'` no limit); new `PageWidthValue` type export. Under a `DocumentTitleProvider`, `documentTitle` is the page part of the app's title; without one it still sets the tab to exactly that text.
+- [NavDesktop, NavMobile] `NavItem.Icon` is optional: without one, NavDesktop shows the label alone and a NavMobile tab shows its label in the pill.
+- [NavDesktop, NavMobile] `NavItem.active` also takes `'section'`, which sets `aria-current="true"` (a page inside that section) and is drawn as current; `true` still sets `aria-current="page"`.
+- [NavDesktop, NavMobile] A badge count above the new `badgeMax` (default 9) now shows as `9+`; before, every count was shown in full.
+- [NavDesktop, NavMobile] Badges now have accessible text: the new `badgeLabel` (default "`n` new" for a count, "New" for a dot) is read after the label, and the link's name leaves out the visible count. Before, a screen reader heard the bare number run into the label. On an item with no icon the badge sits after the label.
+- [NavMobile] Breaking for TypeScript: `NavPill.collapsed` takes a `NavIconItem` (a `NavItem` whose `Icon` is required, new type export), as the circle draws the icon alone. A side whose tabs include one without an icon no longer minimises on scroll.
+- [NavDesktop] New `variant`: `'tabs'` (default) is the 0.7.0 look; `'links'` is a site header with left-aligned text links, the current one in brand colour with no underline, on `bg.card` with a bottom rule.
+- [NavDesktop] New `brand` and `end` slots (a logo or name before the links; a theme switch or account menu after them), `ariaLabel` (default "Main"; the `<nav>` was unnamed before) and `mobile`: `'hide'` (default) is the 0.7.0 behaviour, `'scroll'` keeps the bar on phones as a sticky header with the links on a second row that scrolls sideways. New `NAV_DESKTOP_MOBILE_HEIGHT` export, that header's height, for anchor offsets. The root now carries `data-testid="nav-desktop"`.
 
 ## 0.7.0 — 2026-11-28
 

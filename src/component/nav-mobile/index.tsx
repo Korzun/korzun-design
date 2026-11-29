@@ -1,25 +1,32 @@
 import cx from 'classnames';
-import { type CSSProperties, useEffect, useRef, useState } from 'react';
+import { type CSSProperties, useEffect, useId, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router';
 
 import { useMinimizeOnScroll } from '../../hooks/use-minimize-on-scroll/index.js';
 import { useTheme } from '../../theme/index.js';
-import type { NavItem } from '../nav-types.js';
+import { NavBadge, badgeText, hasBadge } from '../nav-badge.js';
+import { ariaCurrent, type NavIconItem, type NavItem } from '../nav-types.js';
 import { useStyle } from './style.js';
+
+export type { NavIconItem } from '../nav-types.js';
 
 /**
  * One side of the bar. Both its shapes, the capsule of `items` and the circle for `collapsed`,
  * are always rendered, so the pill morphs between them instead of cross-fading.
  */
 export interface NavPill {
-  /** Destinations shown while this side is expanded. `[]` makes the side a circle for good. */
+  /**
+   * Destinations shown while this side is expanded. `[]` makes the side a circle for good. A
+   * tab without an `Icon` shows its label alone, and a side with any such tab never minimises
+   * on scroll, as the minimised circle has only the active tab's icon to show.
+   */
   items: NavItem[];
   /**
    * The single destination the side collapses to. Its `label` is the circle's `aria-label` and
-   * its `Icon` is drawn at 18px; its `badge` shows only while collapsed and its `active` lights
-   * the circle.
+   * its `Icon`, required here, is drawn at 18px; its `badge` shows only while collapsed and its
+   * `active` lights the circle.
    */
-  collapsed: NavItem;
+  collapsed: NavIconItem;
 }
 
 export interface NavMobileProps {
@@ -126,11 +133,15 @@ const Pill = ({
   const activeItem = items.find((item) => item.active);
   const activeTo = activeItem?.to;
   const CollapsedIcon = collapsed.Icon;
+  const id = useId();
+  // The minimised circle shows the active tab's icon; a side with an icon-less
+  // tab has nothing honest to show there, so it stays open instead.
+  const minimizes = items.every((item) => item.Icon !== undefined);
 
   // The three shapes, exactly one of them showing. `open` is the capsule;
   // the two circles split the rest by WHY the side is a circle.
-  const open = expanded && !minimized;
-  const showMinimized = expanded && minimized;
+  const open = expanded && !(minimized && minimizes);
+  const showMinimized = expanded && minimized && minimizes;
   // The minimized circle stands for the capsule it replaced, so it wears the
   // tab you are on — where you are is the one thing worth keeping on screen.
   // When the route maps to no tab it falls back to the side's own collapsed
@@ -155,7 +166,7 @@ const Pill = ({
     const measure = () => {
       const pillBox = pillElement.getBoundingClientRect();
       const containerBox = container.getBoundingClientRect();
-      const active = container.querySelector<HTMLElement>('[aria-current="page"]');
+      const active = container.querySelector<HTMLElement>('[aria-current]');
       if (!active) {
         // Still record the SIZES. A collapsed pill has no active tab inside it,
         // and an early return here would leave it with no width to animate to.
@@ -245,10 +256,22 @@ const Pill = ({
           style={lensStyle}
           aria-hidden="true"
         />
-        {items.map(({ to, label, Icon, active, badge }) => (
-          <Link key={to} className={styles.item} aria-current={active ? 'page' : undefined} to={to}>
-            <BadgedIcon Icon={Icon} badge={badge} size={14} styles={styles} />
-            {label}
+        {items.map((item, index) => (
+          <Link
+            key={item.to}
+            className={styles.item}
+            aria-current={ariaCurrent(item.active)}
+            // Named by the label and the badge's words, not the visible count.
+            aria-labelledby={
+              hasBadge(item.badge) ? `${id}label${index} ${id}badge${index}` : undefined
+            }
+            to={item.to}
+          >
+            <TabContent
+              item={item}
+              ids={{ label: `${id}label${index}`, badge: `${id}badge${index}` }}
+              styles={styles}
+            />
           </Link>
         ))}
         {/* The badge is repeated in BOTH visible rows, not just on the real
@@ -258,10 +281,9 @@ const Pill = ({
             desktop, and the two copies are pixel-aligned like everything else
             in these rows. */}
         <div className={styles.grayLayer} aria-hidden="true">
-          {items.map(({ to, label, Icon, badge }) => (
-            <span key={to} className={styles.layerItem}>
-              <BadgedIcon Icon={Icon} badge={badge} size={14} styles={styles} />
-              {label}
+          {items.map((item) => (
+            <span key={item.to} className={styles.layerItem}>
+              <TabContent item={item} styles={styles} />
             </span>
           ))}
         </div>
@@ -270,10 +292,9 @@ const Pill = ({
           style={revealStyle}
           aria-hidden="true"
         >
-          {items.map(({ to, label, Icon, badge }) => (
-            <span key={to} className={styles.layerItem}>
-              <BadgedIcon Icon={Icon} badge={badge} size={14} styles={styles} />
-              {label}
+          {items.map((item) => (
+            <span key={item.to} className={styles.layerItem}>
+              <TabContent item={item} styles={styles} />
             </span>
           ))}
         </div>
@@ -288,8 +309,12 @@ const Pill = ({
         // exactly what is on screen and nothing else.
         aria-hidden={expanded ? true : undefined}
         inert={expanded ? true : undefined}
-        aria-current={collapsed.active ? 'page' : undefined}
-        aria-label={collapsed.label}
+        aria-current={ariaCurrent(collapsed.active)}
+        aria-label={
+          !expanded && hasBadge(collapsed.badge)
+            ? `${collapsed.label}, ${badgeText(collapsed)}`
+            : collapsed.label
+        }
         to={collapsed.to}
       >
         {/* Same badge wrapper the capsule's own tabs use. A collapsed side
@@ -302,6 +327,7 @@ const Pill = ({
         <BadgedIcon
           Icon={CollapsedIcon}
           badge={expanded ? undefined : collapsed.badge}
+          badgeMax={collapsed.badgeMax}
           size={18}
           styles={styles}
         />
@@ -329,6 +355,7 @@ const Pill = ({
         <BadgedIcon
           Icon={MinimizedIcon}
           badge={showMinimized ? minimizedBadge : undefined}
+          badgeMax={activeItem?.badge === undefined ? undefined : activeItem.badgeMax}
           size={18}
           styles={styles}
         />
@@ -336,6 +363,47 @@ const Pill = ({
     </div>
   );
 };
+
+/**
+ * One tab's content, in the real row and both overlay copies. With an icon the
+ * badge sits on the icon's corner; without one the label stands alone and the
+ * badge follows it. `ids` only on the real tab: the overlays are `aria-hidden`
+ * copies and must not repeat the ids or the badge's words.
+ */
+const TabContent = ({
+  item: { label, Icon, badge, badgeMax, badgeLabel },
+  ids,
+  styles,
+}: {
+  item: NavItem;
+  ids?: { label: string; badge: string };
+  styles: ReturnType<typeof useStyle>;
+}) =>
+  Icon ? (
+    <>
+      <BadgedIcon
+        Icon={Icon}
+        badge={badge}
+        badgeMax={badgeMax}
+        badgeLabel={badgeLabel}
+        labelId={ids?.badge}
+        size={14}
+        styles={styles}
+      />
+      <span id={ids?.label}>{label}</span>
+    </>
+  ) : (
+    <span className={styles.labelRow}>
+      <span id={ids?.label}>{label}</span>
+      <NavBadge
+        badge={badge}
+        badgeMax={badgeMax}
+        badgeLabel={badgeLabel}
+        labelId={ids?.badge}
+        inline
+      />
+    </span>
+  );
 
 /**
  * An icon with its badge on the upper-right corner, the way an app badge sits.
@@ -346,18 +414,17 @@ const Pill = ({
  */
 const BadgedIcon = ({
   Icon,
-  badge,
   size,
   styles,
-}: {
-  Icon: NavItem['Icon'];
-  badge: NavItem['badge'];
+  ...badge
+}: Pick<NavItem, 'badge' | 'badgeMax' | 'badgeLabel'> & {
+  Icon: NavIconItem['Icon'];
+  labelId?: string;
   size: number;
   styles: ReturnType<typeof useStyle>;
 }) => (
   <span className={styles.iconWrap}>
     <Icon height={size} width={size} />
-    {typeof badge === 'number' && badge > 0 && <span className={styles.badge}>{badge}</span>}
-    {badge === 'dot' && <span className={styles.badgeDot} data-testid="nav-badge-dot" />}
+    <NavBadge {...badge} />
   </span>
 );

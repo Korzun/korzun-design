@@ -3,8 +3,9 @@ import { describe, expect, it } from 'vitest';
 
 import { BookIcon, SettingsIcon, UploadIcon } from '../../icon/index.js';
 import { renderWithProviders } from '../../test-utils.js';
+import { lightTheme } from '../../theme/theme.js';
 import type { NavItem } from '../nav-types.js';
-import { NavDesktop } from './index.js';
+import { NAV_DESKTOP_MOBILE_HEIGHT, NavDesktop } from './index.js';
 
 const items: NavItem[] = [
   { to: '/library', label: 'Library', Icon: BookIcon, active: true },
@@ -80,5 +81,149 @@ describe('NavDesktop badge placement', () => {
     const wrapper = screen.getByTestId('nav-badge-dot').parentElement;
     expect(wrapper?.querySelector('svg')).toBeTruthy();
     expect(wrapper?.textContent).not.toContain('Add');
+  });
+});
+
+/** A colour's red, green and blue channels, from hex or rgb() alike. */
+const channels = (color: string): number[] => {
+  const hex = color.match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i);
+  if (hex) {
+    const full = hex[1].length === 3 ? [...hex[1]].map((c) => c + c).join('') : hex[1];
+    return [0, 2, 4].map((i) => parseInt(full.slice(i, i + 2), 16));
+  }
+  return (color.match(/[\d.]+/g) ?? []).map(Number).slice(0, 3);
+};
+
+describe('NavDesktop items without an icon', () => {
+  it('renders the label and no svg', () => {
+    renderWithProviders(<NavDesktop items={[{ to: '/docs', label: 'Docs', active: false }]} />);
+    const link = linkFor('Docs');
+    expect(link).toHaveTextContent('Docs');
+    expect(link?.querySelector('svg')).toBeNull();
+  });
+
+  it('puts the badge after the label', () => {
+    renderWithProviders(
+      <NavDesktop items={[{ to: '/inbox', label: 'Inbox', active: false, badge: 3 }]} />
+    );
+    const badge = screen.getByText('3');
+    expect(badge.previousSibling?.textContent).toContain('Inbox');
+  });
+});
+
+describe('NavDesktop active', () => {
+  const twoItems = (active: NavItem['active']): NavItem[] => [
+    { to: '/guides', label: 'Guides', active },
+    { to: '/tokens', label: 'Tokens', active: false },
+  ];
+
+  it('sets aria-current="page" for true and the active class', () => {
+    renderWithProviders(<NavDesktop items={twoItems(true)} />);
+    expect(linkFor('Guides')).toHaveAttribute('aria-current', 'page');
+    const activeClass = [...(linkFor('Guides')?.classList ?? [])].find(
+      (name) => !linkFor('Tokens')?.classList.contains(name)
+    );
+    expect(activeClass).toMatch(/active/);
+  });
+
+  it('sets aria-current="true" for a section and the active class', () => {
+    renderWithProviders(<NavDesktop items={twoItems('section')} />);
+    expect(linkFor('Guides')).toHaveAttribute('aria-current', 'true');
+    const activeClass = [...(linkFor('Guides')?.classList ?? [])].find(
+      (name) => !linkFor('Tokens')?.classList.contains(name)
+    );
+    expect(activeClass).toMatch(/active/);
+  });
+});
+
+describe('NavDesktop badge cap and label', () => {
+  const inbox = (extra: Partial<NavItem>): NavItem[] => [
+    { to: '/inbox', label: 'Inbox', Icon: UploadIcon, active: false, badge: 12, ...extra },
+  ];
+
+  it('caps a count above badgeMax (default 9) as 9+', () => {
+    renderWithProviders(<NavDesktop items={inbox({})} />);
+    expect(screen.getByText('9+')).toBeInTheDocument();
+    expect(screen.queryByText('12')).toBeNull();
+  });
+
+  it('shows the count when it is within badgeMax', () => {
+    renderWithProviders(<NavDesktop items={inbox({ badgeMax: 99 })} />);
+    expect(screen.getByText('12')).toBeInTheDocument();
+  });
+
+  it('gives the badge accessible text, "n new" by default', () => {
+    renderWithProviders(<NavDesktop items={inbox({})} />);
+    expect(screen.getByRole('link', { name: /Inbox.*12 new/ })).toBeInTheDocument();
+  });
+
+  it('uses a custom badgeLabel', () => {
+    renderWithProviders(<NavDesktop items={inbox({ badgeLabel: '12 unread' })} />);
+    expect(screen.getByRole('link', { name: /Inbox.*12 unread/ })).toBeInTheDocument();
+  });
+
+  it('labels a dot "New" by default', () => {
+    renderWithProviders(<NavDesktop items={inbox({ badge: 'dot' })} />);
+    expect(screen.getByRole('link', { name: /Inbox.*New/ })).toBeInTheDocument();
+  });
+
+  it('keeps the plain label as the name without a badge', () => {
+    renderWithProviders(<NavDesktop items={inbox({ badge: undefined })} />);
+    expect(screen.getByRole('link', { name: 'Inbox' })).toBeInTheDocument();
+  });
+});
+
+describe('NavDesktop slots, variant and mobile mode', () => {
+  it('renders brand, nav and end inside the header, in that order', () => {
+    renderWithProviders(
+      <NavDesktop items={items} brand={<span>Logo</span>} end={<button>Theme</button>} />
+    );
+    const header = screen.getByTestId('nav-desktop');
+    expect(header.tagName).toBe('HEADER');
+    const logo = screen.getByText('Logo');
+    const nav = screen.getByRole('navigation');
+    const end = screen.getByRole('button', { name: 'Theme' });
+    for (const node of [logo, nav, end]) expect(header).toContainElement(node);
+    expect(logo.compareDocumentPosition(nav) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(nav.compareDocumentPosition(end) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it('names the nav "Main" by default, or ariaLabel', () => {
+    const { unmount } = renderWithProviders(<NavDesktop items={items} />);
+    expect(screen.getByRole('navigation', { name: 'Main' })).toBeInTheDocument();
+    unmount();
+    renderWithProviders(<NavDesktop items={items} ariaLabel="Site" />);
+    expect(screen.getByRole('navigation', { name: 'Site' })).toBeInTheDocument();
+  });
+
+  it('links: the active link is brand coloured with no underline, on bg.card', () => {
+    renderWithProviders(<NavDesktop items={items} variant="links" />);
+    const active = getComputedStyle(linkFor('Library') as HTMLElement);
+    expect(channels(active.color)).toEqual(channels(lightTheme.color.brand.default));
+    expect(active.textDecoration).not.toContain('underline');
+    expect(channels(active.borderBottomColor || 'transparent')).not.toEqual(
+      channels(lightTheme.color.text.primary)
+    );
+    expect(active.borderBottomStyle === '' || active.borderBottomStyle === 'none').toBe(true);
+    const root = getComputedStyle(screen.getByTestId('nav-desktop'));
+    expect(channels(root.backgroundColor)).toEqual(channels(lightTheme.color.bg.card));
+  });
+
+  it('tabs (default): the active link is underlined in text.primary', () => {
+    renderWithProviders(<NavDesktop items={items} />);
+    const active = getComputedStyle(linkFor('Library') as HTMLElement);
+    expect(channels(active.borderBottomColor)).toEqual(channels(lightTheme.color.text.primary));
+  });
+
+  it('mobile="scroll" adds the scroll class; hide does not', () => {
+    const { unmount } = renderWithProviders(<NavDesktop items={items} />);
+    expect(screen.getByTestId('nav-desktop').className).not.toMatch(/scroll/);
+    unmount();
+    renderWithProviders(<NavDesktop items={items} mobile="scroll" />);
+    expect(screen.getByTestId('nav-desktop').className).toMatch(/scroll/);
+  });
+
+  it('exports the sticky phone header height', () => {
+    expect(NAV_DESKTOP_MOBILE_HEIGHT).toBe('calc(2 * 44px + 1px)');
   });
 });
