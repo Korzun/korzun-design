@@ -257,6 +257,7 @@ export const Select = ({
             })}
             role="button"
             tabIndex={disabled || loading ? -1 : 0}
+            aria-disabled={disabled || loading || undefined}
             aria-label={selectedLabel ?? placeholder}
             onClick={isOpen ? close : open}
             onKeyDown={isOpen ? handleOpenTriggerKeyDown : handleTriggerKeyDown}

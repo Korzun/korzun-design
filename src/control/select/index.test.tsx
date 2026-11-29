@@ -272,6 +272,22 @@ describe('Select', () => {
   });
 
   describe('disabled state', () => {
+    it('announces a disabled or loading trigger as aria-disabled and keeps it off the tab order', () => {
+      renderWithProviders(
+        <>
+          <Select name="a" options={options} value={undefined} disabled placeholder="Off" />
+          <Select name="b" options={options} value={undefined} loading placeholder="Busy" />
+          <Select name="c" options={options} value={undefined} placeholder="On" />
+        </>
+      );
+      for (const name of ['Off', 'Busy']) {
+        const trigger = screen.getByRole('button', { name });
+        expect(trigger).toHaveAttribute('aria-disabled', 'true');
+        expect(trigger).toHaveAttribute('tabindex', '-1');
+      }
+      expect(screen.getByRole('button', { name: 'On' })).not.toHaveAttribute('aria-disabled');
+    });
+
     it('does not open when disabled', async () => {
       const user = userEvent.setup();
       renderWithProviders(
