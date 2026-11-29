@@ -42,7 +42,7 @@ modal instead.
 
 Under a `Page` the bar reserves its height while open, so the last row can be
 scrolled clear of it and it never covers content; the room is given back when it
-closes, and the reserved space eases in and out with the slide (instant under
+closes, and the reserved space eases in and out with the slide, only while a bar opens or closes (instant under
 reduced motion). This needs no prop: `Page` provides it to any `StickyBar` inside it.
 With `bottomNav` set on the `Page` the bar sits above the floating `NavMobile`
 on phones. The bar also follows the Page's `width`, so it lines up with the

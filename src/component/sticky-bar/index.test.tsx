@@ -1,4 +1,4 @@
-import { act, screen } from '@testing-library/react';
+import { act, fireEvent, screen } from '@testing-library/react';
 import { createRef } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
@@ -171,8 +171,52 @@ describe('StickyBar', () => {
       const css = collectCss();
       expect(css).toMatch(/padding-bottom 0\.2s ease-in/);
       expect(css).toMatch(
-        /prefers-reduced-motion: reduce\)\s*\{\s*\.[^{]*stickyBarAware[^{]*\{[^}]*transition: none/
+        /prefers-reduced-motion: reduce\)\s*\{\s*\.[^{]*stickyBarEasing[^{]*\{[^}]*transition: none/
       );
+    });
+
+    it('eases the padding only while a bar opens or closes, never at rest', () => {
+      // So crossing the mobile breakpoint, which changes the page's padding, never animates.
+      const { rerender } = renderWithProviders(<Page>{bar(false)}</Page>);
+      const main = () => screen.getByRole('main');
+      expect(main().className).not.toMatch(/stickyBarEasing/);
+      rerender(<Page>{bar(true)}</Page>);
+      expect(main().className).toMatch(/stickyBarEasing/);
+      act(() => {
+        fireEvent.transitionEnd(main(), { propertyName: 'padding-bottom' });
+      });
+      expect(main().className).not.toMatch(/stickyBarEasing/);
+      rerender(<Page>{bar(false)}</Page>);
+      expect(main().className).toMatch(/stickyBarEasing/);
+      act(() => {
+        fireEvent.transitionEnd(main(), { propertyName: 'padding-bottom' });
+      });
+      expect(main().className).not.toMatch(/stickyBarEasing/);
+    });
+
+    it('stops easing after a moment even when no transitionend arrives', () => {
+      vi.useFakeTimers();
+      try {
+        const { rerender } = renderWithProviders(<Page>{bar(false)}</Page>);
+        rerender(<Page>{bar(true)}</Page>);
+        expect(screen.getByRole('main').className).toMatch(/stickyBarEasing/);
+        act(() => {
+          vi.advanceTimersByTime(1000);
+        });
+        expect(screen.getByRole('main').className).not.toMatch(/stickyBarEasing/);
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+
+    it('does not ease when a second bar opens or one resizes while another stays open', () => {
+      heights();
+      const { rerender } = renderWithProviders(two(true, false));
+      act(() => {
+        fireEvent.transitionEnd(screen.getByRole('main'), { propertyName: 'padding-bottom' });
+      });
+      rerender(two(true, true));
+      expect(screen.getByRole('main').className).not.toMatch(/stickyBarEasing/);
     });
 
     it('fades visibility with the slide so a closing bar stays drawn until it leaves', () => {

@@ -65,6 +65,9 @@ export type PageProps = PropsWithChildren<{
   bottomNav?: boolean;
 }>;
 
+// Longer than the transition, so a lost transitionend still ends the easing.
+const EASING_MS = 500;
+
 /** The `<main>` of every screen: a centred column of Cards, plus back button, header and footer actions. */
 export const Page = ({
   children,
@@ -99,6 +102,21 @@ export const Page = ({
   // The largest open bar, so closing one never drops another's reservation.
   const stickyBarHeight =
     stickyBarHeights.size === 0 ? null : Math.max(...stickyBarHeights.values());
+  // Easing is on while a bar opens or closes, set in the same render as the padding change
+  // (adjusting state during render) so the transition is in place when the padding moves.
+  const barOpen = stickyBarHeight !== null;
+  const [wasBarOpen, setWasBarOpen] = useState(false);
+  const [easing, setEasing] = useState(false);
+  if (barOpen !== wasBarOpen) {
+    setWasBarOpen(barOpen);
+    setEasing(true);
+  }
+  // No transitionend arrives under reduced motion or when the padding did not change.
+  useEffect(() => {
+    if (!easing) return;
+    const timer = setTimeout(() => setEasing(false), EASING_MS);
+    return () => clearTimeout(timer);
+  }, [easing]);
   const stickyBar = useMemo(() => ({ width, bottomNav, reserve }), [width, bottomNav, reserve]);
 
   const hasHeaderActions = headerActions !== undefined && headerActions.length > 0;
@@ -111,9 +129,14 @@ export const Page = ({
           [styles.wide]: type === PageType.default && width === 'wide',
           [styles.full]: type === PageType.default && width === 'full',
           [styles.bottomNav]: bottomNav,
-          [styles.stickyBarAware]: true,
+          [styles.stickyBarEasing]: easing,
           [styles.stickyBarOpen]: stickyBarHeight !== null,
         })}
+        onTransitionEnd={(event) => {
+          if (event.target === event.currentTarget && event.propertyName === 'padding-bottom') {
+            setEasing(false);
+          }
+        }}
         style={
           stickyBarHeight === null
             ? undefined
