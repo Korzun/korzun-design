@@ -313,6 +313,26 @@ describe('Chip', () => {
       expect(warn).toHaveBeenCalledTimes(1);
     });
 
+    it('runs the warning effect once across re-renders, not once per fresh children element', () => {
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+      const { rerender } = renderWithProviders(
+        <Chip onRemove={() => {}}>
+          <b>Fantasy</b>
+        </Chip>
+      );
+      expect(warn).toHaveBeenCalledTimes(1);
+      // The dedupe set would hide a second run, so clear it: a re-run would warn again.
+      resetRemoveLabelWarnings();
+      for (const text of ['One', 'Two', 'Three']) {
+        rerender(
+          <Chip onRemove={() => {}}>
+            <b>{text}</b>
+          </Chip>
+        );
+      }
+      expect(warn).toHaveBeenCalledTimes(1);
+    });
+
     it('does not warn for string children or when removeLabel is set', () => {
       const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
       renderWithProviders(

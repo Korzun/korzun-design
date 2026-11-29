@@ -1,5 +1,5 @@
 import cx from 'classnames';
-import { isValidElement, useEffect } from 'react';
+import { isValidElement, useEffect, useRef } from 'react';
 
 import { XIcon } from '../../icon/index.js';
 import { useDepthClassKey } from '../surface/index.js';
@@ -75,11 +75,17 @@ export const Chip = ({
     removeLabel ?? (typeof children === 'string' ? `Remove ${children}` : undefined);
   const missingName = removable && removeName === undefined;
   // In an effect, not during render, so a re-render or a discarded render never warns.
+  // `children` is a fresh element on most renders, so it is read through a ref and the
+  // effect depends on `missingName` alone: it runs when the chip becomes unnamed, not each render.
+  const childrenRef = useRef(children);
+  useEffect(() => {
+    childrenRef.current = children;
+  });
   useEffect(() => {
     if (missingName) {
-      warnMissingRemoveLabel(children);
+      warnMissingRemoveLabel(childrenRef.current);
     }
-  }, [missingName, children]);
+  }, [missingName]);
   // On a plain chip these go on the root; on a removable one on the label alone,
   // so the pointer, hover and focus ring never cover the ×.
   const buttonProps: React.HTMLAttributes<HTMLSpanElement> | undefined =
