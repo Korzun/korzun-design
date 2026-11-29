@@ -4,15 +4,15 @@ import { useId, useState } from 'react';
 import { Space } from '../../component/space/index.js';
 import { depthClass, useSurfaceDepth } from '../../component/surface/index.js';
 import { Text } from '../../component/text/index.js';
-import { CopyCodeButton } from '../../shared/copy-button.js';
 import { CopyIcon, DownloadIcon, EyeIcon, EyeOffIcon } from '../../icon/index.js';
+import { CopyCodeButton } from '../../shared/copy-button.js';
 import { Button } from '../button/index.js';
 import { useStyle } from './style.js';
 
 export type CopyFieldProps = {
   /** The text shown, copied and downloaded. */
   value: string;
-  /** Visible label above the value. It names the field's group for assistive tech. */
+  /** Visible label above the value. It names the field's group for assistive tech; without one there is no group. */
   label?: string;
   /** Shows a fixed row of dots instead of the value until the Show button is pressed. Copy and Download use the real value either way. */
   secret?: boolean;
@@ -81,7 +81,7 @@ export const CopyField = ({
     <Space
       direction="vertical"
       gap="sm"
-      role="group"
+      role={label ? 'group' : undefined}
       aria-labelledby={label ? labelId : undefined}
       className={cx(styles.root, className)}
     >
@@ -99,7 +99,6 @@ export const CopyField = ({
         {secret && (
           <Button
             type="text"
-            ariaPressed={revealed}
             prefix={revealed ? EyeOffIcon : EyeIcon}
             className={styles.action}
             onClick={() => setRevealed((on) => !on)}

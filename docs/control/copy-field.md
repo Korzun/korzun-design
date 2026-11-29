@@ -32,8 +32,8 @@ says what is copied ("Copy API key") when a page holds several fields.
 ### Secrets
 
 `secret` hides the value behind a fixed row of dots, so its length is not shown.
-The Show button is a toggle (`aria-pressed`) that reads Hide while the value is
-visible. Copy and Download use the real value in either state.
+The Show button reads Hide while the value is visible; its text carries the
+state, so it sets no `aria-pressed`. Copy and Download use the real value in either state.
 
 This is a display convenience, not protection: the value is still in the page's
 memory and in the props while it is hidden (not in the DOM until shown), and
@@ -59,10 +59,10 @@ input for a value the user edits.
 
 ### Styling
 
-`className` lands on the root, which is a `group` named by `label`. The box uses
-the `cardHeader` background with corners that follow surface depth
-([corners](../corners.md)), and a hairline ring in dark mode directly on a page,
-as `CodeBlock`. On a phone each action has a 44px hit area.
+`className` lands on the root, which is a `group` named by `label` (with no
+`label` there is no group). The box uses the `cardHeader` background with corners
+that follow surface depth ([corners](../corners.md)), and a hairline ring in both
+schemes directly on a page, since the box is barely distinct from the page there. On a phone each action has a 44px hit area.
 
 ## Do / don't
 
@@ -156,7 +156,7 @@ export default function LongValue() {
 | `className` | `string` |  | Extra class on the root, merged after the component's own. |
 | `copyLabel` | `string` | `'Copy'` | The Copy button's accessible name while idle; its visible text stays "Copy". |
 | `download` | `{ filename: string; type?: string; }` |  | Adds a Download button that saves `value` as a file named `filename`, of MIME `type` (plain text unless set). |
-| `label` | `string` |  | Visible label above the value. It names the field's group for assistive tech. |
+| `label` | `string` |  | Visible label above the value. It names the field's group for assistive tech; without one there is no group. |
 | `multiline` | `boolean` | `false` | Keeps the line breaks of `value` in a `pre`, wrapping lines that are too long. |
 | `secret` | `boolean` | `false` | Shows a fixed row of dots instead of the value until the Show button is pressed. Copy and Download use the real value either way. |
 | `value` (required) | `string` |  | The text shown, copied and downloaded. |
@@ -173,7 +173,6 @@ export default function LongValue() {
 | `theme.color.bg.cardHeader` | `#EEEEEE` | `#232427` |
 | `theme.color.border.default` | `#D9D9D9` | `#3A3B40` |
 | `theme.color.text.primary` | `#111` | `#F5F5F7` |
-| `theme.colorScheme` | `light` | `dark` |
 | `theme.fontFamily.mono` | `'Cascadia Code', 'Fira Code', monospace` | `'Cascadia Code', 'Fira Code', monospace` |
 | `theme.fontSize.md` | `0.875rem` | `0.875rem` |
 | `theme.radius.lg` | `16px` | `16px` |
@@ -188,6 +187,6 @@ export default function LongValue() {
 
 ## Changelog
 
-- **0.8.0** (2026-11-28): New `CopyField` (control): a `value` in a mono box with Copy (Copied for two seconds, announced in a status region), an optional `label` that names its group, `secret` (dots until a Show/Hide toggle with `aria-pressed`), `download` (`filename`, optional `type`) to save the value as a file, `multiline` to keep line breaks, and `copyLabel`.
+- **0.8.0** (2026-11-28): New `CopyField` (control): a `value` in a mono box with Copy (Copied for two seconds, announced in a status region), an optional `label` that names its group (no `label`, no group), `secret` (dots until a Show/Hide toggle whose text carries the state), a hairline ring on the box directly on a page in both schemes, `download` (`filename`, optional `type`) to save the value as a file, `multiline` to keep line breaks, and `copyLabel`.
 
 <!-- /generated:changelog -->

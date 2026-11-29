@@ -4,7 +4,15 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Page } from '../../component/page/index.js';
 import { Surface } from '../../component/surface/index.js';
 import { renderWithProviders } from '../../test-utils.js';
+import { lightTheme } from '../../theme/theme.js';
 import { CopyField } from './index.js';
+
+/** A colour's red, green and blue channels, from hex or rgb() alike. */
+const channels = (color: string): number[] => {
+  const hex = color.match(/#([0-9a-f]{6})\b/i);
+  if (hex) return [0, 2, 4].map((i) => parseInt(hex[1].slice(i, i + 2), 16));
+  return (color.match(/[\d.]+/g) ?? []).map(Number).slice(0, 3);
+};
 
 const press = async (name: string | RegExp) => {
   await act(async () => {
@@ -38,6 +46,11 @@ describe('CopyField', () => {
     renderWithProviders(<CopyField value="v" label="API key" />);
     expect(screen.getByRole('group', { name: 'API key' })).toBeInTheDocument();
     expect(screen.getByText('API key')).toBeVisible();
+  });
+
+  it('is not a group without a label, since it would have no name', () => {
+    renderWithProviders(<CopyField value="v" />);
+    expect(screen.queryByRole('group')).toBeNull();
   });
 
   it('Copy writes the value and the button then reads Copied for 2 seconds', async () => {
@@ -79,10 +92,20 @@ describe('CopyField', () => {
   });
 
   describe('secret', () => {
-    it('shows dots, not the value, and no Show button without secret', () => {
-      renderWithProviders(<CopyField value="hunter2" secret />);
+    it('shows dots, not the value, and keeps the value out of the DOM', () => {
+      const { container } = renderWithProviders(<CopyField value="hunter2" secret />);
       expect(screen.queryByText('hunter2')).toBeNull();
+      expect(container.innerHTML).not.toContain('hunter2');
+      expect(container.textContent).not.toContain('hunter2');
       expect(screen.getByText(/^•+$/)).toBeVisible();
+    });
+
+    it('puts the value back in the DOM when shown and takes it out again when hidden', async () => {
+      const { container } = renderWithProviders(<CopyField value="hunter2" secret />);
+      await press('Show');
+      expect(container.innerHTML).toContain('hunter2');
+      await press('Hide');
+      expect(container.innerHTML).not.toContain('hunter2');
     });
 
     it('has no Show button when not secret', () => {
@@ -90,16 +113,21 @@ describe('CopyField', () => {
       expect(screen.queryByRole('button', { name: /Show|Hide/ })).toBeNull();
     });
 
-    it('Show reveals the value, flips aria-pressed and the label to Hide, and Hide masks again', async () => {
+    it('Show reveals the value and reads Hide, and Hide masks again', async () => {
       renderWithProviders(<CopyField value="hunter2" secret />);
-      const show = screen.getByRole('button', { name: 'Show' });
-      expect(show).toHaveAttribute('aria-pressed', 'false');
       await press('Show');
       expect(screen.getByText('hunter2')).toBeVisible();
       expect(screen.queryByText(/^•+$/)).toBeNull();
-      expect(screen.getByRole('button', { name: 'Hide' })).toHaveAttribute('aria-pressed', 'true');
+      expect(screen.getByRole('button', { name: 'Hide' })).toBeInTheDocument();
       await press('Hide');
       expect(screen.queryByText('hunter2')).toBeNull();
+    });
+
+    it('the Show and Hide text carries the state, so the toggle has no aria-pressed', async () => {
+      renderWithProviders(<CopyField value="hunter2" secret />);
+      expect(screen.getByRole('button', { name: 'Show' })).not.toHaveAttribute('aria-pressed');
+      await press('Show');
+      expect(screen.getByRole('button', { name: 'Hide' })).not.toHaveAttribute('aria-pressed');
     });
 
     it('Copy copies the real value while it is hidden', async () => {
@@ -187,6 +215,32 @@ describe('CopyField', () => {
     const style = getComputedStyle(box);
     expect(style.overflowWrap).toBe('anywhere');
     expect(style.minWidth).toBe('0px');
+  });
+
+  describe('page edge', () => {
+    const boxOf = () => screen.getByText('v');
+
+    it('is a visible ring in light mode directly on a Page (border.default)', () => {
+      renderWithProviders(
+        <Page>
+          <CopyField value="v" />
+        </Page>
+      );
+      const shadow = getComputedStyle(boxOf()).boxShadow;
+      expect(shadow).toContain('inset');
+      expect(channels(shadow)).toEqual(channels(lightTheme.color.border.default));
+    });
+
+    it('is not added in light mode inside a Surface', () => {
+      renderWithProviders(
+        <Page>
+          <Surface>
+            <CopyField value="v" />
+          </Surface>
+        </Page>
+      );
+      expect(getComputedStyle(boxOf()).boxShadow).not.toContain('inset');
+    });
   });
 
   describe('radius follows surface depth', () => {
