@@ -2,6 +2,7 @@
 
 ## 0.8.0 — 2026-11-28
 
+- [ConfirmModal] New `form`: the body sits in a `<form>` and Confirm is its submit button, so Enter in a field confirms once, and never while Confirm is disabled or `loading`. In this mode Confirm is a native disabled button rather than `aria-disabled`. New `confirmPhrase` (implies `form`): a field labelled `Type "<phrase>" to confirm`, focused on open and cleared on close, keeps Confirm disabled until it holds exactly the phrase.
 - [TextInput] New `disabled` (greys the field and blocks typing and the action button), `onBlur` (receives the event), `error` (a red message under the field; also turns label and border red and sets `aria-invalid`, as a failing `validate` does, which now sets `aria-invalid` too), `help` (a muted hint under the field; `error` replaces it) and `fullWidth` (the field fills its row in every layout; `inline` becomes block-level). The message is linked with `aria-describedby`.
 - [useToast] Also exported from `@korzun/design/hooks`, next to the other hooks; it is the same function as the one from `@korzun/design/toast`.
 - [CopyIcon, DownloadIcon, EyeIcon, EyeOffIcon] New `CopyIcon`, `DownloadIcon`, `EyeIcon` and `EyeOffIcon` (Tabler outline icons).

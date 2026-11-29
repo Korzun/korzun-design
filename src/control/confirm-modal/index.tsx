@@ -1,8 +1,17 @@
-import { type ReactNode, useCallback } from 'react';
+import {
+  type FormEvent,
+  type ReactNode,
+  useCallback,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+} from 'react';
 
 import { IconProps } from '../../icon/index.js';
 import { Button } from '../button/index.js';
 import { Modal } from '../modal/index.js';
+import { TextInput } from '../text-input/index.js';
 import { useStyle } from './style.js';
 
 export type ConfirmModalProps = {
@@ -10,12 +19,16 @@ export type ConfirmModalProps = {
   cancelText?: string;
   /** Body content, in secondary text colour. */
   children?: ReactNode;
-  /** Disables only the Confirm button (e.g. until a checkbox is ticked). */
+  /** Disables only the Confirm button (e.g. until a checkbox is ticked). With `confirmPhrase`, Confirm also waits for the phrase. */
   confirmDisabled?: boolean;
+  /** Type-to-confirm: shows a field labelled `Type "<phrase>" to confirm` under the body and keeps Confirm disabled until it holds exactly this text (case-sensitive). The field is focused when the modal opens and cleared when it closes. Implies `form`. */
+  confirmPhrase?: string;
   /** Confirm button label. */
   confirmText?: string;
   /** Red Confirm button; also tints `icon` red. */
   danger?: boolean;
+  /** Wraps the body in a `<form>` and makes Confirm its submit button, so Enter in a field confirms (once, and not while Confirm is disabled or `loading`). Confirm is then a native disabled button, not `aria-disabled`. */
+  form?: boolean;
   /** Icon component shown before the title (`icon={AlertOctagonIcon}`), not an element. */
   icon?: React.ComponentType<IconProps>;
   /** Controls visibility. Keep the modal mounted and toggle this. */
@@ -39,7 +52,9 @@ export function ConfirmModal({
   children,
   confirmDisabled = false,
   confirmText = 'Confirm',
+  confirmPhrase,
   danger = false,
+  form = false,
   icon: Icon,
   isOpen = false,
   loading = false,
@@ -48,6 +63,27 @@ export function ConfirmModal({
   title = 'Confirm action',
 }: ConfirmModalProps) {
   const styles = useStyle();
+  const formId = useId();
+  const bodyRef = useRef<HTMLDivElement>(null);
+  const [phrase, setPhrase] = useState<string | undefined>(undefined);
+  const hasPhrase = confirmPhrase !== undefined;
+  const asForm = form || hasPhrase;
+
+  // Start every opening from an empty field.
+  if (!isOpen && phrase !== undefined) {
+    setPhrase(undefined);
+  }
+
+  // The dialog's own focus step lands on the first focusable thing in the
+  // body, which may not be the phrase field; this effect runs after Modal's
+  // showModal() and moves focus to the field.
+  useEffect(() => {
+    if (isOpen && hasPhrase) {
+      bodyRef.current?.querySelector('input')?.focus();
+    }
+  }, [isOpen, hasPhrase]);
+
+  const blocked = confirmDisabled || loading || (hasPhrase && phrase !== confirmPhrase);
 
   const handleCancel = useCallback(() => {
     onCancel();
@@ -55,6 +91,15 @@ export function ConfirmModal({
   const handleConfirm = useCallback(() => {
     onConfirm();
   }, [onConfirm]);
+  const handleSubmit = useCallback(
+    (event: FormEvent<HTMLFormElement>) => {
+      event.preventDefault();
+      if (!blocked) {
+        onConfirm();
+      }
+    },
+    [blocked, onConfirm]
+  );
 
   return (
     <Modal
@@ -78,7 +123,9 @@ export function ConfirmModal({
           </Button>
           <Button
             onClick={handleConfirm}
-            disabled={confirmDisabled || loading}
+            submit={asForm}
+            form={asForm ? formId : undefined}
+            disabled={blocked}
             loading={loading}
             type="primary"
             danger={danger}
@@ -88,7 +135,27 @@ export function ConfirmModal({
         </>
       }
     >
-      {children}
+      {asForm ? (
+        <form id={formId} onSubmit={handleSubmit} noValidate>
+          <div ref={bodyRef} className={hasPhrase ? styles.formBody : undefined}>
+            {children}
+            {hasPhrase && (
+              <TextInput
+                name="confirm-phrase"
+                label={`Type "${confirmPhrase}" to confirm`}
+                layout="vertical"
+                fullWidth
+                autoComplete="off"
+                disabled={loading}
+                value={phrase}
+                onChange={setPhrase}
+              />
+            )}
+          </div>
+        </form>
+      ) : (
+        children
+      )}
     </Modal>
   );
 }

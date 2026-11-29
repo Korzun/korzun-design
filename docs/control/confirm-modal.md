@@ -15,8 +15,8 @@ A ready-made yes/no modal built on [`Modal`](modal.md): a title, a body
 (`children`), and a footer with a text Cancel and a primary Confirm button. It
 is always mounted and fully controlled by `isOpen`.
 
-Use something else for: a modal with its own form or more than two actions
-(use [`Modal`](modal.md) for anything that is not yes/no), or a non-blocking
+Use something else for: a modal with more than two actions, or a form that is
+more than a field or two (use [`Modal`](modal.md) for anything that is not yes/no), or a non-blocking
 notice (toast).
 
 ## Usage
@@ -26,6 +26,12 @@ notice (toast).
 - Footer buttons already get `md` corners from `Modal`'s depth; the dialog uses
   `recipe.modal.dialog` (`radius.lg`, it sits on the page). See
   [corners](../corners.md).
+- `form` wraps the body in a `<form>` and makes Confirm its submit button, so Enter
+  in a field confirms. It cannot double-confirm, and does nothing while Confirm is
+  disabled or `loading`. Confirm is then a native disabled button, not `aria-disabled`.
+- `confirmPhrase` implies `form`: it adds the `Type "<phrase>" to confirm` field
+  (focused on open, cleared on close) and keeps Confirm disabled until the text
+  matches exactly, case included. Use it for destructive, hard-to-undo actions.
 - `onCancel` is the single dismissal path, so whatever you do there runs for
   Escape and backdrop clicks too.
 
@@ -209,6 +215,39 @@ export default function ConfirmDisabled() {
 }
 ```
 
+### Type to confirm
+
+`confirmPhrase` adds a field labelled `Type "DELETE" to confirm`. Confirm stays disabled until
+it holds exactly that text, and Enter in the field confirms. The field is focused on open and
+cleared on close. `form` alone does the same Enter-to-confirm for your own fields.
+
+```tsx
+import { Button, ConfirmModal } from '@korzun/design/control';
+import { useState } from 'react';
+
+export default function TypeToConfirm() {
+  const [isOpen, setIsOpen] = useState(false);
+  return (
+    <>
+      <Button danger onClick={() => setIsOpen(true)}>
+        Delete library
+      </Button>
+      <ConfirmModal
+        isOpen={isOpen}
+        title="Delete library?"
+        confirmText="Delete"
+        confirmPhrase="DELETE"
+        danger
+        onCancel={() => setIsOpen(false)}
+        onConfirm={() => setIsOpen(false)}
+      >
+        This removes every book and cannot be undone.
+      </ConfirmModal>
+    </>
+  );
+}
+```
+
 <!-- /generated:examples -->
 
 <!-- generated:props -->
@@ -219,9 +258,11 @@ export default function ConfirmDisabled() {
 | --- | --- | --- | --- |
 | `children` | `ReactNode` |  | Body content, in secondary text colour. |
 | `cancelText` | `string` | `'Cancel'` | Cancel button label. |
-| `confirmDisabled` | `boolean` | `false` | Disables only the Confirm button (e.g. until a checkbox is ticked). |
+| `confirmDisabled` | `boolean` | `false` | Disables only the Confirm button (e.g. until a checkbox is ticked). With `confirmPhrase`, Confirm also waits for the phrase. |
+| `confirmPhrase` | `string` |  | Type-to-confirm: shows a field labelled `Type "<phrase>" to confirm` under the body and keeps Confirm disabled until it holds exactly this text (case-sensitive). The field is focused when the modal opens and cleared when it closes. Implies `form`. |
 | `confirmText` | `string` | `'Confirm'` | Confirm button label. |
 | `danger` | `boolean` | `false` | Red Confirm button; also tints `icon` red. |
+| `form` | `boolean` | `false` | Wraps the body in a `<form>` and makes Confirm its submit button, so Enter in a field confirms (once, and not while Confirm is disabled or `loading`). Confirm is then a native disabled button, not `aria-disabled`. |
 | `icon` | `ComponentType<IconProps>` |  | Icon component shown before the title (`icon={AlertOctagonIcon}`), not an element. |
 | `isOpen` | `boolean` | `false` | Controls visibility. Keep the modal mounted and toggle this. |
 | `loading` | `boolean` | `false` | Spinner on Confirm; disables both buttons and blocks Escape and backdrop dismissal. |
@@ -238,6 +279,7 @@ export default function ConfirmDisabled() {
 | Token | Light | Dark |
 | --- | --- | --- |
 | `theme.color.danger.default` | `#FF4D4F` | `#FF4D4F` |
+| `theme.space.lg` | `0.625rem` | `0.625rem` |
 | `theme.space.md` | `0.5rem` | `0.5rem` |
 
 <!-- /generated:tokens -->
@@ -246,6 +288,7 @@ export default function ConfirmDisabled() {
 
 ## Changelog
 
+- **0.8.0** (2026-11-28): New `form`: the body sits in a `<form>` and Confirm is its submit button, so Enter in a field confirms once, and never while Confirm is disabled or `loading`. In this mode Confirm is a native disabled button rather than `aria-disabled`. New `confirmPhrase` (implies `form`): a field labelled `Type "<phrase>" to confirm`, focused on open and cleared on close, keeps Confirm disabled until it holds exactly the phrase.
 - **0.3.0** (2026-11-22): `ConfirmModal` is rebuilt on `Dialog`. No API or visual change; it is now named by its title (`aria-labelledby`).
 
 <!-- /generated:changelog -->
