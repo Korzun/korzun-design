@@ -1,4 +1,4 @@
-import { fireEvent, screen } from '@testing-library/react';
+import { createEvent, fireEvent, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createRef } from 'react';
 import { describe, expect, it, vi } from 'vitest';
@@ -15,6 +15,12 @@ const png = () => file('a.png', 'image/png');
 
 const drop = (target: Element, files: File[]) =>
   fireEvent.drop(target, { dataTransfer: { files, types: ['Files'] } });
+// jsdom has no DragEvent, so fireEvent drops `relatedTarget`; set it by hand.
+const leave = (target: Element, relatedTarget: EventTarget | null) => {
+  const event = createEvent.dragLeave(target);
+  Object.defineProperty(event, 'relatedTarget', { value: relatedTarget });
+  fireEvent(target, event);
+};
 const inputOf = (container: HTMLElement) =>
   container.querySelector<HTMLInputElement>('input[type="file"]')!;
 const channels = (color: string): number[] => {
@@ -93,6 +99,20 @@ describe('FileDrop picker', () => {
     expect(onFiles).not.toHaveBeenCalled();
     expect(onReject).toHaveBeenCalledWith([p], 'type');
   });
+
+  it('applies the count rule to picker picks as to drops', () => {
+    const { container, onFiles, onReject } = setup();
+    const picked = [epub(), png()];
+    fireEvent.change(inputOf(container), { target: { files: picked } });
+    expect(onFiles).not.toHaveBeenCalled();
+    expect(onReject).toHaveBeenCalledWith(picked, 'count');
+  });
+
+  it('has exactly its label as accessible name, without the hint', () => {
+    const { zone } = setup({ hint: 'EPUB, up to 50 MB' });
+    expect(zone).toHaveAccessibleName('Drop books here');
+    expect(screen.getByRole('button')).toBe(zone);
+  });
 });
 
 describe('FileDrop dragging', () => {
@@ -115,9 +135,43 @@ describe('FileDrop dragging', () => {
     fireEvent.dragEnter(zone);
     // Moving onto a child: the child's enter fires before the zone's leave.
     fireEvent.dragEnter(label);
-    fireEvent.dragLeave(zone);
+    leave(zone, label);
     expect(zone).toHaveAttribute('data-dragging');
-    fireEvent.dragLeave(label);
+    leave(label, document.body);
+    expect(zone).not.toHaveAttribute('data-dragging');
+  });
+
+  it('a leave to outside the zone, or to nowhere, ends the drag however many enters were counted', () => {
+    const { zone } = setup();
+    const label = screen.getByText('Drop books here');
+    fireEvent.dragEnter(zone);
+    fireEvent.dragEnter(label);
+    leave(zone, document.body);
+    expect(zone).not.toHaveAttribute('data-dragging');
+    // The same with no relatedTarget at all.
+    fireEvent.dragEnter(zone);
+    fireEvent.dragEnter(label);
+    fireEvent.dragLeave(zone);
+    expect(zone).not.toHaveAttribute('data-dragging');
+  });
+
+  it('a child that unmounts mid-drag (no dragleave for it) does not leave the zone stuck', () => {
+    const Zone = ({ preview }: { preview: boolean }) => (
+      <FileDrop label="Drop books here" onFiles={vi.fn()}>
+        {preview && <span>Preview</span>}
+      </FileDrop>
+    );
+    const { rerender } = renderWithProviders(<Zone preview />);
+    const zone = screen.getByRole('button', { name: 'Drop books here' });
+    fireEvent.dragEnter(zone);
+    fireEvent.dragEnter(screen.getByText('Preview'));
+    rerender(<Zone preview={false} />);
+    leave(zone, document.body);
+    expect(zone).not.toHaveAttribute('data-dragging');
+    // And the next drag starts from a clean count: one leave ends it.
+    fireEvent.dragEnter(zone);
+    expect(zone).toHaveAttribute('data-dragging');
+    leave(zone, document.body);
     expect(zone).not.toHaveAttribute('data-dragging');
   });
 
@@ -177,6 +231,28 @@ describe('FileDrop drops', () => {
     drop(zone, [jpg, pdf]);
     expect(onFiles).toHaveBeenCalledWith([jpg]);
     expect(onReject).toHaveBeenCalledWith([pdf], 'type');
+  });
+
+  it('tolerates spaces after the commas in accept', () => {
+    const { zone, onFiles } = setup({ accept: '.epub, .pdf', multiple: true });
+    const pdf = file('a.pdf', '');
+    drop(zone, [epub(), pdf]);
+    expect(onFiles).toHaveBeenCalledWith([expect.any(File), pdf]);
+  });
+
+  it('an empty accept accepts everything', () => {
+    const { zone, onFiles, onReject } = setup({ accept: '', multiple: true });
+    const files = [png(), epub()];
+    drop(zone, files);
+    expect(onFiles).toHaveBeenCalledWith(files);
+    expect(onReject).not.toHaveBeenCalled();
+  });
+
+  it('an upper-case MIME type in accept matches the file type', () => {
+    const { zone, onFiles } = setup({ accept: 'Application/PDF' });
+    const pdf = file('a.bin', 'application/pdf');
+    drop(zone, [pdf]);
+    expect(onFiles).toHaveBeenCalledWith([pdf]);
   });
 
   it('accepts anything without accept', () => {
@@ -279,6 +355,19 @@ describe('FileDrop disabled', () => {
     zone.focus();
     rerender(<FileDrop label="Drop books here" onFiles={vi.fn()} disabled />);
     expect(zone).toHaveFocus();
+  });
+
+  it('toggling disabled mid-drag does not leave the zone stuck dragging, or the count off', () => {
+    const { zone, rerender } = setup();
+    fireEvent.dragEnter(zone);
+    fireEvent.dragEnter(screen.getByText('Drop books here'));
+    rerender(<FileDrop label="Drop books here" onFiles={vi.fn()} disabled />);
+    rerender(<FileDrop label="Drop books here" onFiles={vi.fn()} />);
+    expect(zone).not.toHaveAttribute('data-dragging');
+    fireEvent.dragEnter(zone);
+    expect(zone).toHaveAttribute('data-dragging');
+    leave(zone, document.body);
+    expect(zone).not.toHaveAttribute('data-dragging');
   });
 
   it('fades like a disabled Button', () => {

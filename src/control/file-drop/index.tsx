@@ -5,6 +5,7 @@ import {
   type ReactNode,
   type Ref,
   useId,
+  useEffect,
   useRef,
   useState,
 } from 'react';
@@ -87,6 +88,13 @@ export const FileDrop = ({
   const [over, setOver] = useState(false);
   const dragging = over && !disabled;
 
+  // Toggling `disabled` mid-drag drops the events the count depends on, so
+  // start again from none either way.
+  useEffect(() => {
+    depth.current = 0;
+    setOver(false);
+  }, [disabled]);
+
   const receive = (list: File[]) => {
     if (list.length === 0) return;
     if (!multiple && list.length > 1) {
@@ -118,7 +126,11 @@ export const FileDrop = ({
   };
   const onDragLeave = (event: DragEvent) => {
     if (disabled || !carriesFiles(event)) return;
-    depth.current = Math.max(0, depth.current - 1);
+    // A leave to outside the zone (or to nowhere) ends the drag whatever the
+    // count says: a child that unmounted mid-drag never fires its own leave.
+    const to = event.relatedTarget;
+    if (!(to instanceof Node) || !event.currentTarget.contains(to)) depth.current = 0;
+    else depth.current = Math.max(0, depth.current - 1);
     if (depth.current === 0) setOver(false);
   };
   const onDrop = (event: DragEvent) => {

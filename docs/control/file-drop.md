@@ -28,7 +28,13 @@ The browser's `accept` only filters the picker, and not even that when the user
 picks "All files", so `FileDrop` checks every file itself, whether dropped or
 picked. `accept` is the native syntax: extensions (`.epub`, matched in any
 case), MIME types (`application/pdf`) and wildcards (`image/*`), separated by
-commas. A file passes if it matches any entry.
+commas. A file passes if it matches any entry. Spaces after the commas are
+fine, and an empty `accept` accepts everything.
+
+Give both the extension and the MIME type for a format (`.epub,application/epub+zip`):
+`file.type` is empty for some files on some operating systems, so a MIME-only
+entry can reject a good file, and an extension-only entry misses a file with no
+extension.
 
 Each file is checked in this order, and the first failure names the reason
 given to `onReject`:
@@ -55,8 +61,13 @@ The zone is one button in the tab order: Enter and Space open the picker, as
 a click does. The file input behind it is hidden from the keyboard and screen
 readers, so there is one control, named by `label` and described by `hint`.
 The same input is cleared after every pick, so choosing the same file twice in
-a row calls `onFiles` both times. A disabled zone has `aria-disabled`, stays
-focusable and does nothing.
+a row calls `onFiles` both times. A disabled zone has `aria-disabled` and
+`tabIndex` `-1`, so it is not a Tab stop, a focused zone keeps focus when it
+turns disabled, and it does nothing (see [disabled](../disabled.md)).
+
+The zone announces nothing when files arrive or are refused. Report the result
+through the app's own live region: a `role="status"` element, or an
+`ErrorMessage` for a refusal, as [Accept and reject](#accept-and-reject) does.
 
 ### Dragging
 
