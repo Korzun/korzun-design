@@ -30,7 +30,17 @@ describe('Header on a phone', () => {
     const nav = screen.getByRole('navigation', { name: 'Site' });
     expect(nav).toBeInTheDocument();
     expect(within(nav).getAllByRole('link').length).toBeGreaterThan(1);
-    expect(screen.getByTestId('nav-desktop').className).toMatch(/scroll/);
+    const bar = screen.getByTestId('nav-desktop');
+    expect(bar.className).toMatch(/scroll/);
+    // Not hidden on a phone, and stuck to the top with the links scrolling sideways.
+    const rules = mobileRules();
+    const scrollClass = bar.className.split(' ').find((c) => /^scroll/.test(c))!;
+    const own = rules.find((text) => text.startsWith(`.${scrollClass} `));
+    expect(own).toMatch(/position: sticky/);
+    expect(own).toMatch(/top: 0/);
+    expect(rules.some((text) => /overflow-x: auto/.test(text))).toBe(true);
+    const hideClass = bar.className.split(' ').find((c) => /^hide/.test(c));
+    expect(hideClass).toBeUndefined();
   });
 
   it('reports the library constant as the height anchor targets clear', () => {

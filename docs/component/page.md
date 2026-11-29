@@ -41,7 +41,9 @@ lower than every other page.
 
 `documentTitle` sets the browser tab. Wrap the app in a
 [DocumentTitleProvider](./document-title.md) to give every page one scheme
-("Settings · Bookplate"); without one it sets the tab to exactly that text.
+("Settings · Bookplate"); without one it sets the tab to exactly that text. An
+empty string counts as no title: the app name under a provider, the tab left
+alone without one.
 
 ### Behaviour
 
@@ -372,7 +374,7 @@ export default function Widths() {
 | `actionsLabel` | `string` | `'More…'` | Label of the desktop overflow trigger, e.g. "Actions" when every action lives in the menu. |
 | `back` | `string` |  | Route path for the back button, which shows on mobile only. It navigates to the path with `state: { restoreScroll: true }` (a new history entry); needs a react-router router above the page. |
 | `bottomNav` | `boolean` | `false` | Mobile only: reserves space under the content for a floating `NavMobile`. |
-| `documentTitle` | `string` |  | Sets `document.title` when given. Under a [DocumentTitleProvider](./document-title.md) it is the page part of the app's title scheme, and a page without it shows the app name. The title is not restored on unmount. |
+| `documentTitle` | `string` |  | Sets `document.title` when given. Under a [DocumentTitleProvider](./document-title.md) it is the page part of the app's title scheme, and a page without it shows the app name. The title is not restored on unmount. An empty string counts as not given. |
 | `footerActions` | [FooterAction](../control/page-footer-actions.md#footeraction)`[]` |  | Buttons in a row after the children (type from `@korzun/design/control`), rendered as a `PageFooterActions` row. Not sticky. |
 | `header` | `ReactNode` |  | Content for the header row, leading the desktop actions bar in the same row; ignored on `minimal`. See [Header slot](#header-slot). |
 | `headerActions` | [PageActionItem](../control/page-actions-menu.md#pageactionitem)`[]` |  | Page-level actions (type from `@korzun/design/control`). On desktop `primary` items are buttons and the rest sit in a "More…" menu; on mobile all of them sit in a floating menu next to the back button. |
@@ -412,7 +414,7 @@ type PageWidthValue = 'default' | 'wide' | 'full';
 
 ## Changelog
 
-- **0.8.0** (2026-11-28): New `width` (`'default'` 800px, `'wide'` 1400px, `'full'` no limit); new `PageWidthValue` type export. Under a `DocumentTitleProvider`, `documentTitle` is the page part of the app's title; without one it still sets the tab to exactly that text.
+- **0.8.0** (2026-11-28): New `width` (`'default'` 800px, `'wide'` 1400px, `'full'` no limit); new `PageWidthValue` type export. Under a `DocumentTitleProvider`, `documentTitle` is the page part of the app's title; without one it still sets the tab to exactly that text. An empty `documentTitle` counts as none: the app name under a provider, the tab left alone without one.
 - **0.8.0** (2026-11-28): Reserves room under the content while a `StickyBar` inside it is open (an internal context; no new prop).
 - **0.5.0** (2026-11-24): Surface depth: corners are concentric site-wide with no radius props. `Page` provides depth 0, `Dialog` 1, and `Card`, `CardRow` and `Alert` each provide one level deeper than where they sit; `Popover` (so `Menu` and the `Select` list) provides a fixed 2. Depth 0 is `radius.lg`, 1 is `md`, 2 and deeper is `sm`. `Button`, `Select`, `Card`, `CardRow` and `Alert` follow it; an explicit `Button radius` or `Select surface` still wins. With no `Page`, `Dialog`, `Card`, `CardRow`, `Alert` or `Surface` above it, a component keeps its 0.4.0 look; a bare `Card` (no `Page`) still counts as depth 0 and gives its contents depth 1, so its Buttons and nested Cards change as below.
 - **0.5.0** (2026-11-24): **Visible changes:**

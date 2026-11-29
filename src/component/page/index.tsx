@@ -58,7 +58,7 @@ export type PageProps = PropsWithChildren<{
   /**
    * Sets `document.title` when given. Under a [DocumentTitleProvider](./document-title.md) it is
    * the page part of the app's title scheme, and a page without it shows the app name. The title is
-   * not restored on unmount.
+   * not restored on unmount. An empty string counts as not given.
    */
   documentTitle?: string;
   /** Mobile only: reserves space under the content for a floating `NavMobile`. */

@@ -31,7 +31,8 @@ so every `Page` below re-renders each time.
 ### Behaviour
 
 - Only `Page` reads it. Without a provider, `documentTitle` sets the tab to
-  exactly that text, and a page without one leaves the tab alone.
+  exactly that text, and a page without one (or with an empty string) leaves the
+  tab alone.
 - With a provider, every `Page` sets the tab, including one with no title.
 - The title is not restored when a `Page` unmounts; the next page sets its own.
 

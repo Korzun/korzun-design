@@ -57,6 +57,12 @@ describe('DocumentTitleProvider', () => {
     expect(document.title).toBe('Bookplate');
   });
 
+  it('leaves the tab alone for an empty documentTitle without a provider', () => {
+    document.title = 'before';
+    renderWithProviders(<Page documentTitle="">content</Page>);
+    expect(document.title).toBe('before');
+  });
+
   it('follows a changing appName', () => {
     const ui = (appName: string) => (
       <DocumentTitleProvider appName={appName}>
