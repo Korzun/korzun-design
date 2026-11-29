@@ -4,10 +4,10 @@ import { applyTransparency } from '../../utils.js';
 export type ChipTone = keyof Theme['color']['chip'];
 
 // Literals that stay in this file, each for its reason:
-//   '2.75rem'          — the remove button's touch target on a coarse pointer (44px, the
-//                        usual minimum), drawn as an invisible overlay so the chip does not grow
+//   '2rem'             — the remove button's touch target height on a coarse pointer, drawn
+//                        as an invisible overlay so the chip does not grow
 //   '(pointer: coarse)' — gates that overlay to touch devices
-//   '50%' / 'translate(-50%, -50%)' — centres the overlay on the icon
+//   '50%' / 'translateY(-50%)' — centres the overlay on the icon
 //   '0.5' / 1          — the remove icon's resting and hover opacity
 //   '""'               — the overlay's empty content
 
@@ -24,7 +24,7 @@ const toneRules = (theme: Theme) =>
           background: chip.bg,
           color: chip.text,
           borderColor: chip.border,
-          '&$clickable:hover': {
+          '&$clickable:hover, &:has($label$clickable:hover)': {
             background: applyTransparency(chip.text, 0.15),
             borderColor: applyTransparency(chip.text, 0.4),
           },
@@ -40,6 +40,9 @@ export const useStyle = createUseStyles((theme: Theme) => ({
     fontSize: theme.fontSize.sm,
     fontWeight: theme.fontWeight.medium,
     border: '1px solid transparent',
+    // Tight so the chip is as tall in a flex row (ChipsInput blockifies it) as in
+    // text, where an inline box this short never grows the line.
+    lineHeight: theme.lineHeight.tight,
   },
   // Compact variant: minimal vertical padding + tight line height so the chip
   // fits inside a normal text line, keeping fix rows the same height whether or
@@ -49,21 +52,33 @@ export const useStyle = createUseStyles((theme: Theme) => ({
     fontSize: theme.fontSize.xs,
     lineHeight: theme.lineHeight.tight,
   },
+  // On a plain chip the root; on a removable one only the label, so the pointer,
+  // hover highlight and focus ring never cover the ×. (The root still deepens
+  // its tone while the label is hovered: see `toneRules`.)
   clickable: {
     cursor: 'pointer',
+    ...theme.recipe.focusRing,
+    '&:focus-visible': {
+      outlineColor: theme.color.border.focus,
+    },
   },
-  // Room for a remove button: the label and the × share a line. The tight line
-  // height keeps the chip as tall as one with no button.
-  removable: {
-    display: 'inline-flex',
-    alignItems: 'center',
-    gap: theme.space.xxs,
-    lineHeight: theme.lineHeight.tight,
+  // The label of a removable chip: an inline span, so the chip stays inline like
+  // a plain one and has the same height and baseline.
+  // Padding and an equal negative margin give the focus ring room around the text
+  // without moving the label.
+  label: {
+    borderRadius: theme.radius.sm,
+    padding: `0 ${theme.space.xxs}`,
+    margin: `0 -${theme.space.xxs}`,
   },
   remove: {
     position: 'relative',
-    display: 'flex',
+    display: 'inline-flex',
+    verticalAlign: 'middle',
     alignItems: 'center',
+    // Negative block margins: the × is centred on the label without ever making the
+    // line box taller than a plain chip's.
+    margin: `-1em 0 -1em ${theme.space.xxs}`,
     background: 'none',
     border: 'none',
     padding: 0,
@@ -91,11 +106,14 @@ export const useStyle = createUseStyles((theme: Theme) => ({
       '&::after': {
         content: '""',
         position: 'absolute',
+        // Taller than the chip, but only as wide as the gap before the × and the
+        // chip's own right padding, so it never covers the label (a clickable
+        // label beside it) or the next chip.
         top: '50%',
-        left: '50%',
-        width: '2.75rem',
-        height: '2.75rem',
-        transform: 'translate(-50%, -50%)',
+        left: `-${theme.space.xxs}`,
+        right: `calc(-1 * (${theme.space.sm} + 1px))`,
+        height: '2rem',
+        transform: 'translateY(-50%)',
       },
     },
   },

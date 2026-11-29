@@ -53,13 +53,6 @@ export const useStyle = createUseStyles((theme: Theme) => ({
     border: `1px solid ${theme.color.border.default}`,
     borderRadius: theme.radius.md,
     cursor: 'text',
-    // Chips keep one line box whether or not they carry a remove button (a
-    // disabled field has none), so the box does not change height with `disabled`.
-    '& > span': {
-      display: 'inline-flex',
-      alignItems: 'center',
-      lineHeight: theme.lineHeight.tight,
-    },
     // Dense pulls the first chip toward the field's left border so chips hug the
     // edge (tag-input style) while the empty input keeps its standard padding.
     '& > span:first-child': {

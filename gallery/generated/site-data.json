@@ -4768,7 +4768,7 @@
         "ChoiceOption"
       ],
       "importLine": "import { Checkbox, CheckboxGroup, type CheckboxGroupProps, type CheckboxProps, type ChoiceOption } from '@korzun/design/control'",
-      "body": "`Checkbox` is a native checkbox with a drawn box beside its label: a brand-filled\nbox with a tick when checked, a dash when `indeterminate`. `CheckboxGroup` names a\nset of them with a legend and keeps their values as one array.\n\nUse something else for: an immediate on/off setting that saves as you flip it\n(`Switch`), exactly one choice from a few (`RadioGroup`), a long list of options\nto pick from (`Select`).\n\n## Usage\n\n### Behaviour\n\n- Controlled: the box shows `checked`, and `onChange` receives the new boolean,\n  not an event. Without a change to `checked` the box does not flip.\n- Clicking the label or the `description` toggles the box; only the label names\n  it, the description is announced after the name.\n- `indeterminate` is for a parent over a partly chosen list (see the Select all\n  example). It shows a dash and reports `aria-checked=\"mixed\"`, and a click\n  still calls `onChange` with the opposite of `checked`; work out the parent's\n  state from its children yourself.\n- `CheckboxGroup` holds `value` as an array of the checked options' values.\n  `onChange` gets that array in `options` order, not click order; a value in\n  `value` that is no option is kept. An option can be `disabled` on its own, and\n  the group's `disabled` blocks all of them.\n- `ChoiceOption` is the option shape both groups take: `value`, `label`,\n  optional `description` and `disabled`.\n\n### Keyboard\n\nTab moves to each checkbox; Space toggles the focused one. Escape and other keys\nare not handled, so they reach a surrounding dialog.\n\n### Forms\n\n`name` and `value` go on the native input, so a checked box submits\n`name=value` (`on` with no `value`) with a surrounding `<form>` and an unchecked\none submits nothing. A `CheckboxGroup` with a `name` submits one entry per checked\noption, read back with `formData.getAll(name)`.\n\n### Styling\n\n`className` lands on the root (the `<label>`); override with `'&&'`. `ref` is the\nnative input, for focusing it. The tick box is 1.25em, so it follows the label's\ntext size; the keyboard focus ring shows around the box only for keyboard focus.\nOn a touch screen the row is at least 44px tall, so it is easy to hit.\n\n### Corners\n\nThe box has a fixed `sm` corner at every surface depth: it is a glyph smaller than\na line of text, so it does not step with its surroundings. See [corners](../corners.md).\n\n## Do / don't\n\n- Do write the label as the choice itself (\"Remember me\"), not \"Check to remember\".\n- Do give a group a `label`: it is what a screen reader reads on entering it.\n- Do put short helper text in `description` rather than a second line in `label`.\n- Don't use a checkbox for something that takes effect at once; use `Switch`.\n- Don't hide the label; every checkbox needs visible text.",
+      "body": "`Checkbox` is a native checkbox with a drawn box beside its label: a brand-filled\nbox with a tick when checked, a dash when `indeterminate`. `CheckboxGroup` names a\nset of them with a legend and keeps their values as one array.\n\nUse something else for: an immediate on/off setting that saves as you flip it\n(`Switch`), exactly one choice from a few (`RadioGroup`), a long list of options\nto pick from (`Select`).\n\n## Usage\n\n### Behaviour\n\n- Controlled: the box shows `checked`, and `onChange` receives the new boolean,\n  not an event. Without a change to `checked` the box does not flip.\n- Clicking the label or the `description` toggles the box; only the label names\n  it, the description is announced after the name.\n- `indeterminate` is for a parent over a partly chosen list (see the Select all\n  example). It shows a dash and sets the input's native `indeterminate` state (there is no `aria-checked`), and a click\n  still calls `onChange` with the opposite of `checked`; work out the parent's\n  state from its children yourself.\n- `CheckboxGroup` holds `value` as an array of the checked options' values.\n  `onChange` gets that array in `options` order, not click order; a value in\n  `value` that is no option is kept. An option can be `disabled` on its own, and\n  the group's `disabled` blocks all of them.\n- `ChoiceOption` is the option shape both groups take: `value`, `label`,\n  optional `description` and `disabled`.\n\n### Keyboard\n\nTab moves to each checkbox; Space toggles the focused one. Escape and other keys\nare not handled, so they reach a surrounding dialog.\n\n### Forms\n\n`name` and `value` go on the native input, so a checked box submits\n`name=value` (`on` with no `value`) with a surrounding `<form>` and an unchecked\none submits nothing. A `CheckboxGroup` with a `name` submits one entry per checked\noption, read back with `formData.getAll(name)`.\n\n### Styling\n\n`className` lands on the root (the `<label>`); override with `'&&'`. `ref` is the\nnative input, for focusing it. The tick box is 1.25em, so it follows the label's\ntext size; the keyboard focus ring shows around the box only for keyboard focus.\nOn a touch screen the row is at least 44px tall, so it is easy to hit.\n\n### Corners\n\nThe box has a fixed `sm` corner at every surface depth: it is a glyph smaller than\na line of text, so it does not step with its surroundings. See [corners](../corners.md).\n\n## Do / don't\n\n- Do write the label as the choice itself (\"Remember me\"), not \"Check to remember\".\n- Do give a group a `label`: it is what a screen reader reads on entering it.\n- Do put short helper text in `description` rather than a second line in `label`.\n- Don't use a checkbox for something that takes effect at once; use `Switch`.\n- Don't hide the label; every checkbox needs visible text.",
       "examples": [
         {
           "file": "src/control/checkbox/examples/01-basic.tsx",
@@ -4911,7 +4911,7 @@
               "name": "indeterminate",
               "type": "boolean",
               "required": false,
-              "description": "Shows a dash instead of a tick, for a \"select all\" over a partly chosen list, and reports `aria-checked=\"mixed\"`. Clicking still calls `onChange` with the opposite of `checked`.",
+              "description": "Shows a dash instead of a tick, for a \"select all\" over a partly chosen list, and sets the input's native `indeterminate` state, which assistive technology reads as mixed. Clicking still calls `onChange` with the opposite of `checked`.",
               "default": "false"
             },
             {
@@ -5042,7 +5042,7 @@
             "Checkbox",
             "CheckboxGroup"
           ],
-          "text": "New `Checkbox` (control): `checked`, `onChange`, `label`, optional `description`, `indeterminate`, `disabled`, `name` and `value`, on a native input so it submits with a form. New `CheckboxGroup` (a legend, `options`, an array `value` returned in option order, `direction`). New `ChoiceOption` type export, shared with `RadioGroup`."
+          "text": "New `Checkbox` (control): `checked`, `onChange`, `label`, optional `description`, `indeterminate`, `disabled`, `name` and `value`, on a native input so it submits with a form. New `CheckboxGroup` (a legend, `options`, an array `value` returned in option order, `direction`). New `ChoiceOption` type export, shared with `RadioGroup`. An `indeterminate` box is mixed through the input's native `indeterminate` state alone (no `aria-checked`). An empty `description` (`''`, `null`, `false`) renders nothing; a numeric `0` is shown."
         }
       ]
     },
@@ -5281,12 +5281,6 @@
           "dark": "2.0625rem"
         },
         {
-          "path": "lineHeight.tight",
-          "kind": "value",
-          "light": "1",
-          "dark": "1"
-        },
-        {
           "path": "radius.lg",
           "kind": "value",
           "light": "16px",
@@ -5355,7 +5349,7 @@
             "Chip",
             "ChipsInput"
           ],
-          "text": "New `Chip` `onRemove` and `removeLabel`: a × button after the label, named `Remove <label>` for a text label (a development warning asks for `removeLabel` otherwise), with the theme focus ring and a larger touch target on touch screens. `ChipsInput` now draws its chips with it; they look and behave as before."
+          "text": "New `Chip` `onRemove` and `removeLabel`: a × button after the label, named `Remove <label>` for a text label (a development warning asks for `removeLabel` otherwise), with the theme focus ring and a larger touch target on touch screens. A removable chip is the same height and sits on the same baseline as a plain one, and on a touch screen its × hit area is 32px tall and stops at the label, so it never covers a clickable label or the next chip. A chip with `onClick` shows the theme focus ring on keyboard focus; with `onRemove` too, the pointer, hover tint and ring belong to the label and stop at the ×. The development warning fires once per chip, from an effect. `ChipsInput` now draws its chips with it; they look and behave as before."
         },
         {
           "version": "0.7.0",
@@ -7061,7 +7055,7 @@
           "tags": [
             "RadioGroup"
           ],
-          "text": "New `RadioGroup` (control): a labelled set of native radios from `options` with one chosen `value`; Tab enters at the chosen option and the arrow keys move and choose, wrapping and skipping disabled ones. Takes `name`, `direction` and `disabled`."
+          "text": "New `RadioGroup` (control): a labelled set of native radios from `options` with one chosen `value`; Tab enters at the chosen option and the arrow keys move and choose, wrapping and skipping disabled ones. Takes `name`, `direction` and `disabled`. The group is named by its legend through `aria-labelledby`."
         }
       ]
     },
@@ -10851,7 +10845,7 @@
         "ChipTone"
       ],
       "importLine": "import { Chip, type ChipProps, type ChipTone } from '@korzun/design/component'",
-      "body": "A small coloured chip (an inline `<span>`) for a category, status, or value:\nan author, a subject, \"Read only\". Optionally clickable, in which case it\nbecomes `role=\"button\"` with `tabIndex=0` and Enter/Space. `onRemove` adds a\nsmall × button after the label (named `Remove <label>`; set `removeLabel` for\nnon-text children), and pressing it does not fire the chip's `onClick`.\n\nUse something else for: an editable list of chips (`ChipsInput` in\n`@korzun/design/control`, which builds on `onRemove`), an action (`Button`), a count on a nav tab\n(`NavItem.badge`).\n\n## Usage\n\n### Choosing a tone\n\n`ChipTone` is `keyof Theme['color']['chip']`. There are two groups: label tones\nare **domain names** (what kind of thing the tag names) and status tones are\n**meanings** (what state it reports). Neither group is a set of colour names:\nnever pick a tone for its colour. Pick by what the tag *is*:\n\nStatus tones report a state:\n\n| Tone | Use for |\n|---|---|\n| `success` | Something went well (Published, Paid). |\n| `warning` | Needs attention soon (Overdue, Expiring). |\n| `danger` | Something failed or is blocked (Failed, Rejected). |\n| `info` | Neutral news (Scheduled, New). |\n| `neutral` | A state with no category (\"no change\"): quiet grey. |\n\nLabel tones name a kind of thing:\n\n| Tone | Use for |\n|---|---|\n| `status` | Legacy; kept for Bookplate's existing chips. Don't pick it for new state tags. |\n| `author` | A person who wrote something. |\n| `series` | A series name. |\n| `subject` | A subject / genre / keyword. The default. |\n| `book` | A book or title. |\n| `entryType` | The kind of an entry or record. |\n| `user` | An app user / account. |\n| `rating` | A rating value. |\n\nNote the name clash: `status` is a legacy label tone despite its name; for a state use `success`/`warning`/`danger`/`info`, or `neutral` when it carries no meaning.\n\nEach tone has its own `text`, `bg`, and `border` in both light and dark themes.\nA consumer's theme can't add tones; the list is fixed by the `Theme` type.\n\n### Styling\n\nNo `className`, no `ariaLabel`.\n\n### Corners\n\nAt both sizes the corners follow surface depth: `md` in a Card or modal, `lg`\ndirectly on a `Page`, `sm` one more level in (a `CardRow` in a Card, a Popover);\nsee [corners](../corners.md).\n\n## Do / don't\n\n- Do choose `tone` by meaning, so the same kind of thing is the same colour\n  everywhere.\n- Do use `tone=\"warning\"` for \"Overdue\".\n- Do use `size=\"sm\"` inside text rows and lists.\n- Don't use `neutral` just to make a tag grey when it has a category.\n- Don't use `subject` or `author` to mean warning or success.\n- Don't use `info` to look like a link (it shares a hue with links; use\n  `Button type=\"link\"` for actions).\n- Don't use `status` for a new state tag; it is a legacy label tone.\n- Don't nest a clickable Chip inside another clickable element (Button, a\n  clickable Card); both would fire.",
+      "body": "A small coloured chip (an inline `<span>`) for a category, status, or value:\nan author, a subject, \"Read only\". Optionally clickable, in which case it\nbecomes `role=\"button\"` with `tabIndex=0` and Enter/Space. `onRemove` adds a\nsmall × button after the label (named `Remove <label>`; set `removeLabel` for\nnon-text children), and pressing it does not fire the chip's `onClick`. On a chip that has both, the pointer, hover tint and focus ring belong to the label alone and stop at the ×; the × click is a normal click event that bubbles (it only does not call `onClick`).\n\nUse something else for: an editable list of chips (`ChipsInput` in\n`@korzun/design/control`, which builds on `onRemove`), an action (`Button`), a count on a nav tab\n(`NavItem.badge`).\n\n## Usage\n\n### Choosing a tone\n\n`ChipTone` is `keyof Theme['color']['chip']`. There are two groups: label tones\nare **domain names** (what kind of thing the tag names) and status tones are\n**meanings** (what state it reports). Neither group is a set of colour names:\nnever pick a tone for its colour. Pick by what the tag *is*:\n\nStatus tones report a state:\n\n| Tone | Use for |\n|---|---|\n| `success` | Something went well (Published, Paid). |\n| `warning` | Needs attention soon (Overdue, Expiring). |\n| `danger` | Something failed or is blocked (Failed, Rejected). |\n| `info` | Neutral news (Scheduled, New). |\n| `neutral` | A state with no category (\"no change\"): quiet grey. |\n\nLabel tones name a kind of thing:\n\n| Tone | Use for |\n|---|---|\n| `status` | Legacy; kept for Bookplate's existing chips. Don't pick it for new state tags. |\n| `author` | A person who wrote something. |\n| `series` | A series name. |\n| `subject` | A subject / genre / keyword. The default. |\n| `book` | A book or title. |\n| `entryType` | The kind of an entry or record. |\n| `user` | An app user / account. |\n| `rating` | A rating value. |\n\nNote the name clash: `status` is a legacy label tone despite its name; for a state use `success`/`warning`/`danger`/`info`, or `neutral` when it carries no meaning.\n\nEach tone has its own `text`, `bg`, and `border` in both light and dark themes.\nA consumer's theme can't add tones; the list is fixed by the `Theme` type.\n\n### Styling\n\nNo `className`, no `ariaLabel`.\n\n### Corners\n\nAt both sizes the corners follow surface depth: `md` in a Card or modal, `lg`\ndirectly on a `Page`, `sm` one more level in (a `CardRow` in a Card, a Popover);\nsee [corners](../corners.md).\n\n## Do / don't\n\n- Do choose `tone` by meaning, so the same kind of thing is the same colour\n  everywhere.\n- Do use `tone=\"warning\"` for \"Overdue\".\n- Do use `size=\"sm\"` inside text rows and lists.\n- Don't use `neutral` just to make a tag grey when it has a category.\n- Don't use `subject` or `author` to mean warning or success.\n- Don't use `info` to look like a link (it shares a hue with links; use\n  `Button type=\"link\"` for actions).\n- Don't use `status` for a new state tag; it is a legacy label tone.\n- Don't nest a clickable Chip inside another clickable element (Button, a\n  clickable Card); both would fire.",
       "examples": [
         {
           "file": "src/component/chip/examples/01-basic.tsx",
@@ -10908,6 +10902,14 @@
           "title": "Removable",
           "description": "`onRemove` adds a small × button after the label. It is named `Remove <label>` for a text label (set `removeLabel` for other children or another language), and pressing it does not trigger the chip's `onClick`. For a whole editable list, use `ChipsInput`, which builds on this.",
           "code": "import { Chip, Space, Text } from '@korzun/design/component';\nimport { useState } from 'react';\n\nconst initial = ['Fantasy', 'Science fiction', 'Mystery'];\n\nexport default function Removable() {\n  const [genres, setGenres] = useState(initial);\n  return (\n    <Space direction=\"vertical\" gap=\"sm\" align=\"start\">\n      <Space wrap>\n        {genres.map((genre) => (\n          <Chip key={genre} onRemove={() => setGenres(genres.filter((g) => g !== genre))}>\n            {genre}\n          </Chip>\n        ))}\n      </Space>\n      <Text tone=\"muted\">{genres.length === 0 ? 'All removed' : `${genres.length} left`}</Text>\n    </Space>\n  );\n}\n"
+        },
+        {
+          "file": "src/component/chip/examples/08-clickable-removable.tsx",
+          "slug": "clickable-removable",
+          "order": 8,
+          "title": "Clickable and removable",
+          "description": "A chip can have both: `onClick` acts on the label alone (the pointer, the hover tint and the focus ring stop at the ×), and the × removes. Beside a plain chip, a removable one is the same height and sits on the same baseline.",
+          "code": "import { Chip, Space, Text } from '@korzun/design/component';\nimport { useState } from 'react';\n\nconst initial = ['Fantasy', 'Science fiction', 'Mystery'];\n\nexport default function ClickableRemovable() {\n  const [genres, setGenres] = useState(initial);\n  const [picked, setPicked] = useState<string | undefined>(undefined);\n  return (\n    <Space direction=\"vertical\" gap=\"sm\" align=\"start\">\n      <Space wrap>\n        <Chip>Plain</Chip>\n        {genres.map((genre) => (\n          <Chip\n            key={genre}\n            onClick={() => setPicked(genre)}\n            onRemove={() => setGenres(genres.filter((g) => g !== genre))}\n          >\n            {genre}\n          </Chip>\n        ))}\n      </Space>\n      <Text tone=\"muted\">Picked: {picked ?? 'none'}</Text>\n    </Space>\n  );\n}\n"
         }
       ],
       "preview": {
@@ -10945,7 +10947,7 @@
               "name": "removeLabel",
               "type": "string",
               "required": false,
-              "description": "The remove button's accessible name. Defaults to `Remove <label>` when the children are a string; set it for any other children, or in a language other than English. In development a missing one logs a console warning once."
+              "description": "The remove button's accessible name. Defaults to `Remove <label>` when the children are a string; set it for any other children, or in a language other than English. In development a missing one logs a console warning, once per chip."
             },
             {
               "name": "size",
@@ -11304,7 +11306,7 @@
             "Chip",
             "ChipsInput"
           ],
-          "text": "New `Chip` `onRemove` and `removeLabel`: a × button after the label, named `Remove <label>` for a text label (a development warning asks for `removeLabel` otherwise), with the theme focus ring and a larger touch target on touch screens. `ChipsInput` now draws its chips with it; they look and behave as before."
+          "text": "New `Chip` `onRemove` and `removeLabel`: a × button after the label, named `Remove <label>` for a text label (a development warning asks for `removeLabel` otherwise), with the theme focus ring and a larger touch target on touch screens. A removable chip is the same height and sits on the same baseline as a plain one, and on a touch screen its × hit area is 32px tall and stops at the label, so it never covers a clickable label or the next chip. A chip with `onClick` shows the theme focus ring on keyboard focus; with `onRemove` too, the pointer, hover tint and ring belong to the label and stop at the ×. The development warning fires once per chip, from an effect. `ChipsInput` now draws its chips with it; they look and behave as before."
         },
         {
           "version": "0.7.0",
@@ -14715,7 +14717,7 @@
             "Checkbox",
             "CheckboxGroup"
           ],
-          "text": "New `Checkbox` (control): `checked`, `onChange`, `label`, optional `description`, `indeterminate`, `disabled`, `name` and `value`, on a native input so it submits with a form. New `CheckboxGroup` (a legend, `options`, an array `value` returned in option order, `direction`). New `ChoiceOption` type export, shared with `RadioGroup`."
+          "text": "New `Checkbox` (control): `checked`, `onChange`, `label`, optional `description`, `indeterminate`, `disabled`, `name` and `value`, on a native input so it submits with a form. New `CheckboxGroup` (a legend, `options`, an array `value` returned in option order, `direction`). New `ChoiceOption` type export, shared with `RadioGroup`. An `indeterminate` box is mixed through the input's native `indeterminate` state alone (no `aria-checked`). An empty `description` (`''`, `null`, `false`) renders nothing; a numeric `0` is shown."
         },
         {
           "version": "0.8.0",
@@ -14723,7 +14725,7 @@
           "tags": [
             "RadioGroup"
           ],
-          "text": "New `RadioGroup` (control): a labelled set of native radios from `options` with one chosen `value`; Tab enters at the chosen option and the arrow keys move and choose, wrapping and skipping disabled ones. Takes `name`, `direction` and `disabled`."
+          "text": "New `RadioGroup` (control): a labelled set of native radios from `options` with one chosen `value`; Tab enters at the chosen option and the arrow keys move and choose, wrapping and skipping disabled ones. Takes `name`, `direction` and `disabled`. The group is named by its legend through `aria-labelledby`."
         },
         {
           "version": "0.8.0",
@@ -14846,7 +14848,7 @@
             "Chip",
             "ChipsInput"
           ],
-          "text": "New `Chip` `onRemove` and `removeLabel`: a × button after the label, named `Remove <label>` for a text label (a development warning asks for `removeLabel` otherwise), with the theme focus ring and a larger touch target on touch screens. `ChipsInput` now draws its chips with it; they look and behave as before."
+          "text": "New `Chip` `onRemove` and `removeLabel`: a × button after the label, named `Remove <label>` for a text label (a development warning asks for `removeLabel` otherwise), with the theme focus ring and a larger touch target on touch screens. A removable chip is the same height and sits on the same baseline as a plain one, and on a touch screen its × hit area is 32px tall and stops at the label, so it never covers a clickable label or the next chip. A chip with `onClick` shows the theme focus ring on keyboard focus; with `onRemove` too, the pointer, hover tint and ring belong to the label and stop at the ×. The development warning fires once per chip, from an effect. `ChipsInput` now draws its chips with it; they look and behave as before."
         },
         {
           "version": "0.8.0",

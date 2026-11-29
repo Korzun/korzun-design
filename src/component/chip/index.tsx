@@ -1,4 +1,5 @@
 import cx from 'classnames';
+import { useEffect } from 'react';
 
 import { XIcon } from '../../icon/index.js';
 import { useDepthClassKey } from '../surface/index.js';
@@ -17,14 +18,11 @@ const isProduction = () => {
   }
 };
 
-let warnedRemoveLabel = false;
-
 /** Development only: a remove button on a chip with non-text children has no name unless `removeLabel` gives it one. */
 const warnMissingRemoveLabel = () => {
-  if (isProduction() || warnedRemoveLabel) {
+  if (isProduction()) {
     return;
   }
-  warnedRemoveLabel = true;
   console.warn(
     'Chip: onRemove on a chip whose children are not a string needs removeLabel, or the remove button has no accessible name.'
   );
@@ -37,7 +35,7 @@ export interface ChipProps {
   onClick?: () => void;
   /** Adds a small × button after the label that calls this when pressed (click, Enter or Space). It does not trigger `onClick`. The button is named by `removeLabel`. Leave it off for a read-only chip, as `ChipsInput` does while disabled. */
   onRemove?: () => void;
-  /** The remove button's accessible name. Defaults to `Remove <label>` when the children are a string; set it for any other children, or in a language other than English. In development a missing one logs a console warning once. */
+  /** The remove button's accessible name. Defaults to `Remove <label>` when the children are a string; set it for any other children, or in a language other than English. In development a missing one logs a console warning, once per chip. */
   removeLabel?: string;
   /** `sm` is compact (tight line height) and fits inside a normal text line, so rows keep the same height with or without chips. */
   size?: 'sm' | 'md';
@@ -59,10 +57,16 @@ export const Chip = ({
   const removable = onRemove !== undefined;
   const removeName =
     removeLabel ?? (typeof children === 'string' ? `Remove ${children}` : undefined);
-  if (removable && removeName === undefined) {
-    warnMissingRemoveLabel();
-  }
-  const buttonProps =
+  const missingName = removable && removeName === undefined;
+  // In an effect, not during render, so a re-render or a discarded render never warns.
+  useEffect(() => {
+    if (missingName) {
+      warnMissingRemoveLabel();
+    }
+  }, [missingName]);
+  // On a plain chip these go on the root; on a removable one on the label alone,
+  // so the pointer, hover and focus ring never cover the ×.
+  const buttonProps: React.HTMLAttributes<HTMLSpanElement> | undefined =
     onClick !== undefined
       ? {
           role: 'button',
@@ -75,13 +79,13 @@ export const Chip = ({
             }
           },
         }
-      : {};
+      : undefined;
+  const clickable = onClick !== undefined;
   const className = cx(
     style.root,
     style[`tone-${tone}`],
     size === 'sm' && style.sm,
-    onClick !== undefined && style.clickable,
-    removable && style.removable,
+    clickable && !removable && style.clickable,
     depthKey && style[depthKey]
   );
   if (!removable) {
@@ -95,7 +99,9 @@ export const Chip = ({
   // × are siblings, so no interactive control sits inside another.
   return (
     <span className={className}>
-      <span {...buttonProps}>{children}</span>
+      <span className={cx(clickable && style.clickable, style.label)} {...buttonProps}>
+        {children}
+      </span>
       <button type="button" className={style.remove} aria-label={removeName} onClick={onRemove}>
         <XIcon />
       </button>
