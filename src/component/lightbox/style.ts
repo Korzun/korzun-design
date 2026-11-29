@@ -7,6 +7,7 @@ import { createUseStyles, type Theme } from '../../theme/index.js';
 //   empty part of it is a click on the backdrop; the picture never outgrows the figure.
 // - 0: no margin, padding or border on that frame; the figure's own margin is reset.
 // - none: the UA's dialog max sizes are lifted so the frame can cover the viewport.
+// - contain (overscroll-behavior) / none (touch-action): scrolling gestures on the frame never reach the page.
 // - auto: the picture keeps its own aspect ratio while it shrinks to fit.
 // - contain: when the figure squeezes the picture's box, the pixels still keep their ratio.
 // - 2px (via recipe.focusRing) / 0.125rem outline offset: a gap between the Close button and its ring,
@@ -37,6 +38,9 @@ export const useStyle = createUseStyles((theme: Theme) => ({
     color: theme.color.text.onPrimary,
     fontFamily: theme.fontFamily.body,
     overflow: 'hidden',
+    // The frame covers the viewport: keep wheel and touch gestures from scrolling the page behind it.
+    overscrollBehavior: 'contain',
+    touchAction: 'none',
   },
   figure: {
     margin: 0,

@@ -1,7 +1,7 @@
 import { act, fireEvent, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
-import { beforeEach, describe, expect, it, vi, type Mock } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from 'vitest';
 
 import { Button } from '../../control/button/index.js';
 import { Menu } from '../../control/menu/index.js';
@@ -189,6 +189,51 @@ describe('Lightbox', () => {
     expect(image.width).toBe('auto');
     expect(image.height).toBe('auto');
     expect(image.objectFit).toBe('contain');
+  });
+
+  describe('scroll lock', () => {
+    const root = document.documentElement;
+    afterEach(() => {
+      root.style.overflow = '';
+    });
+
+    it('hides page overflow while open and restores it on close', () => {
+      const { rerender } = renderWithProviders(
+        <Lightbox open={false} onClose={() => {}} src={SRC} alt="Cover" />
+      );
+      expect(root.style.overflow).toBe('');
+      rerender(<Lightbox open onClose={() => {}} src={SRC} alt="Cover" />);
+      expect(root.style.overflow).toBe('hidden');
+      rerender(<Lightbox open={false} onClose={() => {}} src={SRC} alt="Cover" />);
+      expect(root.style.overflow).toBe('');
+    });
+
+    it('restores the previous value rather than clearing it', () => {
+      root.style.overflow = 'scroll';
+      const { rerender } = renderWithProviders(
+        <Lightbox open onClose={() => {}} src={SRC} alt="Cover" />
+      );
+      expect(root.style.overflow).toBe('hidden');
+      rerender(<Lightbox open={false} onClose={() => {}} src={SRC} alt="Cover" />);
+      expect(root.style.overflow).toBe('scroll');
+    });
+
+    it('restores it when unmounted while open', () => {
+      root.style.overflow = 'auto';
+      const { unmount } = renderWithProviders(
+        <Lightbox open onClose={() => {}} src={SRC} alt="Cover" />
+      );
+      expect(root.style.overflow).toBe('hidden');
+      unmount();
+      expect(root.style.overflow).toBe('auto');
+    });
+
+    it('stops touch scrolling and scroll chaining on the frame', () => {
+      renderWithProviders(<Lightbox open onClose={() => {}} src={SRC} alt="Cover" />);
+      const dialog = getComputedStyle(screen.getByRole('dialog'));
+      expect(dialog.touchAction).toBe('none');
+      expect(dialog.overscrollBehavior).toBe('contain');
+    });
   });
 
   it('applies className to the dialog', () => {

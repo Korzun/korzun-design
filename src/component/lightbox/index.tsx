@@ -41,6 +41,18 @@ export function Lightbox({ open, onClose, src, alt, caption, className }: Lightb
     if (open) closeRef.current?.focus();
   }, [open]);
 
+  // Page scroll lock while open. Restores what was there, so a Lightbox over a
+  // Modal or a page that already set overflow leaves it as it found it.
+  useEffect(() => {
+    if (!open) return;
+    const root = document.documentElement;
+    const previous = root.style.overflow;
+    root.style.overflow = 'hidden';
+    return () => {
+      root.style.overflow = previous;
+    };
+  }, [open]);
+
   return (
     <dialog
       ref={ref}

@@ -74,7 +74,7 @@ it. The picture sits directly on the backdrop and takes the page corner radius
 
 ### Basic
 
-A grid of thumbnails, each opening the same Lightbox with its own picture. `onClose` takes no arguments: it runs for Escape, a click on the backdrop and the Close button, and closes nothing by itself, so it clears the chosen picture. A click on the picture does not close it. Focus goes to Close on open and returns to the thumbnail on close.
+A grid of thumbnails, each opening the same Lightbox with its own picture. `onClose` takes no arguments: it runs for Escape, a click on the backdrop and the Close button, and closes nothing by itself, so it clears the chosen picture. A click on the picture does not close it. This demo starts with the first picture open; closing it returns to the grid. Focus goes to Close on open and returns to the thumbnail on close.
 
 ```tsx
 import { Lightbox } from '@korzun/design/component';
@@ -110,7 +110,7 @@ const PICTURES = [
 
 export default function Basic() {
   const styles = useStyle();
-  const [current, setCurrent] = useState<(typeof PICTURES)[number] | null>(null);
+  const [current, setCurrent] = useState<(typeof PICTURES)[number] | null>(PICTURES[0]!);
   return (
     <>
       <div className={styles.grid}>
