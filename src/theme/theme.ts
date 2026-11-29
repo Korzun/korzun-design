@@ -689,7 +689,8 @@ function buildTheme(mode: ThemeMode): Theme {
       fontSize: fontSize.md,
       color: color.text.muted,
       display: 'block',
-      '&$danger': { color: color.danger.default },
+      // Text-grade red (`text.danger`, 4.5:1 on every surface): `danger.default` is about 2.8:1 on the shaded row.
+      '&$danger': { color: color.text.danger },
     },
     spinner: {
       animation: 'theme-rotation 1s infinite linear',

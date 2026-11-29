@@ -50,8 +50,6 @@ export const useStyle = createUseStyles((theme: Theme) => ({
   },
   label: {
     ...theme.recipe.label,
-    // Text-grade red: the recipe's `danger.default` is about 2.8:1 on the shaded row.
-    '&$danger': { color: theme.color.text.danger },
   },
   inputContainer: {
     display: 'flex',
