@@ -262,6 +262,23 @@ describe('ThemeProvider extend', () => {
     expect(Object.is(merged.space, lightTheme.space)).toBe(true);
   });
 
+  it('merging with both modes extended leaves both library themes unchanged', () => {
+    const lightBefore = JSON.stringify(lightTheme);
+    const darkBefore = JSON.stringify(darkTheme);
+    render(
+      <ThemeProvider extend={brandExtend}>
+        <ThemeProbe />
+      </ThemeProvider>
+    );
+    expect(screen.getByTestId('brand')).toHaveTextContent('#ff0000');
+    setSystemDark(true);
+    expect(screen.getByTestId('brand')).toHaveTextContent('#00ff00');
+    setSystemDark(false);
+    expect(screen.getByTestId('brand')).toHaveTextContent('#ff0000');
+    expect(JSON.stringify(lightTheme)).toBe(lightBefore);
+    expect(JSON.stringify(darkTheme)).toBe(darkBefore);
+  });
+
   it('extend adds app tokens', () => {
     render(
       <ThemeProvider extend={{ light: { app: { accent: 'x' } } as ThemeExtension }}>
