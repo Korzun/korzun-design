@@ -740,6 +740,79 @@
       ]
     },
     {
+      "id": "component/document-title",
+      "slug": "document-title",
+      "entry": "@korzun/design/component",
+      "docPath": "docs/component/document-title.md",
+      "title": "DocumentTitleProvider",
+      "description": "One browser-tab title scheme for every Page of the app, such as \"Settings · Bookplate\".",
+      "category": "Layout",
+      "values": [
+        "DocumentTitleProvider"
+      ],
+      "types": [
+        "DocumentTitleProviderProps"
+      ],
+      "importLine": "import { DocumentTitleProvider, type DocumentTitleProviderProps } from '@korzun/design/component'",
+      "body": "One browser-tab title scheme for every `Page` of the app. Wrap the app once with\nthe app's name; a `Page` with `documentTitle=\"Settings\"` then sets the tab to\n\"Settings · Bookplate\", and a `Page` with no `documentTitle` sets it to\n\"Bookplate\". The provider renders nothing itself.\n\nUse something else for: a title the app sets itself (leave `documentTitle` out\nof `Page`, and render no provider).\n\n## Usage\n\n### Format\n\nThe default format is the page title, ` · `, then the app name. Pass `format`\nto change it, for example `format={(page, app) => app + ': ' + page}`. Define `format`\nat module level so the title is not recomputed on every render.\n\n### Behaviour\n\n- Only `Page` reads it. Without a provider, `documentTitle` sets the tab to\n  exactly that text, and a page without one leaves the tab alone.\n- With a provider, every `Page` sets the tab, including one with no title.\n- The title is not restored when a `Page` unmounts; the next page sets its own.\n\n## Do / don't\n\n- Do render it once, above the router's pages.\n- Don't nest providers to vary the scheme per page; pass `documentTitle`.",
+      "examples": [
+        {
+          "file": "src/component/document-title/examples/01-basic.tsx",
+          "slug": "basic",
+          "order": 1,
+          "title": "Basic",
+          "description": "Wrap the app once. A `Page` with `documentTitle=\"Settings\"` then sets the tab\nto \"Settings · Bookplate\", and a `Page` with no title sets it to \"Bookplate\".\nPass `format` to change the scheme.",
+          "code": "import { Card, DocumentTitleProvider, Page, Space, Text } from '@korzun/design/component';\nimport { TextInput } from '@korzun/design/control';\nimport { useState } from 'react';\n\nexport default function Basic() {\n  const [title, setTitle] = useState<string | undefined>('Settings');\n  return (\n    <DocumentTitleProvider appName=\"Bookplate\">\n      <Page documentTitle={title}>\n        <Card title=\"Page title\">\n          <Space direction=\"vertical\">\n            <TextInput name=\"title\" label=\"Page title\" value={title} onChange={setTitle} />\n            <Text tone=\"muted\">Tab title: {title ? `${title} · Bookplate` : 'Bookplate'}</Text>\n          </Space>\n        </Card>\n      </Page>\n    </DocumentTitleProvider>\n  );\n}\n"
+        }
+      ],
+      "preview": {
+        "file": "src/component/document-title/examples/preview.tsx",
+        "slug": "preview",
+        "order": 0,
+        "title": "Preview",
+        "description": "",
+        "code": "import { createUseStyles, type Theme } from '@korzun/design/theme';\n\nconst useStyle = createUseStyles((theme: Theme) => ({\n  tab: {\n    width: 180,\n    padding: `${theme.space.sm} ${theme.space.lg}`,\n    backgroundColor: theme.color.brand.light,\n    border: `1px solid ${theme.color.brand.outline}`,\n    borderRadius: theme.radius.lg,\n    color: theme.color.text.primary,\n    fontSize: theme.fontSize.sm,\n    whiteSpace: 'nowrap',\n  },\n}));\n\n// The browser tab the provider writes: the page title, then the app name.\nexport default function Preview() {\n  const styles = useStyle();\n  return <div className={styles.tab}>Settings · Bookplate</div>;\n}\n"
+      },
+      "tables": [
+        {
+          "name": "DocumentTitleProviderProps",
+          "kind": "props",
+          "rows": [
+            {
+              "name": "children",
+              "type": "ReactNode",
+              "required": false,
+              "description": "The app, with its `Page`s."
+            },
+            {
+              "name": "appName",
+              "type": "string",
+              "required": true,
+              "description": "The app's name: the whole tab title on a `Page` with no `documentTitle`, and the app part of every other."
+            },
+            {
+              "name": "format",
+              "type": "(page: string, app: string) => string",
+              "required": false,
+              "description": "Builds the tab title of a `Page` that has a `documentTitle`, from that title and `appName`. Define it at module level so it does not change on every render.",
+              "default": "defaultFormat"
+            }
+          ]
+        }
+      ],
+      "tokens": [],
+      "changelog": [
+        {
+          "version": "0.8.0",
+          "date": "2026-11-28",
+          "tags": [
+            "DocumentTitleProvider"
+          ],
+          "text": "New `DocumentTitleProvider` (component): `appName` and an optional `format` (default \"Page · App\") give every `Page` below it one tab-title scheme. A `Page` with no `documentTitle` shows the app name."
+        }
+      ]
+    },
+    {
       "id": "component/page",
       "slug": "page",
       "entry": "@korzun/design/component",
@@ -752,10 +825,11 @@
       ],
       "types": [
         "PageProps",
-        "PageTypeValue"
+        "PageTypeValue",
+        "PageWidthValue"
       ],
-      "importLine": "import { Page, type PageProps, type PageTypeValue } from '@korzun/design/component'",
-      "body": "The `<main>` of every screen: a centred 800px column (gutter `space.xxl`) that\nstacks its children vertically with a fixed gap. A screen is a `Page` holding a\nvertical stack of `Card`s, one per feature. Page also owns the screen's chrome:\nthe mobile back button, the header actions (a bar on desktop, a floating `⋯`\nmenu on mobile), and the footer actions row.\n\nUse something else for: a sign-in or splash screen with no chrome\n(`type=\"minimal\"` here, then lay it out yourself), a section inside a screen\n(`Card`).\n\n## Usage\n\n### Header slot\n\n`header` is the page's own content for the header row, the row the desktop\nactions bar occupies. Pass a search bar there rather than rendering it as the\nfirst child: as a child it would sit below the reserved row and start this page\nlower than every other page.\n\n### Behaviour\n\n- Page marks everything inside it (header, content, footer actions, every `type`) as surface depth 0, so controls and cards inside pick their corner radius from where they sit; see `Surface`.\n- **The header row is always reserved on default pages**, even with no actions\n  and no `header` (min-height `2.25rem` on desktop), so content starts at the\n  same height on every page. On mobile the row collapses (`display: contents`).\n- On mobile the back button and the actions menu sit in a **sticky** row at the\n  top that rides up with the page and then pins (at\n  `theme.layout.floatingControlTopBase`); it also renders on `minimal` pages\n  if you pass `back` or `headerActions`.\n- `footerActions` is a plain `PageFooterActions` row after the children. It is\n  not sticky.\n- The column gap is `theme.fontSize.md` (0.875rem), a historical value, not a\n  `space` token.\n- `PageActionItem` and `FooterAction` are exported from\n  `@korzun/design/control`, not from `component`.\n- No `className`.\n\n## Do / don't\n\n- Do make each feature its own `Card`, as direct children of `Page`.\n- Do pass `bottomNav` on every page shown under `NavMobile`.\n- Do mark the one or two main actions `primary: true` so desktop shows them as\n  buttons rather than burying them in \"More…\".\n- Don't render your own search bar as the first child; use `header`.\n- Don't wrap Page in another `<main>`; it is the `<main>`.\n- Don't rely on `back` for desktop navigation.",
+      "importLine": "import { Page, type PageProps, type PageTypeValue, type PageWidthValue } from '@korzun/design/component'",
+      "body": "The `<main>` of every screen: a centred 800px column (gutter `space.xxl`; `width` widens it) that\nstacks its children vertically with a fixed gap. A screen is a `Page` holding a\nvertical stack of `Card`s, one per feature. Page also owns the screen's chrome:\nthe mobile back button, the header actions (a bar on desktop, a floating `⋯`\nmenu on mobile), and the footer actions row.\n\nUse something else for: a sign-in or splash screen with no chrome\n(`type=\"minimal\"` here, then lay it out yourself), a section inside a screen\n(`Card`).\n\n## Usage\n\n### Header slot\n\n`header` is the page's own content for the header row, the row the desktop\nactions bar occupies. Pass a search bar there rather than rendering it as the\nfirst child: as a child it would sit below the reserved row and start this page\nlower than every other page.\n\n### Document title\n\n`documentTitle` sets the browser tab. Wrap the app in a\n[DocumentTitleProvider](./document-title.md) to give every page one scheme\n(\"Settings · Bookplate\"); without one it sets the tab to exactly that text.\n\n### Behaviour\n\n- Page marks everything inside it (header, content, footer actions, every `type`) as surface depth 0, so controls and cards inside pick their corner radius from where they sit; see `Surface`.\n- **The header row is always reserved on default pages**, even with no actions\n  and no `header` (min-height `2.25rem` on desktop), so content starts at the\n  same height on every page. On mobile the row collapses (`display: contents`).\n- On mobile the back button and the actions menu sit in a **sticky** row at the\n  top that rides up with the page and then pins (at\n  `theme.layout.floatingControlTopBase`); it also renders on `minimal` pages\n  if you pass `back` or `headerActions`.\n- `footerActions` is a plain `PageFooterActions` row after the children. It is\n  not sticky.\n- The column gap is `theme.fontSize.md` (0.875rem), a historical value, not a\n  `space` token.\n- `PageActionItem` and `FooterAction` are exported from\n  `@korzun/design/control`, not from `component`.\n- No `className`.\n\n## Do / don't\n\n- Do make each feature its own `Card`, as direct children of `Page`.\n- Do pass `bottomNav` on every page shown under `NavMobile`.\n- Do mark the one or two main actions `primary: true` so desktop shows them as\n  buttons rather than burying them in \"More…\".\n- Don't render your own search bar as the first child; use `header`.\n- Don't wrap Page in another `<main>`; it is the `<main>`.\n- Don't rely on `back` for desktop navigation.",
       "examples": [
         {
           "file": "src/component/page/examples/01-basic.tsx",
@@ -820,8 +894,16 @@
           "slug": "document-title",
           "order": 8,
           "title": "Document title",
-          "description": "`documentTitle` sets the browser tab's title when the page renders and\nwhenever it changes. It is not restored on unmount, so omit it when the app\nmanages titles itself.",
+          "description": "`documentTitle` sets the browser tab's title when the page renders and\nwhenever it changes. It is not restored on unmount, so omit it when the app\nmanages titles itself. Under a `DocumentTitleProvider` it is the page part of the\napp's title scheme.",
           "code": "import { Card, Page, Space, Text } from '@korzun/design/component';\nimport { TextInput } from '@korzun/design/control';\nimport { useState } from 'react';\n\nexport default function DocumentTitle() {\n  const [title, setTitle] = useState<string | undefined>('Library');\n  return (\n    <Page documentTitle={title}>\n      <Card title=\"Tab title\">\n        <Space direction=\"vertical\">\n          <TextInput name=\"title\" label=\"Title\" value={title} onChange={setTitle} />\n          <Text tone=\"muted\">Tab title: {title}</Text>\n        </Space>\n      </Card>\n    </Page>\n  );\n}\n"
+        },
+        {
+          "file": "src/component/page/examples/09-widths.tsx",
+          "slug": "widths",
+          "order": 9,
+          "title": "Widths",
+          "description": "`width` sets how wide the content column may grow: `'default'` is 800px,\n`'wide'` 1400px for tables and dashboards, `'full'` has no limit. Below the\nlimit the column is as wide as the screen allows.",
+          "code": "import { Card, Page, Space, Text } from '@korzun/design/component';\nimport { SegmentedControl } from '@korzun/design/control';\nimport { useState } from 'react';\n\nconst WIDTHS = [\n  { value: 'default', label: 'Default' },\n  { value: 'wide', label: 'Wide' },\n  { value: 'full', label: 'Full' },\n] as const;\n\nexport default function Widths() {\n  const [width, setWidth] = useState<(typeof WIDTHS)[number]['value']>('wide');\n  return (\n    <Page width={width}>\n      <Card title=\"Content width\">\n        <Space direction=\"vertical\" align=\"start\">\n          <SegmentedControl label=\"Width\" options={WIDTHS} value={width} onChange={setWidth} />\n          <Text tone=\"muted\">Width: {width}</Text>\n        </Space>\n      </Card>\n    </Page>\n  );\n}\n"
         }
       ],
       "preview": {
@@ -867,7 +949,7 @@
               "name": "documentTitle",
               "type": "string",
               "required": false,
-              "description": "Sets `document.title` when given. The title is not restored on unmount, so leave it out when the app manages the title itself."
+              "description": "Sets `document.title` when given. Under a [DocumentTitleProvider](./document-title.md) it is the page part of the app's title scheme, and a page without it shows the app name. The title is not restored on unmount."
             },
             {
               "name": "footerActions",
@@ -893,6 +975,13 @@
               "required": false,
               "description": "`'minimal'` drops all layout styles (no width, margin, padding or gap) and the header row, for a screen with no chrome such as a sign-in.",
               "default": "'default'"
+            },
+            {
+              "name": "width",
+              "type": "'default' | 'wide' | 'full'",
+              "required": false,
+              "description": "The width limit of the content column: `'wide'` suits tables and dashboards, `'full'` has no limit. Ignored on `minimal`.",
+              "default": "'default'"
             }
           ]
         },
@@ -901,6 +990,12 @@
           "kind": "alias",
           "rows": [],
           "text": "'default' | 'minimal'"
+        },
+        {
+          "name": "PageWidthValue",
+          "kind": "alias",
+          "rows": [],
+          "text": "'default' | 'wide' | 'full'"
         }
       ],
       "tokens": [
@@ -972,6 +1067,14 @@
         }
       ],
       "changelog": [
+        {
+          "version": "0.8.0",
+          "date": "2026-11-28",
+          "tags": [
+            "Page"
+          ],
+          "text": "New `width` (`'default'` 800px, `'wide'` 1400px, `'full'` no limit); new `PageWidthValue` type export. Under a `DocumentTitleProvider`, `documentTitle` is the page part of the app's title; without one it still sets the tab to exactly that text."
+        },
         {
           "version": "0.5.0",
           "date": "2026-11-24",
@@ -11793,6 +11896,22 @@
             "ThemeProvider"
           ],
           "text": "New `extend` ({ light, dark }): the app's own tokens, merged deeply over the library's theme for each mode, to override a library token or add keys (type them by augmenting `Theme`). Define it at module level; the theme is rebuilt only when an object you pass changes. New `ThemeExtension` type export."
+        },
+        {
+          "version": "0.8.0",
+          "date": "2026-11-28",
+          "tags": [
+            "DocumentTitleProvider"
+          ],
+          "text": "New `DocumentTitleProvider` (component): `appName` and an optional `format` (default \"Page · App\") give every `Page` below it one tab-title scheme. A `Page` with no `documentTitle` shows the app name."
+        },
+        {
+          "version": "0.8.0",
+          "date": "2026-11-28",
+          "tags": [
+            "Page"
+          ],
+          "text": "New `width` (`'default'` 800px, `'wide'` 1400px, `'full'` no limit); new `PageWidthValue` type export. Under a `DocumentTitleProvider`, `documentTitle` is the page part of the app's title; without one it still sets the tab to exactly that text."
         }
       ]
     },
@@ -12847,8 +12966,10 @@
     "CollapsibleSectionProps": "collapsible-section",
     "DividerProps": "divider",
     "DividerAlign": "divider",
+    "DocumentTitleProviderProps": "document-title",
     "PageProps": "page",
     "PageTypeValue": "page",
+    "PageWidthValue": "page",
     "PageActionsBarProps": "page-actions-bar",
     "PageActionsMenuProps": "page-actions-menu",
     "PageActionIntentProps": "page-actions-menu",

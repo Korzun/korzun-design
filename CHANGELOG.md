@@ -4,6 +4,8 @@
 
 - [ThemeProvider] With no `identity` the light/dark/auto choice is now saved for the device (`theme-setting`); signed in, it is saved per user as before, a user with no saved choice starts from the device's, and signing out returns to the device's choice instead of `'auto'`.
 - [ThemeProvider] New `extend` ({ light, dark }): the app's own tokens, merged deeply over the library's theme for each mode, to override a library token or add keys (type them by augmenting `Theme`). Define it at module level; the theme is rebuilt only when an object you pass changes. New `ThemeExtension` type export.
+- [DocumentTitleProvider] New `DocumentTitleProvider` (component): `appName` and an optional `format` (default "Page · App") give every `Page` below it one tab-title scheme. A `Page` with no `documentTitle` shows the app name.
+- [Page] New `width` (`'default'` 800px, `'wide'` 1400px, `'full'` no limit); new `PageWidthValue` type export. Under a `DocumentTitleProvider`, `documentTitle` is the page part of the app's title; without one it still sets the tab to exactly that text.
 
 ## 0.7.0 — 2026-11-28
 

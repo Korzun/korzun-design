@@ -1,6 +1,12 @@
 import { createUseStyles, type Theme } from '../../theme/index.js';
 
+// Literals, with reasons:
+// - 800: the default content column, Bookplate's reading width (no token).
+// - 1400: the `wide` column, Context's widest page (no token).
+// - 2.25rem: the header row's measured floor, explained at `headerRow`.
+
 export type PageTypeValue = 'default' | 'minimal';
+export type PageWidthValue = 'default' | 'wide' | 'full';
 export enum PageType {
   default = 'default',
   minimal = 'minimal',
@@ -32,6 +38,10 @@ export const useStyle = createUseStyles((theme: Theme) => ({
     },
   },
   [PageType.minimal]: {},
+  // Width variants. Declared after the page types so they win the cascade
+  // over `maxWidth: 800` on the same `<main>`; `minimal` has no width to change.
+  wide: { maxWidth: 1400 },
+  full: { maxWidth: 'none' },
   // Set by `bottomNav`: a floating mobile nav (`NavMobile`) sits over the page's
   // bottom edge, so the last row needs to clear it as well. Declared after the
   // page types so it wins the cascade on `<main>`.

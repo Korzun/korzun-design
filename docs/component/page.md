@@ -7,11 +7,18 @@ category: Layout
 
 <!-- generated:import -->
 
-`import { Page, type PageProps, type PageTypeValue } from '@korzun/design/component'`
+```ts
+import {
+  Page,
+  type PageProps,
+  type PageTypeValue,
+  type PageWidthValue,
+} from '@korzun/design/component';
+```
 
 <!-- /generated:import -->
 
-The `<main>` of every screen: a centred 800px column (gutter `space.xxl`) that
+The `<main>` of every screen: a centred 800px column (gutter `space.xxl`; `width` widens it) that
 stacks its children vertically with a fixed gap. A screen is a `Page` holding a
 vertical stack of `Card`s, one per feature. Page also owns the screen's chrome:
 the mobile back button, the header actions (a bar on desktop, a floating `⋯`
@@ -29,6 +36,12 @@ Use something else for: a sign-in or splash screen with no chrome
 actions bar occupies. Pass a search bar there rather than rendering it as the
 first child: as a child it would sit below the reserved row and start this page
 lower than every other page.
+
+### Document title
+
+`documentTitle` sets the browser tab. Wrap the app in a
+[DocumentTitleProvider](./document-title.md) to give every page one scheme
+("Settings · Bookplate"); without one it sets the tab to exactly that text.
 
 ### Behaviour
 
@@ -291,7 +304,8 @@ export default function Minimal() {
 
 `documentTitle` sets the browser tab's title when the page renders and
 whenever it changes. It is not restored on unmount, so omit it when the app
-manages titles itself.
+manages titles itself. Under a `DocumentTitleProvider` it is the page part of the
+app's title scheme.
 
 ```tsx
 import { Card, Page, Space, Text } from '@korzun/design/component';
@@ -313,6 +327,38 @@ export default function DocumentTitle() {
 }
 ```
 
+### Widths
+
+`width` sets how wide the content column may grow: `'default'` is 800px,
+`'wide'` 1400px for tables and dashboards, `'full'` has no limit. Below the
+limit the column is as wide as the screen allows.
+
+```tsx
+import { Card, Page, Space, Text } from '@korzun/design/component';
+import { SegmentedControl } from '@korzun/design/control';
+import { useState } from 'react';
+
+const WIDTHS = [
+  { value: 'default', label: 'Default' },
+  { value: 'wide', label: 'Wide' },
+  { value: 'full', label: 'Full' },
+] as const;
+
+export default function Widths() {
+  const [width, setWidth] = useState<(typeof WIDTHS)[number]['value']>('wide');
+  return (
+    <Page width={width}>
+      <Card title="Content width">
+        <Space direction="vertical" align="start">
+          <SegmentedControl label="Width" options={WIDTHS} value={width} onChange={setWidth} />
+          <Text tone="muted">Width: {width}</Text>
+        </Space>
+      </Card>
+    </Page>
+  );
+}
+```
+
 <!-- /generated:examples -->
 
 <!-- generated:props -->
@@ -325,16 +371,18 @@ export default function DocumentTitle() {
 | `actionsLabel` | `string` | `'More…'` | Label of the desktop overflow trigger, e.g. "Actions" when every action lives in the menu. |
 | `back` | `string` |  | Route path for the back button, which shows on mobile only. It navigates to the path with `state: { restoreScroll: true }` (a new history entry); needs a react-router router above the page. |
 | `bottomNav` | `boolean` | `false` | Mobile only: reserves space under the content for a floating `NavMobile`. |
-| `documentTitle` | `string` |  | Sets `document.title` when given. The title is not restored on unmount, so leave it out when the app manages the title itself. |
+| `documentTitle` | `string` |  | Sets `document.title` when given. Under a [DocumentTitleProvider](./document-title.md) it is the page part of the app's title scheme, and a page without it shows the app name. The title is not restored on unmount. |
 | `footerActions` | [FooterAction](../control/page-footer-actions.md#footeraction)`[]` |  | Buttons in a row after the children (type from `@korzun/design/control`), rendered as a `PageFooterActions` row. Not sticky. |
 | `header` | `ReactNode` |  | Content for the header row, leading the desktop actions bar in the same row; ignored on `minimal`. See [Header slot](#header-slot). |
 | `headerActions` | [PageActionItem](../control/page-actions-menu.md#pageactionitem)`[]` |  | Page-level actions (type from `@korzun/design/control`). On desktop `primary` items are buttons and the rest sit in a "More…" menu; on mobile all of them sit in a floating menu next to the back button. |
 | `type` | `'default' \| 'minimal'` | `'default'` | `'minimal'` drops all layout styles (no width, margin, padding or gap) and the header row, for a screen with no chrome such as a sign-in. |
+| `width` | `'default' \| 'wide' \| 'full'` | `'default'` | The width limit of the content column: `'wide'` suits tables and dashboards, `'full'` has no limit. Ignored on `minimal`. |
 
 ### Types
 
 ```ts
 type PageTypeValue = 'default' | 'minimal';
+type PageWidthValue = 'default' | 'wide' | 'full';
 ```
 
 <!-- /generated:props -->
@@ -363,6 +411,7 @@ type PageTypeValue = 'default' | 'minimal';
 
 ## Changelog
 
+- **0.8.0** (2026-11-28): New `width` (`'default'` 800px, `'wide'` 1400px, `'full'` no limit); new `PageWidthValue` type export. Under a `DocumentTitleProvider`, `documentTitle` is the page part of the app's title; without one it still sets the tab to exactly that text.
 - **0.5.0** (2026-11-24): Surface depth: corners are concentric site-wide with no radius props. `Page` provides depth 0, `Dialog` 1, and `Card`, `CardRow` and `Alert` each provide one level deeper than where they sit; `Popover` (so `Menu` and the `Select` list) provides a fixed 2. Depth 0 is `radius.lg`, 1 is `md`, 2 and deeper is `sm`. `Button`, `Select`, `Card`, `CardRow` and `Alert` follow it; an explicit `Button radius` or `Select surface` still wins. With no `Page`, `Dialog`, `Card`, `CardRow`, `Alert` or `Surface` above it, a component keeps its 0.4.0 look; a bare `Card` (no `Page`) still counts as depth 0 and gives its contents depth 1, so its Buttons and nested Cards change as below.
 - **0.5.0** (2026-11-24): **Visible changes:**
   - Buttons in a Card default to 8px (they were 16px unless `radius="card"` was set), and Buttons in a Dialog body are 8px.

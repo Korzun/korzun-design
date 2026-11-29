@@ -6,6 +6,7 @@ export { CodeBlock, type CodeBlockProps } from './code-block/index.js';
 export { CardRow, type CardRowProps } from './card-row/index.js';
 export { Chip, type ChipProps, type ChipTone } from './chip/index.js';
 export { CollapsibleSection, type CollapsibleSectionProps } from './collapsible-section/index.js';
+export { DocumentTitleProvider, type DocumentTitleProviderProps } from './document-title/index.js';
 export { EmptyState, type EmptyStateProps } from './empty-state/index.js';
 export { ErrorMessage, type ErrorMessageProps } from './error-message/index.js';
 export { Heading, type HeadingProps } from './heading/index.js';
@@ -18,7 +19,7 @@ export {
 export { NavDesktop, type NavDesktopProps } from './nav-desktop/index.js';
 export { NavMobile, type NavMobileProps, type NavPill } from './nav-mobile/index.js';
 export type { NavItem } from './nav-types.js';
-export { Page, type PageProps, type PageTypeValue } from './page/index.js';
+export { Page, type PageProps, type PageTypeValue, type PageWidthValue } from './page/index.js';
 export {
   ProgressCircle,
   type ProgressCircleProps,

@@ -65,7 +65,7 @@ JSON
 
 cat >"$tmp/app/index.ts" <<'TS'
 import { applyTransparency } from '@korzun/design';
-import { Space, Alert, Code, Page, Surface, Table, CodeBlock, MetaLine, useSurfaceRadius, type AlertProps, type AlertTone, type CardProps, type CodeBlockProps, type CodeProps, type ErrorMessageProps, type HeadingProps, type Gap, type SpaceProps, type MetaLineItem, type MetaLinePair, type SpinnerProps, type TableColumn, type TableProps, type ChipTone, type TextProps } from '@korzun/design/component';
+import { Space, DocumentTitleProvider, Alert, Code, Page, Surface, Table, CodeBlock, MetaLine, useSurfaceRadius, type AlertProps, type AlertTone, type CardProps, type CodeBlockProps, type CodeProps, type ErrorMessageProps, type HeadingProps, type Gap, type SpaceProps, type MetaLineItem, type MetaLinePair, type SpinnerProps, type TableColumn, type TableProps, type ChipTone, type TextProps, type DocumentTitleProviderProps, type PageProps } from '@korzun/design/component';
 import { Anchor, Button, Menu, Modal, Slider, useModal, type AnchorItem, type AnchorProps, type ButtonProps, type ModalProps, type MenuItem, type MenuProps, type PopoverSide, type SliderDetent, type SliderProps } from '@korzun/design/control';
 import { useIsStandalone } from '@korzun/design/hooks';
 import { CheckIcon } from '@korzun/design/icon';
@@ -86,7 +86,8 @@ export const menuProbe: [MenuItem, MenuProps['surface']] = [{ label: 'Open', to:
 export const anchorProbe: [AnchorProps['variant'], AnchorItem['level'], typeof Anchor] = ['minimap', 2, Anchor];
 export const surfaceProbe: [AlertTone, AlertProps['title'], SpaceValue, Theme['space']['sm']] = ['warning', 'Overdue', '1rem', '0.5rem'];
 export const extendProbe: ThemeExtension = { color: { brand: { default: '#000' } } };
-export const probe = [Alert, Code, CodeBlock, Surface, Table, useSurfaceRadius, ThemeProvider, Anchor, Button, Menu, Modal, Slider, useModal, Page, CheckIcon, useToast, useIsStandalone, applyTransparency];
+export const pageProbe: [PageProps['width'], DocumentTitleProviderProps['appName']] = ['wide', 'Bookplate'];
+export const probe = [Alert, Code, CodeBlock, Surface, Table, useSurfaceRadius, ThemeProvider, Anchor, Button, Menu, Modal, Slider, useModal, Page, DocumentTitleProvider, CheckIcon, useToast, useIsStandalone, applyTransparency];
 TS
 
 cd "$tmp/app"

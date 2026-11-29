@@ -15,6 +15,7 @@ export const SECTIONS = Object.freeze([
       ['card', ['card-row']],
       'collapsible-section',
       'divider',
+      'document-title',
       ['page', ['page-actions-bar', 'page-actions-menu', 'page-footer-actions']],
       'space',
       'surface',

@@ -6,10 +6,11 @@ import { BackButton } from '../../control/back-button/index.js';
 import { PageActionsBar } from '../../control/page-actions-bar/index.js';
 import { PageActionsMenu, type PageActionItem } from '../../control/page-actions-menu/index.js';
 import { PageFooterActions, type FooterAction } from '../../control/page-footer-actions/index.js';
+import { useDocumentTitle } from '../document-title/index.js';
 import { SurfaceDepthProvider } from '../surface/index.js';
-import { useStyle, PageType, PageTypeValue } from './style.js';
+import { useStyle, PageType, PageTypeValue, PageWidthValue } from './style.js';
 
-export type { PageTypeValue };
+export type { PageTypeValue, PageWidthValue };
 
 export type PageProps = PropsWithChildren<{
   /** The screen's content, usually one `Card` per feature. Direct children get the column gap. */
@@ -48,8 +49,15 @@ export type PageProps = PropsWithChildren<{
    */
   footerActions?: FooterAction[];
   /**
-   * Sets `document.title` when given. The title is not restored on unmount, so leave it out when
-   * the app manages the title itself.
+   * The width limit of the content column: `'wide'` suits tables and dashboards, `'full'` has no
+   * limit. Ignored on `minimal`.
+   * @default 'default'
+   */
+  width?: PageWidthValue;
+  /**
+   * Sets `document.title` when given. Under a [DocumentTitleProvider](./document-title.md) it is
+   * the page part of the app's title scheme, and a page without it shows the app name. The title is
+   * not restored on unmount.
    */
   documentTitle?: string;
   /** Mobile only: reserves space under the content for a floating `NavMobile`. */
@@ -60,6 +68,7 @@ export type PageProps = PropsWithChildren<{
 export const Page = ({
   children,
   type = PageType.default as PageTypeValue,
+  width = 'default',
   back,
   headerActions,
   actionsLabel,
@@ -70,16 +79,23 @@ export const Page = ({
 }: PageProps) => {
   const styles = useStyle();
 
+  const title = useDocumentTitle(documentTitle);
   useEffect(() => {
-    if (documentTitle !== undefined) document.title = documentTitle;
-  }, [documentTitle]);
+    if (title !== undefined) document.title = title;
+  }, [title]);
 
   const hasHeaderActions = headerActions !== undefined && headerActions.length > 0;
   const hasControls = back !== undefined || hasHeaderActions;
 
   return (
     <Fragment>
-      <main className={cx(styles[type], { [styles.bottomNav]: bottomNav })}>
+      <main
+        className={cx(styles[type], {
+          [styles.wide]: type === PageType.default && width === 'wide',
+          [styles.full]: type === PageType.default && width === 'full',
+          [styles.bottomNav]: bottomNav,
+        })}
+      >
         <SurfaceDepthProvider depth={0}>
           {hasControls && (
             <div className={styles.controlsRow}>
