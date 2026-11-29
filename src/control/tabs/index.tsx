@@ -4,6 +4,7 @@ import {
   type KeyboardEvent,
   type ReactNode,
   type Ref,
+  useEffect,
   useId,
   useLayoutEffect,
   useRef,
@@ -32,6 +33,13 @@ const FOCUSABLE = [
 ]
   .map((selector) => `${selector}:not([tabindex="-1"])`)
   .join(', ');
+
+/** Whether Tab can land on something inside `panel`: a match that is hidden, inert or disabled does not count. */
+const hasFocusable = (panel: HTMLElement): boolean =>
+  Array.from(panel.querySelectorAll<HTMLElement>(FOCUSABLE)).some((element) => {
+    const blocked = element.closest('[hidden], [inert]');
+    return !(blocked && panel.contains(blocked)) && !element.matches(':disabled');
+  });
 
 /** One tab of a `Tabs`. */
 export type TabItem = {
@@ -87,6 +95,11 @@ export const Tabs = ({ items, value, onChange, ariaLabel, className, ref }: Tabs
   const [focused, setFocused] = useState<string | null>(null);
   const focusedIndex = items.findIndex((item) => item.key === focused && !item.disabled);
   const stop = focusedIndex >= 0 ? focusedIndex : entry;
+  // A key that stopped naming an enabled tab is forgotten, so the tab coming back
+  // later (re-enabled, re-added) is not taken for the focused one.
+  useEffect(() => {
+    if (focused !== null && focusedIndex < 0) setFocused(null);
+  }, [focused, focusedIndex]);
   const panelRef = useRef<HTMLDivElement>(null);
   // A panel is a Tab stop only when it has nothing focusable to offer, so a
   // keyboard user can still reach (and scroll) plain content. Known only after render.
@@ -124,7 +137,7 @@ export const Tabs = ({ items, value, onChange, ariaLabel, className, ref }: Tabs
   // or loses a focusable element through its own state is caught too.
   useLayoutEffect(() => {
     const panel = panelRef.current;
-    const check = () => setPanelStop(panel === null || panel.querySelector(FOCUSABLE) === null);
+    const check = () => setPanelStop(panel === null || !hasFocusable(panel));
     check();
     if (panel === null || typeof MutationObserver === 'undefined') return;
     const observer = new MutationObserver(check);
@@ -132,7 +145,15 @@ export const Tabs = ({ items, value, onChange, ariaLabel, className, ref }: Tabs
       childList: true,
       subtree: true,
       attributes: true,
-      attributeFilter: ['disabled', 'tabindex', 'href', 'controls', 'contenteditable'],
+      attributeFilter: [
+        'disabled',
+        'hidden',
+        'inert',
+        'tabindex',
+        'href',
+        'controls',
+        'contenteditable',
+      ],
     });
     return () => observer.disconnect();
   }, [active?.content, showPanel]);

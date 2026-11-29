@@ -236,6 +236,6 @@ One tab of a `Tabs`.
 
 ## Changelog
 
-- **0.8.0** (2026-11-28): New `Tabs` (control): an underlined, sideways-scrolling tab row from `items` (`key`, `label`, optional `badge`, `disabled`, `content`), with `value`, `onChange` and `ariaLabel`. With `content` it renders the current panel and activates on arrow keys; without it (route tabs) arrows only move focus and Enter or Space activates, and the focused tab is the Tab stop while focus is in the row. A `value` naming a disabled item still shows its panel and marks it selected. The panel is a Tab stop only when its content holds nothing focusable. The focus ring sits above the 2px underline instead of covering it. New `TabItem` type export.
+- **0.8.0** (2026-11-28): New `Tabs` (control): an underlined, sideways-scrolling tab row from `items` (`key`, `label`, optional `badge`, `disabled`, `content`), with `value`, `onChange` and `ariaLabel`. With `content` it renders the current panel and activates on arrow keys; without it (route tabs) arrows only move focus and Enter or Space activates, and the focused tab is the Tab stop while focus is in the row. A `value` naming a disabled item still shows its panel and marks it selected. The panel is a Tab stop only when its content holds nothing focusable (a hidden, `inert` or disabled element does not count). A tab that was focused when it was disabled or removed does not become the Tab stop again when it returns. The focus ring sits above the 2px underline instead of covering it. New `TabItem` type export.
 
 <!-- /generated:changelog -->

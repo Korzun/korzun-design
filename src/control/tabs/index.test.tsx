@@ -267,6 +267,60 @@ describe('Tabs', () => {
         expect(screen.getByRole('tabpanel')).toHaveAttribute('tabindex', '0');
       });
 
+      it.each([
+        [
+          'a hidden wrapper',
+          <div key="h" hidden>
+            <button>In hidden</button>
+          </div>,
+        ],
+        [
+          'an inert wrapper',
+          <div key="i" inert>
+            <button>In inert</button>
+          </div>,
+        ],
+        [
+          'a disabled fieldset',
+          <fieldset key="f" disabled>
+            <button>In fieldset</button>
+          </fieldset>,
+        ],
+      ])('ignores a focusable inside %s', (_name, node) => {
+        renderWithProviders(<Harness items={[{ key: 'a', label: 'Alpha', content: node }]} />);
+        expect(screen.getByRole('tabpanel')).toHaveAttribute('tabindex', '0');
+      });
+
+      it('reacts when a wrapper is hidden, made inert or disabled after render', async () => {
+        const content = (
+          <div data-testid="wrap">
+            <fieldset data-testid="set">
+              <button>Go</button>
+            </fieldset>
+          </div>
+        );
+        renderWithProviders(<Harness items={[{ key: 'a', label: 'Alpha', content }]} />);
+        const panel = screen.getByRole('tabpanel');
+        const flip = async (el: HTMLElement, attr: string, on: boolean) => {
+          act(() => (on ? el.setAttribute(attr, '') : el.removeAttribute(attr)));
+          await waitFor(() =>
+            on
+              ? expect(panel).toHaveAttribute('tabindex', '0')
+              : expect(panel).not.toHaveAttribute('tabindex')
+          );
+        };
+        expect(panel).not.toHaveAttribute('tabindex');
+        for (const [id, attr] of [
+          ['wrap', 'hidden'],
+          ['wrap', 'inert'],
+          ['set', 'disabled'],
+        ] as const) {
+          const el = screen.getByTestId(id);
+          await flip(el, attr, true);
+          await flip(el, attr, false);
+        }
+      });
+
       it('reacts when the content gains or loses a focusable element on its own', async () => {
         const Toggle = () => {
           const [open, setOpen] = useState(false);
@@ -498,6 +552,17 @@ describe('Tabs', () => {
           view,
           routes.map((item) => (item.key === 'b' ? { ...item, disabled: true } : item))
         );
+        expect(stops().map((tab) => tab.textContent)).toEqual(['Alpha']);
+      });
+
+      it('does not make a re-enabled tab the Tab stop while focus is elsewhere', async () => {
+        const view = await focusBeta(routes);
+        const disabledBeta = routes.map((item) =>
+          item.key === 'b' ? { ...item, disabled: true } : item
+        );
+        rerender(view, disabledBeta);
+        // Focus is gone with no blur event (a disabled button loses it silently).
+        rerender(view, routes);
         expect(stops().map((tab) => tab.textContent)).toEqual(['Alpha']);
       });
 
