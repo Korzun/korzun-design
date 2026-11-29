@@ -26,6 +26,7 @@ export type CopyFieldProps = {
   className?: string;
 };
 
+const REVOKE_DELAY_MS = 1000;
 const MASK = '••••••••••••';
 
 /** Saves `text` as a file through a temporary anchor on a blob URL. */
@@ -38,7 +39,9 @@ const saveFile = (text: string, filename: string, type: string) => {
   document.body.appendChild(anchor);
   anchor.click();
   anchor.remove();
-  URL.revokeObjectURL(url);
+  // Safari and some Firefox versions cancel the download when the URL is revoked
+  // while it is starting; a second is long enough for the browser to take it.
+  setTimeout(() => URL.revokeObjectURL(url), REVOKE_DELAY_MS);
 };
 
 /**

@@ -135,6 +135,11 @@ describe('CopyField', () => {
       const blob = (createObjectURL.mock.calls[0] as unknown as [Blob])[0];
       expect(blob.type).toBe('text/plain');
       expect(await blob.text()).toBe('a\nb');
+      // Not revoked while the download starts; revoked once the delay passes.
+      expect(revokeObjectURL).not.toHaveBeenCalled();
+      await act(async () => {
+        vi.advanceTimersByTime(1000);
+      });
       expect(revokeObjectURL).toHaveBeenCalledWith('blob:fake');
       expect(document.querySelector('a[download]')).toBeNull();
     });
