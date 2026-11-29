@@ -165,20 +165,62 @@ describe('Button submit mode', () => {
     expect(onSubmit).toHaveBeenCalledOnce();
   });
 
-  it('is natively disabled when loading and does not submit', async () => {
+  it.each([
+    ['loading', { loading: true }],
+    ['disabled', { disabled: true }],
+  ] as const)(
+    'a %s submit is aria-disabled, not a tab stop, and does not submit',
+    async (_n, props) => {
+      const user = userEvent.setup();
+      const onSubmit = vi.fn((e: React.FormEvent) => e.preventDefault());
+      renderWithProviders(
+        <form onSubmit={onSubmit}>
+          <input aria-label="Name" />
+          <Button submit {...props}>
+            Go
+          </Button>
+        </form>
+      );
+      const button = screen.getByRole('button', { name: 'Go' });
+      expect(button).toHaveAttribute('aria-disabled', 'true');
+      expect(button).not.toHaveAttribute('disabled');
+      expect(button).toHaveAttribute('tabindex', '-1');
+      await user.click(button);
+      await user.type(screen.getByLabelText('Name'), '{Enter}');
+      expect(onSubmit).not.toHaveBeenCalled();
+    }
+  );
+
+  it('an active submit has no aria-disabled and still submits on Enter in a field', async () => {
     const user = userEvent.setup();
     const onSubmit = vi.fn((e: React.FormEvent) => e.preventDefault());
     renderWithProviders(
       <form onSubmit={onSubmit}>
+        <input aria-label="Name" />
+        <Button submit>Go</Button>
+      </form>
+    );
+    expect(screen.getByRole('button', { name: 'Go' })).not.toHaveAttribute('aria-disabled');
+    await user.type(screen.getByLabelText('Name'), '{Enter}');
+    expect(onSubmit).toHaveBeenCalledOnce();
+  });
+
+  it('a focused submit keeps focus when it turns loading', () => {
+    const { rerender } = renderWithProviders(
+      <form>
+        <Button submit>Go</Button>
+      </form>
+    );
+    const button = screen.getByRole('button', { name: 'Go' });
+    button.focus();
+    rerender(
+      <form>
         <Button submit loading>
           Go
         </Button>
       </form>
     );
-    const button = screen.getByRole('button', { name: 'Go' });
-    expect(button).toBeDisabled();
-    await user.click(button);
-    expect(onSubmit).not.toHaveBeenCalled();
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Go' }));
   });
 
   // In submit mode the root is a native <button>, which the UA styles instead of
@@ -464,6 +506,82 @@ describe('Button as a link', () => {
     expect(screen.getByTestId('where')).toHaveTextContent('/books');
   });
 
+  it.each([
+    ['to', { to: '/books' }],
+    ['href', { href: 'https://x.test' }],
+  ] as const)('passes the aria-* props through on a `%s` link, active and inert', (_n, props) => {
+    const aria = {
+      ariaExpanded: true,
+      ariaControls: 'panel',
+      ariaHasPopup: 'menu',
+      ariaPressed: true,
+    } as const;
+    renderTo(
+      <>
+        <Button {...props} {...aria} ariaLabel="Open">
+          A
+        </Button>
+        <Button {...props} {...aria} ariaLabel="Shut" disabled>
+          B
+        </Button>
+      </>
+    );
+    for (const name of ['Open', 'Shut']) {
+      const link = screen.getByRole('link', { name });
+      expect(link).toHaveAttribute('aria-expanded', 'true');
+      expect(link).toHaveAttribute('aria-controls', 'panel');
+      expect(link).toHaveAttribute('aria-haspopup', 'menu');
+      expect(link).toHaveAttribute('aria-pressed', 'true');
+    }
+  });
+
+  it.each([
+    ['ctrl', { ctrlKey: true }],
+    ['meta', { metaKey: true }],
+    ['shift', { shiftKey: true }],
+    ['alt', { altKey: true }],
+    ['middle button', { button: 1 }],
+  ] as const)('a %s-click on a link is left to the browser but still calls onClick', (_n, init) => {
+    const onClick = vi.fn();
+    const seen = vi.fn();
+    document.addEventListener('click', seen);
+    try {
+      renderTo(
+        <>
+          <Button to="/books" onClick={onClick}>
+            Router
+          </Button>
+          <Button href="#x" onClick={onClick}>
+            Plain
+          </Button>
+        </>
+      );
+      for (const name of ['Router', 'Plain']) {
+        seen.mockClear();
+        // fireEvent.click returns false when the event was preventDefault-ed.
+        const notPrevented = fireEvent.click(screen.getByRole('link', { name }), init);
+        expect(notPrevented, name).toBe(true);
+        expect(seen, name).toHaveBeenCalledOnce();
+      }
+      expect(onClick).toHaveBeenCalledTimes(2);
+    } finally {
+      document.removeEventListener('click', seen);
+    }
+  });
+
+  it('a plain click on a link still stops propagation', async () => {
+    const user = userEvent.setup();
+    const seen = vi.fn();
+    document.addEventListener('click', seen);
+    try {
+      renderTo(<Button href="#x">Plain</Button>);
+      await user.click(screen.getByRole('link', { name: 'Plain' }));
+      expect(seen).not.toHaveBeenCalled();
+    } finally {
+      document.removeEventListener('click', seen);
+    }
+  });
+
   it('forwards the ref to the anchor', () => {
     const ref = createRef<HTMLElement>();
     renderWithProviders(
@@ -502,6 +620,10 @@ describe('Button as a link', () => {
     const linkSubmit = <Button href="/a" submit />;
     // @ts-expect-error `external` belongs to `href`
     const toExternal = <Button to="/a" external />;
-    expect([both, linkSubmit, toExternal]).toHaveLength(3);
+    // @ts-expect-error a link cannot name a form to submit
+    const linkForm = <Button to="/a" form="f" />;
+    // @ts-expect-error a link cannot name a form to submit
+    const hrefForm = <Button href="/a" form="f" />;
+    expect([both, linkSubmit, toExternal, linkForm, hrefForm]).toHaveLength(5);
   });
 });

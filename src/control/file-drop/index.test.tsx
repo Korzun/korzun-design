@@ -266,6 +266,21 @@ describe('FileDrop disabled', () => {
     expect(zone).not.toHaveAttribute('data-dragging');
   });
 
+  it('is not a tab stop while disabled, and is again once enabled', () => {
+    const { zone, rerender } = setup({ disabled: true });
+    expect(zone).toHaveAttribute('tabindex', '-1');
+    expect(zone).not.toHaveAttribute('disabled');
+    rerender(<FileDrop label="Drop books here" onFiles={vi.fn()} />);
+    expect(zone).not.toHaveAttribute('tabindex');
+  });
+
+  it('a focused zone keeps focus when it turns disabled', () => {
+    const { zone, rerender } = setup();
+    zone.focus();
+    rerender(<FileDrop label="Drop books here" onFiles={vi.fn()} disabled />);
+    expect(zone).toHaveFocus();
+  });
+
   it('fades like a disabled Button', () => {
     const { zone } = setup({ disabled: true });
     expect(getComputedStyle(zone).opacity).toBe('0.5');

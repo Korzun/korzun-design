@@ -21,7 +21,7 @@ export type FileDropProps = {
   accept?: string;
   /** Allows several files at once. Without it, a drop or pick of two or more files is rejected whole with reason `'count'`. */
   multiple?: boolean;
-  /** Fades the zone and blocks the picker and drops. It stays in the tab order, announced as disabled. */
+  /** Fades the zone and blocks the picker and drops. It stays `aria-disabled` and leaves the tab order (`tabIndex` `-1`), so a focused zone keeps focus. */
   disabled?: boolean;
   /** The largest allowed file, in bytes. A larger file is rejected with reason `'size'`. */
   maxSize?: number;
@@ -153,6 +153,7 @@ export const FileDrop = ({
         aria-labelledby={labelId}
         aria-describedby={hint ? hintId : undefined}
         aria-disabled={disabled || undefined}
+        tabIndex={disabled ? -1 : undefined}
         data-dragging={dragging || undefined}
         onClick={() => {
           if (!disabled) input.current?.click();

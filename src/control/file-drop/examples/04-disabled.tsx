@@ -1,5 +1,5 @@
 /** Disabled
- * A disabled zone fades, opens no picker and ignores drops. It is announced as disabled and stays in the tab order.
+ * A disabled zone fades, opens no picker and ignores drops. It is announced as disabled and leaves the tab order, and a focused zone keeps focus.
  */
 import { Space, Text } from '@korzun/design/component';
 import { Button, FileDrop } from '@korzun/design/control';

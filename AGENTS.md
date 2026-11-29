@@ -83,7 +83,9 @@ Every component exports its props type as `<Name>Props` (`ButtonProps`,
    `role="menu"` or a dropdown of buttons.
 9. **Accessibility:** give repeated row actions an `ariaLabel` ("Remove
    Kindle"). Don't wrap library controls in `<button>` or `<a>`; they are
-   already interactive.
+   already interactive. Disable with the `disabled` or `loading` prop, never
+   by hand: fields are natively disabled, actions are `aria-disabled` and keep
+   focus; see [disabled](docs/disabled.md).
 10. **Overrides:** pass `className` where the module doc says it is accepted,
     and win specificity with `'&&'`. Never use `!important`, and never target
     internal class names.
@@ -99,7 +101,7 @@ Before building a whole screen or a common group of parts (sign-in, …), check
 
 ## Docs index
 
-[docs]|theme.md: ThemeProvider, the light and dark themes, and createUseStyles for writing token-based styles.|corners.md: Corner radius by nesting depth, one radius step per level.|patterns.md: How screens are built: forms in cards, confirmations, menus, modals, toasts and style overrides.|tokens.md: Every theme token key in detail, group by group.|philosophy.md: The design rules the code enforces, and why.|icon.md: Inline SVG icon components that take the surrounding text colour, with the shared IconProps.|toast.md: Short, transient confirmations and errors that slide in from a corner and leave on their own.
+[docs]|theme.md: ThemeProvider, the light and dark themes, and createUseStyles for writing token-based styles.|corners.md: Corner radius by nesting depth, one radius step per level.|patterns.md: How screens are built: forms in cards, confirmations, menus, modals, toasts and style overrides.|tokens.md: Every theme token key in detail, group by group.|philosophy.md: The design rules the code enforces, and why.|icon.md: Inline SVG icon components that take the surrounding text colour, with the shared IconProps.|toast.md: Short, transient confirmations and errors that slide in from a corner and leave on their own.|disabled.md: How disabled works: native fields leave the tab order, actions stay focusable with aria-disabled.
 [docs/control]|{anchor,back-button,button,checkbox,chips-input,combobox,confirm-modal,copy-field,date-time-input,field-list,file-drop,menu,modal,number-input,page-actions-bar,page-actions-menu,page-footer-actions,popover,radio-group,segmented-control,select,slider,switch,tabs,text-area,text-input,use-modal}.md
 [docs/component]|{alert,card,card-row,chip,code,code-block,collapsible-section,divider,document-title,empty-state,error-message,heading,lightbox,meta-line,nav-desktop,nav-mobile,page,progress-circle,space,spinner,sticky-bar,surface,table,text,theme-setting,timeline,top-fade}.md
 [docs/hooks]|{use-is-standalone,use-minimize-on-scroll,use-pull-to-refresh}.md

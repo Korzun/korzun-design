@@ -192,7 +192,7 @@ export default function CoverImage() {
 
 ### Disabled
 
-A disabled zone fades, opens no picker and ignores drops. It is announced as disabled and stays in the tab order.
+A disabled zone fades, opens no picker and ignores drops. It is announced as disabled and leaves the tab order, and a focused zone keeps focus.
 
 ```tsx
 import { Space, Text } from '@korzun/design/component';
@@ -231,7 +231,7 @@ export default function Disabled() {
 | `children` | `ReactNode` |  | Extra content under the hint, such as a preview of the chosen file. It sits inside the button, so keep it non-interactive. |
 | `accept` | `string` |  | Which files are allowed, as the native `accept` attribute: comma-separated extensions (`.epub`, matched case-insensitively), MIME types (`application/pdf`) and wildcards (`image/*`). The browser only filters the picker with it, so `FileDrop` checks dropped and picked files itself. Unset, any file passes. |
 | `className` | `string` |  | Extra class on the root, added last. |
-| `disabled` | `boolean` | `false` | Fades the zone and blocks the picker and drops. It stays in the tab order, announced as disabled. |
+| `disabled` | `boolean` | `false` | Fades the zone and blocks the picker and drops. It stays `aria-disabled` and leaves the tab order (`tabIndex` `-1`), so a focused zone keeps focus. |
 | `hint` | `ReactNode` |  | A secondary line under the label, read as the zone's description: the accepted types or the size limit. |
 | `label` (required) | `ReactNode` |  | The zone's accessible name and its main line of text, e.g. "Drop books here or click to browse". |
 | `maxSize` | `number` |  | The largest allowed file, in bytes. A larger file is rejected with reason `'size'`. |
@@ -268,5 +268,6 @@ export default function Disabled() {
 ## Changelog
 
 - **0.8.0** (2026-11-28): New `FileDrop` (control): a dashed drop zone that is a button, opening the file picker on click, Enter or Space. Takes `onFiles`, `accept` (extensions, MIME types and `image/*`, checked on drops and picks, not only by the browser), `multiple`, `maxSize` and `disabled`, with `label`, `hint` and `children` inside the zone. `onReject(files, reason)` reports `'type'`, `'size'` or `'count'`; a mixed drop passes the valid files on and rejects the rest.
+- **0.8.0** (2026-11-28): The disabled rule is now one rule (see the disabled guide): fields use native `disabled`; actions are `aria-disabled` with `tabIndex` `-1`, so a focused action keeps focus while it turns disabled or loading. A `submit` Button (so `ConfirmModal`'s Confirm in form mode) was a natively disabled `<button>`; it is now `aria-disabled`, off the tab order and blocks its own click, so Enter in a form field still never submits through it. A disabled `FileDrop` leaves the tab order.
 
 <!-- /generated:changelog -->

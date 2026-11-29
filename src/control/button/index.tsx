@@ -28,7 +28,7 @@ type ButtonBaseProps = React.PropsWithChildren<{
   className?: string;
   /** Red treatment for destructive actions, on `default` or `primary`. */
   danger?: boolean;
-  /** Greys the button out and blocks clicks. */
+  /** Greys the button out and blocks activation. It stays `aria-disabled` and leaves the tab order (`tabIndex` `-1`) rather than natively disabled, so a focused button keeps focus; see the disabled guide. */
   disabled?: boolean;
   /** Id of the `<form>` to submit, for a `submit` button outside its form (e.g. in a `Card` footer). */
   form?: string;
@@ -89,13 +89,14 @@ export type ButtonProps = ButtonBaseProps &
     | {
         /**
          * Render a react-router `<Link>` to this path, looking like a button. Needs a
-         * router above it. `onClick` still runs on click. While `disabled` or
+         * router above it. `onClick` still runs on click, and also on a modified click (Ctrl, Cmd, Shift, Alt or a non-primary button), which is otherwise left entirely to the browser, as with react-router's `Link`. While `disabled` or
          * `loading` it renders an `<a>` with no `href` and `aria-disabled`.
          */
         to: string;
         href?: never;
         submit?: never;
         external?: never;
+        form?: never;
       }
     | {
         /**
@@ -107,6 +108,7 @@ export type ButtonProps = ButtonBaseProps &
         external?: boolean;
         to?: never;
         submit?: never;
+        form?: never;
       }
   );
 
@@ -239,7 +241,12 @@ export const Button = ({
       );
     }
     const onLinkClick = (event: React.MouseEvent<HTMLAnchorElement>) => {
-      event.stopPropagation();
+      // A modified or non-primary click (open in a new tab or window, download)
+      // belongs to the browser: leave the event alone, as react-router's Link
+      // does. onClick still runs.
+      const modified =
+        event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0;
+      if (!modified) event.stopPropagation();
       onClick();
     };
     if (to !== undefined) {
@@ -274,9 +281,15 @@ export const Button = ({
         ref={ref as Ref<HTMLButtonElement>}
         form={form}
         className={className}
-        disabled={disabled || busy}
+        aria-disabled={disabled || busy || undefined}
         title={title}
-        tabIndex={tabIndex}
+        tabIndex={disabled || busy ? -1 : tabIndex}
+        // Not natively disabled, so a focused submit keeps focus while it turns
+        // disabled or loading (see docs/disabled.md). Blocking the click also
+        // blocks Enter in a field, which the browser routes through it.
+        onClick={(event) => {
+          if (disabled || busy) event.preventDefault();
+        }}
       >
         {loadingIcon}
         {prefixIcon}
