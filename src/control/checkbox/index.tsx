@@ -139,6 +139,10 @@ export type CheckboxGroupProps = {
   direction?: 'vertical' | 'horizontal';
   /** Fades and blocks every option. */
   disabled?: boolean;
+  /** Extra class on the `<fieldset>`, added last. Override with `'&&'` specificity, never `!important`. */
+  className?: string;
+  /** Ref to the `<fieldset>` element. */
+  ref?: Ref<HTMLFieldSetElement>;
 };
 
 /** A labelled set of checkboxes sharing one array value. */
@@ -150,6 +154,8 @@ export const CheckboxGroup = ({
   name,
   direction = 'vertical',
   disabled = false,
+  className,
+  ref,
 }: CheckboxGroupProps) => {
   const style = useStyle();
   const toggle = (optionValue: string, on: boolean) => {
@@ -164,7 +170,7 @@ export const CheckboxGroup = ({
     ]);
   };
   return (
-    <fieldset className={style.group} disabled={disabled}>
+    <fieldset ref={ref} className={cx(style.group, className)} disabled={disabled}>
       <legend className={style.legend}>
         <Text weight="semibold" tone="secondary">
           {label}

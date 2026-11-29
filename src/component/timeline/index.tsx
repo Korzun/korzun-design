@@ -1,5 +1,5 @@
 import cx from 'classnames';
-import type { ComponentType, ReactNode } from 'react';
+import type { ComponentType, ReactNode, Ref } from 'react';
 
 import type { IconProps } from '../../icon/props.js';
 import type { ChipTone } from '../chip/index.js';
@@ -27,6 +27,8 @@ export type TimelineProps = {
   items: TimelineItem[];
   /** On the list element, added last. Override with `'&&'` specificity, never `!important`. */
   className?: string;
+  /** Ref to the `<ol>` element. */
+  ref?: Ref<HTMLOListElement>;
 };
 
 /**
@@ -34,11 +36,12 @@ export type TimelineProps = {
  * with a title, optional meta line and description beside it. It only displays;
  * content passed in may hold links.
  */
-export const Timeline = ({ items, className }: TimelineProps) => {
+export const Timeline = ({ items, className, ref }: TimelineProps) => {
   const styles = useStyle();
   return (
     <Space
       as="ol"
+      ref={ref as Ref<HTMLElement>}
       direction="vertical"
       gap="none"
       align="stretch"

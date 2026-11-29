@@ -1,4 +1,5 @@
 import { screen, within } from '@testing-library/react';
+import { createRef } from 'react';
 import { describe, expect, it } from 'vitest';
 
 import { CheckIcon } from '../../icon/index.js';
@@ -95,5 +96,14 @@ describe('Timeline', () => {
   it('puts className on the list', () => {
     renderWithProviders(<Timeline items={items} className="mine" />);
     expect(screen.getByRole('list').classList.contains('mine')).toBe(true);
+  });
+});
+
+describe('Timeline prop parity', () => {
+  it('forwards ref to the list', () => {
+    const ref = createRef<HTMLOListElement>();
+    renderWithProviders(<Timeline items={items} ref={ref} />);
+    expect(ref.current).toBe(screen.getByRole('list'));
+    expect(ref.current?.tagName).toBe('OL');
   });
 });

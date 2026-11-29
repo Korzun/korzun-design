@@ -1,4 +1,5 @@
 import { act, screen } from '@testing-library/react';
+import { createRef } from 'react';
 import { describe, expect, it } from 'vitest';
 
 import { Button } from '../../control/button/index.js';
@@ -140,5 +141,13 @@ describe('StickyBar', () => {
       </>
     );
     expect(screen.getByRole('textbox')).toHaveFocus();
+  });
+});
+
+describe('StickyBar prop parity', () => {
+  it('forwards ref to the bar', () => {
+    const ref = createRef<HTMLDivElement>();
+    renderWithProviders(bar(true, { ref }));
+    expect(ref.current).toBe(screen.getByRole('region', { name: 'Actions' }));
   });
 });

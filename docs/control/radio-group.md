@@ -220,12 +220,14 @@ export default function InAForm() {
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
+| `className` | `string` |  | Extra class on the `<fieldset>`, added last. Override with `'&&'` specificity, never `!important`. |
 | `direction` | `'vertical' \| 'horizontal'` | `'vertical'` | `'vertical'` stacks the options, `'horizontal'` lays them in a row that wraps. |
 | `disabled` | `boolean` | `false` | Fades and blocks every option. |
 | `label` (required) | `ReactNode` |  | The group's visible name; a screen reader announces it on entering the group. |
 | `name` | `string` |  | The field name the chosen value is submitted under in a surrounding `<form>`. Without it the radios still group for the keyboard, but nothing is submitted. |
 | `onChange` (required) | `(value: string) => void` |  | Receives the chosen option's `value`. Not called for a disabled option. |
 | `options` (required) | [ChoiceOption](../control/checkbox.md#choiceoption)`[]` |  | The choices, in display order. |
+| `ref` | `Ref<HTMLFieldSetElement>` |  | Ref to the `<fieldset>` element. |
 | `value` (required) | `string \| undefined` |  | The `value` of the chosen option; `undefined` for none chosen. |
 
 <!-- /generated:props -->
@@ -252,6 +254,6 @@ export default function InAForm() {
 
 ## Changelog
 
-- **0.8.0** (2026-11-28): New `RadioGroup` (control): a labelled set of native radios from `options` with one chosen `value`; Tab enters at the chosen option and the arrow keys move and choose, wrapping and skipping disabled ones. Takes `name`, `direction` and `disabled`. The group is named by its legend through `aria-labelledby`.
+- **0.8.0** (2026-11-28): New `RadioGroup` (control): a labelled set of native radios from `options` with one chosen `value`; Tab enters at the chosen option and the arrow keys move and choose, wrapping and skipping disabled ones. Takes `name`, `direction` and `disabled`. The group is named by its legend through `aria-labelledby`. Takes `className` (last on the fieldset) and a `ref` to the fieldset.
 
 <!-- /generated:changelog -->

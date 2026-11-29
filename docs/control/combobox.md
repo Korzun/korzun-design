@@ -437,11 +437,13 @@ export default function InDialog() {
 | `loading` | `boolean` | `false` | Shows a spinner and `loadingText` in the list in place of the options, and announces it. Set it while you fetch the options for the current text. The arrow keys do nothing meanwhile, since the options shown are stale. |
 | `loadingText` | `string` | `'Loading…'` | The text shown, and announced, while `loading`. Translate it for a localised app. |
 | `name` | `string` |  | The input's `name`, so the text submits with a surrounding `<form>`. |
+| `onBlur` | `(event: FocusEvent<HTMLInputElement>) => void` |  | Called when the input loses focus, with the focus event, like [TextInput](text-input.md)'s. The list closes either way. |
 | `onChange` (required) | `(text: string) => void` |  | Receives the text on every keystroke; not an event. Set `value` from it. |
 | `onSelect` (required) | `(option: { value: string; label: string; }) => void` |  | Receives the chosen option's `value` and `label` when one is picked with Enter or a click; the list then closes. The text is left as it is: set it here to change it. |
 | `options` (required) | [SelectOption](../control/select.md#types)`[]` |  | The suggestions for the current text, shown as given: the field does not filter them; see [Filtering](#filtering). Strings or `{ label, value, description?, disabled? }`, as [Select](select.md)'s. |
 | `placeholder` | `string` |  | Placeholder text for the input. |
 | `prefix` | `ComponentType<IconProps>` |  | A decorative icon inside the field's left end (`prefix={SearchIcon}`), an icon component, not an element. It is hidden from screen readers, so name the field with `label` or `ariaLabel`. |
+| `ref` | `Ref<HTMLInputElement>` |  | Ref to the `<input>` element, for focusing it or reading its selection. |
 | `value` (required) | `string` |  | The text in the field. Controlled: the field shows this, so update it from `onChange`. |
 
 <!-- /generated:props -->
@@ -496,6 +498,6 @@ export default function InDialog() {
 
 ## Changelog
 
-- **0.8.0** (2026-11-28): New `Combobox` (control): free text with suggestions, the WAI-ARIA combobox with list autocomplete. Takes `value`, `onChange(text)` on every key, `options` as `Select`'s (with `description` and `disabled`) shown as given, without filtering, and `onSelect({ value, label })` on Enter or a click; the match in each label is highlighted. Also `loading` (a spinner row saying `loadingText`, “Loading…” by default; the arrow keys do nothing while it shows), `emptyText`, `label`/`ariaLabel`, `placeholder`, `prefix`, `name` (the text submits with a form) and `disabled`. Escape closes the list and keeps the text; Enter with no active option is left to the form.
+- **0.8.0** (2026-11-28): New `Combobox` (control): free text with suggestions, the WAI-ARIA combobox with list autocomplete. Takes `value`, `onChange(text)` on every key, `options` as `Select`'s (with `description` and `disabled`) shown as given, without filtering, and `onSelect({ value, label })` on Enter or a click; the match in each label is highlighted. Also `loading` (a spinner row saying `loadingText`, “Loading…” by default; the arrow keys do nothing while it shows), `emptyText`, `label`/`ariaLabel`, `placeholder`, `prefix`, `name` (the text submits with a form) and `disabled`. Escape closes the list and keeps the text; Enter with no active option is left to the form. Takes a `ref` to the input and `onBlur(event)` like `TextInput`'s (the list closes either way).
 
 <!-- /generated:changelog -->

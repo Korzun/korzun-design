@@ -1,5 +1,5 @@
 import cx from 'classnames';
-import { type ReactNode, useId } from 'react';
+import { type ReactNode, type Ref, useId } from 'react';
 
 import { Space } from '../../component/space/index.js';
 import { Text } from '../../component/text/index.js';
@@ -22,6 +22,10 @@ export type RadioGroupProps = {
   direction?: 'vertical' | 'horizontal';
   /** Fades and blocks every option. */
   disabled?: boolean;
+  /** Extra class on the `<fieldset>`, added last. Override with `'&&'` specificity, never `!important`. */
+  className?: string;
+  /** Ref to the `<fieldset>` element. */
+  ref?: Ref<HTMLFieldSetElement>;
 };
 
 /**
@@ -37,6 +41,8 @@ export const RadioGroup = ({
   name,
   direction = 'vertical',
   disabled = false,
+  className,
+  ref,
 }: RadioGroupProps) => {
   const style = useStyle();
   const id = useId();
@@ -44,8 +50,9 @@ export const RadioGroup = ({
   const groupName = name ?? `${id}-group`;
   return (
     <fieldset
+      ref={ref}
       role="radiogroup"
-      className={style.group}
+      className={cx(style.group, className)}
       disabled={disabled}
       aria-labelledby={`${id}-legend`}
     >

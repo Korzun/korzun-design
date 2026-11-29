@@ -1,6 +1,6 @@
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { useState } from 'react';
+import { createRef, useState } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { Page } from '../../component/page/index.js';
@@ -560,5 +560,30 @@ describe('Combobox corners follow surface depth', () => {
     );
     expect(radius(box())).toBe('4px');
     expect(radius(root())).toBe('4px');
+  });
+});
+
+describe('Combobox prop parity', () => {
+  it('forwards ref to the input', () => {
+    const ref = createRef<HTMLInputElement>();
+    renderWithProviders(<Harness ref={ref} />);
+    expect(ref.current).toBe(box());
+  });
+
+  it('calls onBlur with the focus event when the input loses focus', async () => {
+    const onBlur = vi.fn();
+    renderWithProviders(<Harness onBlur={onBlur} />);
+    await userEvent.click(box());
+    await userEvent.tab();
+    expect(onBlur).toHaveBeenCalledTimes(1);
+    expect(onBlur.mock.calls[0][0].type).toBe('blur');
+  });
+
+  it('still closes the list on blur when onBlur is given', async () => {
+    renderWithProviders(<Harness onBlur={() => {}} />);
+    await userEvent.type(box(), 'a');
+    expect(box()).toHaveAttribute('aria-expanded', 'true');
+    await userEvent.tab();
+    expect(box()).toHaveAttribute('aria-expanded', 'false');
   });
 });

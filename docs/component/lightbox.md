@@ -229,6 +229,7 @@ export default function Fit() {
 | `className` | `string` |  | Extra class on the `<dialog>` element. Win specificity with `'&&'`, never `!important`. |
 | `onClose` (required) | `() => void` |  | Called on Escape, a backdrop click and the Close button; receives no event. Close the lightbox here. |
 | `open` (required) | `boolean` |  | Controls visibility. Keep the Lightbox mounted and toggle this; the picture loads on the first open. |
+| `ref` | `Ref<HTMLDialogElement>` |  | Ref to the `<dialog>` element. |
 | `src` (required) | `string` |  | URL of the picture to show at full size. |
 
 <!-- /generated:props -->
@@ -265,6 +266,6 @@ export default function Fit() {
 
 ## Changelog
 
-- **0.8.0** (2026-11-28): New `Lightbox` (component): a picture enlarged on a native modal `<dialog>` over a dark backdrop (dark in both themes), for a thumbnail that opens its full-size image. Takes `open`, `onClose` (Escape, a backdrop click and the Close button; a click on the picture or caption does not close it), `src`, `alt` (names the dialog, unless `caption` is given) and an optional `caption`. The picture scales to fit 90vw by 90vh and keeps its aspect ratio; it loads on first open. Focus goes to Close on open and returns to the opener on close; it joins the layer stack, so Escape closes it before a Menu or Popover beneath.
+- **0.8.0** (2026-11-28): New `Lightbox` (component): a picture enlarged on a native modal `<dialog>` over a dark backdrop (dark in both themes), for a thumbnail that opens its full-size image. Takes `open`, `onClose` (Escape, a backdrop click and the Close button; a click on the picture or caption does not close it), `src`, `alt` (names the dialog, unless `caption` is given) and an optional `caption`. The picture scales to fit 90vw by 90vh and keeps its aspect ratio; it loads on first open. Focus goes to Close on open and returns to the opener on close; it joins the layer stack, so Escape closes it before a Menu or Popover beneath. Takes a `ref` to the dialog.
 
 <!-- /generated:changelog -->

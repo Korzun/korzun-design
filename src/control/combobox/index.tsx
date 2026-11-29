@@ -7,6 +7,8 @@ import {
   useRef,
   useState,
   type ComponentType,
+  type FocusEvent,
+  type Ref,
 } from 'react';
 
 import { Space } from '../../component/space/index.js';
@@ -43,6 +45,8 @@ export type ComboboxProps = {
   loadingText?: string;
   /** The input's `name`, so the text submits with a surrounding `<form>`. */
   name?: string;
+  /** Called when the input loses focus, with the focus event, like [TextInput](text-input.md)'s. The list closes either way. */
+  onBlur?: (event: FocusEvent<HTMLInputElement>) => void;
   /** Receives the text on every keystroke; not an event. Set `value` from it. */
   onChange: (text: string) => void;
   /** Receives the chosen option's `value` and `label` when one is picked with Enter or a click; the list then closes. The text is left as it is: set it here to change it. */
@@ -53,6 +57,8 @@ export type ComboboxProps = {
   placeholder?: string;
   /** A decorative icon inside the field's left end (`prefix={SearchIcon}`), an icon component, not an element. It is hidden from screen readers, so name the field with `label` or `ariaLabel`. */
   prefix?: ComponentType<IconProps>;
+  /** Ref to the `<input>` element, for focusing it or reading its selection. */
+  ref?: Ref<HTMLInputElement>;
   /** The text in the field. Controlled: the field shows this, so update it from `onChange`. */
   value: string;
 };
@@ -70,11 +76,13 @@ export const Combobox = ({
   loading = false,
   loadingText = 'Loading…',
   name,
+  onBlur,
   onChange,
   onSelect,
   options,
   placeholder,
   prefix: Prefix,
+  ref,
   value,
 }: ComboboxProps) => {
   const field = useFieldStyle();
@@ -182,6 +190,7 @@ export const Combobox = ({
       <div className={field.inputContainer}>
         <div ref={anchorRef} className={field.control}>
           <input
+            ref={ref}
             id={inputId}
             role="combobox"
             aria-label={label ? undefined : ariaLabel}
@@ -198,7 +207,10 @@ export const Combobox = ({
             placeholder={placeholder}
             type="text"
             value={value}
-            onBlur={close}
+            onBlur={(e) => {
+              close();
+              onBlur?.(e);
+            }}
             onChange={(e) => {
               onChange(e.target.value);
               setWanted(true);

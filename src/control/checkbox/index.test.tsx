@@ -327,6 +327,22 @@ describe('CheckboxGroup', () => {
     renderWithProviders(<Group />);
     expect(screen.getByRole('checkbox', { name: 'Gamma' })).toHaveAccessibleDescription('Third');
   });
+
+  it('forwards ref to the fieldset', () => {
+    const ref = createRef<HTMLFieldSetElement>();
+    renderWithProviders(
+      <CheckboxGroup label="L" options={options} value={[]} onChange={() => {}} ref={ref} />
+    );
+    expect(ref.current).toBe(screen.getByRole('group', { name: 'L' }));
+    expect(ref.current?.tagName).toBe('FIELDSET');
+  });
+
+  it('merges className last on the fieldset', () => {
+    renderWithProviders(
+      <CheckboxGroup label="L" options={options} value={[]} onChange={() => {}} className="mine" />
+    );
+    expect(screen.getByRole('group', { name: 'L' }).className).toMatch(/mine$/);
+  });
 });
 
 describe('Checkbox drawn state', () => {

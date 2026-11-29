@@ -1968,6 +1968,12 @@
               "description": "Whether the bar is shown. It slides in and out; closed, it is out of the accessibility tree and the tab order. Opening it does not move focus."
             },
             {
+              "name": "ref",
+              "type": "Ref<HTMLDivElement>",
+              "required": false,
+              "description": "Ref to the bar's root element, the `region`."
+            },
+            {
               "name": "status",
               "type": "ReactNode",
               "required": false,
@@ -2051,7 +2057,7 @@
           "tags": [
             "StickyBar"
           ],
-          "text": "New `StickyBar` (component): a glass bar fixed to the bottom of the viewport, with `open` (slides in and out; none under reduced motion; closed, it is out of the accessibility tree and tab order), `status` on the leading side, `children` (usually Buttons, one corner step in) on the trailing side, and `ariaLabel` (default `Actions`). Opening it does not move focus. Inside a `Page` it reserves its height while open so it never covers the last row, sits above `NavMobile` when the page has `bottomNav`, and follows the page `width`; outside a `Page` it is pinned to the viewport without reserved space."
+          "text": "New `StickyBar` (component): a glass bar fixed to the bottom of the viewport, with `open` (slides in and out; none under reduced motion; closed, it is out of the accessibility tree and tab order), `status` on the leading side, `children` (usually Buttons, one corner step in) on the trailing side, and `ariaLabel` (default `Actions`). Opening it does not move focus. Inside a `Page` it reserves its height while open so it never covers the last row, sits above `NavMobile` when the page has `bottomNav`, and follows the page `width`; outside a `Page` it is pinned to the viewport without reserved space. Takes a `ref` to the bar."
         }
       ]
     },
@@ -4857,6 +4863,12 @@
           "kind": "props",
           "rows": [
             {
+              "name": "className",
+              "type": "string",
+              "required": false,
+              "description": "Extra class on the `<fieldset>`, added last. Override with `'&&'` specificity, never `!important`."
+            },
+            {
               "name": "direction",
               "type": "'vertical' | 'horizontal'",
               "required": false,
@@ -4893,6 +4905,12 @@
               "type": "ChoiceOption[]",
               "required": true,
               "description": "The checkboxes, in display order."
+            },
+            {
+              "name": "ref",
+              "type": "Ref<HTMLFieldSetElement>",
+              "required": false,
+              "description": "Ref to the `<fieldset>` element."
             },
             {
               "name": "value",
@@ -5066,7 +5084,7 @@
             "Checkbox",
             "CheckboxGroup"
           ],
-          "text": "New `Checkbox` (control): `checked`, `onChange`, `label`, optional `description`, `indeterminate`, `disabled`, `name` and `value`, on a native input so it submits with a form. New `CheckboxGroup` (a legend, `options`, an array `value` returned in option order, `direction`). New `ChoiceOption` type export, shared with `RadioGroup`. An `indeterminate` box is mixed through the input's native `indeterminate` state alone (no `aria-checked`). An empty `description` (`''`, `null`, `false`) renders nothing; a numeric `0` is shown."
+          "text": "New `Checkbox` (control): `checked`, `onChange`, `label`, optional `description`, `indeterminate`, `disabled`, `name` and `value`, on a native input so it submits with a form. New `CheckboxGroup` (a legend, `options`, an array `value` returned in option order, `direction`). New `ChoiceOption` type export, shared with `RadioGroup`. An `indeterminate` box is mixed through the input's native `indeterminate` state alone (no `aria-checked`). An empty `description` (`''`, `null`, `false`) renders nothing; a numeric `0` is shown. `CheckboxGroup` takes `className` (last on the fieldset) and a `ref` to the fieldset."
         }
       ]
     },
@@ -5602,6 +5620,12 @@
               "description": "The input's `name`, so the text submits with a surrounding `<form>`."
             },
             {
+              "name": "onBlur",
+              "type": "(event: FocusEvent<HTMLInputElement>) => void",
+              "required": false,
+              "description": "Called when the input loses focus, with the focus event, like [TextInput](text-input.md)'s. The list closes either way."
+            },
+            {
               "name": "onChange",
               "type": "(text: string) => void",
               "required": true,
@@ -5630,6 +5654,12 @@
               "type": "ComponentType<IconProps>",
               "required": false,
               "description": "A decorative icon inside the field's left end (`prefix={SearchIcon}`), an icon component, not an element. It is hidden from screen readers, so name the field with `label` or `ariaLabel`."
+            },
+            {
+              "name": "ref",
+              "type": "Ref<HTMLInputElement>",
+              "required": false,
+              "description": "Ref to the `<input>` element, for focusing it or reading its selection."
             },
             {
               "name": "value",
@@ -5871,7 +5901,7 @@
           "tags": [
             "Combobox"
           ],
-          "text": "New `Combobox` (control): free text with suggestions, the WAI-ARIA combobox with list autocomplete. Takes `value`, `onChange(text)` on every key, `options` as `Select`'s (with `description` and `disabled`) shown as given, without filtering, and `onSelect({ value, label })` on Enter or a click; the match in each label is highlighted. Also `loading` (a spinner row saying `loadingText`, “Loading…” by default; the arrow keys do nothing while it shows), `emptyText`, `label`/`ariaLabel`, `placeholder`, `prefix`, `name` (the text submits with a form) and `disabled`. Escape closes the list and keeps the text; Enter with no active option is left to the form."
+          "text": "New `Combobox` (control): free text with suggestions, the WAI-ARIA combobox with list autocomplete. Takes `value`, `onChange(text)` on every key, `options` as `Select`'s (with `description` and `disabled`) shown as given, without filtering, and `onSelect({ value, label })` on Enter or a click; the match in each label is highlighted. Also `loading` (a spinner row saying `loadingText`, “Loading…” by default; the arrow keys do nothing while it shows), `emptyText`, `label`/`ariaLabel`, `placeholder`, `prefix`, `name` (the text submits with a form) and `disabled`. Escape closes the list and keeps the text; Enter with no active option is left to the form. Takes a `ref` to the input and `onBlur(event)` like `TextInput`'s (the list closes either way)."
         }
       ]
     },
@@ -5971,6 +6001,12 @@
               "default": "false"
             },
             {
+              "name": "ref",
+              "type": "Ref<HTMLElement>",
+              "required": false,
+              "description": "Ref to the root element."
+            },
+            {
               "name": "secret",
               "type": "boolean",
               "required": false,
@@ -6061,7 +6097,7 @@
           "tags": [
             "CopyField"
           ],
-          "text": "New `CopyField` (control): a `value` in a mono box with Copy (Copied for two seconds, announced in a status region), an optional `label` that names its group (no `label`, no group), `secret` (dots until a Show/Hide toggle whose text carries the state), a hairline ring on the box directly on a page in both schemes, `download` (`filename`, optional `type`) to save the value as a file, `multiline` to keep line breaks, and `copyLabel`."
+          "text": "New `CopyField` (control): a `value` in a mono box with Copy (Copied for two seconds, announced in a status region), an optional `label` that names its group (no `label`, no group), `secret` (dots until a Show/Hide toggle whose text carries the state), a hairline ring on the box directly on a page in both schemes, `download` (`filename`, optional `type`) to save the value as a file, `multiline` to keep line breaks, and `copyLabel`. Takes a `ref` to the root."
         }
       ]
     },
@@ -6996,6 +7032,12 @@
           "kind": "props",
           "rows": [
             {
+              "name": "className",
+              "type": "string",
+              "required": false,
+              "description": "Extra class on the `<fieldset>`, added last. Override with `'&&'` specificity, never `!important`."
+            },
+            {
               "name": "direction",
               "type": "'vertical' | 'horizontal'",
               "required": false,
@@ -7032,6 +7074,12 @@
               "type": "ChoiceOption[]",
               "required": true,
               "description": "The choices, in display order."
+            },
+            {
+              "name": "ref",
+              "type": "Ref<HTMLFieldSetElement>",
+              "required": false,
+              "description": "Ref to the `<fieldset>` element."
             },
             {
               "name": "value",
@@ -7105,7 +7153,7 @@
           "tags": [
             "RadioGroup"
           ],
-          "text": "New `RadioGroup` (control): a labelled set of native radios from `options` with one chosen `value`; Tab enters at the chosen option and the arrow keys move and choose, wrapping and skipping disabled ones. Takes `name`, `direction` and `disabled`. The group is named by its legend through `aria-labelledby`."
+          "text": "New `RadioGroup` (control): a labelled set of native radios from `options` with one chosen `value`; Tab enters at the chosen option and the arrow keys move and choose, wrapping and skipping disabled ones. Takes `name`, `direction` and `disabled`. The group is named by its legend through `aria-labelledby`. Takes `className` (last on the fieldset) and a `ref` to the fieldset."
         }
       ]
     },
@@ -9699,6 +9747,12 @@
               "description": "Controls visibility. Keep the Lightbox mounted and toggle this; the picture loads on the first open."
             },
             {
+              "name": "ref",
+              "type": "Ref<HTMLDialogElement>",
+              "required": false,
+              "description": "Ref to the `<dialog>` element."
+            },
+            {
               "name": "src",
               "type": "string",
               "required": true,
@@ -9830,7 +9884,7 @@
           "tags": [
             "Lightbox"
           ],
-          "text": "New `Lightbox` (component): a picture enlarged on a native modal `<dialog>` over a dark backdrop (dark in both themes), for a thumbnail that opens its full-size image. Takes `open`, `onClose` (Escape, a backdrop click and the Close button; a click on the picture or caption does not close it), `src`, `alt` (names the dialog, unless `caption` is given) and an optional `caption`. The picture scales to fit 90vw by 90vh and keeps its aspect ratio; it loads on first open. Focus goes to Close on open and returns to the opener on close; it joins the layer stack, so Escape closes it before a Menu or Popover beneath."
+          "text": "New `Lightbox` (component): a picture enlarged on a native modal `<dialog>` over a dark backdrop (dark in both themes), for a thumbnail that opens its full-size image. Takes `open`, `onClose` (Escape, a backdrop click and the Close button; a click on the picture or caption does not close it), `src`, `alt` (names the dialog, unless `caption` is given) and an optional `caption`. The picture scales to fit 90vw by 90vh and keeps its aspect ratio; it loads on first open. Focus goes to Close on open and returns to the opener on close; it joins the layer stack, so Escape closes it before a Menu or Popover beneath. Takes a `ref` to the dialog."
         }
       ]
     },
@@ -12269,6 +12323,12 @@
               "type": "TimelineItem[]",
               "required": true,
               "description": "The entries, in the order shown, usually newest first. A line joins each node to the next; the last has none."
+            },
+            {
+              "name": "ref",
+              "type": "Ref<HTMLOListElement>",
+              "required": false,
+              "description": "Ref to the `<ol>` element."
             }
           ]
         },
@@ -12588,7 +12648,7 @@
           "tags": [
             "Timeline"
           ],
-          "text": "New `Timeline` (component): a vertical list of events from `items` (`key`, `title`, optional `meta`, `description`, `icon` (an icon component, drawn in place of the dot) and `tone` (a `Chip` tone, neutral when unset)), each node joined to the next by a line. The node stays beside the title's first line however the entry wraps. Display only; content may hold links. New `TimelineItem` type export."
+          "text": "New `Timeline` (component): a vertical list of events from `items` (`key`, `title`, optional `meta`, `description`, `icon` (an icon component, drawn in place of the dot) and `tone` (a `Chip` tone, neutral when unset)), each node joined to the next by a line. The node stays beside the title's first line however the entry wraps. Display only; content may hold links. New `TimelineItem` type export. Takes a `ref` to the list."
         }
       ]
     },
@@ -14865,7 +14925,7 @@
             "Checkbox",
             "CheckboxGroup"
           ],
-          "text": "New `Checkbox` (control): `checked`, `onChange`, `label`, optional `description`, `indeterminate`, `disabled`, `name` and `value`, on a native input so it submits with a form. New `CheckboxGroup` (a legend, `options`, an array `value` returned in option order, `direction`). New `ChoiceOption` type export, shared with `RadioGroup`. An `indeterminate` box is mixed through the input's native `indeterminate` state alone (no `aria-checked`). An empty `description` (`''`, `null`, `false`) renders nothing; a numeric `0` is shown."
+          "text": "New `Checkbox` (control): `checked`, `onChange`, `label`, optional `description`, `indeterminate`, `disabled`, `name` and `value`, on a native input so it submits with a form. New `CheckboxGroup` (a legend, `options`, an array `value` returned in option order, `direction`). New `ChoiceOption` type export, shared with `RadioGroup`. An `indeterminate` box is mixed through the input's native `indeterminate` state alone (no `aria-checked`). An empty `description` (`''`, `null`, `false`) renders nothing; a numeric `0` is shown. `CheckboxGroup` takes `className` (last on the fieldset) and a `ref` to the fieldset."
         },
         {
           "version": "0.8.0",
@@ -14873,7 +14933,7 @@
           "tags": [
             "RadioGroup"
           ],
-          "text": "New `RadioGroup` (control): a labelled set of native radios from `options` with one chosen `value`; Tab enters at the chosen option and the arrow keys move and choose, wrapping and skipping disabled ones. Takes `name`, `direction` and `disabled`. The group is named by its legend through `aria-labelledby`."
+          "text": "New `RadioGroup` (control): a labelled set of native radios from `options` with one chosen `value`; Tab enters at the chosen option and the arrow keys move and choose, wrapping and skipping disabled ones. Takes `name`, `direction` and `disabled`. The group is named by its legend through `aria-labelledby`. Takes `className` (last on the fieldset) and a `ref` to the fieldset."
         },
         {
           "version": "0.8.0",
@@ -14889,7 +14949,7 @@
           "tags": [
             "CopyField"
           ],
-          "text": "New `CopyField` (control): a `value` in a mono box with Copy (Copied for two seconds, announced in a status region), an optional `label` that names its group (no `label`, no group), `secret` (dots until a Show/Hide toggle whose text carries the state), a hairline ring on the box directly on a page in both schemes, `download` (`filename`, optional `type`) to save the value as a file, `multiline` to keep line breaks, and `copyLabel`."
+          "text": "New `CopyField` (control): a `value` in a mono box with Copy (Copied for two seconds, announced in a status region), an optional `label` that names its group (no `label`, no group), `secret` (dots until a Show/Hide toggle whose text carries the state), a hairline ring on the box directly on a page in both schemes, `download` (`filename`, optional `type`) to save the value as a file, `multiline` to keep line breaks, and `copyLabel`. Takes a `ref` to the root."
         },
         {
           "version": "0.8.0",
@@ -14897,7 +14957,7 @@
           "tags": [
             "Combobox"
           ],
-          "text": "New `Combobox` (control): free text with suggestions, the WAI-ARIA combobox with list autocomplete. Takes `value`, `onChange(text)` on every key, `options` as `Select`'s (with `description` and `disabled`) shown as given, without filtering, and `onSelect({ value, label })` on Enter or a click; the match in each label is highlighted. Also `loading` (a spinner row saying `loadingText`, “Loading…” by default; the arrow keys do nothing while it shows), `emptyText`, `label`/`ariaLabel`, `placeholder`, `prefix`, `name` (the text submits with a form) and `disabled`. Escape closes the list and keeps the text; Enter with no active option is left to the form."
+          "text": "New `Combobox` (control): free text with suggestions, the WAI-ARIA combobox with list autocomplete. Takes `value`, `onChange(text)` on every key, `options` as `Select`'s (with `description` and `disabled`) shown as given, without filtering, and `onSelect({ value, label })` on Enter or a click; the match in each label is highlighted. Also `loading` (a spinner row saying `loadingText`, “Loading…” by default; the arrow keys do nothing while it shows), `emptyText`, `label`/`ariaLabel`, `placeholder`, `prefix`, `name` (the text submits with a form) and `disabled`. Escape closes the list and keeps the text; Enter with no active option is left to the form. Takes a `ref` to the input and `onBlur(event)` like `TextInput`'s (the list closes either way)."
         },
         {
           "version": "0.8.0",
@@ -14905,7 +14965,7 @@
           "tags": [
             "Timeline"
           ],
-          "text": "New `Timeline` (component): a vertical list of events from `items` (`key`, `title`, optional `meta`, `description`, `icon` (an icon component, drawn in place of the dot) and `tone` (a `Chip` tone, neutral when unset)), each node joined to the next by a line. The node stays beside the title's first line however the entry wraps. Display only; content may hold links. New `TimelineItem` type export."
+          "text": "New `Timeline` (component): a vertical list of events from `items` (`key`, `title`, optional `meta`, `description`, `icon` (an icon component, drawn in place of the dot) and `tone` (a `Chip` tone, neutral when unset)), each node joined to the next by a line. The node stays beside the title's first line however the entry wraps. Display only; content may hold links. New `TimelineItem` type export. Takes a `ref` to the list."
         },
         {
           "version": "0.8.0",
@@ -14913,7 +14973,7 @@
           "tags": [
             "StickyBar"
           ],
-          "text": "New `StickyBar` (component): a glass bar fixed to the bottom of the viewport, with `open` (slides in and out; none under reduced motion; closed, it is out of the accessibility tree and tab order), `status` on the leading side, `children` (usually Buttons, one corner step in) on the trailing side, and `ariaLabel` (default `Actions`). Opening it does not move focus. Inside a `Page` it reserves its height while open so it never covers the last row, sits above `NavMobile` when the page has `bottomNav`, and follows the page `width`; outside a `Page` it is pinned to the viewport without reserved space."
+          "text": "New `StickyBar` (component): a glass bar fixed to the bottom of the viewport, with `open` (slides in and out; none under reduced motion; closed, it is out of the accessibility tree and tab order), `status` on the leading side, `children` (usually Buttons, one corner step in) on the trailing side, and `ariaLabel` (default `Actions`). Opening it does not move focus. Inside a `Page` it reserves its height while open so it never covers the last row, sits above `NavMobile` when the page has `bottomNav`, and follows the page `width`; outside a `Page` it is pinned to the viewport without reserved space. Takes a `ref` to the bar."
         },
         {
           "version": "0.8.0",
@@ -14921,7 +14981,7 @@
           "tags": [
             "Lightbox"
           ],
-          "text": "New `Lightbox` (component): a picture enlarged on a native modal `<dialog>` over a dark backdrop (dark in both themes), for a thumbnail that opens its full-size image. Takes `open`, `onClose` (Escape, a backdrop click and the Close button; a click on the picture or caption does not close it), `src`, `alt` (names the dialog, unless `caption` is given) and an optional `caption`. The picture scales to fit 90vw by 90vh and keeps its aspect ratio; it loads on first open. Focus goes to Close on open and returns to the opener on close; it joins the layer stack, so Escape closes it before a Menu or Popover beneath."
+          "text": "New `Lightbox` (component): a picture enlarged on a native modal `<dialog>` over a dark backdrop (dark in both themes), for a thumbnail that opens its full-size image. Takes `open`, `onClose` (Escape, a backdrop click and the Close button; a click on the picture or caption does not close it), `src`, `alt` (names the dialog, unless `caption` is given) and an optional `caption`. The picture scales to fit 90vw by 90vh and keeps its aspect ratio; it loads on first open. Focus goes to Close on open and returns to the opener on close; it joins the layer stack, so Escape closes it before a Menu or Popover beneath. Takes a `ref` to the dialog."
         },
         {
           "version": "0.8.0",

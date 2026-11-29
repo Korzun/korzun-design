@@ -267,12 +267,14 @@ export default function InAForm() {
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
+| `className` | `string` |  | Extra class on the `<fieldset>`, added last. Override with `'&&'` specificity, never `!important`. |
 | `direction` | `'vertical' \| 'horizontal'` | `'vertical'` | `'vertical'` stacks the options, `'horizontal'` lays them in a row that wraps. |
 | `disabled` | `boolean` | `false` | Fades and blocks every option. |
 | `label` (required) | `ReactNode` |  | The group's visible name; a screen reader announces it on entering the group. |
 | `name` | `string` |  | The field name every checkbox submits its value under; a checked option adds one entry. |
 | `onChange` (required) | `(value: string[]) => void` |  | Receives the checked values in `options` order, not the order they were clicked. |
 | `options` (required) | [ChoiceOption](#choiceoption)`[]` |  | The checkboxes, in display order. |
+| `ref` | `Ref<HTMLFieldSetElement>` |  | Ref to the `<fieldset>` element. |
 | `value` (required) | `string[]` |  | The `value`s of the checked options. |
 
 ### CheckboxProps
@@ -325,6 +327,6 @@ One option of a [CheckboxGroup](./checkbox.md) or a [RadioGroup](./radio-group.m
 
 ## Changelog
 
-- **0.8.0** (2026-11-28): New `Checkbox` (control): `checked`, `onChange`, `label`, optional `description`, `indeterminate`, `disabled`, `name` and `value`, on a native input so it submits with a form. New `CheckboxGroup` (a legend, `options`, an array `value` returned in option order, `direction`). New `ChoiceOption` type export, shared with `RadioGroup`. An `indeterminate` box is mixed through the input's native `indeterminate` state alone (no `aria-checked`). An empty `description` (`''`, `null`, `false`) renders nothing; a numeric `0` is shown.
+- **0.8.0** (2026-11-28): New `Checkbox` (control): `checked`, `onChange`, `label`, optional `description`, `indeterminate`, `disabled`, `name` and `value`, on a native input so it submits with a form. New `CheckboxGroup` (a legend, `options`, an array `value` returned in option order, `direction`). New `ChoiceOption` type export, shared with `RadioGroup`. An `indeterminate` box is mixed through the input's native `indeterminate` state alone (no `aria-checked`). An empty `description` (`''`, `null`, `false`) renders nothing; a numeric `0` is shown. `CheckboxGroup` takes `className` (last on the fieldset) and a `ref` to the fieldset.
 
 <!-- /generated:changelog -->

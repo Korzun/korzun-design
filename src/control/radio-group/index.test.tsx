@@ -1,6 +1,6 @@
 import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { useState } from 'react';
+import { createRef, useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { renderWithProviders } from '../../test-utils.js';
@@ -236,5 +236,29 @@ describe('RadioGroup', () => {
     expect(css('Beta').borderColor).not.toBe(css('Alpha').borderColor);
     const row = screen.getByRole('radio', { name: 'Delta' }).closest('label')!.firstElementChild!;
     expect(getComputedStyle(row).alignItems).toBe('flex-start');
+  });
+});
+
+describe('RadioGroup prop parity', () => {
+  it('forwards ref to the fieldset', () => {
+    const ref = createRef<HTMLFieldSetElement>();
+    renderWithProviders(
+      <RadioGroup label="L" options={options} value={undefined} onChange={() => {}} ref={ref} />
+    );
+    expect(ref.current).toBe(screen.getByRole('radiogroup', { name: 'L' }));
+    expect(ref.current?.tagName).toBe('FIELDSET');
+  });
+
+  it('merges className last on the fieldset', () => {
+    renderWithProviders(
+      <RadioGroup
+        label="L"
+        options={options}
+        value={undefined}
+        onChange={() => {}}
+        className="mine"
+      />
+    );
+    expect(screen.getByRole('radiogroup', { name: 'L' }).className).toMatch(/mine$/);
   });
 });

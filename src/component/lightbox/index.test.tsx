@@ -1,6 +1,6 @@
 import { act, fireEvent, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { useState } from 'react';
+import { createRef, useState } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from 'vitest';
 
 import { Button } from '../../control/button/index.js';
@@ -306,5 +306,14 @@ describe('Lightbox', () => {
     expect(screen.getByRole('dialog', { name: 'Cover' })).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Close' }));
     expect(screen.queryByRole('dialog')).toBeNull();
+  });
+});
+
+describe('Lightbox prop parity', () => {
+  it('forwards ref to the dialog, which still opens', () => {
+    const ref = createRef<HTMLDialogElement>();
+    renderWithProviders(<Lightbox open onClose={() => {}} src={SRC} alt="Cover" ref={ref} />);
+    expect(ref.current).toBe(screen.getByRole('dialog', { name: 'Cover' }));
+    expect(showModal).toHaveBeenCalledTimes(1);
   });
 });

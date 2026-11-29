@@ -1,4 +1,5 @@
 import { act, fireEvent, screen } from '@testing-library/react';
+import { createRef } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { Page } from '../../component/page/index.js';
@@ -291,5 +292,11 @@ describe('CopyField', () => {
       );
       expect(radiusOf()).toBe('4px');
     });
+  });
+
+  it('forwards ref to the root', () => {
+    const ref = createRef<HTMLElement>();
+    renderWithProviders(<CopyField ref={ref} label="Key" value="abc" className="mine" />);
+    expect(ref.current).toBe(screen.getByRole('group', { name: 'Key' }));
   });
 });

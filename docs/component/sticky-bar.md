@@ -196,6 +196,7 @@ export default function Wide() {
 | `ariaLabel` | `string` | `'Actions'` | The name of the bar's region, for screen readers. |
 | `className` | `string` |  | On the root, added last. Override with `'&&'` specificity, never `!important`. |
 | `open` (required) | `boolean` |  | Whether the bar is shown. It slides in and out; closed, it is out of the accessibility tree and the tab order. Opening it does not move focus. |
+| `ref` | `Ref<HTMLDivElement>` |  | Ref to the bar's root element, the `region`. |
 | `status` | `ReactNode` |  | Text or a node on the leading side, such as "3 unsaved changes". |
 
 <!-- /generated:props -->
@@ -224,6 +225,6 @@ export default function Wide() {
 
 ## Changelog
 
-- **0.8.0** (2026-11-28): New `StickyBar` (component): a glass bar fixed to the bottom of the viewport, with `open` (slides in and out; none under reduced motion; closed, it is out of the accessibility tree and tab order), `status` on the leading side, `children` (usually Buttons, one corner step in) on the trailing side, and `ariaLabel` (default `Actions`). Opening it does not move focus. Inside a `Page` it reserves its height while open so it never covers the last row, sits above `NavMobile` when the page has `bottomNav`, and follows the page `width`; outside a `Page` it is pinned to the viewport without reserved space.
+- **0.8.0** (2026-11-28): New `StickyBar` (component): a glass bar fixed to the bottom of the viewport, with `open` (slides in and out; none under reduced motion; closed, it is out of the accessibility tree and tab order), `status` on the leading side, `children` (usually Buttons, one corner step in) on the trailing side, and `ariaLabel` (default `Actions`). Opening it does not move focus. Inside a `Page` it reserves its height while open so it never covers the last row, sits above `NavMobile` when the page has `bottomNav`, and follows the page `width`; outside a `Page` it is pinned to the viewport without reserved space. Takes a `ref` to the bar.
 
 <!-- /generated:changelog -->

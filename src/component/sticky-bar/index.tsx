@@ -1,5 +1,5 @@
 import cx from 'classnames';
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useEffect, useImperativeHandle, useRef, type ReactNode, type Ref } from 'react';
 
 import { useStickyBarContext } from '../page/sticky-bar-context.js';
 import { Space } from '../space/index.js';
@@ -21,6 +21,8 @@ export type StickyBarProps = {
   ariaLabel?: string;
   /** On the root, added last. Override with `'&&'` specificity, never `!important`. */
   className?: string;
+  /** Ref to the bar's root element, the `region`. */
+  ref?: Ref<HTMLDivElement>;
 };
 
 /**
@@ -35,12 +37,14 @@ export const StickyBar = ({
   children,
   ariaLabel = 'Actions',
   className,
+  ref,
 }: StickyBarProps) => {
   const styles = useStyle();
   const page = useStickyBarContext();
   const depthKey = useDepthClassKey();
   const rootRef = useRef<HTMLDivElement>(null);
   const reserve = page?.reserve;
+  useImperativeHandle(ref, () => rootRef.current!, []);
 
   // Tell the page how much room the open bar takes, and keep it current as the
   // bar's content wraps. The root's box includes its inset above the viewport

@@ -158,6 +158,7 @@ export default function LongValue() {
 | `download` | `{ filename: string; type?: string; }` |  | Adds a Download button that saves `value` as a file named `filename`, of MIME `type` (plain text unless set). |
 | `label` | `string` |  | Visible label above the value. It names the field's group for assistive tech; without one there is no group. |
 | `multiline` | `boolean` | `false` | Keeps the line breaks of `value` in a `pre`, wrapping lines that are too long. |
+| `ref` | `Ref<HTMLElement>` |  | Ref to the root element. |
 | `secret` | `boolean` | `false` | Shows a fixed row of dots instead of the value until the Show button is pressed. Copy and Download use the real value either way. |
 | `value` (required) | `string` |  | The text shown, copied and downloaded. |
 
@@ -187,6 +188,6 @@ export default function LongValue() {
 
 ## Changelog
 
-- **0.8.0** (2026-11-28): New `CopyField` (control): a `value` in a mono box with Copy (Copied for two seconds, announced in a status region), an optional `label` that names its group (no `label`, no group), `secret` (dots until a Show/Hide toggle whose text carries the state), a hairline ring on the box directly on a page in both schemes, `download` (`filename`, optional `type`) to save the value as a file, `multiline` to keep line breaks, and `copyLabel`.
+- **0.8.0** (2026-11-28): New `CopyField` (control): a `value` in a mono box with Copy (Copied for two seconds, announced in a status region), an optional `label` that names its group (no `label`, no group), `secret` (dots until a Show/Hide toggle whose text carries the state), a hairline ring on the box directly on a page in both schemes, `download` (`filename`, optional `type`) to save the value as a file, `multiline` to keep line breaks, and `copyLabel`. Takes a `ref` to the root.
 
 <!-- /generated:changelog -->

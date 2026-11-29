@@ -233,6 +233,7 @@ export default function LongText() {
 | --- | --- | --- | --- |
 | `className` | `string` |  | On the list element, added last. Override with `'&&'` specificity, never `!important`. |
 | `items` (required) | [TimelineItem](#timelineitem)`[]` |  | The entries, in the order shown, usually newest first. A line joins each node to the next; the last has none. |
+| `ref` | `Ref<HTMLOListElement>` |  | Ref to the `<ol>` element. |
 
 ### TimelineItem
 
@@ -304,6 +305,6 @@ export default function LongText() {
 
 ## Changelog
 
-- **0.8.0** (2026-11-28): New `Timeline` (component): a vertical list of events from `items` (`key`, `title`, optional `meta`, `description`, `icon` (an icon component, drawn in place of the dot) and `tone` (a `Chip` tone, neutral when unset)), each node joined to the next by a line. The node stays beside the title's first line however the entry wraps. Display only; content may hold links. New `TimelineItem` type export.
+- **0.8.0** (2026-11-28): New `Timeline` (component): a vertical list of events from `items` (`key`, `title`, optional `meta`, `description`, `icon` (an icon component, drawn in place of the dot) and `tone` (a `Chip` tone, neutral when unset)), each node joined to the next by a line. The node stays beside the title's first line however the entry wraps. Display only; content may hold links. New `TimelineItem` type export. Takes a `ref` to the list.
 
 <!-- /generated:changelog -->

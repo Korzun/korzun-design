@@ -1,5 +1,13 @@
 import cx from 'classnames';
-import { type ReactNode, useCallback, useEffect, useId, useRef } from 'react';
+import {
+  type ReactNode,
+  type Ref,
+  useCallback,
+  useEffect,
+  useId,
+  useImperativeHandle,
+  useRef,
+} from 'react';
 
 import { useModal } from '../../control/use-modal/index.js';
 import { XIcon } from '../../icon/index.js';
@@ -19,6 +27,8 @@ export type LightboxProps = {
   caption?: ReactNode;
   /** Extra class on the `<dialog>` element. Win specificity with `'&&'`, never `!important`. */
   className?: string;
+  /** Ref to the `<dialog>` element. */
+  ref?: Ref<HTMLDialogElement>;
 };
 
 /**
@@ -26,11 +36,12 @@ export type LightboxProps = {
  * mounted; controlled by `open`. The picture scales to fit the viewport and
  * keeps its aspect ratio.
  */
-export function Lightbox({ open, onClose, src, alt, caption, className }: LightboxProps) {
+export function Lightbox({ open, onClose, src, alt, caption, className, ref }: LightboxProps) {
   const styles = useStyle();
   const captionId = useId();
   const hasCaption = caption != null && caption !== false && caption !== '';
-  const ref = useModal(open, onClose);
+  const dialogRef = useModal(open, onClose);
+  useImperativeHandle(ref, () => dialogRef.current!, [dialogRef]);
   const closeRef = useRef<HTMLButtonElement>(null);
   const stopClick = useCallback((event: React.MouseEvent) => {
     event.stopPropagation();
@@ -55,7 +66,7 @@ export function Lightbox({ open, onClose, src, alt, caption, className }: Lightb
 
   return (
     <dialog
-      ref={ref}
+      ref={dialogRef}
       className={cx(styles.root, className)}
       aria-label={hasCaption ? undefined : alt}
       aria-labelledby={hasCaption ? captionId : undefined}
