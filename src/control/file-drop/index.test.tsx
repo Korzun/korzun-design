@@ -249,10 +249,21 @@ describe('FileDrop disabled', () => {
     expect(click).not.toHaveBeenCalled();
     fireEvent.dragEnter(zone);
     expect(zone).not.toHaveAttribute('data-dragging');
-    expect(fireEvent.dragOver(zone, { dataTransfer: { types: ['Files'] } })).toBe(true);
     drop(zone, [epub()]);
     expect(onFiles).not.toHaveBeenCalled();
     expect(onReject).not.toHaveBeenCalled();
+  });
+
+  it('still cancels dragover and drop so the browser never opens the file', () => {
+    const { zone, onFiles, onReject } = setup({ disabled: true });
+    const dataTransfer = { files: [epub()], types: ['Files'], dropEffect: 'copy' };
+    // fireEvent returns false when the event was default-prevented.
+    expect(fireEvent.dragOver(zone, { dataTransfer })).toBe(false);
+    expect(dataTransfer.dropEffect).toBe('none');
+    expect(fireEvent.drop(zone, { dataTransfer })).toBe(false);
+    expect(onFiles).not.toHaveBeenCalled();
+    expect(onReject).not.toHaveBeenCalled();
+    expect(zone).not.toHaveAttribute('data-dragging');
   });
 
   it('fades like a disabled Button', () => {

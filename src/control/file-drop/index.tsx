@@ -109,9 +109,12 @@ export const FileDrop = ({
     setOver(true);
   };
   const onDragOver = (event: DragEvent) => {
-    if (disabled || !carriesFiles(event)) return;
-    // Without this the browser refuses the drop.
+    if (!carriesFiles(event)) return;
+    // Without this the browser refuses the drop. Disabled, it is still
+    // cancelled (with a "not allowed" cursor) so the drop cannot fall through
+    // to the browser's default of opening the file in the tab.
     event.preventDefault();
+    if (disabled && event.dataTransfer) event.dataTransfer.dropEffect = 'none';
   };
   const onDragLeave = (event: DragEvent) => {
     if (disabled || !carriesFiles(event)) return;
@@ -119,8 +122,9 @@ export const FileDrop = ({
     if (depth.current === 0) setOver(false);
   };
   const onDrop = (event: DragEvent) => {
-    if (disabled || !carriesFiles(event)) return;
+    if (!carriesFiles(event)) return;
     event.preventDefault();
+    if (disabled) return;
     depth.current = 0;
     setOver(false);
     receive(Array.from(event.dataTransfer?.files ?? []));
