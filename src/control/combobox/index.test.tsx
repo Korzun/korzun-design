@@ -200,6 +200,16 @@ describe('Combobox keys and selection', () => {
     expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
   });
 
+  it('keeps the list open and focus in the field on a press inside the list but not on an option', async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<Harness />);
+    await user.type(box(), 'a');
+    // The list's padding, the gaps between options and its scrollbar are the listbox itself.
+    await user.click(screen.getByRole('listbox'));
+    expect(screen.getByRole('listbox')).toBeInTheDocument();
+    expect(box()).toHaveFocus();
+  });
+
   it('closes with Escape and keeps the text', async () => {
     const user = userEvent.setup();
     renderWithProviders(<Harness />);
@@ -287,6 +297,24 @@ describe('Combobox options', () => {
 
 describe('Combobox loading and empty text', () => {
   const status = () => screen.getByRole('status');
+  /** aria-controls is either absent or names an element in the document. */
+  const controlsResolves = () => {
+    const id = box().getAttribute('aria-controls');
+    return id === null || document.getElementById(id) !== null;
+  };
+
+  it('never points aria-controls at a missing element, while loading or showing emptyText', async () => {
+    const user = userEvent.setup();
+    const { rerender } = renderWithProviders(<Harness options={[]} emptyText="None" />);
+    expect(controlsResolves()).toBe(true);
+    await user.type(box(), 'zz');
+    expect(box()).toHaveAttribute('aria-expanded', 'true');
+    expect(controlsResolves()).toBe(true);
+    rerender(<Harness options={[]} emptyText="None" loading initial="zz" />);
+    expect(controlsResolves()).toBe(true);
+    rerender(<Harness options={FRUITS} initial="zz" />);
+    expect(box()).toHaveAttribute('aria-controls', screen.getByRole('listbox').id);
+  });
 
   it('keeps an empty live region rendered', () => {
     renderWithProviders(<Harness />);

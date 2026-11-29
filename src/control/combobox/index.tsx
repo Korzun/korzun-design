@@ -175,7 +175,8 @@ export const Combobox = ({
             aria-label={label ? undefined : ariaLabel}
             aria-autocomplete="list"
             aria-expanded={isOpen}
-            aria-controls={listId}
+            // Only while the listbox is rendered, so it never names a missing element.
+            aria-controls={isOpen && content === 'options' ? listId : undefined}
             aria-activedescendant={activeIndex >= 0 ? `${optionId}-${activeIndex}` : undefined}
             aria-busy={loading ? true : undefined}
             autoComplete="off"
@@ -205,7 +206,9 @@ export const Combobox = ({
         </div>
       </div>
       <Popover anchorRef={anchorRef} open={isOpen} onClose={close}>
-        <div className={list.dropdown}>
+        {/* Keeps focus in the field on any press in the list (options, padding,
+            gaps, scrollbar), so a click selects without a blur closing it. */}
+        <div className={list.dropdown} onMouseDown={(e) => e.preventDefault()}>
           {content === 'options' ? (
             <ul
               ref={listRef}
@@ -225,8 +228,6 @@ export const Combobox = ({
                     [list.highlighted]: index === activeIndex,
                     [list.optionDisabled]: opt.disabled,
                   })}
-                  // Keeps focus in the field, so a click selects without a blur.
-                  onMouseDown={(e) => e.preventDefault()}
                   onClick={() => select(opt)}
                 >
                   <div>{highlight(opt.label, value, list.matchHighlight)}</div>
