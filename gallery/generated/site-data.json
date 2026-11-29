@@ -4053,6 +4053,12 @@
               "description": "Accessible name when the visible children are not distinguishing enough on their own — several \"Remove\" buttons in a list, each belonging to a different row."
             },
             {
+              "name": "ariaPressed",
+              "type": "boolean",
+              "required": false,
+              "description": "For a toggle button: whether it is on. Unset, the button is not a toggle and exposes no pressed state."
+            },
+            {
               "name": "className",
               "type": "string",
               "required": false,
@@ -4391,6 +4397,14 @@
         }
       ],
       "changelog": [
+        {
+          "version": "0.8.0",
+          "date": "2026-11-28",
+          "tags": [
+            "Button"
+          ],
+          "text": "New `ariaPressed` for a toggle button: renders `aria-pressed` in every mode."
+        },
         {
           "version": "0.8.0",
           "date": "2026-11-28",
@@ -5170,6 +5184,202 @@
             "ChipsInput"
           ],
           "text": "`Popover`:\n  - `side` (`bottom`/`top`) and `align` (`start`/`center`/`end`).\n  - Flips when the preferred side has no room.\n  - Stays inside the viewport horizontally, unless `matchWidth` (then it lines up with the anchor exactly).\n  - On the top side it is anchored by its bottom edge, and it re-measures when its content resizes (`ResizeObserver`), so it stays attached as content grows or shrinks.\n  - The provisional first render is transparent rather than hidden, so an `autoFocus` child takes focus.\n  - Exposes `data-side`.\n  - Escape calls `onClose` unless already handled, without closing a surrounding dialog.\n  - Defaults keep the same position when there is room below; `Select` and `ChipsInput` now open upward near the bottom of the viewport."
+        }
+      ]
+    },
+    {
+      "id": "control/copy-field",
+      "slug": "copy-field",
+      "entry": "@korzun/design/control",
+      "docPath": "docs/control/copy-field.md",
+      "title": "CopyField",
+      "description": "A value in a mono box with Copy, and optional Show for a secret and Download as a file.",
+      "category": "Inputs",
+      "values": [
+        "CopyField"
+      ],
+      "types": [
+        "CopyFieldProps"
+      ],
+      "importLine": "import { CopyField, type CopyFieldProps } from '@korzun/design/control'",
+      "body": "`CopyField` shows a value in a mono box with a Copy button under it: an API key,\na token, a list of recovery codes. A `secret` value starts as dots with a Show\nbutton, and `download` adds a button that saves the value as a file.\n\nUse something else for: a value the user edits (`TextInput`, `TextArea`), code\nwith highlighting (`CodeBlock`), a short name or expression inside a sentence\n(`Code`).\n\n## Usage\n\n### Copy\n\nCopy tries the clipboard API and falls back to the legacy copy command where the\nAPI is missing (a page on plain HTTP), the same as `CodeBlock`. The button reads\nCopied for two seconds, or Could not copy, and a status region announces the\nresult. `copyLabel` is the idle button's accessible name; give it a name that\nsays what is copied (\"Copy API key\") when a page holds several fields.\n\n### Secrets\n\n`secret` hides the value behind a fixed row of dots, so its length is not shown.\nThe Show button is a toggle (`aria-pressed`) that reads Hide while the value is\nvisible. Copy and Download use the real value in either state.\n\nThis is a display convenience, not protection: the value is still in the page's\nDOM and in the props while it is hidden, and anyone with the page open can read\nit. Never pass a server secret you would not show the user.\n\n### Multiline\n\nWith `multiline` the value sits in a `pre` that keeps its line breaks. A line\nthat is too long wraps inside the box, and a single-line value with no spaces\nbreaks anywhere, so a long token never widens the page.\n\n### Download\n\n`download` makes a Blob of the value, clicks a temporary anchor with the given\n`filename` and revokes the blob URL. The file type is plain text unless\n`download.type` says otherwise.\n\n### Forms\n\n`CopyField` shows a value; it is not a form field and submits nothing. Use an\ninput for a value the user edits.\n\n### Styling\n\n`className` lands on the root, which is a `group` named by `label`. The box uses\nthe `cardHeader` background with corners that follow surface depth\n([corners](../corners.md)), and a hairline ring in dark mode directly on a page,\nas `CodeBlock`. On a phone each action has a 44px hit area.\n\n## Do / don't\n\n- Do give each field on a page a `label` and a specific `copyLabel`.\n- Do use `multiline` for a list, one item per line, with `download` when the user\n  will want to keep it.\n- Don't rely on `secret` to protect a value that the page should not hold.",
+      "examples": [
+        {
+          "file": "src/control/copy-field/examples/01-basic.tsx",
+          "slug": "basic",
+          "order": 1,
+          "title": "Basic",
+          "description": "A value in a mono box with a Copy button. Copy puts the exact text on the clipboard and the button reads Copied for two seconds; a status region announces it.",
+          "code": "import { CopyField } from '@korzun/design/control';\n\nexport default function Basic() {\n  return (\n    <CopyField label=\"API key\" value=\"bp_live_4eC39HqLyjWDarjtT1zdp7dc\" copyLabel=\"Copy API key\" />\n  );\n}\n"
+        },
+        {
+          "file": "src/control/copy-field/examples/02-secret.tsx",
+          "slug": "secret",
+          "order": 2,
+          "title": "Secret",
+          "description": "`secret` shows a fixed row of dots until the Show button is pressed, which then reads Hide. Copy works with the value hidden.",
+          "code": "import { CopyField } from '@korzun/design/control';\n\nexport default function Secret() {\n  return (\n    <CopyField\n      secret\n      label=\"Webhook signing secret\"\n      value=\"whsec_8d2fA91bQ7xLm0Zk3VnPcR5y\"\n      copyLabel=\"Copy signing secret\"\n    />\n  );\n}\n"
+        },
+        {
+          "file": "src/control/copy-field/examples/03-recovery-codes.tsx",
+          "slug": "recovery-codes",
+          "order": 3,
+          "title": "Recovery codes",
+          "description": "`multiline` keeps one code per line in a `pre`, and `download` adds a button that saves the text as a file.",
+          "code": "import { CopyField } from '@korzun/design/control';\n\nconst CODES = ['7f3k-92ma', 'q81d-0xpw', 'b6ty-n4ce', 'zr05-hj2v', '3mlu-8aod'].join('\\n');\n\nexport default function RecoveryCodes() {\n  return (\n    <CopyField\n      multiline\n      label=\"Recovery codes\"\n      value={CODES}\n      copyLabel=\"Copy recovery codes\"\n      download={{ filename: 'recovery-codes.txt' }}\n    />\n  );\n}\n"
+        },
+        {
+          "file": "src/control/copy-field/examples/04-long-value.tsx",
+          "slug": "long-value",
+          "order": 4,
+          "title": "Long value",
+          "description": "A value with no spaces wraps inside the box instead of widening the page, on a phone too.",
+          "code": "import { CopyField } from '@korzun/design/control';\n\nconst TOKEN =\n  'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiaWF0IjoxNTE2MjM5MDIyfQ.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c';\n\nexport default function LongValue() {\n  return <CopyField label=\"Access token\" value={TOKEN} copyLabel=\"Copy access token\" />;\n}\n"
+        }
+      ],
+      "preview": {
+        "file": "src/control/copy-field/examples/preview.tsx",
+        "slug": "preview",
+        "order": 0,
+        "title": "Preview",
+        "description": "",
+        "code": "import { CopyField } from '@korzun/design/control';\n\nexport default function Preview() {\n  return <CopyField label=\"API key\" value=\"bp_live_4eC39HqLyjWDarjtT1zdp7dc\" />;\n}\n"
+      },
+      "tables": [
+        {
+          "name": "CopyFieldProps",
+          "kind": "props",
+          "rows": [
+            {
+              "name": "className",
+              "type": "string",
+              "required": false,
+              "description": "Extra class on the root, merged after the component's own."
+            },
+            {
+              "name": "copyLabel",
+              "type": "string",
+              "required": false,
+              "description": "The Copy button's accessible name while idle; its visible text stays \"Copy\".",
+              "default": "'Copy'"
+            },
+            {
+              "name": "download",
+              "type": "{ filename: string; type?: string; }",
+              "required": false,
+              "description": "Adds a Download button that saves `value` as a file named `filename`, of MIME `type` (plain text unless set)."
+            },
+            {
+              "name": "label",
+              "type": "string",
+              "required": false,
+              "description": "Visible label above the value. It names the field's group for assistive tech."
+            },
+            {
+              "name": "multiline",
+              "type": "boolean",
+              "required": false,
+              "description": "Keeps the line breaks of `value` in a `pre`, wrapping lines that are too long.",
+              "default": "false"
+            },
+            {
+              "name": "secret",
+              "type": "boolean",
+              "required": false,
+              "description": "Shows a fixed row of dots instead of the value until the Show button is pressed. Copy and Download use the real value either way.",
+              "default": "false"
+            },
+            {
+              "name": "value",
+              "type": "string",
+              "required": true,
+              "description": "The text shown, copied and downloaded."
+            }
+          ]
+        }
+      ],
+      "tokens": [
+        {
+          "path": "breakpoint.mobile",
+          "kind": "value",
+          "light": "@media (max-width: 640px)",
+          "dark": "@media (max-width: 640px)"
+        },
+        {
+          "path": "color.bg.cardHeader",
+          "kind": "color",
+          "light": "#EEEEEE",
+          "dark": "#232427"
+        },
+        {
+          "path": "color.border.default",
+          "kind": "color",
+          "light": "#D9D9D9",
+          "dark": "#3A3B40"
+        },
+        {
+          "path": "color.text.primary",
+          "kind": "color",
+          "light": "#111",
+          "dark": "#F5F5F7"
+        },
+        {
+          "path": "colorScheme",
+          "kind": "value",
+          "light": "light",
+          "dark": "dark"
+        },
+        {
+          "path": "fontFamily.mono",
+          "kind": "value",
+          "light": "'Cascadia Code', 'Fira Code', monospace",
+          "dark": "'Cascadia Code', 'Fira Code', monospace"
+        },
+        {
+          "path": "fontSize.md",
+          "kind": "value",
+          "light": "0.875rem",
+          "dark": "0.875rem"
+        },
+        {
+          "path": "radius.lg",
+          "kind": "value",
+          "light": "16px",
+          "dark": "16px"
+        },
+        {
+          "path": "radius.md",
+          "kind": "value",
+          "light": "8px",
+          "dark": "8px"
+        },
+        {
+          "path": "radius.sm",
+          "kind": "value",
+          "light": "4px",
+          "dark": "4px"
+        },
+        {
+          "path": "space.lg",
+          "kind": "value",
+          "light": "0.625rem",
+          "dark": "0.625rem"
+        },
+        {
+          "path": "space.md",
+          "kind": "value",
+          "light": "0.5rem",
+          "dark": "0.5rem"
+        }
+      ],
+      "changelog": [
+        {
+          "version": "0.8.0",
+          "date": "2026-11-28",
+          "tags": [
+            "CopyField"
+          ],
+          "text": "New `CopyField` (control): a `value` in a mono box with Copy (Copied for two seconds, announced in a status region), an optional `label` that names its group, `secret` (dots until a Show/Hide toggle with `aria-pressed`), `download` (`filename`, optional `type`) to save the value as a file, `multiline` to keep line breaks, and `copyLabel`."
         }
       ]
     },
@@ -10208,6 +10418,14 @@
       ],
       "changelog": [
         {
+          "version": "0.8.0",
+          "date": "2026-11-28",
+          "tags": [
+            "CodeBlock"
+          ],
+          "text": "The clipboard code (the API, then the legacy copy command) moved to an internal helper shared with `CopyField`; no behaviour change."
+        },
+        {
           "version": "0.7.0",
           "date": "2026-11-28",
           "tags": [
@@ -12810,6 +13028,30 @@
           "version": "0.8.0",
           "date": "2026-11-28",
           "tags": [
+            "CopyField"
+          ],
+          "text": "New `CopyField` (control): a `value` in a mono box with Copy (Copied for two seconds, announced in a status region), an optional `label` that names its group, `secret` (dots until a Show/Hide toggle with `aria-pressed`), `download` (`filename`, optional `type`) to save the value as a file, `multiline` to keep line breaks, and `copyLabel`."
+        },
+        {
+          "version": "0.8.0",
+          "date": "2026-11-28",
+          "tags": [
+            "Button"
+          ],
+          "text": "New `ariaPressed` for a toggle button: renders `aria-pressed` in every mode."
+        },
+        {
+          "version": "0.8.0",
+          "date": "2026-11-28",
+          "tags": [
+            "CodeBlock"
+          ],
+          "text": "The clipboard code (the API, then the legacy copy command) moved to an internal helper shared with `CopyField`; no behaviour change."
+        },
+        {
+          "version": "0.8.0",
+          "date": "2026-11-28",
+          "tags": [
             "Tabs"
           ],
           "text": "New `Tabs` (control): an underlined, sideways-scrolling tab row from `items` (`key`, `label`, optional `badge`, `disabled`, `content`), with `value`, `onChange` and `ariaLabel`. With `content` it renders the current panel and activates on arrow keys; without it (route tabs) arrows only move focus and Enter or Space activates. New `TabItem` type export."
@@ -14078,6 +14320,7 @@
     "CheckboxProps": "checkbox",
     "ChoiceOption": "checkbox",
     "ChipsInputProps": "chips-input",
+    "CopyFieldProps": "copy-field",
     "DateTimeInputProps": "date-time-input",
     "FieldListProps": "field-list",
     "ColumnDescriptor": "field-list",

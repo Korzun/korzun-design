@@ -113,6 +113,15 @@ describe('Button', () => {
     expect(ref.current).toBe(screen.getByRole('button', { name: 'Save' }));
   });
 
+  it('renders aria-pressed true and false, and none when unset', () => {
+    const { rerender } = renderWithProviders(<Button ariaPressed={false}>Show</Button>);
+    expect(screen.getByRole('button', { name: 'Show' })).toHaveAttribute('aria-pressed', 'false');
+    rerender(<Button ariaPressed>Show</Button>);
+    expect(screen.getByRole('button', { name: 'Show' })).toHaveAttribute('aria-pressed', 'true');
+    rerender(<Button>Show</Button>);
+    expect(screen.getByRole('button', { name: 'Show' })).not.toHaveAttribute('aria-pressed');
+  });
+
   it('renders aria-haspopup', () => {
     renderWithProviders(<Button ariaHasPopup="menu">Save</Button>);
     expect(screen.getByRole('button', { name: 'Save' })).toHaveAttribute('aria-haspopup', 'menu');

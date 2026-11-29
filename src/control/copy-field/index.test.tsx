@@ -1,0 +1,223 @@
+import { act, fireEvent, screen } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { Page } from '../../component/page/index.js';
+import { Surface } from '../../component/surface/index.js';
+import { renderWithProviders } from '../../test-utils.js';
+import { CopyField } from './index.js';
+
+const press = async (name: string | RegExp) => {
+  await act(async () => {
+    fireEvent.click(screen.getByRole('button', { name }));
+  });
+};
+
+describe('CopyField', () => {
+  const writeText = vi.fn();
+
+  beforeEach(() => {
+    vi.useFakeTimers();
+    writeText.mockReset().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+    Reflect.deleteProperty(navigator, 'clipboard');
+    Reflect.deleteProperty(URL, 'createObjectURL');
+    Reflect.deleteProperty(URL, 'revokeObjectURL');
+  });
+
+  it('shows the value', () => {
+    renderWithProviders(<CopyField value="sk_live_123" />);
+    expect(screen.getByText('sk_live_123')).toBeInTheDocument();
+  });
+
+  it('names the region with its label', () => {
+    renderWithProviders(<CopyField value="v" label="API key" />);
+    expect(screen.getByRole('group', { name: 'API key' })).toBeInTheDocument();
+    expect(screen.getByText('API key')).toBeVisible();
+  });
+
+  it('Copy writes the value and the button then reads Copied for 2 seconds', async () => {
+    renderWithProviders(<CopyField value="sk_live_123" />);
+    await press('Copy');
+    expect(writeText).toHaveBeenCalledWith('sk_live_123');
+    expect(screen.getByRole('button', { name: 'Copied' })).toHaveTextContent('Copied');
+    await act(async () => {
+      vi.advanceTimersByTime(2000);
+    });
+    expect(screen.getByRole('button', { name: 'Copy' })).toHaveTextContent('Copy');
+  });
+
+  it('copyLabel names the idle button', () => {
+    renderWithProviders(<CopyField value="v" copyLabel="Copy API key" />);
+    expect(screen.getByRole('button', { name: 'Copy API key' })).toBeInTheDocument();
+  });
+
+  it('announces the result in a status region that is rendered while empty', async () => {
+    renderWithProviders(<CopyField value="v" />);
+    expect(screen.getByRole('status')).toHaveTextContent('');
+    await press('Copy');
+    expect(screen.getByRole('status')).toHaveTextContent('Copied');
+  });
+
+  it('says Could not copy when copying fails', async () => {
+    writeText.mockRejectedValue(new Error('denied'));
+    renderWithProviders(<CopyField value="v" />);
+    await press('Copy');
+    expect(screen.getByRole('button', { name: 'Could not copy' })).toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveTextContent('Could not copy');
+  });
+
+  it('unmounting while Copied leaves no timer', async () => {
+    const { unmount } = renderWithProviders(<CopyField value="v" />);
+    await press('Copy');
+    unmount();
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
+  describe('secret', () => {
+    it('shows dots, not the value, and no Show button without secret', () => {
+      renderWithProviders(<CopyField value="hunter2" secret />);
+      expect(screen.queryByText('hunter2')).toBeNull();
+      expect(screen.getByText(/^•+$/)).toBeVisible();
+    });
+
+    it('has no Show button when not secret', () => {
+      renderWithProviders(<CopyField value="v" />);
+      expect(screen.queryByRole('button', { name: /Show|Hide/ })).toBeNull();
+    });
+
+    it('Show reveals the value, flips aria-pressed and the label to Hide, and Hide masks again', async () => {
+      renderWithProviders(<CopyField value="hunter2" secret />);
+      const show = screen.getByRole('button', { name: 'Show' });
+      expect(show).toHaveAttribute('aria-pressed', 'false');
+      await press('Show');
+      expect(screen.getByText('hunter2')).toBeVisible();
+      expect(screen.queryByText(/^•+$/)).toBeNull();
+      expect(screen.getByRole('button', { name: 'Hide' })).toHaveAttribute('aria-pressed', 'true');
+      await press('Hide');
+      expect(screen.queryByText('hunter2')).toBeNull();
+    });
+
+    it('Copy copies the real value while it is hidden', async () => {
+      renderWithProviders(<CopyField value="hunter2" secret />);
+      await press('Copy');
+      expect(writeText).toHaveBeenCalledWith('hunter2');
+    });
+
+    it('the mask does not reveal the length of the value', () => {
+      const { unmount } = renderWithProviders(<CopyField value="ab" secret />);
+      const short = screen.getByText(/^•+$/).textContent;
+      unmount();
+      renderWithProviders(<CopyField value={'x'.repeat(60)} secret />);
+      expect(screen.getByText(/^•+$/).textContent).toBe(short);
+    });
+  });
+
+  describe('download', () => {
+    it('clicks an anchor with the filename and a blob URL, then revokes it', async () => {
+      const createObjectURL = vi.fn(() => 'blob:fake');
+      const revokeObjectURL = vi.fn();
+      Object.defineProperty(URL, 'createObjectURL', { value: createObjectURL, configurable: true });
+      Object.defineProperty(URL, 'revokeObjectURL', { value: revokeObjectURL, configurable: true });
+      const clicked: { download: string; href: string }[] = [];
+      vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (
+        this: HTMLAnchorElement
+      ) {
+        clicked.push({ download: this.download, href: this.getAttribute('href') ?? '' });
+      });
+      renderWithProviders(<CopyField value={'a\nb'} download={{ filename: 'codes.txt' }} />);
+      await press('Download');
+      expect(clicked).toEqual([{ download: 'codes.txt', href: 'blob:fake' }]);
+      const blob = (createObjectURL.mock.calls[0] as unknown as [Blob])[0];
+      expect(blob.type).toBe('text/plain');
+      expect(await blob.text()).toBe('a\nb');
+      expect(revokeObjectURL).toHaveBeenCalledWith('blob:fake');
+      expect(document.querySelector('a[download]')).toBeNull();
+    });
+
+    it('uses the given type', async () => {
+      const createObjectURL = vi.fn(() => 'blob:fake');
+      Object.defineProperty(URL, 'createObjectURL', { value: createObjectURL, configurable: true });
+      Object.defineProperty(URL, 'revokeObjectURL', { value: vi.fn(), configurable: true });
+      vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+      renderWithProviders(
+        <CopyField value="{}" download={{ filename: 'a.json', type: 'application/json' }} />
+      );
+      await press('Download');
+      expect((createObjectURL.mock.calls[0] as unknown as [Blob])[0].type).toBe('application/json');
+    });
+
+    it('has no Download button without download', () => {
+      renderWithProviders(<CopyField value="v" />);
+      expect(screen.queryByRole('button', { name: 'Download' })).toBeNull();
+    });
+  });
+
+  describe('multiline', () => {
+    it('renders the value in a pre that keeps line breaks', () => {
+      renderWithProviders(<CopyField value={'one\ntwo\nthree'} multiline />);
+      const pre = document.querySelector('pre')!;
+      expect(pre.textContent).toBe('one\ntwo\nthree');
+      expect(getComputedStyle(pre).whiteSpace).toBe('pre-wrap');
+    });
+
+    it('a single-line value has no pre', () => {
+      renderWithProviders(<CopyField value="one" />);
+      expect(document.querySelector('pre')).toBeNull();
+    });
+  });
+
+  it('puts className on the root', () => {
+    renderWithProviders(<CopyField value="v" label="Key" className="mine" />);
+    expect(screen.getByRole('group', { name: 'Key' })).toHaveClass('mine');
+  });
+
+  it('keeps a long value from widening the box', () => {
+    renderWithProviders(<CopyField value={'x'.repeat(300)} />);
+    const box = screen.getByText('x'.repeat(300));
+    const style = getComputedStyle(box);
+    expect(style.overflowWrap).toBe('anywhere');
+    expect(style.minWidth).toBe('0px');
+  });
+
+  describe('radius follows surface depth', () => {
+    const radiusOf = () => getComputedStyle(screen.getByText('v')).borderRadius;
+
+    it('is lg (16px) on a Page', () => {
+      renderWithProviders(
+        <Page>
+          <CopyField value="v" />
+        </Page>
+      );
+      expect(radiusOf()).toBe('16px');
+    });
+
+    it('is md (8px) in Page > Surface', () => {
+      renderWithProviders(
+        <Page>
+          <Surface>
+            <CopyField value="v" />
+          </Surface>
+        </Page>
+      );
+      expect(radiusOf()).toBe('8px');
+    });
+
+    it('is sm (4px) two levels in', () => {
+      renderWithProviders(
+        <Page>
+          <Surface>
+            <Surface>
+              <CopyField value="v" />
+            </Surface>
+          </Surface>
+        </Page>
+      );
+      expect(radiusOf()).toBe('4px');
+    });
+  });
+});

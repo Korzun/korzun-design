@@ -30,6 +30,7 @@ export const SECTIONS = Object.freeze([
       'button',
       'checkbox',
       'chips-input',
+      'copy-field',
       'date-time-input',
       'field-list',
       'number-input',

@@ -202,6 +202,7 @@ export default function Wrap() {
 
 ## Changelog
 
+- **0.8.0** (2026-11-28): The clipboard code (the API, then the legacy copy command) moved to an internal helper shared with `CopyField`; no behaviour change.
 - **0.7.0** (2026-11-28): New `CodeBlock` (component): a block of code in mono type on a `bg.cardHeader` box that scrolls sideways (with a fade at the edge while more is hidden) or wraps with `wrap`. `code` is the plain text; `children` replace what shows (highlighted spans) while Copy still copies `code`. `copyable` adds a Copy button that becomes Copied with a check, or Could not copy, for 2 seconds (on plain HTTP, where the clipboard API is missing, it copies through the older copy command) and announces it in a status region; `copyLabel` names it. It sets the `--code-*` variables Shiki's css-variables theme emits, from `color.code`. Corners follow surface depth, and in dark mode directly on a Page it gets a 1px `border.default` edge.
 
 <!-- /generated:changelog -->

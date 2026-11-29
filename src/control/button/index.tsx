@@ -20,6 +20,8 @@ type ButtonBaseProps = React.PropsWithChildren<{
   ariaExpanded?: boolean;
   /** For a disclosure button: the id of the element it controls. */
   ariaControls?: string;
+  /** For a toggle button: whether it is on. Unset, the button is not a toggle and exposes no pressed state. */
+  ariaPressed?: boolean;
   /** Announces that the button opens a popup of this kind (`'menu'` for a menu trigger). Rendered in both modes. */
   ariaHasPopup?: 'menu' | 'listbox' | 'dialog' | boolean;
   /** Extra class; win specificity with `'&&'` in your sheet, never `!important`. */
@@ -125,6 +127,7 @@ export const Button = ({
   ariaExpanded,
   ariaControls,
   ariaHasPopup,
+  ariaPressed,
   children,
   className: classNameProp,
   danger = false,
@@ -217,6 +220,7 @@ export const Button = ({
       'aria-expanded': ariaExpanded,
       'aria-controls': ariaControls,
       'aria-haspopup': ariaHasPopup,
+      'aria-pressed': ariaPressed,
       ref: ref as Ref<HTMLAnchorElement>,
       className,
       title,
@@ -266,6 +270,7 @@ export const Button = ({
         aria-expanded={ariaExpanded}
         aria-controls={ariaControls}
         aria-haspopup={ariaHasPopup}
+        aria-pressed={ariaPressed}
         ref={ref as Ref<HTMLButtonElement>}
         form={form}
         className={className}
@@ -290,6 +295,7 @@ export const Button = ({
       aria-expanded={ariaExpanded}
       aria-controls={ariaControls}
       aria-haspopup={ariaHasPopup}
+      aria-pressed={ariaPressed}
       ref={ref as Ref<HTMLDivElement>}
       aria-disabled={nonInteractive || undefined}
       tabIndex={nonInteractive ? -1 : (tabIndex ?? 0)}
