@@ -14,11 +14,11 @@ import { Spinner } from '../../component/spinner/index.js';
 import { useDepthClassKey } from '../../component/surface/index.js';
 import { Text } from '../../component/text/index.js';
 import type { IconProps } from '../../icon/index.js';
+import { PREFIX_SIZE, useStyle as useFieldStyle } from '../../shared/field-style.js';
+import { useStyle as useListStyle } from '../../shared/listbox-style.js';
+import { highlight, nextEnabled } from '../../shared/listbox.js';
 import { Popover } from '../popover/index.js';
 import type { SelectOption } from '../select/index.js';
-import { PREFIX_SIZE, useStyle as useFieldStyle } from '../../shared/field-style.js';
-import { highlight, nextEnabled } from '../../shared/listbox.js';
-import { useStyle as useListStyle } from '../../shared/listbox-style.js';
 import { useStyle } from './style.js';
 
 type Option = { label: string; value: string; description?: string; disabled?: boolean };
@@ -37,8 +37,10 @@ export type ComboboxProps = {
   emptyText?: string;
   /** Visible label, linked to the field so it names it and the list. */
   label?: string;
-  /** Shows a spinner and “Loading…” in the list in place of the options, and announces it. Set it while you fetch the options for the current text. */
+  /** Shows a spinner and `loadingText` in the list in place of the options, and announces it. Set it while you fetch the options for the current text. The arrow keys do nothing meanwhile, since the options shown are stale. */
   loading?: boolean;
+  /** The text shown, and announced, while `loading`. Translate it for a localised app. */
+  loadingText?: string;
   /** The input's `name`, so the text submits with a surrounding `<form>`. */
   name?: string;
   /** Receives the text on every keystroke; not an event. Set `value` from it. */
@@ -66,6 +68,7 @@ export const Combobox = ({
   emptyText,
   label,
   loading = false,
+  loadingText = 'Loading…',
   name,
   onChange,
   onSelect,
@@ -104,7 +107,7 @@ export const Combobox = ({
   const status = !isOpen
     ? ''
     : content === 'loading'
-      ? 'Loading…'
+      ? loadingText
       : content === 'empty'
         ? emptyText
         : '';
@@ -128,13 +131,16 @@ export const Combobox = ({
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      // While loading the options are the last text's, so they are not offered.
+      if (loading) return;
       e.preventDefault();
       setWanted(true);
       const next = nextEnabled(items, activeIndex, e.key === 'ArrowDown' ? 1 : -1);
       setActiveValue(next < 0 ? null : items[next].value);
     } else if (e.key === 'Enter') {
-      // Only an active option takes Enter; otherwise it submits the form.
-      if (activeIndex < 0) return;
+      // Only an enabled active option takes Enter; otherwise it submits the form
+      // (an option can turn disabled while it is active).
+      if (activeIndex < 0 || items[activeIndex].disabled) return;
       e.preventDefault();
       select(items[activeIndex]);
     } else if (e.key === 'Escape') {

@@ -49,13 +49,13 @@ does). Chosen filters shown as chips are the caller's: render a `Chip` with
 Typing opens the list when there is something to show; focus alone does not.
 No option is active until an arrow key moves to one.
 
-| Key                 | Does                                                                                                                         |
-| ------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| ArrowDown / ArrowUp | Opens the list if it is closed, and moves the active option (wrapping), skipping disabled ones                               |
-| Enter               | Selects the active option. With no active option it does nothing here, so it reaches the form (submitting a search, say) |
-| Escape              | Closes the list and keeps the text. With the list closed it is left to an enclosing dialog                                   |
-| Home / End          | Move the caret in the text; the list keeps no active option                                                                  |
-| Tab                 | Closes the list and moves on                                                                                                 |
+| Key                 | Does                                                                                                                                                       |
+| ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| ArrowDown / ArrowUp | Opens the list if it is closed, and moves the active option (wrapping), skipping disabled ones. Does nothing while `loading`                               |
+| Enter               | Selects the active option. With no active option (or one that has turned disabled) it does nothing here, so it reaches the form (submitting a search, say) |
+| Escape              | Closes the list and keeps the text. With the list closed it is left to an enclosing dialog                                                                 |
+| Home / End          | Move the caret in the text; the list keeps no active option                                                                                                |
+| Tab                 | Closes the list and moves on                                                                                                                               |
 
 Focus stays in the field throughout: the active option is announced through
 `aria-activedescendant`, and a click on an option selects it without taking
@@ -64,7 +64,7 @@ and a click on it does nothing.
 
 ### Announcements
 
-“Loading…” and `emptyText` are announced through a polite live region that
+The `loadingText` (“Loading…” unless set) and `emptyText` are announced through a polite live region that
 stays rendered, so each new state is read out.
 
 ### Inside a dialog
@@ -434,7 +434,8 @@ export default function InDialog() {
 | `disabled` | `boolean` | `false` | Greys the field out, blocks typing and keeps the list closed. A disabled field is not submitted, like a native one. |
 | `emptyText` | `string` |  | Shown in the list, and announced, when `options` is empty and the text is not. Unset, an empty result closes the list. |
 | `label` | `string` |  | Visible label, linked to the field so it names it and the list. |
-| `loading` | `boolean` | `false` | Shows a spinner and “Loading…” in the list in place of the options, and announces it. Set it while you fetch the options for the current text. |
+| `loading` | `boolean` | `false` | Shows a spinner and `loadingText` in the list in place of the options, and announces it. Set it while you fetch the options for the current text. The arrow keys do nothing meanwhile, since the options shown are stale. |
+| `loadingText` | `string` | `'Loading…'` | The text shown, and announced, while `loading`. Translate it for a localised app. |
 | `name` | `string` |  | The input's `name`, so the text submits with a surrounding `<form>`. |
 | `onChange` (required) | `(text: string) => void` |  | Receives the text on every keystroke; not an event. Set `value` from it. |
 | `onSelect` (required) | `(option: { value: string; label: string; }) => void` |  | Receives the chosen option's `value` and `label` when one is picked with Enter or a click; the list then closes. The text is left as it is: set it here to change it. |
@@ -495,6 +496,6 @@ export default function InDialog() {
 
 ## Changelog
 
-- **0.8.0** (2026-11-28): New `Combobox` (control): free text with suggestions, the WAI-ARIA combobox with list autocomplete. Takes `value`, `onChange(text)` on every key, `options` as `Select`'s (with `description` and `disabled`) shown as given, without filtering, and `onSelect({ value, label })` on Enter or a click; the match in each label is highlighted. Also `loading` (a spinner row), `emptyText`, `label`/`ariaLabel`, `placeholder`, `prefix`, `name` (the text submits with a form) and `disabled`. Escape closes the list and keeps the text; Enter with no active option is left to the form.
+- **0.8.0** (2026-11-28): New `Combobox` (control): free text with suggestions, the WAI-ARIA combobox with list autocomplete. Takes `value`, `onChange(text)` on every key, `options` as `Select`'s (with `description` and `disabled`) shown as given, without filtering, and `onSelect({ value, label })` on Enter or a click; the match in each label is highlighted. Also `loading` (a spinner row saying `loadingText`, “Loading…” by default; the arrow keys do nothing while it shows), `emptyText`, `label`/`ariaLabel`, `placeholder`, `prefix`, `name` (the text submits with a form) and `disabled`. Escape closes the list and keeps the text; Enter with no active option is left to the form.
 
 <!-- /generated:changelog -->

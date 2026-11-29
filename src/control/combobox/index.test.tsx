@@ -1,7 +1,7 @@
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { Page } from '../../component/page/index.js';
 import { Surface } from '../../component/surface/index.js';
@@ -236,30 +236,71 @@ describe('Combobox keys and selection', () => {
     expect(screen.getByRole('listbox')).toBeInTheDocument();
   });
 
-  it('in a dialog, the first Escape closes the list and the second is left to the dialog', async () => {
-    // jsdom has no showModal: open the dialog as a browser would.
-    HTMLDialogElement.prototype.showModal = function (this: HTMLDialogElement) {
-      this.setAttribute('open', '');
-    };
+  describe('in a dialog', () => {
+    const original = HTMLDialogElement.prototype.showModal;
+    afterEach(() => {
+      // Put back what jsdom had (nothing, in current versions), so the stub does not leak.
+      if (original) HTMLDialogElement.prototype.showModal = original;
+      else Reflect.deleteProperty(HTMLDialogElement.prototype, 'showModal');
+    });
+
+    it('the first Escape closes the list and the second is left to the dialog', async () => {
+      // jsdom has no showModal: open the dialog as a browser would.
+      HTMLDialogElement.prototype.showModal = function (this: HTMLDialogElement) {
+        this.setAttribute('open', '');
+      };
+      const user = userEvent.setup();
+      const onClose = vi.fn();
+      renderWithProviders(
+        <Modal open onClose={onClose} title="Find">
+          <Harness />
+        </Modal>
+      );
+      await user.type(box(), 'a');
+      const prevented: boolean[] = [];
+      const record = (e: KeyboardEvent) => prevented.push(e.defaultPrevented);
+      window.addEventListener('keydown', record);
+      await user.keyboard('{Escape}');
+      expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+      await user.keyboard('{Escape}');
+      window.removeEventListener('keydown', record);
+      // jsdom never turns keydown into a native cancel: a prevented keydown is
+      // what stops a real browser's dialog cancel, so the second one must not be.
+      expect(prevented).toEqual([true, false]);
+      expect(onClose).not.toHaveBeenCalled();
+    });
+  });
+
+  it('lets Enter through to the form when the active option has turned disabled', async () => {
     const user = userEvent.setup();
-    const onClose = vi.fn();
-    renderWithProviders(
-      <Modal open onClose={onClose} title="Find">
-        <Harness />
-      </Modal>
+    const onSelect = vi.fn();
+    const onSubmit = vi.fn((e: React.FormEvent) => e.preventDefault());
+    const ui = (options: ComboboxProps['options']) => (
+      <form onSubmit={onSubmit}>
+        <Harness onSelect={onSelect} options={options} />
+      </form>
     );
+    const { rerender } = renderWithProviders(ui(withDisabled));
     await user.type(box(), 'a');
-    const prevented: boolean[] = [];
-    const record = (e: KeyboardEvent) => prevented.push(e.defaultPrevented);
-    window.addEventListener('keydown', record);
-    await user.keyboard('{Escape}');
-    expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
-    await user.keyboard('{Escape}');
-    window.removeEventListener('keydown', record);
-    // jsdom never turns keydown into a native cancel: a prevented keydown is
-    // what stops a real browser's dialog cancel, so the second one must not be.
-    expect(prevented).toEqual([true, false]);
-    expect(onClose).not.toHaveBeenCalled();
+    await user.keyboard('{ArrowDown}');
+    expect(activeOption()).toHaveTextContent('Apple');
+    rerender(ui(withDisabled.map((o) => ({ ...o, disabled: true }))));
+    await user.keyboard('{Enter}');
+    expect(onSelect).not.toHaveBeenCalled();
+    expect(onSubmit).toHaveBeenCalledOnce();
+  });
+
+  it('ignores the arrow keys while loading, so a stale option is not made active', async () => {
+    const user = userEvent.setup();
+    const { rerender } = renderWithProviders(<Harness />);
+    await user.type(box(), 'a');
+    rerender(<Harness loading />);
+    await user.keyboard('{ArrowDown}{ArrowDown}');
+    expect(box()).not.toHaveAttribute('aria-activedescendant');
+    // Nothing was remembered: when the options arrive none is active.
+    rerender(<Harness />);
+    expect(screen.getAllByRole('option')).toHaveLength(FRUITS.length);
+    expect(box()).not.toHaveAttribute('aria-activedescendant');
   });
 });
 
@@ -335,6 +376,41 @@ describe('Combobox loading and empty text', () => {
     expect(box()).toHaveAttribute('aria-busy', 'true');
   });
 
+  it('says what loadingText says, in the row and the live region', async () => {
+    const user = userEvent.setup();
+    const { rerender } = renderWithProviders(<Harness options={[]} loadingText="Searching…" />);
+    await user.type(box(), 'du');
+    rerender(<Harness options={[]} loading loadingText="Searching…" />);
+    expect(popupRow('Searching…')).toBeVisible();
+    expect(status()).toHaveTextContent('Searching…');
+    expect(screen.queryByText('Loading…')).not.toBeInTheDocument();
+  });
+
+  it('goes from loading to the options when they arrive', async () => {
+    const user = userEvent.setup();
+    const { rerender } = renderWithProviders(<Harness options={[]} />);
+    await user.type(box(), 'a');
+    rerender(<Harness options={[]} loading />);
+    expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+    rerender(<Harness options={FRUITS} />);
+    expect(screen.getAllByRole('option').map((o) => o.textContent)).toEqual(FRUITS);
+    expect(screen.queryByText('Loading…')).not.toBeInTheDocument();
+    expect(status()).toBeEmptyDOMElement();
+    expect(box()).not.toHaveAttribute('aria-busy');
+  });
+
+  it('goes from loading to the empty text when nothing came back', async () => {
+    const user = userEvent.setup();
+    const { rerender } = renderWithProviders(<Harness options={[]} emptyText="None" />);
+    await user.type(box(), 'zz');
+    rerender(<Harness options={[]} emptyText="None" loading />);
+    expect(status()).toHaveTextContent('Loading…');
+    rerender(<Harness options={[]} emptyText="None" />);
+    expect(popupRow('None')).toBeVisible();
+    expect(status()).toHaveTextContent('None');
+    expect(screen.queryByText('Loading…')).not.toBeInTheDocument();
+  });
+
   it('shows emptyText when there are no options and the text is not empty, and announces it', async () => {
     const user = userEvent.setup();
     renderWithProviders(<Harness options={[]} emptyText="No books found" />);
@@ -355,6 +431,8 @@ describe('Combobox loading and empty text', () => {
 });
 
 describe('Combobox field', () => {
+  afterEach(() => vi.restoreAllMocks());
+
   it('submits the text under name', async () => {
     const user = userEvent.setup();
     renderWithProviders(
@@ -421,9 +499,16 @@ describe('Combobox field', () => {
   it('matches the list width to the field', async () => {
     const user = userEvent.setup();
     renderWithProviders(<Harness />);
+    // The popover is as wide as its anchor, the field's control box; jsdom
+    // measures everything as 0, so give that one a width.
+    const anchor = box().parentElement!;
+    const rect = anchor.getBoundingClientRect.bind(anchor);
+    vi.spyOn(anchor, 'getBoundingClientRect').mockImplementation(
+      () => ({ ...rect(), width: 321, right: 321 }) as DOMRect
+    );
     await user.type(box(), 'a');
     const wrapper = screen.getByRole('listbox').parentElement!.parentElement!;
-    expect(wrapper.style.width).toMatch(/px$/);
+    expect(wrapper.style.width).toBe('321px');
   });
 });
 
