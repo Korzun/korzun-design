@@ -1,12 +1,14 @@
-import { fireEvent, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createRef } from 'react';
+import { Route, Routes, useLocation } from 'react-router';
 import { describe, expect, it, vi } from 'vitest';
 
 import { Page } from '../../component/page/index.js';
 import { Surface } from '../../component/surface/index.js';
 import { SearchIcon } from '../../icon/index.js';
 import { renderWithProviders } from '../../test-utils.js';
+import { ThemeProvider } from '../../theme/provider.js';
 import { lightTheme } from '../../theme/theme.js';
 import { Button } from './index.js';
 
@@ -310,5 +312,167 @@ describe('icons in a link button', () => {
     renderWithProviders(<Button type="link" prefix={SearchIcon} ariaLabel="Search" />);
     const [icon] = screen.getByRole('button', { name: 'Search' }).querySelectorAll('svg');
     expect(getComputedStyle(icon).marginRight).toBe('0px');
+  });
+});
+
+describe('Button as a link', () => {
+  const Probe = () => <p data-testid="where">{useLocation().pathname}</p>;
+  const renderTo = (ui: React.ReactElement) =>
+    renderWithProviders(
+      <>
+        {ui}
+        <Routes>
+          <Route path="*" element={<Probe />} />
+        </Routes>
+      </>,
+      { initialEntries: ['/'] }
+    );
+
+  it('renders `to` as a router link with the button classes, and a click navigates', async () => {
+    const user = userEvent.setup();
+    renderTo(
+      <>
+        <Button type="primary">Plain</Button>
+        <Button to="/books" type="primary">
+          Books
+        </Button>
+      </>
+    );
+    const link = screen.getByRole('link', { name: 'Books' });
+    expect(link).toHaveAttribute('href', '/books');
+    expect(link.className).toBe(screen.getByRole('button', { name: 'Plain' }).className);
+    await user.click(link);
+    expect(screen.getByTestId('where')).toHaveTextContent('/books');
+  });
+
+  it('calls onClick when a link is clicked and still navigates', async () => {
+    const user = userEvent.setup();
+    const onClick = vi.fn();
+    renderTo(
+      <Button to="/books" onClick={onClick}>
+        Books
+      </Button>
+    );
+    await user.click(screen.getByRole('link', { name: 'Books' }));
+    expect(onClick).toHaveBeenCalledOnce();
+    expect(screen.getByTestId('where')).toHaveTextContent('/books');
+  });
+
+  it('renders `href` as a plain anchor with no target', () => {
+    renderWithProviders(<Button href="https://x.test">Docs</Button>);
+    const link = screen.getByRole('link', { name: 'Docs' });
+    expect(link).toHaveAttribute('href', 'https://x.test');
+    expect(link).not.toHaveAttribute('target');
+    expect(link).not.toHaveAttribute('rel');
+  });
+
+  it('opens an `external` href in a new tab', () => {
+    renderWithProviders(
+      <Button href="https://x.test" external>
+        Docs
+      </Button>
+    );
+    const link = screen.getByRole('link', { name: 'Docs' });
+    expect(link).toHaveAttribute('target', '_blank');
+    expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+  });
+
+  it('keeps the icons, ariaLabel and title on a link', () => {
+    renderWithProviders(
+      <Button href="/x" prefix={SearchIcon} ariaLabel="Find it" title="Find">
+        Find
+      </Button>
+    );
+    const link = screen.getByRole('link', { name: 'Find it' });
+    expect(link).toHaveAttribute('title', 'Find');
+    expect(link.querySelector('svg')).not.toBeNull();
+  });
+
+  it.each([
+    ['to', { to: '/books' }],
+    ['href', { href: 'https://x.test' }],
+  ] as const)('a disabled `%s` link has no href and does nothing', async (_name, props) => {
+    const user = userEvent.setup();
+    const onClick = vi.fn();
+    renderTo(
+      <Button {...props} disabled onClick={onClick}>
+        Go
+      </Button>
+    );
+    const link = screen.getByRole('link', { name: 'Go' });
+    expect(link).not.toHaveAttribute('href');
+    expect(link).toHaveAttribute('aria-disabled', 'true');
+    expect(link).toHaveAttribute('tabindex', '-1');
+    await user.click(link);
+    expect(onClick).not.toHaveBeenCalled();
+    expect(screen.getByTestId('where')).toHaveTextContent('/');
+    expect(screen.getByTestId('where')).not.toHaveTextContent('/books');
+  });
+
+  it('a loading link is aria-disabled, shows the spinner and does not navigate', async () => {
+    const user = userEvent.setup();
+    renderTo(
+      <Button to="/books" loading>
+        Go
+      </Button>
+    );
+    const link = screen.getByRole('link', { name: 'Go' });
+    expect(link).not.toHaveAttribute('href');
+    expect(link).toHaveAttribute('aria-disabled', 'true');
+    expect(link.querySelector('svg')).not.toBeNull();
+    await user.click(link);
+    expect(screen.getByTestId('where')).toHaveTextContent(/^\/$/);
+  });
+
+  it('keeps native link keyboard behaviour: Enter follows it, Space is not taken over', async () => {
+    const user = userEvent.setup();
+    renderTo(<Button to="/books">Books</Button>);
+    const link = screen.getByRole('link', { name: 'Books' });
+    link.focus();
+    const space = fireEvent.keyDown(link, { key: ' ' });
+    expect(space).toBe(true); // not preventDefault-ed
+    await user.keyboard('{Enter}');
+    expect(screen.getByTestId('where')).toHaveTextContent('/books');
+  });
+
+  it('forwards the ref to the anchor', () => {
+    const ref = createRef<HTMLElement>();
+    renderWithProviders(
+      <Button href="/x" ref={ref}>
+        X
+      </Button>
+    );
+    expect(ref.current).toBe(screen.getByRole('link', { name: 'X' }));
+  });
+
+  // A plain `render` with only the theme: no MemoryRouter around it.
+  const renderNoRouter = (ui: React.ReactElement) =>
+    render(ui, {
+      wrapper: ({ children }) => <ThemeProvider identity={null}>{children}</ThemeProvider>,
+    });
+
+  it('a plain Button still renders outside any router without throwing', () => {
+    expect(() => renderNoRouter(<Button>Plain</Button>)).not.toThrow();
+    expect(screen.getByRole('button', { name: 'Plain' })).toBeInTheDocument();
+  });
+
+  it('a disabled `to` link renders outside any router', () => {
+    expect(() =>
+      renderNoRouter(
+        <Button to="/books" disabled>
+          Go
+        </Button>
+      )
+    ).not.toThrow();
+  });
+
+  it('rejects mixed link and submit props at the type level', () => {
+    // @ts-expect-error `to` and `href` are exclusive
+    const both = <Button to="/a" href="/b" />;
+    // @ts-expect-error a link cannot submit
+    const linkSubmit = <Button href="/a" submit />;
+    // @ts-expect-error `external` belongs to `href`
+    const toExternal = <Button to="/a" external />;
+    expect([both, linkSubmit, toExternal]).toHaveLength(3);
   });
 });

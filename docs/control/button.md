@@ -21,7 +21,8 @@ import {
 A clickable action with a visual variant, optional icons, and a loading state.
 Renders a `<div role="button">` (keyboard: Enter and Space, which it
 preventDefaults, so Space does not scroll the page) unless `submit` is
-set, in which case it renders a native `<button type="submit">`.
+set, in which case it renders a native `<button type="submit">`, or `to` or
+`href` is set, in which case it renders a link drawn as a button.
 
 Use something else for: navigating back (`BackButton`), page-level actions in
 the header (`PageActionsBar`, `PageActionsMenu`), sticky footer actions
@@ -60,6 +61,20 @@ the form's `action` or `onSubmit`. For a button outside its form (a `Card`
 footer), pass the form's id as `form`. While the form action is pending the
 button shows its spinner by itself.
 
+### Buttons that navigate
+
+Pass `to` to go to a route: it renders a react-router `<Link>`, so it needs a
+router above it. Pass `href` for a URL outside the app (a file, another site):
+a plain `<a>`, no router needed. Add `external` to open an `href` in a new tab
+(`target="_blank"`, `rel="noopener noreferrer"`). `to`, `href` and `submit`
+exclude each other.
+
+A link is a real link: Enter follows it, Space does not (the button's Enter and
+Space handling is not applied), and `ref` is the `<a>`. `onClick` still runs on
+click. While `disabled` or `loading` it renders an `<a>` with no `href`, with
+`aria-disabled="true"` and `tabIndex` `-1`: nothing to follow, and clicks do
+nothing.
+
 ## Do / don't
 
 - Don't set `radius` to match the surface; it follows depth. Pass it only to
@@ -69,7 +84,9 @@ button shows its spinner by itself.
 - Don't pass `onClick` to a submit button and expect it to run.
 - Don't pass an element to `prefix`/`suffix` (`prefix={<SearchIcon />}`); pass
   the component.
-- Don't wrap Button in a `<button>` or `<a>`: it is already interactive.
+- Don't wrap Button in a `<button>` or `<a>`: it is already interactive. To
+  navigate, pass `to` or `href`.
+- Don't use `to` outside a router; use `href` there.
 
 <!-- generated:examples -->
 
@@ -396,11 +413,44 @@ export default function DialogFooter() {
 }
 ```
 
+### Links
+
+`to` renders a router link and `href` a plain anchor, both drawn as a button.
+`external` opens an `href` in a new tab. A link keeps native keyboard
+behaviour (Enter follows it); `disabled` or `loading` leaves it with no
+destination and `aria-disabled`.
+
+```tsx
+import { Space } from '@korzun/design/component';
+import { Button } from '@korzun/design/control';
+
+export default function Links() {
+  return (
+    <Space wrap>
+      <Button to="/" type="primary">
+        Library
+      </Button>
+      <Button href="https://github.com/Korzun/korzun-design" external>
+        Source
+      </Button>
+      <Button to="/" disabled>
+        Disabled
+      </Button>
+      <Button to="/" loading>
+        Loading
+      </Button>
+    </Space>
+  );
+}
+```
+
 <!-- /generated:examples -->
 
 <!-- generated:props -->
 
 ## Props
+
+Three forms: an action (the default, or `submit`), a router link (`to`) or a plain anchor (`href`, with `external`). `to`, `href` and `submit` exclude each other.
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
@@ -412,16 +462,19 @@ export default function DialogFooter() {
 | `className` | `string` |  | Extra class; win specificity with `'&&'` in your sheet, never `!important`. |
 | `danger` | `boolean` | `false` | Red treatment for destructive actions, on `default` or `primary`. |
 | `disabled` | `boolean` | `false` | Greys the button out and blocks clicks. |
+| `external` | `boolean` | `false` | With `href`: open in a new tab (`target="_blank"`, `rel="noopener noreferrer"`). |
 | `form` | `string` |  | Id of the `<form>` to submit, for a `submit` button outside its form (e.g. in a `Card` footer). |
+| `href` | `string` |  | Render a plain `<a href>` looking like a button, for a URL outside the app's router (a file, another site). Works without a router. |
 | `loading` | `boolean` | `false` | Shows a spinner in place of the icons and blocks clicks. |
 | `onClick` | `() => void` | `() => {}` | Click and Enter/Space handler. **Ignored when `submit` is set**; the form submits instead. Receives no event. Not called while `disabled` or `loading`. |
 | `prefix` | `ComponentType<IconProps>` |  | Icon component shown before the label (`prefix={SearchIcon}`), not an element. |
 | `radius` | `'background' \| 'card' \| 'inset' \| 'modal'` |  | Unset, it follows surface depth: 16px on a page or outside any surface, 8px in a Card or Modal, 4px in a Popover or nested Card. Set, it names the surface the button sits on, which sets its corner radius. Pass it only to override; see [corners](../corners.md). |
-| `ref` | `Ref<HTMLElement>` |  | Ref to the root element (the `<div role="button">`, or the `<button>` in submit mode), e.g. to `.focus()` it. A plain prop; no `forwardRef`. |
+| `ref` | `Ref<HTMLElement>` |  | Ref to the root element (the `<div role="button">`, the `<button>` in submit mode, or the `<a>` of a link), e.g. to `.focus()` it. A plain prop; no `forwardRef`. |
 | `submit` | `boolean` | `false` | Render a native `<button type="submit">`. Also shows the spinner while the enclosing form action is pending (`useFormStatus`). `onClick` is then ignored. |
 | `suffix` | `ComponentType<IconProps>` |  | Icon component shown after the label (`suffix={ChevronIcon}`), not an element. |
-| `tabIndex` | `number` | `0` | In div mode the button is keyboard-focusable by default; an explicit value wins, except it is forced to `-1` while `disabled` or `loading`. Submit mode passes it through to the native `<button>`, which is focusable anyway. |
+| `tabIndex` | `number` | `0` | In div mode the button is keyboard-focusable by default; an explicit value wins, except it is forced to `-1` while `disabled` or `loading`. Submit and link modes pass it through to the native element, which is focusable anyway (a disabled or loading link gets `-1`). |
 | `title` | `string` |  | Native tooltip; passed through. |
+| `to` | `string` |  | Render a react-router `<Link>` to this path, looking like a button. Needs a router above it. `onClick` still runs on click. While `disabled` or `loading` it renders an `<a>` with no `href` and `aria-disabled`. |
 | `type` | `'default' \| 'primary' \| 'text' \| 'link' \| 'dashed'` | `'default'` | **Visual variant**, not the HTML `type`. Use `submit` for a submit button. |
 
 ### Types
@@ -481,6 +534,7 @@ type ButtonTypeValue = 'default' | 'primary' | 'text' | 'link' | 'dashed';
 
 ## Changelog
 
+- **0.8.0** (2026-11-28): New `to` (a react-router `Link`, needs a router) and `href` (a plain `<a>`, with `external` for a new tab): the button's look as a link. A link keeps native keyboard behaviour; `disabled` or `loading` drops its destination and sets `aria-disabled`. `ButtonProps` is now a union: `to`, `href` and `submit` are mutually exclusive.
 - **0.7.0** (2026-11-28): **Breaking:** the `success` prop is removed. It only tinted a `default` button green (a `primary` one stayed blue), which read as a fourth kind of button. For a done state such as Copy turning into Copied!, change the label and add a `CheckIcon` prefix. The `color.bg.success` and `color.border.success` tokens stay. The Button examples now show every type, and `danger` on both `default` and `primary`.
 - **0.7.0** (2026-11-28): A `link` button's spinner and `prefix`/`suffix` icons sit 0.5em from the label and centred on the text, like the other types; before they touched the label and sat high on the baseline. An icon-only link gets no extra space.
 - **0.7.0** (2026-11-28): `text` and `link` buttons show a solid 2px `border.focus` ring on keyboard focus (`:focus-visible`); before they showed nothing. Mouse clicks still leave no ring.

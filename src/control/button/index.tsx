@@ -1,12 +1,13 @@
 import cx from 'classnames';
 import { ComponentType, ReactNode, Ref, useCallback } from 'react';
 import { useFormStatus } from 'react-dom';
+import { Link } from 'react-router';
 
 import { depthClass, useSurfaceDepth } from '../../component/surface/index.js';
 import { IconProps, SpinnerIcon } from '../../icon/index.js';
 import { ButtonType, ButtonTypeValue, ButtonRadius, ButtonRadiusValue, useStyle } from './style.js';
 
-export type ButtonProps = React.PropsWithChildren<{
+type ButtonBaseProps = React.PropsWithChildren<{
   /** The label. */
   children?: ReactNode;
   /**
@@ -45,19 +46,15 @@ export type ButtonProps = React.PropsWithChildren<{
    * override; see [corners](../corners.md).
    */
   radius?: ButtonRadiusValue;
-  /** Ref to the root element (the `<div role="button">`, or the `<button>` in submit mode), e.g. to `.focus()` it. A plain prop; no `forwardRef`. */
+  /** Ref to the root element (the `<div role="button">`, the `<button>` in submit mode, or the `<a>` of a link), e.g. to `.focus()` it. A plain prop; no `forwardRef`. */
   ref?: Ref<HTMLElement>;
-  /**
-   * Render a native `<button type="submit">`. Also shows the spinner while the
-   * enclosing form action is pending (`useFormStatus`). `onClick` is then ignored.
-   */
-  submit?: boolean;
   /** Icon component shown after the label (`suffix={ChevronIcon}`), not an element. */
   suffix?: ComponentType<IconProps>;
   /**
    * In div mode the button is keyboard-focusable by default; an explicit value
    * wins, except it is forced to `-1` while `disabled` or `loading`. Submit
-   * mode passes it through to the native `<button>`, which is focusable anyway.
+   * and link modes pass it through to the native element, which is focusable
+   * anyway (a disabled or loading link gets `-1`).
    * @default 0
    */
   tabIndex?: number;
@@ -70,6 +67,47 @@ export type ButtonProps = React.PropsWithChildren<{
   type?: ButtonTypeValue;
 }>;
 
+/**
+ * Three forms: an action (the default, or `submit`), a router link (`to`) or
+ * a plain anchor (`href`, with `external`). `to`, `href` and `submit` exclude
+ * each other.
+ */
+export type ButtonProps = ButtonBaseProps &
+  (
+    | {
+        /**
+         * Render a native `<button type="submit">`. Also shows the spinner while the
+         * enclosing form action is pending (`useFormStatus`). `onClick` is then ignored.
+         */
+        submit?: boolean;
+        to?: never;
+        href?: never;
+        external?: never;
+      }
+    | {
+        /**
+         * Render a react-router `<Link>` to this path, looking like a button. Needs a
+         * router above it. `onClick` still runs on click. While `disabled` or
+         * `loading` it renders an `<a>` with no `href` and `aria-disabled`.
+         */
+        to: string;
+        href?: never;
+        submit?: never;
+        external?: never;
+      }
+    | {
+        /**
+         * Render a plain `<a href>` looking like a button, for a URL outside the app's
+         * router (a file, another site). Works without a router.
+         */
+        href: string;
+        /** With `href`: open in a new tab (`target="_blank"`, `rel="noopener noreferrer"`). */
+        external?: boolean;
+        to?: never;
+        submit?: never;
+      }
+  );
+
 // Depth 0 sits on the page, 1 in a card or dialog, 2 and deeper inside a popover or nested card.
 const radiusByDepth = [
   ButtonRadius.Background,
@@ -79,7 +117,8 @@ const radiusByDepth = [
 
 /**
  * Clickable action with a visual variant, optional icons, and a loading state.
- * Renders a `<div role="button">`, or a native submit `<button>` when `submit` is set.
+ * Renders a `<div role="button">`, a native submit `<button>` when `submit` is set,
+ * or a link (`<Link>` for `to`, `<a>` for `href`) styled as a button.
  */
 export const Button = ({
   ariaLabel,
@@ -90,7 +129,9 @@ export const Button = ({
   className: classNameProp,
   danger = false,
   disabled = false,
+  external = false,
   form,
+  href,
   loading = false,
   onClick = () => {},
   prefix: Prefix,
@@ -100,6 +141,7 @@ export const Button = ({
   suffix: Suffix,
   tabIndex,
   title,
+  to,
   type = ButtonType.Default as ButtonTypeValue,
 }: ButtonProps) => {
   const styles = useStyle();
@@ -156,6 +198,65 @@ export const Button = ({
     },
     [busy, disabled, onClick]
   );
+
+  if (to !== undefined || href !== undefined) {
+    const inert = disabled || busy;
+    const content = (
+      <>
+        {loadingIcon}
+        {prefixIcon}
+        {children}
+        {suffixIcon}
+      </>
+    );
+    // A native link keeps its own keyboard behaviour (Enter follows it, Space
+    // does nothing), so no key handler here. Inert, it is an <a> with no href:
+    // nothing to follow, and no router needed.
+    const common = {
+      'aria-label': ariaLabel,
+      'aria-expanded': ariaExpanded,
+      'aria-controls': ariaControls,
+      'aria-haspopup': ariaHasPopup,
+      ref: ref as Ref<HTMLAnchorElement>,
+      className,
+      title,
+    };
+    if (inert) {
+      return (
+        <a
+          {...common}
+          role="link"
+          aria-disabled="true"
+          tabIndex={-1}
+          onClick={(e) => e.preventDefault()}
+        >
+          {content}
+        </a>
+      );
+    }
+    const onLinkClick = (event: React.MouseEvent<HTMLAnchorElement>) => {
+      event.stopPropagation();
+      onClick();
+    };
+    if (to !== undefined) {
+      return (
+        <Link {...common} to={to} tabIndex={tabIndex} onClick={onLinkClick}>
+          {content}
+        </Link>
+      );
+    }
+    return (
+      <a
+        {...common}
+        href={href}
+        tabIndex={tabIndex}
+        onClick={onLinkClick}
+        {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+      >
+        {content}
+      </a>
+    );
+  }
 
   if (submit) {
     return (

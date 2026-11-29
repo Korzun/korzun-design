@@ -3727,7 +3727,7 @@
         "ButtonTypeValue"
       ],
       "importLine": "import { Button, type ButtonProps, type ButtonRadiusValue, type ButtonTypeValue } from '@korzun/design/control'",
-      "body": "A clickable action with a visual variant, optional icons, and a loading state.\nRenders a `<div role=\"button\">` (keyboard: Enter and Space, which it\npreventDefaults, so Space does not scroll the page) unless `submit` is\nset, in which case it renders a native `<button type=\"submit\">`.\n\nUse something else for: navigating back (`BackButton`), page-level actions in\nthe header (`PageActionsBar`, `PageActionsMenu`), sticky footer actions\n(`PageFooterActions`), picking one of several options (`SegmentedControl`).\n\nEvery button but `link` is 32px tall: it pins its own line-height, so a\nparent's (a Modal's 1.3) does not stretch it, and an icon-only button matches\na text one. Keyboard focus (`:focus-visible`) on `text` and `link` draws a solid\n`border.focus` ring, since they have no border or fill of their own.\n\n## Usage\n\n### Choosing a variant\n\n- `primary`: the one main action of a card, modal, or page (Save, Confirm).\n- `default`: secondary actions; bordered.\n- `text`: Cancel in a modal footer.\n- `link`: inline row actions (Remove, Load more). It has no padding, so `radius`\n  doesn't matter for it.\n- `dashed`: an \"add a row\" affordance (as in `FieldList`).\n- Add `danger` for destructive actions (Delete, Log out), on `primary` in a\n  confirm or on `default` otherwise.\n- To show an action is done (Copy turning into Copied!), change the label and\n  add a `CheckIcon` prefix; there is no green button.\n\n### Corners\n\nThe radius follows where the button sits (16px on a page, 8px in a `Card` or\n`Modal`, 4px in a `Popover` or nested Card), so pass no `radius`; see\n[corners](../corners.md). Pass it only to override.\n\n### Submitting a form\n\n`submit` renders a native submit button and `onClick` is then ignored: handle\nthe form's `action` or `onSubmit`. For a button outside its form (a `Card`\nfooter), pass the form's id as `form`. While the form action is pending the\nbutton shows its spinner by itself.\n\n## Do / don't\n\n- Don't set `radius` to match the surface; it follows depth. Pass it only to\n  override.\n- Do give repeated row actions a distinguishing `ariaLabel` (\"Remove Kindle\").\n- Don't pass `type=\"submit\"`: it is not a valid variant. Use `submit`.\n- Don't pass `onClick` to a submit button and expect it to run.\n- Don't pass an element to `prefix`/`suffix` (`prefix={<SearchIcon />}`); pass\n  the component.\n- Don't wrap Button in a `<button>` or `<a>`: it is already interactive.",
+      "body": "A clickable action with a visual variant, optional icons, and a loading state.\nRenders a `<div role=\"button\">` (keyboard: Enter and Space, which it\npreventDefaults, so Space does not scroll the page) unless `submit` is\nset, in which case it renders a native `<button type=\"submit\">`, or `to` or\n`href` is set, in which case it renders a link drawn as a button.\n\nUse something else for: navigating back (`BackButton`), page-level actions in\nthe header (`PageActionsBar`, `PageActionsMenu`), sticky footer actions\n(`PageFooterActions`), picking one of several options (`SegmentedControl`).\n\nEvery button but `link` is 32px tall: it pins its own line-height, so a\nparent's (a Modal's 1.3) does not stretch it, and an icon-only button matches\na text one. Keyboard focus (`:focus-visible`) on `text` and `link` draws a solid\n`border.focus` ring, since they have no border or fill of their own.\n\n## Usage\n\n### Choosing a variant\n\n- `primary`: the one main action of a card, modal, or page (Save, Confirm).\n- `default`: secondary actions; bordered.\n- `text`: Cancel in a modal footer.\n- `link`: inline row actions (Remove, Load more). It has no padding, so `radius`\n  doesn't matter for it.\n- `dashed`: an \"add a row\" affordance (as in `FieldList`).\n- Add `danger` for destructive actions (Delete, Log out), on `primary` in a\n  confirm or on `default` otherwise.\n- To show an action is done (Copy turning into Copied!), change the label and\n  add a `CheckIcon` prefix; there is no green button.\n\n### Corners\n\nThe radius follows where the button sits (16px on a page, 8px in a `Card` or\n`Modal`, 4px in a `Popover` or nested Card), so pass no `radius`; see\n[corners](../corners.md). Pass it only to override.\n\n### Submitting a form\n\n`submit` renders a native submit button and `onClick` is then ignored: handle\nthe form's `action` or `onSubmit`. For a button outside its form (a `Card`\nfooter), pass the form's id as `form`. While the form action is pending the\nbutton shows its spinner by itself.\n\n### Buttons that navigate\n\nPass `to` to go to a route: it renders a react-router `<Link>`, so it needs a\nrouter above it. Pass `href` for a URL outside the app (a file, another site):\na plain `<a>`, no router needed. Add `external` to open an `href` in a new tab\n(`target=\"_blank\"`, `rel=\"noopener noreferrer\"`). `to`, `href` and `submit`\nexclude each other.\n\nA link is a real link: Enter follows it, Space does not (the button's Enter and\nSpace handling is not applied), and `ref` is the `<a>`. `onClick` still runs on\nclick. While `disabled` or `loading` it renders an `<a>` with no `href`, with\n`aria-disabled=\"true\"` and `tabIndex` `-1`: nothing to follow, and clicks do\nnothing.\n\n## Do / don't\n\n- Don't set `radius` to match the surface; it follows depth. Pass it only to\n  override.\n- Do give repeated row actions a distinguishing `ariaLabel` (\"Remove Kindle\").\n- Don't pass `type=\"submit\"`: it is not a valid variant. Use `submit`.\n- Don't pass `onClick` to a submit button and expect it to run.\n- Don't pass an element to `prefix`/`suffix` (`prefix={<SearchIcon />}`); pass\n  the component.\n- Don't wrap Button in a `<button>` or `<a>`: it is already interactive. To\n  navigate, pass `to` or `href`.\n- Don't use `to` outside a router; use `href` there.",
       "examples": [
         {
           "file": "src/control/button/examples/01-basic.tsx",
@@ -3792,6 +3792,14 @@
           "title": "Confirm dialog footer",
           "description": "A `text` Cancel beside a `primary danger` action. `loading` shows the spinner\nand blocks a second click while the deletion runs; `canDismiss={!deleting}`\nkeeps the dialog open until it finishes. Inside a Modal the corners step down\nby themselves: no `radius` prop.",
           "code": "import { Space } from '@korzun/design/component';\nimport { Button, Modal } from '@korzun/design/control';\nimport { useState } from 'react';\n\nexport default function DialogFooter() {\n  const [open, setOpen] = useState(false);\n  const [deleting, setDeleting] = useState(false);\n  const close = () => {\n    setDeleting(false);\n    setOpen(false);\n  };\n  const confirm = () => {\n    setDeleting(true);\n    setTimeout(close, 1000);\n  };\n  return (\n    <Space direction=\"vertical\" align=\"start\">\n      <Button danger onClick={() => setOpen(true)}>\n        Delete book\n      </Button>\n      <Modal\n        open={open}\n        onClose={close}\n        canDismiss={!deleting}\n        title=\"Delete this book?\"\n        footer={\n          <>\n            <Button type=\"text\" disabled={deleting} onClick={close}>\n              Cancel\n            </Button>\n            <Button type=\"primary\" danger loading={deleting} onClick={confirm}>\n              Delete\n            </Button>\n          </>\n        }\n      >\n        It is removed from every device. This cannot be undone.\n      </Modal>\n    </Space>\n  );\n}\n"
+        },
+        {
+          "file": "src/control/button/examples/09-links.tsx",
+          "slug": "links",
+          "order": 9,
+          "title": "Links",
+          "description": "`to` renders a router link and `href` a plain anchor, both drawn as a button.\n`external` opens an `href` in a new tab. A link keeps native keyboard\nbehaviour (Enter follows it); `disabled` or `loading` leaves it with no\ndestination and `aria-disabled`.",
+          "code": "import { Space } from '@korzun/design/component';\nimport { Button } from '@korzun/design/control';\n\nexport default function Links() {\n  return (\n    <Space wrap>\n      <Button to=\"/\" type=\"primary\">\n        Library\n      </Button>\n      <Button href=\"https://github.com/Korzun/korzun-design\" external>\n        Source\n      </Button>\n      <Button to=\"/\" disabled>\n        Disabled\n      </Button>\n      <Button to=\"/\" loading>\n        Loading\n      </Button>\n    </Space>\n  );\n}\n"
         }
       ],
       "preview": {
@@ -3858,10 +3866,23 @@
               "default": "false"
             },
             {
+              "name": "external",
+              "type": "boolean",
+              "required": false,
+              "description": "With `href`: open in a new tab (`target=\"_blank\"`, `rel=\"noopener noreferrer\"`).",
+              "default": "false"
+            },
+            {
               "name": "form",
               "type": "string",
               "required": false,
               "description": "Id of the `<form>` to submit, for a `submit` button outside its form (e.g. in a `Card` footer)."
+            },
+            {
+              "name": "href",
+              "type": "string",
+              "required": false,
+              "description": "Render a plain `<a href>` looking like a button, for a URL outside the app's router (a file, another site). Works without a router."
             },
             {
               "name": "loading",
@@ -3893,7 +3914,7 @@
               "name": "ref",
               "type": "Ref<HTMLElement>",
               "required": false,
-              "description": "Ref to the root element (the `<div role=\"button\">`, or the `<button>` in submit mode), e.g. to `.focus()` it. A plain prop; no `forwardRef`."
+              "description": "Ref to the root element (the `<div role=\"button\">`, the `<button>` in submit mode, or the `<a>` of a link), e.g. to `.focus()` it. A plain prop; no `forwardRef`."
             },
             {
               "name": "submit",
@@ -3912,7 +3933,7 @@
               "name": "tabIndex",
               "type": "number",
               "required": false,
-              "description": "In div mode the button is keyboard-focusable by default; an explicit value wins, except it is forced to `-1` while `disabled` or `loading`. Submit mode passes it through to the native `<button>`, which is focusable anyway.",
+              "description": "In div mode the button is keyboard-focusable by default; an explicit value wins, except it is forced to `-1` while `disabled` or `loading`. Submit and link modes pass it through to the native element, which is focusable anyway (a disabled or loading link gets `-1`).",
               "default": "0"
             },
             {
@@ -3922,13 +3943,20 @@
               "description": "Native tooltip; passed through."
             },
             {
+              "name": "to",
+              "type": "string",
+              "required": false,
+              "description": "Render a react-router `<Link>` to this path, looking like a button. Needs a router above it. `onClick` still runs on click. While `disabled` or `loading` it renders an `<a>` with no `href` and `aria-disabled`."
+            },
+            {
               "name": "type",
               "type": "'default' | 'primary' | 'text' | 'link' | 'dashed'",
               "required": false,
               "description": "**Visual variant**, not the HTML `type`. Use `submit` for a submit button.",
               "default": "'default'"
             }
-          ]
+          ],
+          "description": "Three forms: an action (the default, or `submit`), a router link (`to`) or a plain anchor (`href`, with `external`). `to`, `href` and `submit` exclude each other."
         },
         {
           "name": "ButtonRadiusValue",
@@ -4156,6 +4184,14 @@
         }
       ],
       "changelog": [
+        {
+          "version": "0.8.0",
+          "date": "2026-11-28",
+          "tags": [
+            "Button"
+          ],
+          "text": "New `to` (a react-router `Link`, needs a router) and `href` (a plain `<a>`, with `external` for a new tab): the button's look as a link. A link keeps native keyboard behaviour; `disabled` or `loading` drops its destination and sets `aria-disabled`. `ButtonProps` is now a union: `to`, `href` and `submit` are mutually exclusive."
+        },
         {
           "version": "0.7.0",
           "date": "2026-11-28",
@@ -12118,6 +12154,14 @@
             "Select"
           ],
           "text": "Options can be `disabled` (object form: `{ label, value, disabled: true }`): shown faint, `aria-disabled`, skipped by the arrow keys and by the opening highlight, and a click on one does nothing. Home and End jump to the first and last enabled option when `searchable={false}`. The \"Add:\" entry stays enabled."
+        },
+        {
+          "version": "0.8.0",
+          "date": "2026-11-28",
+          "tags": [
+            "Button"
+          ],
+          "text": "New `to` (a react-router `Link`, needs a router) and `href` (a plain `<a>`, with `external` for a new tab): the button's look as a link. A link keeps native keyboard behaviour; `disabled` or `loading` drops its destination and sets `aria-disabled`. `ButtonProps` is now a union: `to`, `href` and `submit` are mutually exclusive."
         }
       ]
     },
