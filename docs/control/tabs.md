@@ -217,10 +217,13 @@ One tab of a `Tabs`.
 
 | Token | Light | Dark |
 | --- | --- | --- |
+| `theme.color.bg.page` | `#F6F6F9` | `#242527` |
 | `theme.color.border.default` | `#D9D9D9` | `#3A3B40` |
 | `theme.color.border.focus` | `#0758d9` | `#3696fe` |
+| `theme.color.danger.default` | `#FF4D4F` | `#FF4D4F` |
 | `theme.color.text.muted` | `#6E6E6E` | `#9CA1AB` |
 | `theme.color.text.primary` | `#111` | `#F5F5F7` |
+| `theme.radius.pill` | `999px` | `999px` |
 | `theme.recipe.focusRing` | [recipe](../tokens.md#recipe) | [recipe](../tokens.md#recipe) |
 | `theme.space.md` | `0.5rem` | `0.5rem` |
 | `theme.space.xl` | `0.75rem` | `0.75rem` |

@@ -451,14 +451,10 @@ export default function InDialog() {
 
 | Token | Light | Dark |
 | --- | --- | --- |
-| `theme.breakpoint.mobile` | `@media (max-width: 640px)` | `@media (max-width: 640px)` |
 | `theme.color.bg.card` | `#FCFCFC` | `#1A1B1E` |
 | `theme.color.bg.cardHeader` | `#EEEEEE` | `#232427` |
 | `theme.color.bg.hover` | `rgba(0, 0, 0, 0.07)` | `rgba(255, 255, 255, 0.12)` |
 | `theme.color.bg.selected` | `#dbeafe` | `rgba(23, 119, 255, 0.24)` |
-| `theme.color.border.default` | `#D9D9D9` | `#3A3B40` |
-| `theme.color.border.focus` | `#0758d9` | `#3696fe` |
-| `theme.color.border.light` | `#e5e7eb` | `#333439` |
 | `theme.color.border.strong` | `#DDDDDD` | `#48494F` |
 | `theme.color.brand.default` | `#1777FF` | `#3696fe` |
 | `theme.color.brand.light` | `#EFF6FF` | `rgba(23, 119, 255, 0.2)` |
@@ -482,7 +478,6 @@ export default function InDialog() {
 | `theme.radius.sm` | `4px` | `4px` |
 | `theme.recipe.input` | [recipe](../tokens.md#recipe) | [recipe](../tokens.md#recipe) |
 | `theme.recipe.label` | [recipe](../tokens.md#recipe) | [recipe](../tokens.md#recipe) |
-| `theme.recipe.spinner` | [recipe](../tokens.md#recipe) | [recipe](../tokens.md#recipe) |
 | `theme.shadow.cardStack` | `0px 2px 0px rgba(217, 217, 217, 0.2)` | `0px 2px 0px rgba(0, 0, 0, 0.4)` |
 | `theme.space.lg` | `0.625rem` | `0.625rem` |
 | `theme.space.md` | `0.5rem` | `0.5rem` |
@@ -492,7 +487,6 @@ export default function InDialog() {
 | `theme.space.xxl` | `1rem` | `1rem` |
 | `theme.space.xxs` | `0.125rem` | `0.125rem` |
 | `theme.space.xxxxxl` | `2rem` | `2rem` |
-| `theme.transition.fast` | `0.1s ease-in` | `0.1s ease-in` |
 | `theme.zIndex.base` | `1` | `1` |
 
 <!-- /generated:tokens -->

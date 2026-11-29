@@ -97,7 +97,9 @@ function valueImports(file, source) {
  * imports for a value, transitively within src/; from `theme.*` read in its
  * entry (`index.tsx`/`index.ts`) itself, as through `useTheme()`; and from the
  * style modules the entry imports for a value (Heading renders with Text's
- * `useTypography` from `../text/style.js`). An internal module the entry
+ * `useTypography` from `../text/style.js`), and from the `src/shared/` files it
+ * imports (read as part of the module, without following them into components).
+ * An internal module the entry
  * imports for a value (a folder in no barrel, such as `layer-stack` under
  * Popover) is part of this module, so it is read the same way. The
  * entry's other imports (exported components, helpers) are not followed: a
@@ -132,6 +134,21 @@ function styleTokenPaths(repo, srcDir, moduleDirs = new Set()) {
       if (hit) visit(hit);
     }
   };
+  // A file in src/shared/ is part of the modules that import it: its own tokens
+  // count, and so do the style and shared files it imports, but not the
+  // components it renders, which list their own.
+  const visitShared = (rel) => {
+    if (seen.has(rel)) return;
+    seen.add(rel);
+    const source = readIf(join(repo, rel));
+    if (source === null) return;
+    for (const p of collectTokenPaths(source, rel)) paths.add(p);
+    for (const spec of valueImports(rel, source)) {
+      const hit = resolveSpec(rel, spec);
+      if (!hit) continue;
+      if (/(^|[-/])style\.tsx?$/.test(hit) || hit.startsWith('src/shared/')) visitShared(hit);
+    }
+  };
   const seenDirs = new Set();
   const visitModule = (dir) => {
     if (seenDirs.has(dir)) return;
@@ -144,7 +161,8 @@ function styleTokenPaths(repo, srcDir, moduleDirs = new Set()) {
     for (const spec of valueImports(entry, entrySource)) {
       const hit = resolveSpec(entry, spec);
       if (!hit) continue;
-      if (/(^|\/)style\.tsx?$/.test(hit)) visit(hit);
+      if (/(^|[-/])style\.tsx?$/.test(hit)) visit(hit);
+      else if (hit.startsWith('src/shared/')) visitShared(hit);
       const internal = /^(src\/(?:control|component)\/[^/]+)\/index\.tsx?$/.exec(hit);
       if (internal && !moduleDirs.has(internal[1])) visitModule(internal[1]);
     }

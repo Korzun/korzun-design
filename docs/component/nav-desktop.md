@@ -246,9 +246,11 @@ A single navigation destination, shared by the desktop and mobile layouts.
 | `theme.color.border.default` | `#D9D9D9` | `#3A3B40` |
 | `theme.color.border.focus` | `#0758d9` | `#3696fe` |
 | `theme.color.brand.default` | `#1777FF` | `#3696fe` |
+| `theme.color.danger.default` | `#FF4D4F` | `#FF4D4F` |
 | `theme.color.text.primary` | `#111` | `#F5F5F7` |
 | `theme.color.text.secondary` | `#5A6375` | `#C8CBD2` |
 | `theme.fontSize.md` | `0.875rem` | `0.875rem` |
+| `theme.radius.pill` | `999px` | `999px` |
 | `theme.recipe.focusRing` | [recipe](../tokens.md#recipe) | [recipe](../tokens.md#recipe) |
 | `theme.space.lg` | `0.625rem` | `0.625rem` |
 | `theme.space.md` | `0.5rem` | `0.5rem` |

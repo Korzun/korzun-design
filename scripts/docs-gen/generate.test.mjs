@@ -348,6 +348,42 @@ test("tokens follow the entry's value imports of style modules, not of component
   assert.deepEqual(tokenPaths(root), ['color.other', 'color.text']);
 });
 
+test("tokens follow the entry's imports of src/shared files, but not out of them into components", () => {
+  const root = fixture();
+  withOtherStyle(root);
+  put(
+    root,
+    'src/shared/field-style.ts',
+    'export const useField = (theme) => ({ c: theme.color.other });\n'
+  );
+  put(
+    root,
+    'src/shared/thing.tsx',
+    "import { Gadget } from '../control/other/index.js';\n" +
+      'export const Thing = (theme) => ({ c: theme.color.other, g: Gadget });\n'
+  );
+  put(root, 'src/control/other/index.tsx', 'export const Gadget = (theme) => theme.color.gone;\n');
+  put(
+    root,
+    'dist/theme/theme.js',
+    "export const lightTheme = { color: { text: '#111111', other: '#222222', gone: '#333333' } };\nexport const darkTheme = lightTheme;\n"
+  );
+  put(
+    root,
+    'src/control/widget/index.tsx',
+    "import { useField } from '../../shared/field-style.js';\n" +
+      'export function Widget() { return useField; }\n'
+  );
+  assert.deepEqual(tokenPaths(root), ['color.other', 'color.text']);
+  put(
+    root,
+    'src/control/widget/index.tsx',
+    "import { Thing } from '../../shared/thing.js';\n" + 'export function Widget() { return Thing; }\n'
+  );
+  // Thing's own tokens count; Gadget's (a component it renders) do not.
+  assert.deepEqual(tokenPaths(root), ['color.other', 'color.text']);
+});
+
 test('tokens include theme.* read in the entry itself (through useTheme())', () => {
   const root = fixture();
   withOtherStyle(root);

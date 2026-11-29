@@ -207,20 +207,14 @@ export default function Wide() {
 | Token | Light | Dark |
 | --- | --- | --- |
 | `theme.breakpoint.mobile` | `@media (max-width: 640px)` | `@media (max-width: 640px)` |
-| `theme.breakpoint.normal` | `@media (min-width: 641px)` | `@media (min-width: 641px)` |
-| `theme.fontSize.md` | `0.875rem` | `0.875rem` |
-| `theme.layout.floatingControlTopBase` | `max(1.25rem, calc(env(safe-area-inset-top) + 1.5rem))` | `max(1.25rem, calc(env(safe-area-inset-top) + 1.5rem))` |
 | `theme.layout.navHeightMobile` | `96px` | `96px` |
 | `theme.radius.lg` | `16px` | `16px` |
 | `theme.radius.md` | `8px` | `8px` |
 | `theme.radius.sm` | `4px` | `4px` |
 | `theme.recipe.glass` | [recipe](../tokens.md#recipe) | [recipe](../tokens.md#recipe) |
-| `theme.space.lg` | `0.625rem` | `0.625rem` |
 | `theme.space.md` | `0.5rem` | `0.5rem` |
 | `theme.space.xl` | `0.75rem` | `0.75rem` |
 | `theme.space.xxl` | `1rem` | `1rem` |
-| `theme.space.xxxxl` | `1.5rem` | `1.5rem` |
-| `theme.space.xxxxxl` | `2rem` | `2rem` |
 | `theme.transition.medium` | `0.2s ease-in` | `0.2s ease-in` |
 | `theme.zIndex.sticky` | `1000` | `1000` |
 

@@ -307,8 +307,10 @@ One side of the bar. Both its shapes, the capsule of `items` and the circle for 
 | Token | Light | Dark |
 | --- | --- | --- |
 | `theme.breakpoint.normal` | `@media (min-width: 641px)` | `@media (min-width: 641px)` |
+| `theme.color.bg.page` | `#F6F6F9` | `#242527` |
 | `theme.color.border.focus` | `#0758d9` | `#3696fe` |
 | `theme.color.brand.default` | `#1777FF` | `#3696fe` |
+| `theme.color.danger.default` | `#FF4D4F` | `#FF4D4F` |
 | `theme.color.text.primary` | `#111` | `#F5F5F7` |
 | `theme.radius.pill` | `999px` | `999px` |
 | `theme.recipe.focusRing` | [recipe](../tokens.md#recipe) | [recipe](../tokens.md#recipe) |
