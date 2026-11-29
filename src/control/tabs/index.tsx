@@ -112,11 +112,12 @@ export const Tabs = ({ items, value, onChange, ariaLabel, className, ref }: Tabs
 
   const active = current >= 0 ? items[current] : undefined;
   const showPanel = withContent && active?.content !== undefined;
-  // After every render: the content may change without `Tabs` knowing.
+  // Content is usually a fresh element each render, so this re-checks whenever
+  // the parent re-renders `Tabs`.
   useLayoutEffect(() => {
     const panel = panelRef.current;
     setPanelStop(panel === null || panel.querySelector(FOCUSABLE) === null);
-  });
+  }, [active?.content, showPanel]);
   return (
     <div ref={ref} className={cx(style.root, className)}>
       <Space
