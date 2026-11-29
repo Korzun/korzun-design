@@ -32,6 +32,15 @@ describe('isNumeric', () => {
     expect(isNumeric('')).toBe(false);
     expect(isNumeric('12px')).toBe(false);
   });
+  it.each(['5.', '.5', '+7', '1e3', '-2.5E-2', ' 42 '])('accepts decimal text %j', (v) => {
+    expect(isNumeric(v)).toBe(true);
+  });
+  it.each(['0x10', '0b1', '0o7', 'Infinity', '-Infinity', '-', '.', '1e', '1 2'])(
+    'rejects %j, which parseFloat would misread or Number reads as non-decimal',
+    (v) => {
+      expect(isNumeric(v)).toBe(false);
+    }
+  );
   it('rejects non-string values', () => {
     expect(isNumeric(5 as unknown as string)).toBe(false);
   });
