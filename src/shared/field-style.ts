@@ -1,4 +1,6 @@
-import { createUseStyles, Theme } from '../../theme/index.js';
+// Internal, not exported from any barrel. The field's look, shared by TextInput
+// and Combobox so the two read as the same control.
+import { createUseStyles, Theme } from '../theme/index.js';
 
 /** Width and height of a `prefix` icon, in px: the same size as the action's icon. */
 export const PREFIX_SIZE = 20;

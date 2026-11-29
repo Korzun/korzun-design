@@ -1,7 +1,8 @@
 import { createUseStyles, type Theme } from '../../theme/index.js';
 
-// The field reuses TextInput's classes and the list Select's, so both look the
-// same as those controls; this sheet holds only what Combobox adds.
+// The field reuses TextInput's classes and the list Select's (both in
+// `src/shared/`), so both look the same as those controls; this sheet holds only
+// what Combobox adds.
 // Literals, each with its reason:
 // - `relative` on the root: the visually hidden status region is positioned in it;
 // - `1px`, `0`, `inset(50%)`, `nowrap`, `hidden`: the visually hidden pattern

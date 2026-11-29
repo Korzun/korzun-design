@@ -1,7 +1,6 @@
 import { createUseStyles, type Theme } from '../../theme/index.js';
 
-// Literals: `44px` (the phone tap target), `1px` for the dark page edge and the visually hidden status clip
-// rules (`1`, `50%`), `3rem` for the scroll fade, `1.5` pre line height comes
+// Literals: `1px` for the dark page edge, `3rem` for the scroll fade, `1.5` pre line height comes
 // from `theme.recipe.codeBlock`. `#000` is the mask's opaque stop: a mask uses
 // only its alpha, so it is not a colour. This module draws a text surface, so
 // it sets fontFamily, fontSize, lineHeight and text colour (through
@@ -45,29 +44,5 @@ export const useStyle = createUseStyles((theme: Theme) => {
     },
     wrap: { whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' },
     action: { flex: '0 0 auto', padding: theme.space.md },
-    // A 32px text button: on a phone its hit area grows to 44px with an invisible
-    // `::after`, so the look stays as it is.
-    copy: {
-      [theme.breakpoint.mobile]: {
-        position: 'relative',
-        '&::after': {
-          content: '""',
-          position: 'absolute',
-          top: '50%',
-          left: '50%',
-          width: 'max(100%, 44px)',
-          height: 'max(100%, 44px)',
-          transform: 'translate(-50%, -50%)',
-        },
-      },
-    },
-    status: {
-      position: 'absolute',
-      width: 1,
-      height: 1,
-      overflow: 'hidden',
-      clipPath: 'inset(50%)',
-      whiteSpace: 'nowrap',
-    },
   };
 });

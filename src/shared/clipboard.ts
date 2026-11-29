@@ -1,3 +1,5 @@
+// Internal, not exported from any barrel. Used by the shared copy button, which
+// CodeBlock and CopyField both render.
 /**
  * The clipboard API needs a secure context, so it is missing on plain HTTP
  * (an app on a LAN address, inside Home Assistant). There, copy through a

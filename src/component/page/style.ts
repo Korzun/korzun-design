@@ -1,12 +1,8 @@
+import { PAGE_MAX_WIDTH } from '../../shared/page-width.js';
 import { createUseStyles, type Theme } from '../../theme/index.js';
 
 // Literals, with reasons:
-// - 800: the default content column, Bookplate's reading width (no token).
-// - 1400: the `wide` column, Context's widest page (no token).
 // - 2.25rem: the header row's measured floor, explained at `headerRow`.
-
-/** The content column's max width per page `width`; `StickyBar` lines up with it. `full` has none. */
-export const PAGE_MAX_WIDTH = { default: 800, wide: 1400 } as const;
 
 export type PageTypeValue = 'default' | 'minimal';
 export type PageWidthValue = 'default' | 'wide' | 'full';

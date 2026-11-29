@@ -4,7 +4,7 @@ import { Link, useLocation } from 'react-router';
 
 import { useMinimizeOnScroll } from '../../hooks/use-minimize-on-scroll/index.js';
 import { useTheme } from '../../theme/index.js';
-import { NavBadge, badgeText, hasBadge } from '../nav-badge.js';
+import { NavBadge, badgeText, hasBadge } from '../../shared/nav-badge.js';
 import { ariaCurrent, type NavIconItem, type NavItem } from '../nav-types.js';
 import { useStyle } from './style.js';
 

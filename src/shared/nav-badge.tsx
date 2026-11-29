@@ -1,7 +1,9 @@
+// Internal, not exported from any barrel. Used by NavDesktop, NavMobile and
+// Tabs, so a badge reads the same wherever it sits.
 import cx from 'classnames';
 
+import type { NavItem } from '../component/nav-types.js';
 import { createUseStyles, type Theme } from '../theme/index.js';
-import type { NavItem } from './nav-types.js';
 
 // Literals, all geometry of the badge (no tokens at this size):
 // - '-6px' / '-8px', '-3px' / '-4px': the count's and the dot's overhang past

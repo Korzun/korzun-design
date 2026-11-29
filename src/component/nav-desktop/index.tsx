@@ -2,7 +2,7 @@ import cx from 'classnames';
 import { type ReactNode, useId } from 'react';
 import { Link } from 'react-router';
 
-import { NavBadge, hasBadge } from '../nav-badge.js';
+import { NavBadge, hasBadge } from '../../shared/nav-badge.js';
 import { ariaCurrent, type NavItem } from '../nav-types.js';
 import { useStyle } from './style.js';
 

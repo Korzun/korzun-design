@@ -1,5 +1,5 @@
-// Internal helpers for the listboxes of Select and Combobox (Combobox imports
-// this file directly). Not exported from the control barrel.
+// Internal, not exported from any barrel. The helpers for the listboxes of
+// Select and Combobox.
 
 /**
  * `text` with the first case-insensitive match of `query` wrapped in a span

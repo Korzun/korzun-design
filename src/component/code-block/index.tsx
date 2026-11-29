@@ -1,8 +1,8 @@
 import cx from 'classnames';
 import { useRef, type ReactNode } from 'react';
 
+import { CopyCodeButton } from '../../shared/copy-button.js';
 import { depthClass, SurfaceDepthProvider, useSurfaceDepth } from '../surface/index.js';
-import { CopyCodeButton } from './copy.js';
 import { useScrollHint } from './scroll-hint.js';
 import { useStyle } from './style.js';
 

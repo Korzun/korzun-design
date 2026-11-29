@@ -1,10 +1,10 @@
+import { touchHitArea } from '../../shared/copy-button-style.js';
 import { createUseStyles, type Theme } from '../../theme/index.js';
 
 // Literals, each with its reason:
 // - `1px` inset ring on the value box in dark mode on a page only:
 //   `bg.cardHeader` is 1.01:1 on `bg.page`, as CodeBlock;
-// - `44px` tap target on a phone, an invisible `::after` so the look stays, as
-//   CodeBlock's Copy button (which this field reuses for Copy);
+// - the 44px phone tap target comes from the shared copy button's `touchHitArea`;
 // - `1.5` line height of the value, as `recipe.codeBlock`;
 // - `anywhere`, `pre-wrap`: a long value wraps inside the box instead of
 //   widening the page;
@@ -35,18 +35,6 @@ export const useStyle = createUseStyles((theme: Theme) => ({
     boxShadow:
       theme.colorScheme === 'dark' ? `inset 0 0 0 1px ${theme.color.border.default}` : 'none',
   },
-  action: {
-    [theme.breakpoint.mobile]: {
-      position: 'relative',
-      '&::after': {
-        content: '""',
-        position: 'absolute',
-        top: '50%',
-        left: '50%',
-        width: 'max(100%, 44px)',
-        height: 'max(100%, 44px)',
-        transform: 'translate(-50%, -50%)',
-      },
-    },
-  },
+  // Show and Download: the 44px phone hit area, as Copy has.
+  action: touchHitArea(theme),
 }));

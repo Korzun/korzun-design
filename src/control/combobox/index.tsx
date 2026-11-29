@@ -16,9 +16,9 @@ import { Text } from '../../component/text/index.js';
 import type { IconProps } from '../../icon/index.js';
 import { Popover } from '../popover/index.js';
 import type { SelectOption } from '../select/index.js';
-import { highlight, nextEnabled } from '../select/listbox.js';
-import { useStyle as useListStyle } from '../select/style.js';
-import { PREFIX_SIZE, useStyle as useFieldStyle } from '../text-input/style.js';
+import { PREFIX_SIZE, useStyle as useFieldStyle } from '../../shared/field-style.js';
+import { highlight, nextEnabled } from '../../shared/listbox.js';
+import { useStyle as useListStyle } from '../../shared/listbox-style.js';
 import { useStyle } from './style.js';
 
 type Option = { label: string; value: string; description?: string; disabled?: boolean };

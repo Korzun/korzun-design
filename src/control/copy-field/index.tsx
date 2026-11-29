@@ -1,10 +1,10 @@
 import cx from 'classnames';
 import { useId, useState } from 'react';
 
-import { CopyCodeButton } from '../../component/code-block/copy.js';
 import { Space } from '../../component/space/index.js';
 import { depthClass, useSurfaceDepth } from '../../component/surface/index.js';
 import { Text } from '../../component/text/index.js';
+import { CopyCodeButton } from '../../shared/copy-button.js';
 import { CopyIcon, DownloadIcon, EyeIcon, EyeOffIcon } from '../../icon/index.js';
 import { Button } from '../button/index.js';
 import { useStyle } from './style.js';

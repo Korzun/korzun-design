@@ -1,9 +1,10 @@
+// Internal, not exported from any barrel. Shared by CodeBlock and CopyField.
 import { useEffect, useRef, useState, type ComponentType } from 'react';
 
-import { writeClipboard } from '../../clipboard.js';
-import { Button } from '../../control/button/index.js';
-import { CheckIcon, type IconProps } from '../../icon/index.js';
-import { useStyle } from './style.js';
+import { Button } from '../control/button/index.js';
+import { CheckIcon, type IconProps } from '../icon/index.js';
+import { writeClipboard } from './clipboard.js';
+import { useStyle } from './copy-button-style.js';
 
 type State = 'idle' | 'done' | 'failed';
 

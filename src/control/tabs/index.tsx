@@ -10,7 +10,7 @@ import {
   useState,
 } from 'react';
 
-import { NavBadge, hasBadge } from '../../component/nav-badge.js';
+import { NavBadge, hasBadge } from '../../shared/nav-badge.js';
 import { Space } from '../../component/space/index.js';
 import { Text } from '../../component/text/index.js';
 import { useStyle } from './style.js';
