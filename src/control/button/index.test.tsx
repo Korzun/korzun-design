@@ -358,6 +358,26 @@ describe('Button as a link', () => {
     expect(screen.getByTestId('where')).toHaveTextContent('/books');
   });
 
+  it('draws no underline on a link button, whatever its type', () => {
+    renderWithProviders(
+      <>
+        <Button href="/a">A</Button>
+        <Button href="/b" type="primary" danger>
+          B
+        </Button>
+        <Button href="/c" type="link">
+          C
+        </Button>
+        <Button href="/d" disabled>
+          D
+        </Button>
+      </>
+    );
+    for (const link of screen.getAllByRole('link')) {
+      expect(getComputedStyle(link).textDecoration).toBe('none');
+    }
+  });
+
   it('renders `href` as a plain anchor with no target', () => {
     renderWithProviders(<Button href="https://x.test">Docs</Button>);
     const link = screen.getByRole('link', { name: 'Docs' });

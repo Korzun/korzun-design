@@ -51,6 +51,8 @@ export const useStyle = createUseStyles((theme: Theme) => ({
     borderWidth: '1px',
     padding: `${theme.space.md} ${theme.space.xxl}`,
     cursor: 'pointer',
+    // A link button is an <a>, which the UA underlines; a button never is.
+    textDecoration: 'none',
     fontSize: '0.80rem', // button-specific size; not on the global fontSize scale
     // Pinned, so the height does not follow an inherited line-height: a Modal
     // sets 1.3 for its prose, which made footer buttons 35px. 0.875rem is the
