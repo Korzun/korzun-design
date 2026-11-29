@@ -88,12 +88,14 @@ export const FileDrop = ({
   const [over, setOver] = useState(false);
   const dragging = over && !disabled;
 
-  // Toggling `disabled` mid-drag drops the events the count depends on, so
-  // start again from none either way.
-  useEffect(() => {
-    depth.current = 0;
+  // Toggling `disabled` mid-drag drops the events the count depends on, so start
+  // again from none either way: the highlight is cleared here, while rendering (a
+  // prop-change adjustment), and the count is zeroed by the next drag's first enter.
+  const [wasDisabled, setWasDisabled] = useState(disabled);
+  if (wasDisabled !== disabled) {
+    setWasDisabled(disabled);
     setOver(false);
-  }, [disabled]);
+  }
 
   // A drag that ends elsewhere (dropped outside, cancelled, or a child that
   // unmounted so its leave never fired) must not leave the zone lit.
@@ -129,6 +131,8 @@ export const FileDrop = ({
   const onDragEnter = (event: DragEvent) => {
     if (disabled || !carriesFiles(event)) return;
     event.preventDefault();
+    // Not lit means no drag is being counted, so whatever is left in the count is stale.
+    if (!over) depth.current = 0;
     depth.current += 1;
     setOver(true);
   };
