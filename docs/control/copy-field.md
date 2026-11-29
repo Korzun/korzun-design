@@ -36,8 +36,9 @@ The Show button is a toggle (`aria-pressed`) that reads Hide while the value is
 visible. Copy and Download use the real value in either state.
 
 This is a display convenience, not protection: the value is still in the page's
-DOM and in the props while it is hidden, and anyone with the page open can read
-it. Never pass a server secret you would not show the user.
+memory and in the props while it is hidden (not in the DOM until shown), and
+anyone with the page open can read it. Never pass a server secret you would not
+show the user.
 
 ### Multiline
 
