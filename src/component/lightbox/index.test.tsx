@@ -24,6 +24,9 @@ beforeEach(() => {
   HTMLDialogElement.prototype.close = close;
 });
 
+// A real Escape press makes the browser fire `cancel` on the open dialog, which is what
+// `useModal` listens for. jsdom has no such behaviour (userEvent's Escape only dispatches
+// keydown), so the event is dispatched by hand: it is the browser's half of the contract.
 const cancel = (dialog: HTMLElement) =>
   fireEvent(dialog, new Event('cancel', { cancelable: true }));
 
@@ -101,6 +104,13 @@ describe('Lightbox', () => {
     expect(onClose).toHaveBeenCalledOnce();
   });
 
+  it('Escape is intercepted, so the browser never closes the dialog behind React', () => {
+    renderWithProviders(<Lightbox open onClose={() => {}} src={SRC} alt="Cover" />);
+    const event = new Event('cancel', { cancelable: true });
+    fireEvent(screen.getByRole('dialog'), event);
+    expect(event.defaultPrevented).toBe(true);
+  });
+
   it('a backdrop click calls onClose', () => {
     const onClose = vi.fn();
     renderWithProviders(<Lightbox open onClose={onClose} src={SRC} alt="Cover" />);
@@ -175,6 +185,28 @@ describe('Lightbox', () => {
     );
     expect(channels(getComputedStyle(screen.getByRole('dialog')).color)).toEqual([255, 255, 255]);
     expect(getComputedStyle(screen.getByRole('dialog')).backgroundColor).toBe('rgba(0, 0, 0, 0)');
+  });
+
+  it('frames the dialog over the whole viewport and centres the figure', () => {
+    renderWithProviders(<Lightbox open onClose={() => {}} src={SRC} alt="Cover" />);
+    const dialog = getComputedStyle(screen.getByRole('dialog'));
+    expect(dialog.display).toBe('flex');
+    expect(dialog.alignItems).toBe('center');
+    expect(dialog.justifyContent).toBe('center');
+    expect(dialog.width).toBe('100%');
+    expect(dialog.height).toBe('100%');
+    expect(dialog.maxWidth).toBe('none');
+    expect(dialog.maxHeight).toBe('none');
+  });
+
+  it('keeps the caption inside the figure and no wider than it', () => {
+    renderWithProviders(
+      <Lightbox open onClose={() => {}} src={SRC} alt="Cover" caption="Dune, first edition" />
+    );
+    const caption = getComputedStyle(screen.getByText('Dune, first edition'));
+    expect(caption.maxWidth).toBe('100%');
+    expect(caption.textAlign).toBe('center');
+    expect(getComputedStyle(screen.getByRole('figure')).flexDirection).toBe('column');
   });
 
   it('sizes the picture to fit 90vw by 90vh and keeps its ratio', () => {
