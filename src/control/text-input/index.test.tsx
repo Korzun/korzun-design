@@ -217,6 +217,9 @@ describe('error and help', () => {
     const region = document.querySelector('[aria-live="polite"]')!;
     expect(region).toBeInTheDocument();
     expect(region).toBeEmptyDOMElement();
+    // Not display:none, or screen readers would miss content that appears with it.
+    expect(getComputedStyle(region).display).not.toBe('none');
+    expect(getComputedStyle(region).height).toBe('0px');
     expect(input()).not.toHaveAttribute('aria-describedby');
     rerender(<TextInput name="n" label="Name" value="" error="Required" />);
     expect(document.querySelector('[aria-live="polite"]')).toBe(region);

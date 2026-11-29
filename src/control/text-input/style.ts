@@ -64,8 +64,8 @@ export const useStyle = createUseStyles((theme: Theme) => ({
     position: 'relative',
   },
   message: {
-    // Empty (no message), it takes no room.
-    '&:empty': { display: 'none' },
+    // Empty (no message) it stays rendered, so it remains a live region, but takes no room.
+    '&:empty': { padding: 0, height: 0, overflow: 'hidden' },
     width: 0,
     minWidth: '100%',
     boxSizing: 'border-box',
