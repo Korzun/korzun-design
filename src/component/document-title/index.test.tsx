@@ -48,6 +48,39 @@ describe('DocumentTitleProvider', () => {
     expect(document.title).toBe('Settings · Bookplate');
   });
 
+  it('treats an empty documentTitle as unset', () => {
+    renderWithProviders(
+      <DocumentTitleProvider appName="Bookplate">
+        <Page documentTitle="">content</Page>
+      </DocumentTitleProvider>
+    );
+    expect(document.title).toBe('Bookplate');
+  });
+
+  it('follows a changing appName', () => {
+    const ui = (appName: string) => (
+      <DocumentTitleProvider appName={appName}>
+        <Page documentTitle="Settings">content</Page>
+      </DocumentTitleProvider>
+    );
+    const { rerender } = renderWithProviders(ui('Bookplate'));
+    expect(document.title).toBe('Settings · Bookplate');
+    rerender(ui('Shelf'));
+    expect(document.title).toBe('Settings · Shelf');
+  });
+
+  it('falls back to the app name when documentTitle goes from a string to undefined', () => {
+    const ui = (title?: string) => (
+      <DocumentTitleProvider appName="Bookplate">
+        <Page documentTitle={title}>content</Page>
+      </DocumentTitleProvider>
+    );
+    const { rerender } = renderWithProviders(ui('Settings'));
+    expect(document.title).toBe('Settings · Bookplate');
+    rerender(ui(undefined));
+    expect(document.title).toBe('Bookplate');
+  });
+
   it('sets the bare title without a provider', () => {
     renderWithProviders(<Page documentTitle="X">content</Page>);
     expect(document.title).toBe('X');

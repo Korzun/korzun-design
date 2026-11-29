@@ -37,7 +37,7 @@ actions bar occupies. Pass a search bar there rather than rendering it as the
 first child: as a child it would sit below the reserved row and start this page
 lower than every other page.
 
-### Document title
+### Setting the tab title
 
 `documentTitle` sets the browser tab. Wrap the app in a
 [DocumentTitleProvider](./document-title.md) to give every page one scheme

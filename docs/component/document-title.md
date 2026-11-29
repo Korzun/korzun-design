@@ -25,7 +25,8 @@ of `Page`, and render no provider).
 
 The default format is the page title, ` · `, then the app name. Pass `format`
 to change it, for example `format={(page, app) => app + ': ' + page}`. Define `format`
-at module level so the title is not recomputed on every render.
+at module level: a new function on every render changes the provider's value,
+so every `Page` below re-renders each time.
 
 ### Behaviour
 
@@ -81,7 +82,7 @@ export default function Basic() {
 | --- | --- | --- | --- |
 | `children` | `ReactNode` |  | The app, with its `Page`s. |
 | `appName` (required) | `string` |  | The app's name: the whole tab title on a `Page` with no `documentTitle`, and the app part of every other. |
-| `format` | `(page: string, app: string) => string` | `defaultFormat` | Builds the tab title of a `Page` that has a `documentTitle`, from that title and `appName`. Define it at module level so it does not change on every render. |
+| `format` | `(page: string, app: string) => string` | ``(page, app) => `${page} · ${app}` ("Page · App")`` | Builds the tab title of a `Page` that has a `documentTitle`, from that title and `appName`. Define it at module level: a new function on every render changes the provider's value, so every `Page` below re-renders each time. |
 
 <!-- /generated:props -->
 
@@ -97,6 +98,6 @@ This module has no styles of its own.
 
 ## Changelog
 
-- **0.8.0** (2026-11-28): New `DocumentTitleProvider` (component): `appName` and an optional `format` (default "Page · App") give every `Page` below it one tab-title scheme. A `Page` with no `documentTitle` shows the app name.
+- **0.8.0** (2026-11-28): New `DocumentTitleProvider` (component): `appName` and an optional `format` (default "Page · App") give every `Page` below it one tab-title scheme. A `Page` with no `documentTitle` (or an empty one) shows the app name.
 
 <!-- /generated:changelog -->

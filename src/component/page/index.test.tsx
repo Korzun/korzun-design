@@ -134,23 +134,23 @@ describe('Page mobile controls row', () => {
     // The header row is the first thing in `<main>` on a page without controls.
     expect(main.firstElementChild?.tagName).toBe('HEADER');
   });
+});
 
-  describe('width', () => {
-    const maxWidth = () => getComputedStyle(document.querySelector('main')!).maxWidth;
+describe('Page width', () => {
+  const maxWidth = () => getComputedStyle(document.querySelector('main')!).maxWidth;
 
-    it('is 800px by default', () => {
-      renderWithProviders(<Page>content</Page>);
-      expect(maxWidth()).toBe('800px');
-    });
+  it('is 800px by default', () => {
+    renderWithProviders(<Page>content</Page>);
+    expect(maxWidth()).toBe('800px');
+  });
 
-    it('is 1400px when wide', () => {
-      renderWithProviders(<Page width="wide">content</Page>);
-      expect(maxWidth()).toBe('1400px');
-    });
+  it('is 1400px when wide', () => {
+    renderWithProviders(<Page width="wide">content</Page>);
+    expect(maxWidth()).toBe('1400px');
+  });
 
-    it('has no limit when full', () => {
-      renderWithProviders(<Page width="full">content</Page>);
-      expect(maxWidth()).toBe('none');
-    });
+  it('has no limit when full', () => {
+    renderWithProviders(<Page width="full">content</Page>);
+    expect(maxWidth()).toBe('none');
   });
 });

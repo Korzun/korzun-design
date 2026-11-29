@@ -14,7 +14,10 @@ export type DocumentTitleProviderProps = {
   appName: string;
   /**
    * Builds the tab title of a `Page` that has a `documentTitle`, from that title and `appName`.
-   * Define it at module level so it does not change on every render.
+   * Define it at module level: a new function on every render changes the provider's value, so
+   * every `Page` below re-renders each time.
+   *
+   * @default (page, app) => `${page} · ${app}` ("Page · App")
    */
   format?: (page: string, app: string) => string;
   /** The app, with its `Page`s. */
@@ -37,7 +40,9 @@ export const DocumentTitleProvider = ({
  */
 export const useDocumentTitle = (documentTitle: string | undefined): string | undefined => {
   const context = useContext(DocumentTitleContext);
-  if (context === null) return documentTitle;
-  if (documentTitle === undefined) return context.appName;
-  return context.format(documentTitle, context.appName);
+  // An empty title is no title: it would otherwise read " · App".
+  const page = documentTitle === '' ? undefined : documentTitle;
+  if (context === null) return page;
+  if (page === undefined) return context.appName;
+  return context.format(page, context.appName);
 };
