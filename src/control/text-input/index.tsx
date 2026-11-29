@@ -59,7 +59,7 @@ export type TextInputProps = {
   placeholder?: string;
   /** A decorative icon inside the field's left end (`prefix={SearchIcon}`), an icon component, not an element. It is hidden from screen readers and lets clicks through to the field, so name the field with `label` or `ariaLabel`. */
   prefix?: React.ComponentType<IconProps>;
-  /** Blocks typing but, unlike `disabled`, keeps the field focusable and its focus: use it for a field that is busy and will be editable again. It still submits with a form. */
+  /** Blocks typing but, unlike `disabled`, keeps the field focusable and its focus: use it for a field that is busy and will be editable again. It still submits with a form, and an `action` button stays usable (a copy or clear action on a read-only value is legitimate). */
   readOnly?: boolean;
   /** Receives the raw text on each keystroke; `false` turns label and border red. */
   validate?: (newValue: string) => boolean;

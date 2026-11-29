@@ -5370,6 +5370,21 @@
           "version": "0.8.0",
           "date": "2026-11-28",
           "tags": [
+            "lightTheme",
+            "darkTheme",
+            "TextInput",
+            "TextArea",
+            "NumberInput",
+            "DateTimeInput",
+            "Select",
+            "ChipsInput"
+          ],
+          "text": "An invalid field's label (`recipe.label` with `$danger`) is `color.text.danger` instead of the paler `danger.default` (about 2.8:1 on the shaded row), so every field matches."
+        },
+        {
+          "version": "0.8.0",
+          "date": "2026-11-28",
+          "tags": [
             "Chip",
             "ChipsInput"
           ],
@@ -6265,6 +6280,21 @@
       ],
       "changelog": [
         {
+          "version": "0.8.0",
+          "date": "2026-11-28",
+          "tags": [
+            "lightTheme",
+            "darkTheme",
+            "TextInput",
+            "TextArea",
+            "NumberInput",
+            "DateTimeInput",
+            "Select",
+            "ChipsInput"
+          ],
+          "text": "An invalid field's label (`recipe.label` with `$danger`) is `color.text.danger` instead of the paler `danger.default` (about 2.8:1 on the shaded row), so every field matches."
+        },
+        {
           "version": "0.7.0",
           "date": "2026-11-28",
           "tags": [
@@ -6881,6 +6911,21 @@
         }
       ],
       "changelog": [
+        {
+          "version": "0.8.0",
+          "date": "2026-11-28",
+          "tags": [
+            "lightTheme",
+            "darkTheme",
+            "TextInput",
+            "TextArea",
+            "NumberInput",
+            "DateTimeInput",
+            "Select",
+            "ChipsInput"
+          ],
+          "text": "An invalid field's label (`recipe.label` with `$danger`) is `color.text.danger` instead of the paler `danger.default` (about 2.8:1 on the shaded row), so every field matches."
+        },
         {
           "version": "0.7.0",
           "date": "2026-11-28",
@@ -7807,6 +7852,29 @@
         }
       ],
       "changelog": [
+        {
+          "version": "0.8.0",
+          "date": "2026-11-28",
+          "tags": [
+            "lightTheme",
+            "darkTheme",
+            "TextInput",
+            "TextArea",
+            "NumberInput",
+            "DateTimeInput",
+            "Select",
+            "ChipsInput"
+          ],
+          "text": "An invalid field's label (`recipe.label` with `$danger`) is `color.text.danger` instead of the paler `danger.default` (about 2.8:1 on the shaded row), so every field matches."
+        },
+        {
+          "version": "0.8.0",
+          "date": "2026-11-28",
+          "tags": [
+            "Select"
+          ],
+          "text": "A disabled or loading trigger is `aria-disabled` (it was only taken out of the tab order, so a screen reader heard an enabled button)."
+        },
         {
           "version": "0.8.0",
           "date": "2026-11-28",
@@ -8801,6 +8869,21 @@
       ],
       "changelog": [
         {
+          "version": "0.8.0",
+          "date": "2026-11-28",
+          "tags": [
+            "lightTheme",
+            "darkTheme",
+            "TextInput",
+            "TextArea",
+            "NumberInput",
+            "DateTimeInput",
+            "Select",
+            "ChipsInput"
+          ],
+          "text": "An invalid field's label (`recipe.label` with `$danger`) is `color.text.danger` instead of the paler `danger.default` (about 2.8:1 on the shaded row), so every field matches."
+        },
+        {
           "version": "0.7.0",
           "date": "2026-11-28",
           "tags": [
@@ -8843,7 +8926,7 @@
         "TextInputProps"
       ],
       "importLine": "import { TextInput, type TextInputAction, type TextInputProps } from '@korzun/design/control'",
-      "body": "A single-line text (or password) field with an optional label, optional\nvalidation (with `error` and `help` messages), and a character counter that appears near `maxLength`. The default\n`horizontal` layout puts the label and field on one shaded row, which is how\nform fields look inside a `Card`.\n\nUse something else for: multi-line text (`TextArea`), numbers (`NumberInput`),\npicking from a list (`Select`), a list of tags (`ChipsInput`), dates\n(`DateTimeInput`).\n\n## Usage\n\n### Controlled-ish\n\nThe field keeps its own text. It re-syncs from `value` only when the `value`\nprop changes. While `validate` fails, the field shows the invalid text but\n`onChange` is not called, so your state keeps the last valid value. Track\n`onValidChange` to block submit.\n\n### Icons inside the field\n\n`prefix` draws a decorative icon at the field's left end (`prefix={SearchIcon}`),\nin `text.muted`; the text moves clear of it. It is hidden from screen readers\nand lets clicks through to the field. `action` puts an icon button at the right\nend. Together they make a search box: a search icon, and a clear button shown\nonly while there is text.\n\n### Error, help and disabled\n\n`error` shows a red message under the field (in the theme's text-grade red, with `danger.default` kept for the border) and turns the label and border red;\n`help` shows a hint in the same place, and with both only the error shows.\nThe input points at the message with `aria-describedby` and `error` sets\n`aria-invalid`. A failing `validate` styles the field the same way and now sets\n`aria-invalid` too, but has no text of its own; pass `error` as well when you\nwant one. `error` does not block `onChange`: it is your message, not a rule.\n`onBlur` receives the event on leaving the field, a good moment to set `error`.\n`disabled` greys the field out and disables its `action` button.\n\n### Full width\n\n`fullWidth` makes the field fill its row in every layout; `inline` becomes\nblock-level while it is set. Use it instead of styling the input.\n\n### What it has no prop for\n\nNo `className`, no `id`.\n\n## Do / don't\n\n- Do keep the default `horizontal` layout for fields in a `Card` body; use\n  `vertical` when the label is long or the field is wide.\n- Do coalesce `undefined` (`v ?? ''`) if your state is a plain string.\n- Do give an `action` an `ariaLabel`; the icon alone has no name.\n- Do name a field with a `prefix` by `label` or `ariaLabel`; the icon says nothing to a screen reader.\n- Don't use `prefix` for something clickable; use `action`.\n- Do set `ariaLabel` on a field with no visible `label`.\n- Don't style the input to make it wide; use `fullWidth`.",
+      "body": "A single-line text (or password) field with an optional label, optional\nvalidation (with `error` and `help` messages), and a character counter that appears near `maxLength`. The default\n`horizontal` layout puts the label and field on one shaded row, which is how\nform fields look inside a `Card`.\n\nUse something else for: multi-line text (`TextArea`), numbers (`NumberInput`),\npicking from a list (`Select`), a list of tags (`ChipsInput`), dates\n(`DateTimeInput`).\n\n## Usage\n\n### Controlled-ish\n\nThe field keeps its own text. It re-syncs from `value` only when the `value`\nprop changes. While `validate` fails, the field shows the invalid text but\n`onChange` is not called, so your state keeps the last valid value. Track\n`onValidChange` to block submit.\n\n### Icons inside the field\n\n`prefix` draws a decorative icon at the field's left end (`prefix={SearchIcon}`),\nin `text.muted`; the text moves clear of it. It is hidden from screen readers\nand lets clicks through to the field. `action` puts an icon button at the right\nend. Together they make a search box: a search icon, and a clear button shown\nonly while there is text.\n\n### Error, help and disabled\n\n`error` shows a red message under the field (in the theme's text-grade red, with `danger.default` kept for the border) and turns the label and border red;\n`help` shows a hint in the same place, and with both only the error shows.\nThe input points at the message with `aria-describedby` and `error` sets\n`aria-invalid`. A failing `validate` styles the field the same way and now sets\n`aria-invalid` too, but has no text of its own; pass `error` as well when you\nwant one. `error` does not block `onChange`: it is your message, not a rule.\n`onBlur` receives the event on leaving the field, a good moment to set `error`.\n`disabled` greys the field out and disables its `action` button. `readOnly` blocks typing\nbut, unlike `disabled`, keeps the field focusable and its focus, and leaves the `action`\nbutton usable (a copy or clear action on a read-only value is legitimate).\n\n### Full width\n\n`fullWidth` makes the field fill its row in every layout; `inline` becomes\nblock-level while it is set. Use it instead of styling the input.\n\n### What it has no prop for\n\nNo `className`, no `id`.\n\n## Do / don't\n\n- Do keep the default `horizontal` layout for fields in a `Card` body; use\n  `vertical` when the label is long or the field is wide.\n- Do coalesce `undefined` (`v ?? ''`) if your state is a plain string.\n- Do give an `action` an `ariaLabel`; the icon alone has no name.\n- Do name a field with a `prefix` by `label` or `ariaLabel`; the icon says nothing to a screen reader.\n- Don't use `prefix` for something clickable; use `action`.\n- Do set `ariaLabel` on a field with no visible `label`.\n- Don't style the input to make it wide; use `fullWidth`.",
       "examples": [
         {
           "file": "src/control/text-input/examples/01-basic.tsx",
@@ -9071,7 +9154,7 @@
               "name": "readOnly",
               "type": "boolean",
               "required": false,
-              "description": "Blocks typing but, unlike `disabled`, keeps the field focusable and its focus: use it for a field that is busy and will be editable again. It still submits with a form.",
+              "description": "Blocks typing but, unlike `disabled`, keeps the field focusable and its focus: use it for a field that is busy and will be editable again. It still submits with a form, and an `action` button stays usable (a copy or clear action on a read-only value is legitimate).",
               "default": "false"
             },
             {
@@ -9269,7 +9352,7 @@
           "tags": [
             "TextInput"
           ],
-          "text": "New `disabled` (greys the label and field, not the `error` or `help` message under it, and blocks typing and the action button), `onBlur` (receives the event), `error` (a red message under the field; also turns label (in `color.text.danger`, not the paler `danger.default`) and border red and sets `aria-invalid`, as a failing `validate` does, which now sets `aria-invalid` too), `help` (a muted hint under the field; `error` replaces it) `readOnly` (blocks typing but keeps focus, unlike `disabled`) and `fullWidth` (the field fills its row in every layout; `inline` becomes block-level). The message is linked with `aria-describedby`."
+          "text": "New `disabled` (greys the label and field, not the `error` or `help` message under it, and blocks typing and the action button), `onBlur` (receives the event), `error` (a red message under the field; also turns label and border red and sets `aria-invalid`, as a failing `validate` does, which now sets `aria-invalid` too), `help` (a muted hint under the field; `error` replaces it), `readOnly` (blocks typing but keeps focus and leaves the `action` button usable, unlike `disabled`) and `fullWidth` (the field fills its row in every layout; `inline` becomes block-level). The message is linked with `aria-describedby`."
         },
         {
           "version": "0.8.0",
@@ -9288,6 +9371,21 @@
             "TextInput"
           ],
           "text": "The field shrinks with its row (`min-width: 0`): at phone width a native input's own width (about 20 characters at the 16px phone font) overflowed a horizontal row, pushing it past the label once focused."
+        },
+        {
+          "version": "0.8.0",
+          "date": "2026-11-28",
+          "tags": [
+            "lightTheme",
+            "darkTheme",
+            "TextInput",
+            "TextArea",
+            "NumberInput",
+            "DateTimeInput",
+            "Select",
+            "ChipsInput"
+          ],
+          "text": "An invalid field's label (`recipe.label` with `$danger`) is `color.text.danger` instead of the paler `danger.default` (about 2.8:1 on the shaded row), so every field matches."
         },
         {
           "version": "0.7.0",
@@ -13867,7 +13965,7 @@
         "ThemeSetting"
       ],
       "importLine": "import { GlobalStyles, ThemeProvider, createUseStyles, darkTheme, lightTheme, useTheme, useThemeGlobalStyles, useThemeSetting, type SpaceValue, type Theme, type ThemeExtension, type ThemeMode, type ThemeProviderProps, type ThemeSetting } from '@korzun/design/theme'",
-      "body": "Every visual value comes from the theme. App styles use `createUseStyles` (the\nsame function react-jss exports, re-exported here) with a typed `theme`\nargument. Don't add another CSS-in-JS library, and don't write literal colours,\nspacing, font sizes, or radii.\n\nUse something else for: a ready-made light/dark/auto picker (`ThemeSetting`),\nthe full list of token keys ([tokens](tokens.md)).\n\n## Usage\n\n### Setup\n\n```tsx\n<ThemeProvider identity={userId /* or null when signed out */}>\n  <ToastProvider>{app}</ToastProvider>\n</ThemeProvider>\n```\n\n- `ThemeProvider` renders `GlobalStyles`: the page background, the body font,\n  a 16px input floor on iOS, scroll lock while a `<dialog>` is open, and the\n  `theme-rotation` and `theme-slide-*` keyframes. Don't render\n  `GlobalStyles` yourself, or `useThemeGlobalStyles()`, the hook it calls.\n- `lightTheme` / `darkTheme` are the two concrete themes (for tests).\n\n### `useThemeSetting()`\n\n```ts\nuseThemeSetting(): [ThemeSetting, (setting: ThemeSetting) => void]\n```\n\nReturns `[setting, setSetting]`, where `ThemeSetting` is `'light' | 'dark' |\n'auto'`. `'auto'` follows the OS `prefers-color-scheme` live. The\n`ThemeSetting` component is a ready-made picker for it. Without a\n`ThemeProvider` above it, the setter does nothing.\n\n### `useTheme()`\n\n```ts\nuseTheme(): Theme\n```\n\nReturns the current `Theme` object, for values needed outside a stylesheet.\n`theme.colorScheme` is the mode it resolved to, `'light'` or `'dark'`.\n\n### Moving an app onto the library theme\n\nReplace the app's own provider with `ThemeProvider` and pass the app's tokens\nthrough `extend`, one object per mode. Define it at module level: the theme is\nrebuilt only when an object you pass changes, so an inline literal rebuilds it\non every render.\n\n```tsx\n// `app` type-checks once `Theme` is augmented, as shown below.\nconst extend: { light: ThemeExtension; dark: ThemeExtension } = {\n  light: { color: { brand: { default: '#7c3aed' } }, app: { accent: '#db2777' } },\n  dark: { color: { brand: { default: '#a78bfa' } }, app: { accent: '#f472b6' } },\n};\n\n<ThemeProvider extend={extend}>{app}</ThemeProvider>\n```\n\n`ThemeExtension` is `Theme` with every key optional, recursively (it is\n`DeepPartial<Theme>`, a helper type that is not exported). An extension is\nmerged deeply over the library's theme: a key you give replaces\nthat token, every other token stays, and arrays and strings are replaced whole.\nType the keys you add by augmenting `Theme`:\n\n```ts\ndeclare module '@korzun/design/theme' {\n  interface Theme {\n    app: { accent: string };\n  }\n}\n```\n\n`ThemeExtension` (any part of `Theme`) types an extension object. Once `Theme`\nis augmented, `app` is required in `Theme` but optional in an extension, so\nadd the new keys to both modes.\n\n### Writing styles\n\n```ts\n// style.ts, next to the component\nimport { createUseStyles, type Theme } from '@korzun/design/theme';\nimport { applyTransparency } from '@korzun/design';\n\nexport const useStyle = createUseStyles((theme: Theme) => ({\n  root: {\n    padding: theme.space.md,\n    backgroundColor: theme.color.bg.card,\n  },\n  highlight: { backgroundColor: applyTransparency(theme.color.brand.default, 0.12) },\n  [theme.breakpoint.mobile]: { root: { padding: theme.space.sm } },\n}));\n```\n\n- Style files are for padding, borders, backgrounds, and one-offs (borders come from the border tokens). Lay out with\n  `Space` and set text with `Text`/`Heading`.\n- `applyTransparency(color, alpha)` turns a hex or rgb token into an `rgba()`\n  string. Use it for tints instead of writing an rgba literal.\n- Media queries: use the `theme.breakpoint.mobile` / `.normal` strings as keys.\n\n### Tokens\n\nThe token groups (`color`, `space`, `radius`, `fontSize`, `shadow`, `zIndex`,\n`breakpoint` and the rest) are listed key by key in [tokens](tokens.md). Use the\nsemantic tokens, never the primitive `gray`, `blue` and `red` scales. Radii are\nchosen by nesting depth; see [corners](corners.md).\n\n| Group | Keys | Notes |\n|---|---|---|\n| `color.text` | `primary`, `secondary`, `muted`, `faint`, `description`, `onPrimary`, `onDanger` | `muted` for labels and meta, `faint` for placeholders |\n| `color.bg` | `page`, `card`, `cardHeader`, `track`, `switchOff`, `input`, `footer`, `glass`, `glassFallback`, `glassActive`, `selected`, `hover`, `success`, `placeholder` | `cardHeader` is also the shaded-row and inset-box fill; `hover` is a translucent scrim |\n| `color.border` | `default`, `strong`, `light`, `focus`, `hover`, `danger`, `glass`, `glassActive`, `faint`, `loading`, `success`, `section` | Cards and dividers use `strong`; inputs use `default`; `light` is a hairline rule inside a card |\n| `color.brand` | `default`, `hover`, `active`, `light`, `outline`, `loading*`, `linkHover` | The primary action colour |\n| `color.danger` | `default`, `hover`, `active`, `light`, `outline`, `loading*` | Destructive actions and errors |\n| `color.success` | (a string) | Solid green |\n| `color.warning` | (a string) | Solid amber |\n| `color.info` | (a string) | Solid blue, the mode's `brand.default` |\n| `color.chip.<tone>` | `{ text, bg, border }` for 13 tones. Status tones: `success`, `warning`, `danger`, `info`, `neutral`. Label tones: `status`, `author`, `series`, `subject`, `book`, `entryType`, `user`, `rating` | Used by `Chip`; `neutral` text holds 4.5:1 on its tint |\n| `color.overlay` | `backdrop` | Modal backdrop |\n| `color.gray` / `blue` / `red` | primitive scales | Don't use these in app code; use the semantic tokens above |\n| `space` | `xxxs` 0.1rem, `xxs` 0.125, `xs` 0.25, `sm` 0.375, `md` 0.5, `lg` 0.625, `xl` 0.75, `xxl` 1, `xxxl` 1.25, `xxxxl` 1.5, `xxxxxl` 2rem | `md` is the default gap between stacked fields |\n| `radius` | `sm` 4px, `md` 8px, `lg` 16px, `circle`, `pill` | Chosen by nesting depth; see [corners](corners.md) |\n| `fontSize` | `xxs` 0.6rem, `xs` 0.7, `sm` 0.75, `md` 0.875, `lg` 1, `xl` 1.25, `xxl` 1.75rem | Control text is `'0.80rem'`, the one sanctioned literal (already applied by `recipe.input` and Button) |\n| `fontWeight` | `regular` 400, `medium` 500, `semibold` 600, `bold` 700, `extrabold` 800 | |\n| `lineHeight` | `tight` 1, `body` 1.3 | |\n| `fontFamily` | `body`, `mono` | |\n| `shadow` | `card`, `cardStack`, `hoverLift`, `dangerStack`, `brandStack`, `glass`, `glassActive` | Floating layers use `hoverLift` |\n| `transition` | `fast`, `medium`, `slide`, `slow`, `spring` | Values like `'0.2s ease-in'` |\n| `zIndex` | `behind`, `base`, `stack.{lo,md,hi}`, `header`, `sticky`, `toast` | |\n| `breakpoint` | `mobile` (≤640px), `normal` | Media query strings |\n| `layout` | `navHeightMobile`, `modalWidth`, `controlHeight`, `floatingControlTopBase` | Measured chrome sizes to lay out around |\n\n### Recipes\n\nRecipes are style fragments that you spread into a rule: `{ ...theme.recipe.input }`.\n\n| Recipe | Gives you |\n|---|---|\n| `recipe.input` | Text-input chrome: font, `md` radius, border, hover and focus colours, iOS 16px floor; `&$danger` turns the border red if your sheet declares a `danger: {}` class |\n| `recipe.label` | Field label: semibold, `md`, muted; `&$danger` |\n| `recipe.focusRing` | Transparent 2px outline; set `outlineColor: theme.color.brand.outline` on `'&:focus'` |\n| `recipe.spinner` | 1em rotating box. `Spinner` is the normal way to show a spinner; use the recipe only for a custom rotating element |\n| `recipe.glass` / `glassHighlight` | Frosted translucent surface (floating chrome) and its active state |\n| `recipe.row` | The shaded field row a control sits in inside a card: `bg.cardHeader`, `md` corners, padding `md lg md sm`. Use it for custom rows next to form fields |\n| `recipe.card.shell` / `header` / `footer` | The Card surface (`lg`), its header bar, and its footer bar |\n| `recipe.modal.dialog` / `header` / `footer` | A `<dialog>` surface (`lg`, shared width, backdrop), its title, and its button bar |\n\nRecipes that use `$name` references need an empty class with that name in the\nsame sheet (`danger: {}`).\n\n## Do / don't\n\n- Do style with `theme.*` tokens and `createUseStyles`.\n- Do use `applyTransparency` for a tint instead of an rgba literal.\n- Don't render `GlobalStyles` yourself; `ThemeProvider` does.\n- Don't use the primitive `gray`, `blue` and `red` scales in app code.",
+      "body": "Every visual value comes from the theme. App styles use `createUseStyles` (the\nsame function react-jss exports, re-exported here) with a typed `theme`\nargument. Don't add another CSS-in-JS library, and don't write literal colours,\nspacing, font sizes, or radii.\n\nUse something else for: a ready-made light/dark/auto picker (`ThemeSetting`),\nthe full list of token keys ([tokens](tokens.md)).\n\n## Usage\n\n### Setup\n\n```tsx\n<ThemeProvider identity={userId /* or null when signed out */}>\n  <ToastProvider>{app}</ToastProvider>\n</ThemeProvider>\n```\n\n- `ThemeProvider` renders `GlobalStyles`: the page background, the body font,\n  a 16px input floor on iOS, scroll lock while a `<dialog>` is open, and the\n  `theme-rotation` and `theme-slide-*` keyframes. Don't render\n  `GlobalStyles` yourself, or `useThemeGlobalStyles()`, the hook it calls.\n- `lightTheme` / `darkTheme` are the two concrete themes (for tests).\n\n### `useThemeSetting()`\n\n```ts\nuseThemeSetting(): [ThemeSetting, (setting: ThemeSetting) => void]\n```\n\nReturns `[setting, setSetting]`, where `ThemeSetting` is `'light' | 'dark' |\n'auto'`. `'auto'` follows the OS `prefers-color-scheme` live. The\n`ThemeSetting` component is a ready-made picker for it. Without a\n`ThemeProvider` above it, the setter does nothing.\n\n### `useTheme()`\n\n```ts\nuseTheme(): Theme\n```\n\nReturns the current `Theme` object, for values needed outside a stylesheet.\n`theme.colorScheme` is the mode it resolved to, `'light'` or `'dark'`.\n\n### Moving an app onto the library theme\n\nReplace the app's own provider with `ThemeProvider` and pass the app's tokens\nthrough `extend`, one object per mode. Define it at module level: the theme is\nrebuilt only when an object you pass changes, so an inline literal rebuilds it\non every render.\n\n```tsx\n// `app` type-checks once `Theme` is augmented, as shown below.\nconst extend: { light: ThemeExtension; dark: ThemeExtension } = {\n  light: { color: { brand: { default: '#7c3aed' } }, app: { accent: '#db2777' } },\n  dark: { color: { brand: { default: '#a78bfa' } }, app: { accent: '#f472b6' } },\n};\n\n<ThemeProvider extend={extend}>{app}</ThemeProvider>\n```\n\n`ThemeExtension` is `Theme` with every key optional, recursively (it is\n`DeepPartial<Theme>`, a helper type that is not exported). An extension is\nmerged deeply over the library's theme: a key you give replaces\nthat token, every other token stays, and arrays and strings are replaced whole.\nType the keys you add by augmenting `Theme`:\n\n```ts\ndeclare module '@korzun/design/theme' {\n  interface Theme {\n    app: { accent: string };\n  }\n}\n```\n\n`ThemeExtension` (any part of `Theme`) types an extension object. Once `Theme`\nis augmented, `app` is required in `Theme` but optional in an extension, so\nadd the new keys to both modes.\n\n### Writing styles\n\n```ts\n// style.ts, next to the component\nimport { createUseStyles, type Theme } from '@korzun/design/theme';\nimport { applyTransparency } from '@korzun/design';\n\nexport const useStyle = createUseStyles((theme: Theme) => ({\n  root: {\n    padding: theme.space.md,\n    backgroundColor: theme.color.bg.card,\n  },\n  highlight: { backgroundColor: applyTransparency(theme.color.brand.default, 0.12) },\n  [theme.breakpoint.mobile]: { root: { padding: theme.space.sm } },\n}));\n```\n\n- Style files are for padding, borders, backgrounds, and one-offs (borders come from the border tokens). Lay out with\n  `Space` and set text with `Text`/`Heading`.\n- `applyTransparency(color, alpha)` turns a hex or rgb token into an `rgba()`\n  string. Use it for tints instead of writing an rgba literal.\n- Media queries: use the `theme.breakpoint.mobile` / `.normal` strings as keys.\n\n### Tokens\n\nThe token groups (`color`, `space`, `radius`, `fontSize`, `shadow`, `zIndex`,\n`breakpoint` and the rest) are listed key by key in [tokens](tokens.md). Use the\nsemantic tokens, never the primitive `gray`, `blue` and `red` scales. Radii are\nchosen by nesting depth; see [corners](corners.md).\n\n| Group | Keys | Notes |\n|---|---|---|\n| `color.text` | `primary`, `secondary`, `muted`, `faint`, `description`, `onPrimary`, `onDanger` | `muted` for labels and meta, `faint` for placeholders |\n| `color.bg` | `page`, `card`, `cardHeader`, `track`, `switchOff`, `input`, `footer`, `glass`, `glassFallback`, `glassActive`, `selected`, `hover`, `success`, `placeholder` | `cardHeader` is also the shaded-row and inset-box fill; `hover` is a translucent scrim |\n| `color.border` | `default`, `strong`, `light`, `focus`, `hover`, `danger`, `glass`, `glassActive`, `faint`, `loading`, `success`, `section` | Cards and dividers use `strong`; inputs use `default`; `light` is a hairline rule inside a card |\n| `color.brand` | `default`, `hover`, `active`, `light`, `outline`, `loading*`, `linkHover` | The primary action colour |\n| `color.danger` | `default`, `hover`, `active`, `light`, `outline`, `loading*` | Destructive actions and errors |\n| `color.success` | (a string) | Solid green |\n| `color.warning` | (a string) | Solid amber |\n| `color.info` | (a string) | Solid blue, the mode's `brand.default` |\n| `color.chip.<tone>` | `{ text, bg, border }` for 13 tones. Status tones: `success`, `warning`, `danger`, `info`, `neutral`. Label tones: `status`, `author`, `series`, `subject`, `book`, `entryType`, `user`, `rating` | Used by `Chip`; `neutral` text holds 4.5:1 on its tint |\n| `color.overlay` | `backdrop` | Modal backdrop |\n| `color.gray` / `blue` / `red` | primitive scales | Don't use these in app code; use the semantic tokens above |\n| `space` | `xxxs` 0.1rem, `xxs` 0.125, `xs` 0.25, `sm` 0.375, `md` 0.5, `lg` 0.625, `xl` 0.75, `xxl` 1, `xxxl` 1.25, `xxxxl` 1.5, `xxxxxl` 2rem | `md` is the default gap between stacked fields |\n| `radius` | `sm` 4px, `md` 8px, `lg` 16px, `circle`, `pill` | Chosen by nesting depth; see [corners](corners.md) |\n| `fontSize` | `xxs` 0.6rem, `xs` 0.7, `sm` 0.75, `md` 0.875, `lg` 1, `xl` 1.25, `xxl` 1.75rem | Control text is `'0.80rem'`, the one sanctioned literal (already applied by `recipe.input` and Button) |\n| `fontWeight` | `regular` 400, `medium` 500, `semibold` 600, `bold` 700, `extrabold` 800 | |\n| `lineHeight` | `tight` 1, `body` 1.3 | |\n| `fontFamily` | `body`, `mono` | |\n| `shadow` | `card`, `cardStack`, `hoverLift`, `dangerStack`, `brandStack`, `glass`, `glassActive` | Floating layers use `hoverLift` |\n| `transition` | `fast`, `medium`, `slide`, `slow`, `spring` | Values like `'0.2s ease-in'` |\n| `zIndex` | `behind`, `base`, `stack.{lo,md,hi}`, `header`, `sticky`, `toast` | |\n| `breakpoint` | `mobile` (≤640px), `normal` | Media query strings |\n| `layout` | `navHeightMobile`, `modalWidth`, `controlHeight`, `floatingControlTopBase` | Measured chrome sizes to lay out around |\n\n### Recipes\n\nRecipes are style fragments that you spread into a rule: `{ ...theme.recipe.input }`.\n\n| Recipe | Gives you |\n|---|---|\n| `recipe.input` | Text-input chrome: font, `md` radius, border, hover and focus colours, iOS 16px floor; `&$danger` turns the border red if your sheet declares a `danger: {}` class |\n| `recipe.label` | Field label: semibold, `md`, muted; `&$danger` is `color.text.danger` |\n| `recipe.focusRing` | Transparent 2px outline; set `outlineColor: theme.color.brand.outline` on `'&:focus'` |\n| `recipe.spinner` | 1em rotating box. `Spinner` is the normal way to show a spinner; use the recipe only for a custom rotating element |\n| `recipe.glass` / `glassHighlight` | Frosted translucent surface (floating chrome) and its active state |\n| `recipe.row` | The shaded field row a control sits in inside a card: `bg.cardHeader`, `md` corners, padding `md lg md sm`. Use it for custom rows next to form fields |\n| `recipe.card.shell` / `header` / `footer` | The Card surface (`lg`), its header bar, and its footer bar |\n| `recipe.modal.dialog` / `header` / `footer` | A `<dialog>` surface (`lg`, shared width, backdrop), its title, and its button bar |\n\nRecipes that use `$name` references need an empty class with that name in the\nsame sheet (`danger: {}`).\n\n## Do / don't\n\n- Do style with `theme.*` tokens and `createUseStyles`.\n- Do use `applyTransparency` for a tint instead of an rgba literal.\n- Don't render `GlobalStyles` yourself; `ThemeProvider` does.\n- Don't use the primitive `gray`, `blue` and `red` scales in app code.",
       "examples": [
         {
           "file": "src/theme/examples/01-styles.tsx",
@@ -14082,6 +14180,21 @@
             "TextInput"
           ],
           "text": "New token `color.text.danger` (light `#B42318`, dark `red[400]`): error text at 4.5:1 or more on `bg.page`, `bg.card` and `bg.cardHeader`. The `TextInput` `error` message uses it (`chip.danger.text` was 3.96:1 on the shaded row in light mode); `chip.danger.text` is unchanged."
+        },
+        {
+          "version": "0.8.0",
+          "date": "2026-11-28",
+          "tags": [
+            "lightTheme",
+            "darkTheme",
+            "TextInput",
+            "TextArea",
+            "NumberInput",
+            "DateTimeInput",
+            "Select",
+            "ChipsInput"
+          ],
+          "text": "An invalid field's label (`recipe.label` with `$danger`) is `color.text.danger` instead of the paler `danger.default` (about 2.8:1 on the shaded row), so every field matches."
         },
         {
           "version": "0.7.0",
@@ -14567,7 +14680,7 @@
       "docPath": "docs/disabled.md",
       "title": "Disabled",
       "description": "How disabled works: native fields leave the tab order, actions stay focusable with aria-disabled.",
-      "body": "Disabled means two different things in this library, and the split is by what\nthe control is. Pick the rule by the control, not by taste.\n\n## The rule\n\n| Kind | Controls | How it is disabled | Tab order |\n|---|---|---|---|\n| Native field | `TextInput`, `TextArea`, `Select`, the `Combobox` input, `Checkbox`, `Radio`, `Tabs` | the native `disabled` attribute | leaves it |\n| Action | `Button` in every mode (action, `submit`, `to`, `href`), `ConfirmModal`'s Confirm, `FileDrop` | `aria-disabled=\"true\"` and `tabIndex={-1}` | leaves it (not a Tab stop), but can keep focus |\n\n**Fields** are native: a disabled `<input>` is skipped by Tab, is not submitted\nwith its form, and ignores typing without any code from us.\n\n**Actions** cannot be native, because a native `disabled` control drops focus\nthe moment it turns disabled. That is exactly when it happens most: you press a\nSave button, it turns `loading`, and focus jumps to the page. An action stays\n`aria-disabled` with `tabIndex={-1}` instead, so it is announced as disabled\nand is not a Tab stop, but a focused one keeps its focus. Activation is blocked\nin the handler (click, Enter, Space), never by the browser.\n\n## What to do\n\n- Use the component's `disabled` (or `loading`) prop. Don't set `disabled` or\n  `tabIndex` on these controls yourself.\n- A `submit` Button inside a form is blocked in its own click, which also\n  covers Enter pressed in a field (the browser routes that through the default\n  submit button). Guard your submit handler as well if it can run another way.\n- While something is busy and its field should keep focus, use `readOnly`\n  (`TextInput`) rather than `disabled`. `ConfirmModal`'s phrase field does this\n  while `loading`.\n- Disabled text such as an `error` or `help` message stays at full strength: fade\n  the label and the field, never the explanation.\n\n## Why not `aria-disabled` everywhere\n\nA field that is only `aria-disabled` still accepts typing and still submits,\nso every field would need its own blocking code. The native attribute does all\nof it. Actions have no native equivalent to lose, so they take the\nfocus-preserving form."
+      "body": "Disabled means two different things in this library, and the split is by what\nthe control is. Pick the rule by the control, not by taste.\n\n## The rule\n\n| Kind | Controls | How it is disabled | Tab order |\n|---|---|---|---|\n| Native field | `TextInput`, `Combobox` (its input), `Checkbox` and `CheckboxGroup`, `RadioGroup`, `Tabs` (each tab is a `<button>`) | the native `disabled` attribute | leaves it |\n| Action | `Button` in every mode (action, `submit`, `to`, `href`), `ConfirmModal`'s Confirm, `FileDrop` | `aria-disabled=\"true\"` and `tabIndex={-1}` | leaves it (not a Tab stop), but can keep focus |\n| Custom widget | `Select` (trigger), `Switch`, `Slider` (thumb) | `aria-disabled=\"true\"` and `tabIndex={-1}`; `Select` and `Slider` also disable their hidden form input, so nothing is submitted | leaves it, can keep focus |\n\n`TextArea` has no `disabled` prop. `SegmentedControl` has none either: its\n`readOnly` shows the value and gives the segments `aria-disabled`, ignoring\nclicks and keys. `Select`'s trigger is a `div role=\"button\"`, not a native\ncontrol, so it follows the action form for the screen reader while still not\nsubmitting, like a native field.\n\n**Fields** are native: a disabled `<input>` is skipped by Tab, is not submitted\nwith its form, and ignores typing without any code from us.\n\n**Actions** cannot be native, because a native `disabled` control drops focus\nthe moment it turns disabled. That is exactly when it happens most: you press a\nSave button, it turns `loading`, and focus jumps to the page. An action stays\n`aria-disabled` with `tabIndex={-1}` instead, so it is announced as disabled\nand is not a Tab stop, but a focused one keeps its focus. Activation is blocked\nin the handler (click, Enter, Space), never by the browser.\n\n## What to do\n\n- Use the component's `disabled` (or `loading`) prop. Don't set `disabled` or\n  `tabIndex` on these controls yourself.\n- A `submit` Button inside a form is blocked in its own click, which also\n  covers Enter pressed in a field (the browser routes that through the default\n  submit button). Guard your submit handler as well if it can run another way.\n- While something is busy and its field should keep focus, use `readOnly`\n  (`TextInput`) rather than `disabled`. `ConfirmModal`'s phrase field does this\n  while `loading`.\n- Disabled text such as an `error` or `help` message stays at full strength: fade\n  the label and the field, never the explanation.\n\n## Why not `aria-disabled` everywhere\n\nA field that is only `aria-disabled` still accepts typing and still submits,\nso every field would need its own blocking code. The native attribute does all\nof it. Actions have no native equivalent to lose, so they take the\nfocus-preserving form."
     },
     {
       "slug": "patterns",
@@ -14879,7 +14992,7 @@
           "tags": [
             "TextInput"
           ],
-          "text": "New `disabled` (greys the label and field, not the `error` or `help` message under it, and blocks typing and the action button), `onBlur` (receives the event), `error` (a red message under the field; also turns label (in `color.text.danger`, not the paler `danger.default`) and border red and sets `aria-invalid`, as a failing `validate` does, which now sets `aria-invalid` too), `help` (a muted hint under the field; `error` replaces it) `readOnly` (blocks typing but keeps focus, unlike `disabled`) and `fullWidth` (the field fills its row in every layout; `inline` becomes block-level). The message is linked with `aria-describedby`."
+          "text": "New `disabled` (greys the label and field, not the `error` or `help` message under it, and blocks typing and the action button), `onBlur` (receives the event), `error` (a red message under the field; also turns label and border red and sets `aria-invalid`, as a failing `validate` does, which now sets `aria-invalid` too), `help` (a muted hint under the field; `error` replaces it), `readOnly` (blocks typing but keeps focus and leaves the `action` button usable, unlike `disabled`) and `fullWidth` (the field fills its row in every layout; `inline` becomes block-level). The message is linked with `aria-describedby`."
         },
         {
           "version": "0.8.0",
@@ -14898,6 +15011,29 @@
             "TextInput"
           ],
           "text": "The field shrinks with its row (`min-width: 0`): at phone width a native input's own width (about 20 characters at the 16px phone font) overflowed a horizontal row, pushing it past the label once focused."
+        },
+        {
+          "version": "0.8.0",
+          "date": "2026-11-28",
+          "tags": [
+            "lightTheme",
+            "darkTheme",
+            "TextInput",
+            "TextArea",
+            "NumberInput",
+            "DateTimeInput",
+            "Select",
+            "ChipsInput"
+          ],
+          "text": "An invalid field's label (`recipe.label` with `$danger`) is `color.text.danger` instead of the paler `danger.default` (about 2.8:1 on the shaded row), so every field matches."
+        },
+        {
+          "version": "0.8.0",
+          "date": "2026-11-28",
+          "tags": [
+            "Select"
+          ],
+          "text": "A disabled or loading trigger is `aria-disabled` (it was only taken out of the tab order, so a screen reader heard an enabled button)."
         },
         {
           "version": "0.8.0",

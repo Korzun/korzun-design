@@ -12,8 +12,15 @@ the control is. Pick the rule by the control, not by taste.
 
 | Kind | Controls | How it is disabled | Tab order |
 |---|---|---|---|
-| Native field | `TextInput`, `TextArea`, `Select`, the `Combobox` input, `Checkbox`, `Radio`, `Tabs` | the native `disabled` attribute | leaves it |
+| Native field | `TextInput`, `Combobox` (its input), `Checkbox` and `CheckboxGroup`, `RadioGroup`, `Tabs` (each tab is a `<button>`) | the native `disabled` attribute | leaves it |
 | Action | `Button` in every mode (action, `submit`, `to`, `href`), `ConfirmModal`'s Confirm, `FileDrop` | `aria-disabled="true"` and `tabIndex={-1}` | leaves it (not a Tab stop), but can keep focus |
+| Custom widget | `Select` (trigger), `Switch`, `Slider` (thumb) | `aria-disabled="true"` and `tabIndex={-1}`; `Select` and `Slider` also disable their hidden form input, so nothing is submitted | leaves it, can keep focus |
+
+`TextArea` has no `disabled` prop. `SegmentedControl` has none either: its
+`readOnly` shows the value and gives the segments `aria-disabled`, ignoring
+clicks and keys. `Select`'s trigger is a `div role="button"`, not a native
+control, so it follows the action form for the screen reader while still not
+submitting, like a native field.
 
 **Fields** are native: a disabled `<input>` is skipped by Tab, is not submitted
 with its form, and ignores typing without any code from us.

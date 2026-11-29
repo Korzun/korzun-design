@@ -46,7 +46,9 @@ The input points at the message with `aria-describedby` and `error` sets
 `aria-invalid` too, but has no text of its own; pass `error` as well when you
 want one. `error` does not block `onChange`: it is your message, not a rule.
 `onBlur` receives the event on leaving the field, a good moment to set `error`.
-`disabled` greys the field out and disables its `action` button.
+`disabled` greys the field out and disables its `action` button. `readOnly` blocks typing
+but, unlike `disabled`, keeps the field focusable and its focus, and leaves the `action`
+button usable (a copy or clear action on a read-only value is legitimate).
 
 ### Full width
 
@@ -524,7 +526,7 @@ export default function ErrorHelpDisabled() {
 | `password` | `boolean` | `false` | Renders `type="password"`. |
 | `placeholder` | `string` |  | Placeholder text for the input. |
 | `prefix` | `ComponentType<IconProps>` |  | A decorative icon inside the field's left end (`prefix={SearchIcon}`), an icon component, not an element. It is hidden from screen readers and lets clicks through to the field, so name the field with `label` or `ariaLabel`. |
-| `readOnly` | `boolean` | `false` | Blocks typing but, unlike `disabled`, keeps the field focusable and its focus: use it for a field that is busy and will be editable again. It still submits with a form. |
+| `readOnly` | `boolean` | `false` | Blocks typing but, unlike `disabled`, keeps the field focusable and its focus: use it for a field that is busy and will be editable again. It still submits with a form, and an `action` button stays usable (a copy or clear action on a read-only value is legitimate). |
 | `validate` | `(newValue: string) => boolean` | `() => true` | Receives the raw text on each keystroke; `false` turns label and border red. |
 | `value` (required) | `string \| undefined` | `''` | Typed as required: pass it, even as `undefined` for empty. Re-syncs into the field only when the prop changes; see [Controlled-ish](#controlled-ish). |
 
@@ -577,9 +579,10 @@ Trailing icon button of a `TextInput`.
 
 ## Changelog
 
-- **0.8.0** (2026-11-28): New `disabled` (greys the label and field, not the `error` or `help` message under it, and blocks typing and the action button), `onBlur` (receives the event), `error` (a red message under the field; also turns label (in `color.text.danger`, not the paler `danger.default`) and border red and sets `aria-invalid`, as a failing `validate` does, which now sets `aria-invalid` too), `help` (a muted hint under the field; `error` replaces it) `readOnly` (blocks typing but keeps focus, unlike `disabled`) and `fullWidth` (the field fills its row in every layout; `inline` becomes block-level). The message is linked with `aria-describedby`.
+- **0.8.0** (2026-11-28): New `disabled` (greys the label and field, not the `error` or `help` message under it, and blocks typing and the action button), `onBlur` (receives the event), `error` (a red message under the field; also turns label and border red and sets `aria-invalid`, as a failing `validate` does, which now sets `aria-invalid` too), `help` (a muted hint under the field; `error` replaces it), `readOnly` (blocks typing but keeps focus and leaves the `action` button usable, unlike `disabled`) and `fullWidth` (the field fills its row in every layout; `inline` becomes block-level). The message is linked with `aria-describedby`.
 - **0.8.0** (2026-11-28): New token `color.text.danger` (light `#B42318`, dark `red[400]`): error text at 4.5:1 or more on `bg.page`, `bg.card` and `bg.cardHeader`. The `TextInput` `error` message uses it (`chip.danger.text` was 3.96:1 on the shaded row in light mode); `chip.danger.text` is unchanged.
 - **0.8.0** (2026-11-28): The field shrinks with its row (`min-width: 0`): at phone width a native input's own width (about 20 characters at the 16px phone font) overflowed a horizontal row, pushing it past the label once focused.
+- **0.8.0** (2026-11-28): An invalid field's label (`recipe.label` with `$danger`) is `color.text.danger` instead of the paler `danger.default` (about 2.8:1 on the shaded row), so every field matches.
 - **0.7.0** (2026-11-28): New `prefix`: a decorative icon component drawn inside the field's left end (`prefix={SearchIcon}`) in `text.muted`, with the text moved clear of it. It is hidden from screen readers and lets clicks through. With a clearing `action` it makes a search box (new Search field example).
 - **0.7.0** (2026-11-28): Corners follow surface depth, like `Button` and `Select`: `lg` directly on a `Page`, `md` in a Card or Dialog (unchanged), `sm` two or more levels in (a nested Card, a `CardRow` or `Surface` in a Card, a Popover). A field's shaded row and the field in it take the same radius; `ChipsInput` chips and a horizontal `Switch`'s `inset` track are a step squarer than their box. With no surface above, each keeps its 0.6.0 look. **Visible changes:** fields and Tags placed directly on a Page get 16px corners, and Tags inside a `CardRow` in a Card get 4px. A text field, `ChipsInput` box or field label directly on a Page also moves its text 16px in from the edge (8px elsewhere), the inset `Button` keeps, so it clears the deeper corner.
 - **0.5.2** (2026-11-26): The visible `label` is linked to its field (`htmlFor` and a generated `id`), so it names the field and clicking it focuses the field. A new `ariaLabel` prop names a field that has no visible `label`; with a `label` it is ignored.

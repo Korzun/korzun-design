@@ -187,6 +187,23 @@ describe('readOnly', () => {
     expect(onChange).not.toHaveBeenCalled();
   });
 
+  it('leaves the action button usable', async () => {
+    const action = vi.fn();
+    renderWithProviders(
+      <TextInput
+        name="n"
+        label="Name"
+        value="Ada"
+        readOnly
+        action={{ icon: () => <svg />, action, ariaLabel: 'Copy' }}
+      />
+    );
+    const button = screen.getByRole('button', { name: 'Copy' });
+    expect(button).not.toHaveAttribute('aria-disabled');
+    await userEvent.click(button);
+    expect(action).toHaveBeenCalledOnce();
+  });
+
   it('is off by default', () => {
     renderWithProviders(<TextInput name="n" label="Name" value="Ada" />);
     expect(screen.getByRole('textbox')).not.toHaveAttribute('readonly');

@@ -169,7 +169,7 @@ Recipes are style fragments that you spread into a rule: `{ ...theme.recipe.inpu
 | Recipe | Gives you |
 |---|---|
 | `recipe.input` | Text-input chrome: font, `md` radius, border, hover and focus colours, iOS 16px floor; `&$danger` turns the border red if your sheet declares a `danger: {}` class |
-| `recipe.label` | Field label: semibold, `md`, muted; `&$danger` |
+| `recipe.label` | Field label: semibold, `md`, muted; `&$danger` is `color.text.danger` |
 | `recipe.focusRing` | Transparent 2px outline; set `outlineColor: theme.color.brand.outline` on `'&:focus'` |
 | `recipe.spinner` | 1em rotating box. `Spinner` is the normal way to show a spinner; use the recipe only for a custom rotating element |
 | `recipe.glass` / `glassHighlight` | Frosted translucent surface (floating chrome) and its active state |
@@ -436,6 +436,7 @@ This module has no styles of its own.
 - **0.8.0** (2026-11-28): With no `identity` the light/dark/auto choice is now saved for the device (`theme-setting`); signed in, it is saved per user as before, a user with no saved choice starts from the device's, and signing out returns to the device's choice instead of `'auto'`.
 - **0.8.0** (2026-11-28): New `extend` ({ light, dark }): the app's own tokens, merged deeply over the library's theme for each mode, to override a library token or add keys (type them by augmenting `Theme`). Define it at module level; the theme is rebuilt only when an object you pass changes. New `ThemeExtension` type export.
 - **0.8.0** (2026-11-28): New token `color.text.danger` (light `#B42318`, dark `red[400]`): error text at 4.5:1 or more on `bg.page`, `bg.card` and `bg.cardHeader`. The `TextInput` `error` message uses it (`chip.danger.text` was 3.96:1 on the shaded row in light mode); `chip.danger.text` is unchanged.
+- **0.8.0** (2026-11-28): An invalid field's label (`recipe.label` with `$danger`) is `color.text.danger` instead of the paler `danger.default` (about 2.8:1 on the shaded row), so every field matches.
 - **0.7.0** (2026-11-28): **Breaking:** `size.metadataValue` (and the `size` group) is removed; `MetadataList` was its only user.
 - **0.7.0** (2026-11-28): New `color.code` palette (foreground, keyword, string, function, parameter, constant, punctuation, comment, link) for syntax colours, and `recipe.codeBlock`, `recipe.inlineCode` and `recipe.codeColours` (the ten `--code-*` variables Shiki's css-variables theme reads, from `color.code`) for code rendered outside `CodeBlock` and `Code`.
 - **0.7.0** (2026-11-28): `GlobalStyles` (rendered by `ThemeProvider`) ships the reset the components are drawn against: every element is `box-sizing: border-box` with no default margin or padding, as in Bookplate's and Scribe's `index.html`. Without it a text field was 51px tall instead of `layout.controlHeight` (33px). An app that already carries this reset sees no change; one that relied on browser default margins (`p`, `h1`, `ul`) loses them.

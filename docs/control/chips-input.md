@@ -425,6 +425,7 @@ export default function InDialog() {
 
 ## Changelog
 
+- **0.8.0** (2026-11-28): An invalid field's label (`recipe.label` with `$danger`) is `color.text.danger` instead of the paler `danger.default` (about 2.8:1 on the shaded row), so every field matches.
 - **0.8.0** (2026-11-28): New `Chip` `onRemove` and `removeLabel`: a × button after the label, named `Remove <label>` for a text label (a development warning asks for `removeLabel` otherwise), with the theme focus ring and a larger touch target on touch screens. A removable chip is the same height and sits on the same baseline as a plain one, at both sizes and inside a line of text (a plain chip is unchanged), and on a touch screen its × has a 24x24px hit area that starts at the × and grows right into the chip's edge, so it never covers a clickable label. A chip with `onClick` shows the theme focus ring on keyboard focus; with `onRemove` too, the pointer, hover tint and ring belong to the label and stop at the ×. The development warning names the children (for example `<b>`) and is logged once per kind of children, from an effect. `ChipsInput` now draws its chips with it; they look and behave as before.
 - **0.7.0** (2026-11-28): **Breaking:** `chipColor` is renamed `tone` and takes a `ChipTone`, as `Chip` does; the `ChipColor` type is removed (use `ChipTone` from `@korzun/design/component`).
 - **0.7.0** (2026-11-28): A `disabled` field hides its chips' remove (×) buttons instead of showing them dimmed, so the chips read as plain values.

@@ -583,6 +583,8 @@ type SelectOption = string | {
 
 ## Changelog
 
+- **0.8.0** (2026-11-28): An invalid field's label (`recipe.label` with `$danger`) is `color.text.danger` instead of the paler `danger.default` (about 2.8:1 on the shaded row), so every field matches.
+- **0.8.0** (2026-11-28): A disabled or loading trigger is `aria-disabled` (it was only taken out of the tab order, so a screen reader heard an enabled button).
 - **0.8.0** (2026-11-28): Options can be `disabled` (object form: `{ label, value, disabled: true }`): shown faint (label and description; an enabled option's description is `text.secondary`, not `text.faint`, about 2.4:1 in light, and `Combobox` follows), `aria-disabled`, skipped by the arrow keys and by the opening highlight, and a click on one does nothing. Home and End jump to the first and last enabled option when `searchable={false}`. The "Add:" entry stays enabled.
 - **0.8.0** (2026-11-28): Its match highlighting and disabled-option skipping moved to an internal file shared with `Combobox`; no behaviour change.
 - **0.7.0** (2026-11-28): Submits its value with a native form: a hidden input carries `value` under `name` (an empty string when nothing is selected, nothing while `disabled`). Before, `name` sat on the search box, so form data held the typed query while open and never the selection.
