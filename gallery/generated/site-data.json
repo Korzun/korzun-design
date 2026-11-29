@@ -11164,6 +11164,14 @@
       ],
       "changelog": [
         {
+          "version": "0.8.0",
+          "date": "2026-11-28",
+          "tags": [
+            "useToast"
+          ],
+          "text": "Also exported from `@korzun/design/hooks`, next to the other hooks; it is the same function as the one from `@korzun/design/toast`."
+        },
+        {
           "version": "0.5.1",
           "date": "2026-11-26",
           "tags": [
@@ -11200,7 +11208,11 @@
         "ChevronIcon",
         "CircleXIcon",
         "ClockIcon",
+        "CopyIcon",
         "DeviceIcon",
+        "DownloadIcon",
+        "EyeIcon",
+        "EyeOffIcon",
         "HandLoveYouIcon",
         "HandOkIcon",
         "HandPeaceIcon",
@@ -11225,8 +11237,8 @@
       "types": [
         "IconProps"
       ],
-      "importLine": "import { AdjustmentsHorizontalIcon, AlertOctagonIcon, BookIcon, BooksIcon, CheckIcon, ChevronCircleIcon, ChevronIcon, CircleXIcon, ClockIcon, DeviceIcon, HandLoveYouIcon, HandOkIcon, HandPeaceIcon, HandsClapIcon, HomeIcon, InfoCircleIcon, KeyIcon, ListCheckIcon, MoreIcon, RowRemoveIcon, SearchIcon, SettingsIcon, SpinnerIcon, ThumbDownIcon, UploadIcon, UserIcon, UsersIcon, XIcon, defaultFilledIconProps, defaultStrokeIconProps, type IconProps } from '@korzun/design/icon'",
-      "body": "Inline SVG icon components, mostly from [Tabler](https://tabler.io/icons) on a\n24×24 view box. Each one paints in `currentColor`, so it takes the text colour\nof wherever it sits, in both themes, including hover and selected states.\n\nUse something else for: a determinate progress mark (`ProgressCircle`), a\nloading state on a button (`Button`'s `loading`, which draws the spinner for\nyou).\n\n## Usage\n\n### Props\n\nEvery icon takes the same `IconProps`, listed below. `defaultStrokeIconProps`\nand `defaultFilledIconProps` are exported for building your own icon with the\nsame defaults.\n\n### Sizing and colour\n\n- Size with `width`/`height` props (`<HomeIcon width={14} height={14} />`), or\n  with `height: '1em', width: '1em'` in a class so it scales with the text (this\n  is what `Button` does for `prefix`/`suffix`).\n- Colour by setting `color` on the icon or any ancestor. Don't pass `stroke` or\n  `fill` colours; they bypass the theme.\n\n### Passing icons to other components\n\nComponents take the icon **component**, never an element:\n\n```tsx\n<Button prefix={SearchIcon}>Search</Button>                 // ComponentType<IconProps>\n<ConfirmModal icon={AlertOctagonIcon} danger … />\nconst item: NavItem = { to: '/', label: 'Home', Icon: HomeIcon, active };\noptions={[{ value: 'grid', label: 'Grid', Icon: BooksIcon }]} // SegmentedControl\n```\n\n### Kinds of icon\n\nEvery icon is listed in the table below, and the docs site also shows them as a grid. Each is one of three kinds.\n\n- **Stroke** icons draw outlines and take `stroke` and `strokeWidth`.\n- **Filled** icons (`AlertOctagonIcon`, `CheckIcon`, `CircleXIcon`,\n  `InfoCircleIcon`) ignore `stroke` and `strokeWidth`.\n- **Emoji** icons (`HandLoveYouIcon`, `HandOkIcon`, `HandPeaceIcon`,\n  `HandsClapIcon`, `ThumbDownIcon`) draw the platform's colour-emoji glyph as an\n  alpha mask over `currentColor`, so they recolour like the others but their\n  exact shape depends on the OS emoji font. They ignore `fill`, `stroke` and\n  `strokeWidth`.\n\nTwo to know: `ChevronIcon` points right, so rotate it via `className` for other\ndirections. `SpinnerIcon` is a quarter arc that **does not spin by itself**; use\n`Spinner` (component) for a ready-made loader, not a hand-built `SpinnerIcon`:\n\n```tsx\n<Spinner label=\"Loading books\" />\n```\n\n### Every icon\n\n| Export | Kind | Depicts |\n|---|---|---|\n| `AdjustmentsHorizontalIcon` | stroke | Three horizontal sliders (general settings, filters). |\n| `AlertOctagonIcon` | filled | Octagon with `!` (danger/warning; confirm modals). |\n| `BookIcon` | stroke | A single book (Tabler `book-2`). |\n| `BooksIcon` | stroke | Books standing on a shelf. |\n| `CheckIcon` | filled | A check mark (success). |\n| `ChevronCircleIcon` | stroke | Right chevron in a circle (Card's collapse toggle). |\n| `ChevronIcon` | stroke | Right-pointing chevron; rotate it via `className` for other directions. |\n| `CircleXIcon` | filled | X in a filled circle (clear, error). |\n| `ClockIcon` | stroke | Clock face (time, pending). |\n| `DeviceIcon` | stroke | A tablet / e-reader (Tabler `device-tablet`). |\n| `HandLoveYouIcon` | emoji | 🤟 silhouette (rating 5, \"Love\"). |\n| `HandOkIcon` | emoji | 👌 silhouette (rating 2, \"Okay\"). |\n| `HandPeaceIcon` | emoji | ✌️ silhouette (rating 3, \"Nice\"). |\n| `HandsClapIcon` | emoji | 👏 silhouette (rating 4, \"Great\"). |\n| `HomeIcon` | stroke | A house. |\n| `InfoCircleIcon` | filled | `i` in a filled circle (info). |\n| `KeyIcon` | stroke | A key (passwords, credentials). |\n| `ListCheckIcon` | stroke | Checklist (requests, tasks). |\n| `MoreIcon` | stroke | Three horizontal dots (overflow menu). |\n| `RowRemoveIcon` | stroke | A table row with an X under it (remove row). |\n| `SearchIcon` | stroke | Magnifying glass. |\n| `SettingsIcon` | stroke | Gear. |\n| `SpinnerIcon` | stroke | A quarter arc. **Does not spin by itself**; use `Spinner` (component) for a ready-made loader. |\n| `ThumbDownIcon` | emoji | 👎 silhouette (rating 1, \"Bad\"). |\n| `UploadIcon` | stroke | Arrow up out of a tray. |\n| `UserIcon` | stroke | One person. |\n| `UsersIcon` | stroke | Two people. |\n| `XIcon` | stroke | An X (close, dismiss, error toast). |\n\n## Do / don't\n\n- Do pass `aria-hidden` when the icon sits next to a text label.\n- Do give a standalone meaningful icon `role` and `aria-label`.\n- Don't pass `<Icon />` elements where a component is expected.\n- Don't import from icon file paths; only `@korzun/design/icon` is exported.",
+      "importLine": "import { AdjustmentsHorizontalIcon, AlertOctagonIcon, BookIcon, BooksIcon, CheckIcon, ChevronCircleIcon, ChevronIcon, CircleXIcon, ClockIcon, CopyIcon, DeviceIcon, DownloadIcon, EyeIcon, EyeOffIcon, HandLoveYouIcon, HandOkIcon, HandPeaceIcon, HandsClapIcon, HomeIcon, InfoCircleIcon, KeyIcon, ListCheckIcon, MoreIcon, RowRemoveIcon, SearchIcon, SettingsIcon, SpinnerIcon, ThumbDownIcon, UploadIcon, UserIcon, UsersIcon, XIcon, defaultFilledIconProps, defaultStrokeIconProps, type IconProps } from '@korzun/design/icon'",
+      "body": "Inline SVG icon components, mostly from [Tabler](https://tabler.io/icons) on a\n24×24 view box. Each one paints in `currentColor`, so it takes the text colour\nof wherever it sits, in both themes, including hover and selected states.\n\nUse something else for: a determinate progress mark (`ProgressCircle`), a\nloading state on a button (`Button`'s `loading`, which draws the spinner for\nyou).\n\n## Usage\n\n### Props\n\nEvery icon takes the same `IconProps`, listed below. `defaultStrokeIconProps`\nand `defaultFilledIconProps` are exported for building your own icon with the\nsame defaults.\n\n### Sizing and colour\n\n- Size with `width`/`height` props (`<HomeIcon width={14} height={14} />`), or\n  with `height: '1em', width: '1em'` in a class so it scales with the text (this\n  is what `Button` does for `prefix`/`suffix`).\n- Colour by setting `color` on the icon or any ancestor. Don't pass `stroke` or\n  `fill` colours; they bypass the theme.\n\n### Passing icons to other components\n\nComponents take the icon **component**, never an element:\n\n```tsx\n<Button prefix={SearchIcon}>Search</Button>                 // ComponentType<IconProps>\n<ConfirmModal icon={AlertOctagonIcon} danger … />\nconst item: NavItem = { to: '/', label: 'Home', Icon: HomeIcon, active };\noptions={[{ value: 'grid', label: 'Grid', Icon: BooksIcon }]} // SegmentedControl\n```\n\n### Kinds of icon\n\nEvery icon is listed in the table below, and the docs site also shows them as a grid. Each is one of three kinds.\n\n- **Stroke** icons draw outlines and take `stroke` and `strokeWidth`.\n- **Filled** icons (`AlertOctagonIcon`, `CheckIcon`, `CircleXIcon`,\n  `InfoCircleIcon`) ignore `stroke` and `strokeWidth`.\n- **Emoji** icons (`HandLoveYouIcon`, `HandOkIcon`, `HandPeaceIcon`,\n  `HandsClapIcon`, `ThumbDownIcon`) draw the platform's colour-emoji glyph as an\n  alpha mask over `currentColor`, so they recolour like the others but their\n  exact shape depends on the OS emoji font. They ignore `fill`, `stroke` and\n  `strokeWidth`.\n\nTwo to know: `ChevronIcon` points right, so rotate it via `className` for other\ndirections. `SpinnerIcon` is a quarter arc that **does not spin by itself**; use\n`Spinner` (component) for a ready-made loader, not a hand-built `SpinnerIcon`:\n\n```tsx\n<Spinner label=\"Loading books\" />\n```\n\n### Every icon\n\n| Export | Kind | Depicts |\n|---|---|---|\n| `AdjustmentsHorizontalIcon` | stroke | Three horizontal sliders (general settings, filters). |\n| `AlertOctagonIcon` | filled | Octagon with `!` (danger/warning; confirm modals). |\n| `BookIcon` | stroke | A single book (Tabler `book-2`). |\n| `BooksIcon` | stroke | Books standing on a shelf. |\n| `CheckIcon` | filled | A check mark (success). |\n| `ChevronCircleIcon` | stroke | Right chevron in a circle (Card's collapse toggle). |\n| `ChevronIcon` | stroke | Right-pointing chevron; rotate it via `className` for other directions. |\n| `CircleXIcon` | filled | X in a filled circle (clear, error). |\n| `ClockIcon` | stroke | Clock face (time, pending). |\n| `CopyIcon` | stroke | Two overlapping sheets (copy to clipboard). |\n| `DeviceIcon` | stroke | A tablet / e-reader (Tabler `device-tablet`). |\n| `DownloadIcon` | stroke | Arrow down into a tray (download). |\n| `EyeIcon` | stroke | An open eye (show, reveal a hidden value). |\n| `EyeOffIcon` | stroke | An eye with a slash (hide a value). |\n| `HandLoveYouIcon` | emoji | 🤟 silhouette (rating 5, \"Love\"). |\n| `HandOkIcon` | emoji | 👌 silhouette (rating 2, \"Okay\"). |\n| `HandPeaceIcon` | emoji | ✌️ silhouette (rating 3, \"Nice\"). |\n| `HandsClapIcon` | emoji | 👏 silhouette (rating 4, \"Great\"). |\n| `HomeIcon` | stroke | A house. |\n| `InfoCircleIcon` | filled | `i` in a filled circle (info). |\n| `KeyIcon` | stroke | A key (passwords, credentials). |\n| `ListCheckIcon` | stroke | Checklist (requests, tasks). |\n| `MoreIcon` | stroke | Three horizontal dots (overflow menu). |\n| `RowRemoveIcon` | stroke | A table row with an X under it (remove row). |\n| `SearchIcon` | stroke | Magnifying glass. |\n| `SettingsIcon` | stroke | Gear. |\n| `SpinnerIcon` | stroke | A quarter arc. **Does not spin by itself**; use `Spinner` (component) for a ready-made loader. |\n| `ThumbDownIcon` | emoji | 👎 silhouette (rating 1, \"Bad\"). |\n| `UploadIcon` | stroke | Arrow up out of a tray. |\n| `UserIcon` | stroke | One person. |\n| `UsersIcon` | stroke | Two people. |\n| `XIcon` | stroke | An X (close, dismiss, error toast). |\n\n## Do / don't\n\n- Do pass `aria-hidden` when the icon sits next to a text label.\n- Do give a standalone meaningful icon `role` and `aria-label`.\n- Don't pass `<Icon />` elements where a component is expected.\n- Don't import from icon file paths; only `@korzun/design/icon` is exported.",
       "examples": [
         {
           "file": "src/icon/examples/01-basic.tsx",
@@ -11338,7 +11350,19 @@
         }
       ],
       "tokens": [],
-      "changelog": []
+      "changelog": [
+        {
+          "version": "0.8.0",
+          "date": "2026-11-28",
+          "tags": [
+            "CopyIcon",
+            "DownloadIcon",
+            "EyeIcon",
+            "EyeOffIcon"
+          ],
+          "text": "New `CopyIcon`, `DownloadIcon`, `EyeIcon` and `EyeOffIcon` (Tabler outline icons)."
+        }
+      ]
     },
     {
       "id": "theme",
@@ -12133,6 +12157,25 @@
       "version": "0.8.0",
       "date": "2026-11-28",
       "entries": [
+        {
+          "version": "0.8.0",
+          "date": "2026-11-28",
+          "tags": [
+            "useToast"
+          ],
+          "text": "Also exported from `@korzun/design/hooks`, next to the other hooks; it is the same function as the one from `@korzun/design/toast`."
+        },
+        {
+          "version": "0.8.0",
+          "date": "2026-11-28",
+          "tags": [
+            "CopyIcon",
+            "DownloadIcon",
+            "EyeIcon",
+            "EyeOffIcon"
+          ],
+          "text": "New `CopyIcon`, `DownloadIcon`, `EyeIcon` and `EyeOffIcon` (Tabler outline icons)."
+        },
         {
           "version": "0.8.0",
           "date": "2026-11-28",

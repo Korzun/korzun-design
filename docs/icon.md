@@ -18,7 +18,11 @@ import {
   ChevronIcon,
   CircleXIcon,
   ClockIcon,
+  CopyIcon,
   DeviceIcon,
+  DownloadIcon,
+  EyeIcon,
+  EyeOffIcon,
   HandLoveYouIcon,
   HandOkIcon,
   HandPeaceIcon,
@@ -114,7 +118,11 @@ directions. `SpinnerIcon` is a quarter arc that **does not spin by itself**; use
 | `ChevronIcon` | stroke | Right-pointing chevron; rotate it via `className` for other directions. |
 | `CircleXIcon` | filled | X in a filled circle (clear, error). |
 | `ClockIcon` | stroke | Clock face (time, pending). |
+| `CopyIcon` | stroke | Two overlapping sheets (copy to clipboard). |
 | `DeviceIcon` | stroke | A tablet / e-reader (Tabler `device-tablet`). |
+| `DownloadIcon` | stroke | Arrow down into a tray (download). |
+| `EyeIcon` | stroke | An open eye (show, reveal a hidden value). |
+| `EyeOffIcon` | stroke | An eye with a slash (hide a value). |
 | `HandLoveYouIcon` | emoji | 🤟 silhouette (rating 5, "Love"). |
 | `HandOkIcon` | emoji | 👌 silhouette (rating 2, "Okay"). |
 | `HandPeaceIcon` | emoji | ✌️ silhouette (rating 3, "Nice"). |
@@ -348,6 +356,6 @@ This module has no styles of its own.
 
 ## Changelog
 
-No changes yet.
+- **0.8.0** (2026-11-28): New `CopyIcon`, `DownloadIcon`, `EyeIcon` and `EyeOffIcon` (Tabler outline icons).
 
 <!-- /generated:changelog -->

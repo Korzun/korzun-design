@@ -54,7 +54,7 @@ export const Providers = ({ children }: { children: React.ReactNode }) => {
 | `@korzun/design/component` | card family, empty state, metadata, tag, page, nav layouts, theme setting |
 | `@korzun/design/icon` | all icons, `IconProps`, default icon prop sets |
 | `@korzun/design/toast` | `ToastProvider`, `useToast` |
-| `@korzun/design/hooks` | `useMinimizeOnScroll`, `usePullToRefresh`, `isStandalone` |
+| `@korzun/design/hooks` | `useMinimizeOnScroll`, `usePullToRefresh`, `isStandalone`, `useToast` |
 
 The root export is everything, flat. The `ThemeSetting` type is exported from the root as `ThemeSettingValue`, because the `ThemeSetting` component takes the name; from `@korzun/design/theme` it is still `ThemeSetting`.
 

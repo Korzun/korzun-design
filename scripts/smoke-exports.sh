@@ -67,8 +67,8 @@ cat >"$tmp/app/index.ts" <<'TS'
 import { applyTransparency } from '@korzun/design';
 import { Space, DocumentTitleProvider, Alert, Code, Page, Surface, Table, CodeBlock, MetaLine, useSurfaceRadius, type AlertProps, type AlertTone, type CardProps, type CodeBlockProps, type CodeProps, type ErrorMessageProps, type HeadingProps, type Gap, type SpaceProps, type MetaLineItem, type MetaLinePair, type SpinnerProps, type TableColumn, type TableProps, type ChipTone, type TextProps, type DocumentTitleProviderProps, type PageProps, NavDesktop, NAV_DESKTOP_MOBILE_HEIGHT, type NavDesktopProps, type NavIconItem, type NavItem } from '@korzun/design/component';
 import { Anchor, Button, Menu, Modal, Slider, useModal, type AnchorItem, type AnchorProps, type ButtonProps, type ModalProps, type MenuItem, type MenuProps, type PopoverSide, type SliderDetent, type SliderProps } from '@korzun/design/control';
-import { useIsStandalone } from '@korzun/design/hooks';
-import { CheckIcon } from '@korzun/design/icon';
+import { useIsStandalone, useToast as useToastFromHooks } from '@korzun/design/hooks';
+import { CheckIcon, CopyIcon, DownloadIcon, EyeIcon, EyeOffIcon } from '@korzun/design/icon';
 import { ThemeProvider, type SpaceValue, type Theme, type ThemeExtension } from '@korzun/design/theme';
 import { useToast } from '@korzun/design/toast';
 
@@ -88,7 +88,7 @@ export const surfaceProbe: [AlertTone, AlertProps['title'], SpaceValue, Theme['s
 export const extendProbe: ThemeExtension = { color: { brand: { default: '#000' } } };
 export const pageProbe: [PageProps['width'], DocumentTitleProviderProps['appName']] = ['wide', 'Bookplate'];
 export const navProbe: [NavDesktopProps['variant'], NavDesktopProps['mobile'], NavItem['active'], NavIconItem['Icon'], string, typeof NavDesktop] = ['links', 'scroll', 'section', CheckIcon, NAV_DESKTOP_MOBILE_HEIGHT, NavDesktop];
-export const probe = [Alert, Code, CodeBlock, Surface, Table, useSurfaceRadius, ThemeProvider, Anchor, Button, Menu, Modal, Slider, useModal, Page, DocumentTitleProvider, CheckIcon, useToast, useIsStandalone, applyTransparency];
+export const probe = [Alert, Code, CodeBlock, Surface, Table, useSurfaceRadius, ThemeProvider, Anchor, Button, Menu, Modal, Slider, useModal, Page, DocumentTitleProvider, CheckIcon, CopyIcon, DownloadIcon, EyeIcon, EyeOffIcon, useToast, useToastFromHooks, useIsStandalone, applyTransparency];
 TS
 
 cd "$tmp/app"

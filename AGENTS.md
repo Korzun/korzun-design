@@ -33,7 +33,7 @@ To load this guide in a consuming app, add this line to its `CLAUDE.md` or
 | `@korzun/design/component` | `Page`, `DocumentTitleProvider`, `Alert`, `Card` family, `Space`, `Text`, `Heading`, `Code`, `CodeBlock`, `EmptyState`, `ErrorMessage`, `Spinner`, `Table`, `Chip`, metadata, navs, `ThemeSetting`, `TopFade`                   |
 | `@korzun/design/icon`      | `*Icon` components, `IconProps`                                                                                                                                                                        |
 | `@korzun/design/toast`     | `ToastProvider`, `useToast`                                                                                                                                                                            |
-| `@korzun/design/hooks`     | `useMinimizeOnScroll`, `usePullToRefresh`, `useIsStandalone`                                                                                                                                           |
+| `@korzun/design/hooks`     | `useMinimizeOnScroll`, `usePullToRefresh`, `useIsStandalone`, `useToast`                                                                                                                                         |
 | `@korzun/design`           | everything above, flat, plus `applyTransparency`; the `ThemeSetting` type is renamed `ThemeSettingValue` here                                                                                          |
 
 Import only from these entry points, never from `dist/…` or `src/…` paths.
