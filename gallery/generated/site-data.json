@@ -5896,12 +5896,6 @@
           "dark": "#3696fe"
         },
         {
-          "path": "color.border.strong",
-          "kind": "color",
-          "light": "#DDDDDD",
-          "dark": "#48494F"
-        },
-        {
           "path": "color.brand.default",
           "kind": "color",
           "light": "#1777FF",
@@ -5924,6 +5918,12 @@
           "kind": "color",
           "light": "#111",
           "dark": "#F5F5F7"
+        },
+        {
+          "path": "color.text.secondary",
+          "kind": "color",
+          "light": "#5A6375",
+          "dark": "#C8CBD2"
         },
         {
           "path": "radius.lg",

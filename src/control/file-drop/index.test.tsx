@@ -137,7 +137,7 @@ describe('FileDrop dragging', () => {
   it('draws the brand border and fill while dragging', () => {
     const { zone } = setup();
     expect(channels(getComputedStyle(zone).borderColor)).toEqual(
-      channels(lightTheme.color.border.strong)
+      channels(lightTheme.color.text.muted)
     );
     fireEvent.dragEnter(zone);
     const dragging = getComputedStyle(zone);

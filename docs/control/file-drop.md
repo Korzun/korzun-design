@@ -249,11 +249,11 @@ export default function Disabled() {
 | Token | Light | Dark |
 | --- | --- | --- |
 | `theme.color.border.focus` | `#0758d9` | `#3696fe` |
-| `theme.color.border.strong` | `#DDDDDD` | `#48494F` |
 | `theme.color.brand.default` | `#1777FF` | `#3696fe` |
 | `theme.color.brand.light` | `#EFF6FF` | `rgba(23, 119, 255, 0.2)` |
 | `theme.color.text.muted` | `#6E6E6E` | `#9CA1AB` |
 | `theme.color.text.primary` | `#111` | `#F5F5F7` |
+| `theme.color.text.secondary` | `#5A6375` | `#C8CBD2` |
 | `theme.radius.lg` | `16px` | `16px` |
 | `theme.radius.md` | `8px` | `8px` |
 | `theme.radius.sm` | `4px` | `4px` |
