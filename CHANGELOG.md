@@ -2,6 +2,7 @@
 
 ## 0.8.0 — 2026-11-28
 
+- [FileDrop] New `FileDrop` (control): a dashed drop zone that is a button, opening the file picker on click, Enter or Space. Takes `onFiles`, `accept` (extensions, MIME types and `image/*`, checked on drops and picks, not only by the browser), `multiple`, `maxSize` and `disabled`, with `label`, `hint` and `children` inside the zone. `onReject(files, reason)` reports `'type'`, `'size'` or `'count'`; a mixed drop passes the valid files on and rejects the rest.
 - [CopyField] New `CopyField` (control): a `value` in a mono box with Copy (Copied for two seconds, announced in a status region), an optional `label` that names its group, `secret` (dots until a Show/Hide toggle with `aria-pressed`), `download` (`filename`, optional `type`) to save the value as a file, `multiline` to keep line breaks, and `copyLabel`.
 - [Button] New `ariaPressed` for a toggle button: renders `aria-pressed` in every mode.
 - [CodeBlock] The clipboard code (the API, then the legacy copy command) moved to an internal helper shared with `CopyField`; no behaviour change.

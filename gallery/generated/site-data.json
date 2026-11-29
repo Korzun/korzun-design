@@ -5755,6 +5755,225 @@
       "changelog": []
     },
     {
+      "id": "control/file-drop",
+      "slug": "file-drop",
+      "entry": "@korzun/design/control",
+      "docPath": "docs/control/file-drop.md",
+      "title": "FileDrop",
+      "description": "A dashed drop zone that is also a button: drop files on it or press it to open the file picker.",
+      "category": "Inputs",
+      "values": [
+        "FileDrop"
+      ],
+      "types": [
+        "FileDropProps"
+      ],
+      "importLine": "import { FileDrop, type FileDropProps } from '@korzun/design/control'",
+      "body": "`FileDrop` is a dashed box with a label and an optional hint. Files dropped on\nit, or chosen in the file picker that opens when you click it or press Enter or\nSpace on it, are checked against `accept`, `maxSize` and `multiple` and then\nhanded to `onFiles`. While files are dragged over it, the border and fill turn\nto the brand colour.\n\nUse something else for: an action that is not about files (`Button`), a value\nthe user types (`TextInput`).\n\n## Usage\n\n### Checking files\n\nThe browser's `accept` only filters the picker, and not even that when the user\npicks \"All files\", so `FileDrop` checks every file itself, whether dropped or\npicked. `accept` is the native syntax: extensions (`.epub`, matched in any\ncase), MIME types (`application/pdf`) and wildcards (`image/*`), separated by\ncommas. A file passes if it matches any entry.\n\nEach file is checked in this order, and the first failure names the reason\ngiven to `onReject`:\n\n1. `'count'`: without `multiple`, a drop or pick of two or more files is\n   rejected whole, and none reaches `onFiles`.\n2. `'type'`: the file is not in `accept`.\n3. `'size'`: the file is larger than `maxSize` bytes (a file of exactly\n   `maxSize` passes).\n\n### Mixed drops\n\nWhen some files of a `multiple` drop are valid and some are not, `FileDrop`\naccepts the valid ones and rejects the rest: `onFiles` is called once with the\nvalid files, and `onReject` once for each reason that occurred, `'type'` before\n`'size'`. Reject the whole batch yourself, if you want that, by ignoring\n`onFiles` when `onReject` has been called. Without `onReject`, rejected files\nare dropped silently, so show a message from it as\n[Accept and reject](#accept-and-reject) does.\n\n### Keyboard and accessibility\n\nThe zone is one button in the tab order: Enter and Space open the picker, as\na click does. The file input behind it is hidden from the keyboard and screen\nreaders, so there is one control, named by `label` and described by `hint`.\nThe same input is cleared after every pick, so choosing the same file twice in\na row calls `onFiles` both times. A disabled zone has `aria-disabled`, stays\nfocusable and does nothing.\n\n### Dragging\n\nOnly drags that carry files light the zone up, and the highlight stays steady\nwhile the pointer crosses the label and hint. Drops are handled on the zone\nonly; a file dropped elsewhere on the page is left to the browser.\n\n### Forms\n\n`FileDrop` is not a form field: it has no `name` and submits nothing. Keep the\nfiles you receive in state and send them yourself.\n\n### Styling\n\nThe root takes `className`. `children` sits inside the button, so keep it\nnon-interactive.\n\n### Corners\n\nThe box's corners follow surface depth, one radius step per nesting level.\nSee [corners](../corners.md).",
+      "examples": [
+        {
+          "file": "src/control/file-drop/examples/01-basic.tsx",
+          "slug": "basic",
+          "order": 1,
+          "title": "Basic",
+          "description": "A drop zone that is also a button: drop a file on it, or click it, press Enter or press Space to open the file picker. `onFiles` receives the chosen files as an array.",
+          "code": "import { Space, Text } from '@korzun/design/component';\nimport { FileDrop } from '@korzun/design/control';\nimport { useState } from 'react';\n\nexport default function Basic() {\n  const [names, setNames] = useState<string[]>([]);\n  return (\n    <Space direction=\"vertical\" align=\"stretch\">\n      <FileDrop\n        label=\"Drop a file here or click to browse\"\n        hint=\"Any file\"\n        onFiles={(files) => setNames(files.map((file) => file.name))}\n      />\n      <Text tone=\"muted\">\n        {names.length > 0 ? `Chosen: ${names.join(', ')}` : 'Nothing chosen yet'}\n      </Text>\n    </Space>\n  );\n}\n"
+        },
+        {
+          "file": "src/control/file-drop/examples/02-accept.tsx",
+          "slug": "accept",
+          "order": 2,
+          "title": "Accept and reject",
+          "description": "`accept` takes extensions (matched in any case), MIME types and wildcards such as `image/*`; it is checked on drops and picks, since the browser only filters the picker. With `multiple`, the valid files of a drop reach `onFiles` and `onReject` hears the rest with the reason: `'type'`, `'size'` (over `maxSize`) or `'count'` (several files without `multiple`).",
+          "code": "import { ErrorMessage, Space, Text } from '@korzun/design/component';\nimport { FileDrop } from '@korzun/design/control';\nimport { useState } from 'react';\n\nconst REASONS = {\n  type: 'is not an EPUB',\n  size: 'is over 1 KB',\n  count: 'was one of several files; drop one at a time',\n};\n\nexport default function AcceptAndReject() {\n  const [names, setNames] = useState<string[]>([]);\n  const [error, setError] = useState('');\n  return (\n    <Space direction=\"vertical\" align=\"stretch\">\n      <FileDrop\n        label=\"Drop EPUB files here or click to browse\"\n        hint=\"EPUB, up to 1 KB each\"\n        accept=\".epub,application/epub+zip\"\n        maxSize={1024}\n        multiple\n        onFiles={(files) => {\n          setError('');\n          setNames(files.map((file) => file.name));\n        }}\n        onReject={(files, reason) =>\n          setError(`${files.map((f) => f.name).join(', ')} ${REASONS[reason]}`)\n        }\n      />\n      <ErrorMessage>{error}</ErrorMessage>\n      <Text tone=\"muted\">\n        {names.length > 0 ? `Accepted: ${names.join(', ')}` : 'Nothing accepted yet'}\n      </Text>\n    </Space>\n  );\n}\n"
+        },
+        {
+          "file": "src/control/file-drop/examples/03-cover-image.tsx",
+          "slug": "cover-image",
+          "order": 3,
+          "title": "Custom children",
+          "description": "`children` renders inside the zone under the hint, here a preview of the chosen image. Keep it non-interactive: the zone is a button. Dropping or picking another image replaces it.",
+          "code": "import { Space, Text } from '@korzun/design/component';\nimport { FileDrop } from '@korzun/design/control';\nimport { useEffect, useRef, useState } from 'react';\n\nexport default function CoverImage() {\n  const [cover, setCover] = useState<{ name: string; url: string }>();\n  const current = useRef<string>(undefined);\n  // Free the last preview when the page goes away.\n  useEffect(() => () => (current.current ? URL.revokeObjectURL(current.current) : undefined), []);\n  return (\n    <FileDrop\n      label=\"Drop a cover image or click to browse\"\n      hint=\"Any image\"\n      accept=\"image/*\"\n      onFiles={([file]) => {\n        if (current.current) URL.revokeObjectURL(current.current);\n        current.current = URL.createObjectURL(file);\n        setCover({ name: file.name, url: current.current });\n      }}\n    >\n      {cover && (\n        <Space as=\"span\" direction=\"vertical\" align=\"center\" gap=\"xs\">\n          <img src={cover.url} alt=\"\" width={96} />\n          <Text as=\"span\" size=\"sm\" tone=\"muted\">\n            {cover.name}\n          </Text>\n        </Space>\n      )}\n    </FileDrop>\n  );\n}\n"
+        },
+        {
+          "file": "src/control/file-drop/examples/04-disabled.tsx",
+          "slug": "disabled",
+          "order": 4,
+          "title": "Disabled",
+          "description": "A disabled zone fades, opens no picker and ignores drops. It is announced as disabled and stays in the tab order.",
+          "code": "import { Space, Text } from '@korzun/design/component';\nimport { Button, FileDrop } from '@korzun/design/control';\nimport { useState } from 'react';\n\nexport default function Disabled() {\n  const [disabled, setDisabled] = useState(true);\n  return (\n    <Space direction=\"vertical\" align=\"stretch\">\n      <FileDrop\n        label=\"Drop a file here or click to browse\"\n        hint={disabled ? 'Uploads are paused' : 'Uploads are on'}\n        disabled={disabled}\n        onFiles={() => setDisabled(true)}\n      />\n      <Space>\n        <Button onClick={() => setDisabled((on) => !on)}>\n          {disabled ? 'Enable uploads' : 'Pause uploads'}\n        </Button>\n        <Text tone=\"muted\">{disabled ? 'Disabled' : 'Enabled: a drop pauses uploads again'}</Text>\n      </Space>\n    </Space>\n  );\n}\n"
+        }
+      ],
+      "preview": {
+        "file": "src/control/file-drop/examples/preview.tsx",
+        "slug": "preview",
+        "order": 0,
+        "title": "Preview",
+        "description": "",
+        "code": "import { FileDrop } from '@korzun/design/control';\n\nexport default function Preview() {\n  return (\n    <FileDrop\n      label=\"Drop files here or click to browse\"\n      hint=\"EPUB, up to 50 MB\"\n      onFiles={() => {}}\n    />\n  );\n}\n"
+      },
+      "tables": [
+        {
+          "name": "FileDropProps",
+          "kind": "props",
+          "rows": [
+            {
+              "name": "children",
+              "type": "ReactNode",
+              "required": false,
+              "description": "Extra content under the hint, such as a preview of the chosen file. It sits inside the button, so keep it non-interactive."
+            },
+            {
+              "name": "accept",
+              "type": "string",
+              "required": false,
+              "description": "Which files are allowed, as the native `accept` attribute: comma-separated extensions (`.epub`, matched case-insensitively), MIME types (`application/pdf`) and wildcards (`image/*`). The browser only filters the picker with it, so `FileDrop` checks dropped and picked files itself. Unset, any file passes."
+            },
+            {
+              "name": "className",
+              "type": "string",
+              "required": false,
+              "description": "Extra class on the root, added last."
+            },
+            {
+              "name": "disabled",
+              "type": "boolean",
+              "required": false,
+              "description": "Fades the zone and blocks the picker and drops. It stays in the tab order, announced as disabled.",
+              "default": "false"
+            },
+            {
+              "name": "hint",
+              "type": "ReactNode",
+              "required": false,
+              "description": "A secondary line under the label, read as the zone's description: the accepted types or the size limit."
+            },
+            {
+              "name": "label",
+              "type": "ReactNode",
+              "required": true,
+              "description": "The zone's accessible name and its main line of text, e.g. \"Drop books here or click to browse\"."
+            },
+            {
+              "name": "maxSize",
+              "type": "number",
+              "required": false,
+              "description": "The largest allowed file, in bytes. A larger file is rejected with reason `'size'`."
+            },
+            {
+              "name": "multiple",
+              "type": "boolean",
+              "required": false,
+              "description": "Allows several files at once. Without it, a drop or pick of two or more files is rejected whole with reason `'count'`.",
+              "default": "false"
+            },
+            {
+              "name": "onFiles",
+              "type": "(files: File[]) => void",
+              "required": true,
+              "description": "Receives the files that passed `accept`, `maxSize` and `multiple`, from a drop or the picker. Not called when none passed. With a mixed drop, only the valid files arrive here."
+            },
+            {
+              "name": "onReject",
+              "type": "(files: File[], reason: 'type' | 'size' | 'count') => void",
+              "required": false,
+              "description": "Receives the files that were refused, with why: `'type'` (not in `accept`), `'size'` (over `maxSize`) or `'count'` (several files without `multiple`). A mixed drop calls it once per reason, `'type'` before `'size'`. Unset, rejected files are dropped silently."
+            },
+            {
+              "name": "ref",
+              "type": "Ref<HTMLButtonElement>",
+              "required": false,
+              "description": "Ref to the root button."
+            }
+          ]
+        }
+      ],
+      "tokens": [
+        {
+          "path": "color.border.focus",
+          "kind": "color",
+          "light": "#0758d9",
+          "dark": "#3696fe"
+        },
+        {
+          "path": "color.border.strong",
+          "kind": "color",
+          "light": "#DDDDDD",
+          "dark": "#48494F"
+        },
+        {
+          "path": "color.brand.default",
+          "kind": "color",
+          "light": "#1777FF",
+          "dark": "#3696fe"
+        },
+        {
+          "path": "color.brand.light",
+          "kind": "color",
+          "light": "#EFF6FF",
+          "dark": "rgba(23, 119, 255, 0.2)"
+        },
+        {
+          "path": "color.text.muted",
+          "kind": "color",
+          "light": "#6E6E6E",
+          "dark": "#9CA1AB"
+        },
+        {
+          "path": "color.text.primary",
+          "kind": "color",
+          "light": "#111",
+          "dark": "#F5F5F7"
+        },
+        {
+          "path": "radius.lg",
+          "kind": "value",
+          "light": "16px",
+          "dark": "16px"
+        },
+        {
+          "path": "radius.md",
+          "kind": "value",
+          "light": "8px",
+          "dark": "8px"
+        },
+        {
+          "path": "radius.sm",
+          "kind": "value",
+          "light": "4px",
+          "dark": "4px"
+        },
+        {
+          "path": "recipe.focusRing",
+          "kind": "recipe",
+          "light": null,
+          "dark": null
+        },
+        {
+          "path": "space.xxxxl",
+          "kind": "value",
+          "light": "1.5rem",
+          "dark": "1.5rem"
+        },
+        {
+          "path": "transition.fast",
+          "kind": "value",
+          "light": "0.1s ease-in",
+          "dark": "0.1s ease-in"
+        }
+      ],
+      "changelog": [
+        {
+          "version": "0.8.0",
+          "date": "2026-11-28",
+          "tags": [
+            "FileDrop"
+          ],
+          "text": "New `FileDrop` (control): a dashed drop zone that is a button, opening the file picker on click, Enter or Space. Takes `onFiles`, `accept` (extensions, MIME types and `image/*`, checked on drops and picks, not only by the browser), `multiple`, `maxSize` and `disabled`, with `label`, `hint` and `children` inside the zone. `onReject(files, reason)` reports `'type'`, `'size'` or `'count'`; a mixed drop passes the valid files on and rejects the rest."
+        }
+      ]
+    },
+    {
       "id": "control/number-input",
       "slug": "number-input",
       "entry": "@korzun/design/control",
@@ -13028,6 +13247,14 @@
           "version": "0.8.0",
           "date": "2026-11-28",
           "tags": [
+            "FileDrop"
+          ],
+          "text": "New `FileDrop` (control): a dashed drop zone that is a button, opening the file picker on click, Enter or Space. Takes `onFiles`, `accept` (extensions, MIME types and `image/*`, checked on drops and picks, not only by the browser), `multiple`, `maxSize` and `disabled`, with `label`, `hint` and `children` inside the zone. `onReject(files, reason)` reports `'type'`, `'size'` or `'count'`; a mixed drop passes the valid files on and rejects the rest."
+        },
+        {
+          "version": "0.8.0",
+          "date": "2026-11-28",
+          "tags": [
             "CopyField"
           ],
           "text": "New `CopyField` (control): a `value` in a mono box with Copy (Copied for two seconds, announced in a status region), an optional `label` that names its group, `secret` (dots until a Show/Hide toggle with `aria-pressed`), `download` (`filename`, optional `type`) to save the value as a file, `multiline` to keep line breaks, and `copyLabel`."
@@ -14325,6 +14552,7 @@
     "FieldListProps": "field-list",
     "ColumnDescriptor": "field-list",
     "FieldRow": "field-list",
+    "FileDropProps": "file-drop",
     "NumberInputProps": "number-input",
     "RadioGroupProps": "radio-group",
     "SegmentedControlProps": "segmented-control",
