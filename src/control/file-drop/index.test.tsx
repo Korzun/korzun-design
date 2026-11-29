@@ -141,21 +141,27 @@ describe('FileDrop dragging', () => {
     expect(zone).not.toHaveAttribute('data-dragging');
   });
 
-  it('a leave to outside the zone, or to nowhere, ends the drag however many enters were counted', () => {
+  it('a leave to a known place outside the zone ends the drag however many enters were counted', () => {
     const { zone } = setup();
     const label = screen.getByText('Drop books here');
     fireEvent.dragEnter(zone);
     fireEvent.dragEnter(label);
     leave(zone, document.body);
     expect(zone).not.toHaveAttribute('data-dragging');
-    // The same with no relatedTarget at all.
+  });
+
+  it('a leave with a null relatedTarget (Safari) does not flicker over a child', () => {
+    const { zone } = setup();
+    const label = screen.getByText('Drop books here');
     fireEvent.dragEnter(zone);
     fireEvent.dragEnter(label);
-    fireEvent.dragLeave(zone);
+    leave(zone, null);
+    expect(zone).toHaveAttribute('data-dragging');
+    leave(label, null);
     expect(zone).not.toHaveAttribute('data-dragging');
   });
 
-  it('a child that unmounts mid-drag (no dragleave for it) does not leave the zone stuck', () => {
+  it('a child that unmounts mid-drag (no leave for it) does not leave the zone lit once the drag ends', () => {
     const Zone = ({ preview }: { preview: boolean }) => (
       <FileDrop label="Drop books here" onFiles={vi.fn()}>
         {preview && <span>Preview</span>}
@@ -166,12 +172,22 @@ describe('FileDrop dragging', () => {
     fireEvent.dragEnter(zone);
     fireEvent.dragEnter(screen.getByText('Preview'));
     rerender(<Zone preview={false} />);
-    leave(zone, document.body);
-    expect(zone).not.toHaveAttribute('data-dragging');
-    // And the next drag starts from a clean count: one leave ends it.
-    fireEvent.dragEnter(zone);
+    leave(zone, null);
+    // One leave short, as a null target gives: still lit until the drag ends.
     expect(zone).toHaveAttribute('data-dragging');
-    leave(zone, document.body);
+    fireEvent.dragEnd(document.body);
+    expect(zone).not.toHaveAttribute('data-dragging');
+    // The next drag starts from a clean count: one leave ends it.
+    fireEvent.dragEnter(zone);
+    leave(zone, null);
+    expect(zone).not.toHaveAttribute('data-dragging');
+  });
+
+  it('a drop anywhere in the document ends the drag too', () => {
+    const { zone } = setup();
+    fireEvent.dragEnter(zone);
+    fireEvent.dragEnter(screen.getByText('Drop books here'));
+    fireEvent.drop(document.body);
     expect(zone).not.toHaveAttribute('data-dragging');
   });
 

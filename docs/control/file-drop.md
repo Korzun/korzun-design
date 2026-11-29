@@ -72,7 +72,9 @@ through the app's own live region: a `role="status"` element, or an
 ### Dragging
 
 Only drags that carry files light the zone up, and the highlight stays steady
-while the pointer crosses the label and hint. Drops are handled on the zone
+while the pointer crosses the label and hint. It clears when the drag leaves
+for elsewhere on the page, when the drag ends anywhere (a drop or a cancel), and
+when the zone is disabled. Drops are handled on the zone
 only; a file dropped elsewhere on the page is left to the browser.
 
 ### Forms

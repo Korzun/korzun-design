@@ -95,6 +95,22 @@ export const FileDrop = ({
     setOver(false);
   }, [disabled]);
 
+  // A drag that ends elsewhere (dropped outside, cancelled, or a child that
+  // unmounted so its leave never fired) must not leave the zone lit.
+  useEffect(() => {
+    if (!over) return;
+    const reset = () => {
+      depth.current = 0;
+      setOver(false);
+    };
+    document.addEventListener('drop', reset);
+    document.addEventListener('dragend', reset);
+    return () => {
+      document.removeEventListener('drop', reset);
+      document.removeEventListener('dragend', reset);
+    };
+  }, [over]);
+
   const receive = (list: File[]) => {
     if (list.length === 0) return;
     if (!multiple && list.length > 1) {
@@ -126,10 +142,11 @@ export const FileDrop = ({
   };
   const onDragLeave = (event: DragEvent) => {
     if (disabled || !carriesFiles(event)) return;
-    // A leave to outside the zone (or to nowhere) ends the drag whatever the
-    // count says: a child that unmounted mid-drag never fires its own leave.
+    // A leave to a known place outside the zone ends the drag whatever the
+    // count says. A null target (Safari sends it on every leave) is counted
+    // like any other, so crossing onto a child does not flicker.
     const to = event.relatedTarget;
-    if (!(to instanceof Node) || !event.currentTarget.contains(to)) depth.current = 0;
+    if (to instanceof Node && !event.currentTarget.contains(to)) depth.current = 0;
     else depth.current = Math.max(0, depth.current - 1);
     if (depth.current === 0) setOver(false);
   };
