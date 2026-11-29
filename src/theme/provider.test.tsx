@@ -91,7 +91,7 @@ describe('ThemeProvider', () => {
     await user.click(screen.getByText('go dark'));
     expect(screen.getByTestId('mode')).toHaveTextContent('dark');
     expect(localStorage.getItem('theme-setting:alice')).toBe('dark');
-    // No stray global key that could leak across users / survive logout.
+    // A signed-in choice never writes the device key, so it cannot leak to other users or survive sign-out.
     expect(localStorage.getItem('theme-setting')).toBeNull();
 
     unmount();
@@ -119,6 +119,31 @@ describe('ThemeProvider', () => {
     await user.click(screen.getByText('go dark'));
     expect(localStorage.getItem('theme-setting:u1')).toBe('dark');
     expect(localStorage.getItem('theme-setting')).toBe('light');
+  });
+
+  it('an invalid stored user value falls through to the device value', () => {
+    localStorage.setItem('theme-setting', 'dark');
+    localStorage.setItem('theme-setting:u1', 'sepia');
+    render(tree('u1'));
+    expect(screen.getByTestId('setting')).toHaveTextContent('dark');
+  });
+
+  it('round-trips null, u1, null, u1 with a device choice, never writing the device key while signed in', async () => {
+    const user = userEvent.setup();
+    localStorage.setItem('theme-setting', 'light');
+    const { rerender } = render(tree(null));
+    expect(screen.getByTestId('setting')).toHaveTextContent('light');
+    rerender(tree('u1'));
+    // No saved choice for u1: starts from the device's.
+    expect(screen.getByTestId('setting')).toHaveTextContent('light');
+    await user.click(screen.getByText('go dark'));
+    expect(screen.getByTestId('setting')).toHaveTextContent('dark');
+    rerender(tree(null));
+    expect(screen.getByTestId('setting')).toHaveTextContent('light');
+    rerender(tree('u1'));
+    expect(screen.getByTestId('setting')).toHaveTextContent('dark');
+    expect(localStorage.getItem('theme-setting')).toBe('light');
+    expect(localStorage.getItem('theme-setting:u1')).toBe('dark');
   });
 
   it('a user with no saved choice starts from the device choice, without copying it', () => {
@@ -206,6 +231,9 @@ describe('ThemeProvider extend', () => {
     dark: { color: { brand: { default: '#00ff00' } } },
   };
   const seen: unknown[] = [];
+  beforeEach(() => {
+    seen.length = 0;
+  });
   const ThemeProbe = () => {
     const theme = useTheme();
     seen.push(theme);
@@ -247,7 +275,6 @@ describe('ThemeProvider extend', () => {
 
   it('merging leaves the library themes untouched and copies only changed paths', () => {
     const before = lightTheme.color.brand.default;
-    seen.length = 0;
     render(
       <ThemeProvider extend={{ light: { color: { brand: { default: '#ff0000' } } } }}>
         <ThemeProbe />
@@ -279,7 +306,26 @@ describe('ThemeProvider extend', () => {
     expect(JSON.stringify(darkTheme)).toBe(darkBefore);
   });
 
+  it('deepMerge never copies __proto__, constructor or prototype keys', () => {
+    const polluted = JSON.parse(
+      '{"__proto__":{"polluted":"yes"},"constructor":{"prototype":{"polluted":"yes"}},"prototype":{"x":1},"color":{"brand":{"default":"#ff0000"}}}'
+    ) as ThemeExtension;
+    render(
+      <ThemeProvider extend={{ light: polluted }}>
+        <ThemeProbe />
+      </ThemeProvider>
+    );
+    const merged = seen[seen.length - 1] as Record<string, unknown>;
+    expect(screen.getByTestId('brand')).toHaveTextContent('#ff0000');
+    expect(({} as Record<string, unknown>).polluted).toBeUndefined();
+    expect(Object.getPrototypeOf(merged)).toBe(Object.prototype);
+    expect(Object.hasOwn(merged, 'prototype')).toBe(false);
+    expect(merged.constructor).toBe(Object);
+  });
+
   it('extend adds app tokens', () => {
+    // `app` is not a key of Theme (a consumer would augment Theme), so the cast
+    // tells the compiler about a key it cannot know in this test.
     render(
       <ThemeProvider extend={{ light: { app: { accent: 'x' } } as ThemeExtension }}>
         <ThemeProbe />
@@ -289,7 +335,6 @@ describe('ThemeProvider extend', () => {
   });
 
   it('the same extend object does not rebuild the theme', () => {
-    seen.length = 0;
     const el = (
       <ThemeProvider extend={brandExtend}>
         <ThemeProbe />

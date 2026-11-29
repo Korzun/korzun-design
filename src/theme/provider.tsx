@@ -44,10 +44,15 @@ const isPlain = (value: unknown): value is Record<string, unknown> =>
 // Copies only the objects along a path the extension changes; every other
 // branch stays the library's own object. Arrays and primitives are replaced
 // whole.
+// Keys that would reach Object.prototype are never copied.
+const UNSAFE_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
 const deepMerge = (base: unknown, ext: unknown): unknown => {
   if (!isPlain(base) || !isPlain(ext)) return ext === undefined ? base : ext;
   const out: Record<string, unknown> = { ...base };
-  for (const key of Object.keys(ext)) out[key] = deepMerge(base[key], ext[key]);
+  for (const key of Object.keys(ext)) {
+    if (UNSAFE_KEYS.has(key)) continue;
+    out[key] = deepMerge(base[key], ext[key]);
+  }
   return out;
 };
 
@@ -72,8 +77,8 @@ export const ThemeProvider = ({ children, identity = null, extend }: ThemeProvid
 
   // Re-scope whenever the consumer's identity changes: on sign-in restore that
   // user's saved choice; on sign-out (identity becomes null) the setting falls
-  // back to the device's choice. Done during render rather than in an effect so no frame is
-  // ever painted with the previous identity's setting.
+  // back to the device's choice. Done during render rather than in an effect so
+  // no frame is ever painted with the previous identity's setting.
   if (scope !== identity) {
     setScope(identity);
     setSettingState(readSetting(identity));
@@ -100,15 +105,10 @@ export const ThemeProvider = ({ children, identity = null, extend }: ThemeProvid
 
   const resolvedMode: ThemeMode = setting === 'auto' ? (systemDark ? 'dark' : 'light') : setting;
   const extension = resolvedMode === 'dark' ? extend?.dark : extend?.light;
-  const theme = useMemo(
-    () =>
-      extension === undefined
-        ? resolvedMode === 'dark'
-          ? darkTheme
-          : lightTheme
-        : (deepMerge(resolvedMode === 'dark' ? darkTheme : lightTheme, extension) as Theme),
-    [resolvedMode, extension]
-  );
+  const theme = useMemo(() => {
+    const base = resolvedMode === 'dark' ? darkTheme : lightTheme;
+    return extension === undefined ? base : (deepMerge(base, extension) as Theme);
+  }, [resolvedMode, extension]);
 
   const value = useMemo(
     () => ({ setting, setSetting, resolvedMode }),
