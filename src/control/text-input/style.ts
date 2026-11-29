@@ -9,7 +9,8 @@ const clearPrefix = (theme: Theme, inset: string) =>
 
 // Literals: message `width: 0` with `minWidth: 100%` makes it as wide as the field
 // without adding its text to an inline field's shrink-to-fit width; `opacity: 0.5`
-// greys a disabled field, as Select does; `width: 100%` is fullWidth; the
+// greys a disabled field's label and control, as Select does, but not its
+// message (opacity cannot be undone on a child, so it is not set on the root); `width: 100%` is fullWidth; the
 // input's `minWidth: 0` lets it shrink in a narrow row.
 
 export const useStyle = createUseStyles((theme: Theme) => ({
@@ -49,6 +50,8 @@ export const useStyle = createUseStyles((theme: Theme) => ({
   },
   label: {
     ...theme.recipe.label,
+    // Text-grade red: the recipe's `danger.default` is about 2.8:1 on the shaded row.
+    '&$danger': { color: theme.color.text.danger },
   },
   inputContainer: {
     display: 'flex',
@@ -130,7 +133,13 @@ export const useStyle = createUseStyles((theme: Theme) => ({
     '&$inline': { display: 'flex' },
   },
   disabled: {
-    opacity: 0.5,
+    // The label and the field fade; the error or help message stays at full
+    // strength, since a disabled field can still carry one that must be read.
+    '& $label, & $control': { opacity: 0.5 },
+    // The shaded row faded with the whole root before; keep that half-tint.
+    '&&$horizontal, &&$vertical': {
+      backgroundColor: `color-mix(in srgb, ${theme.color.bg.cardHeader} 50%, transparent)`,
+    },
     '& $input': { cursor: 'not-allowed' },
   },
   horizontal: {},

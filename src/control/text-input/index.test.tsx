@@ -149,6 +149,50 @@ describe('disabled', () => {
   });
 });
 
+describe('disabled with a message', () => {
+  const opacityOf = (el: Element) => getComputedStyle(el).opacity;
+
+  it.each([
+    ['error', { error: 'Required' }],
+    ['help', { help: 'Six digits' }],
+  ] as const)('keeps the %s message at full strength while the field fades', (_n, msg) => {
+    const { container } = renderWithProviders(
+      <TextInput name="n" label="Code" value="" disabled {...msg} />
+    );
+    const message = document.querySelector('[aria-live="polite"]')!;
+    expect(message.textContent).not.toBe('');
+    // No ancestor of the message, up to the root, may carry a fade.
+    for (let el: Element | null = message; el; el = el.parentElement) {
+      expect(['', '1'], el.className).toContain(opacityOf(el));
+    }
+    expect(opacityOf(screen.getByText('Code'))).toBe('0.5');
+    expect(opacityOf(screen.getByRole('textbox').parentElement!)).toBe('0.5');
+    expect(container.firstElementChild).toBeTruthy();
+  });
+});
+
+describe('readOnly', () => {
+  it('blocks typing, stays focusable and keeps focus', async () => {
+    const onChange = vi.fn();
+    renderWithProviders(
+      <TextInput name="n" label="Name" value="Ada" readOnly onChange={onChange} />
+    );
+    const input = screen.getByRole('textbox', { name: 'Name' });
+    expect(input).toHaveAttribute('readonly');
+    expect(input).not.toBeDisabled();
+    await userEvent.click(input);
+    await userEvent.keyboard('xyz');
+    expect(input).toHaveFocus();
+    expect(input).toHaveValue('Ada');
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it('is off by default', () => {
+    renderWithProviders(<TextInput name="n" label="Name" value="Ada" />);
+    expect(screen.getByRole('textbox')).not.toHaveAttribute('readonly');
+  });
+});
+
 describe('onBlur', () => {
   it('is called once, with the event, on tab-out', async () => {
     const onBlur = vi.fn();
@@ -175,8 +219,9 @@ describe('error and help', () => {
     expect(channels(getComputedStyle(described()!).color)).toEqual(
       channels(lightTheme.color.text.danger)
     );
+    // Text-grade red, not the lower-contrast `danger.default`.
     expect(channels(getComputedStyle(screen.getByText('Name')).color)).toEqual(
-      channels(lightTheme.color.danger.default)
+      channels(lightTheme.color.text.danger)
     );
   });
 

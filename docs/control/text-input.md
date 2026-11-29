@@ -156,48 +156,39 @@ export default function Layouts() {
 `validate` receives the raw text on each keystroke. While it returns `false`
 the label and border turn red, `onChange` is not called (the saved value stays
 at the last valid text) and `onValidChange` fires once when validity flips.
-The demo opens with an over-long title typed in, so it starts invalid; shorten it to
-ten characters or fewer.
+Type past ten characters to see it fail. To show a message of your own, pass
+`error`: the second field derives it from its value.
 
 ```tsx
 import { Space, Text } from '@korzun/design/component';
 import { TextInput } from '@korzun/design/control';
-import { useEffect, useRef, useState } from 'react';
-
-// Types `text` into the field once on mount, as a user would, so the demo opens
-// in the state that text produces (the ref survives Strict Mode's second run).
-function useTypeOnMount(text: string) {
-  const box = useRef<HTMLDivElement>(null);
-  const typed = useRef(false);
-  useEffect(() => {
-    const field = box.current?.querySelector('input');
-    if (typed.current || !field) return;
-    typed.current = true;
-    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set?.call(field, text);
-    field.dispatchEvent(new Event('input', { bubbles: true }));
-  }, [text]);
-  return box;
-}
+import { useState } from 'react';
 
 export default function Validation() {
   const [title, setTitle] = useState<string | undefined>('Dune');
   const [valid, setValid] = useState(true);
-  const box = useTypeOnMount('Dune Messiah');
+  const [subtitle, setSubtitle] = useState<string | undefined>('Dune Messiah, book two');
   return (
     <Space direction="vertical">
-      <div ref={box}>
-        <TextInput
-          name="title"
-          layout="vertical"
-          label="Title (up to 10)"
-          value={title}
-          onChange={setTitle}
-          validate={(text) => text.length <= 10}
-          onValidChange={(_name, ok) => setValid(ok)}
-        />
-      </div>
+      <TextInput
+        name="title"
+        layout="vertical"
+        label="Title (up to 10)"
+        value={title}
+        onChange={setTitle}
+        validate={(text) => text.length <= 10}
+        onValidChange={(_name, ok) => setValid(ok)}
+      />
       <Text tone={valid ? 'success' : 'danger'}>{valid ? 'Valid' : 'Invalid'}</Text>
       <Text tone="muted">Saved value: {title === undefined ? 'undefined' : `“${title}”`}</Text>
+      <TextInput
+        name="subtitle"
+        layout="vertical"
+        label="Subtitle (up to 15)"
+        value={subtitle}
+        onChange={setSubtitle}
+        error={(subtitle ?? '').length > 15 ? 'Fifteen characters or fewer' : undefined}
+      />
     </Space>
   );
 }
@@ -533,6 +524,7 @@ export default function ErrorHelpDisabled() {
 | `password` | `boolean` | `false` | Renders `type="password"`. |
 | `placeholder` | `string` |  | Placeholder text for the input. |
 | `prefix` | `ComponentType<IconProps>` |  | A decorative icon inside the field's left end (`prefix={SearchIcon}`), an icon component, not an element. It is hidden from screen readers and lets clicks through to the field, so name the field with `label` or `ariaLabel`. |
+| `readOnly` | `boolean` | `false` | Blocks typing but, unlike `disabled`, keeps the field focusable and its focus: use it for a field that is busy and will be editable again. It still submits with a form. |
 | `validate` | `(newValue: string) => boolean` | `() => true` | Receives the raw text on each keystroke; `false` turns label and border red. |
 | `value` (required) | `string \| undefined` | `''` | Typed as required: pass it, even as `undefined` for empty. Re-syncs into the field only when the prop changes; see [Controlled-ish](#controlled-ish). |
 
@@ -585,7 +577,7 @@ Trailing icon button of a `TextInput`.
 
 ## Changelog
 
-- **0.8.0** (2026-11-28): New `disabled` (greys the field and blocks typing and the action button), `onBlur` (receives the event), `error` (a red message under the field; also turns label and border red and sets `aria-invalid`, as a failing `validate` does, which now sets `aria-invalid` too), `help` (a muted hint under the field; `error` replaces it) and `fullWidth` (the field fills its row in every layout; `inline` becomes block-level). The message is linked with `aria-describedby`.
+- **0.8.0** (2026-11-28): New `disabled` (greys the label and field, not the `error` or `help` message under it, and blocks typing and the action button), `onBlur` (receives the event), `error` (a red message under the field; also turns label (in `color.text.danger`, not the paler `danger.default`) and border red and sets `aria-invalid`, as a failing `validate` does, which now sets `aria-invalid` too), `help` (a muted hint under the field; `error` replaces it) `readOnly` (blocks typing but keeps focus, unlike `disabled`) and `fullWidth` (the field fills its row in every layout; `inline` becomes block-level). The message is linked with `aria-describedby`.
 - **0.8.0** (2026-11-28): New token `color.text.danger` (light `#B42318`, dark `red[400]`): error text at 4.5:1 or more on `bg.page`, `bg.card` and `bg.cardHeader`. The `TextInput` `error` message uses it (`chip.danger.text` was 3.96:1 on the shaded row in light mode); `chip.danger.text` is unchanged.
 - **0.8.0** (2026-11-28): The field shrinks with its row (`min-width: 0`): at phone width a native input's own width (about 20 characters at the 16px phone font) overflowed a horizontal row, pushing it past the label once focused.
 - **0.7.0** (2026-11-28): New `prefix`: a decorative icon component drawn inside the field's left end (`prefix={SearchIcon}`) in `text.muted`, with the text moved clear of it. It is hidden from screen readers and lets clicks through. With a clearing `action` it makes a search box (new Search field example).

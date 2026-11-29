@@ -59,6 +59,8 @@ export type TextInputProps = {
   placeholder?: string;
   /** A decorative icon inside the field's left end (`prefix={SearchIcon}`), an icon component, not an element. It is hidden from screen readers and lets clicks through to the field, so name the field with `label` or `ariaLabel`. */
   prefix?: React.ComponentType<IconProps>;
+  /** Blocks typing but, unlike `disabled`, keeps the field focusable and its focus: use it for a field that is busy and will be editable again. It still submits with a form. */
+  readOnly?: boolean;
   /** Receives the raw text on each keystroke; `false` turns label and border red. */
   validate?: (newValue: string) => boolean;
   /** Typed as required: pass it, even as `undefined` for empty. Re-syncs into the field only when the prop changes; see [Controlled-ish](#controlled-ish). */
@@ -89,6 +91,7 @@ export const TextInput = ({
   password = false,
   placeholder,
   prefix: Prefix,
+  readOnly = false,
   validate = () => true,
   value = '',
 }: TextInputProps) => {
@@ -177,6 +180,7 @@ export const TextInput = ({
             onChange={handleValueChange}
             onKeyDown={onKeyDown}
             placeholder={placeholder}
+            readOnly={readOnly || undefined}
             type={password ? 'password' : 'text'}
             value={internalValue}
           />
