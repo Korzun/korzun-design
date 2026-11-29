@@ -5,6 +5,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { Context } from './context.js';
 import { ThemeProvider } from './provider.js';
+import { lightTheme, type ThemeExtension } from './theme.js';
+import { useTheme } from './use-theme.js';
 
 // Controllable matchMedia: tests set `current.matches` and fire change listeners.
 const current = { matches: false, listeners: new Set<(e: { matches: boolean }) => void>() };
@@ -186,5 +188,80 @@ describe('ThemeProvider', () => {
     expect(screen.getByTestId('setting')).toHaveTextContent('auto');
     await user.click(screen.getByText('go dark'));
     expect(screen.getByTestId('mode')).toHaveTextContent('dark');
+  });
+});
+
+describe('ThemeProvider extend', () => {
+  beforeEach(() => {
+    localStorage.clear();
+    installMatchMedia();
+  });
+  afterEach(() => {
+    vi.restoreAllMocks();
+    localStorage.clear();
+  });
+
+  const brandExtend = {
+    light: { color: { brand: { default: '#ff0000' } } },
+    dark: { color: { brand: { default: '#00ff00' } } },
+  };
+  const seen: unknown[] = [];
+  const ThemeProbe = () => {
+    const theme = useTheme();
+    seen.push(theme);
+    return (
+      <div>
+        <span data-testid="brand">{theme.color.brand.default}</span>
+        <span data-testid="brand-light">{theme.color.brand.light}</span>
+        <span data-testid="accent">{(theme as { app?: { accent?: string } }).app?.accent}</span>
+      </div>
+    );
+  };
+
+  it('extend overrides a library token in each mode', async () => {
+    const user = userEvent.setup();
+    render(
+      <ThemeProvider extend={brandExtend}>
+        <ThemeProbe />
+        <Probe />
+      </ThemeProvider>
+    );
+    expect(screen.getByTestId('brand')).toHaveTextContent('#ff0000');
+    expect(screen.getByTestId('brand-light')).toHaveTextContent(lightTheme.color.brand.light);
+    await user.click(screen.getByText('go dark'));
+    expect(screen.getByTestId('brand')).toHaveTextContent('#00ff00');
+  });
+
+  it('extend adds app tokens', () => {
+    render(
+      <ThemeProvider extend={{ light: { app: { accent: 'x' } } as ThemeExtension }}>
+        <ThemeProbe />
+      </ThemeProvider>
+    );
+    expect(screen.getByTestId('accent')).toHaveTextContent('x');
+  });
+
+  it('the same extend object does not rebuild the theme', () => {
+    seen.length = 0;
+    const el = (
+      <ThemeProvider extend={brandExtend}>
+        <ThemeProbe />
+      </ThemeProvider>
+    );
+    const { rerender } = render(el);
+    rerender(
+      <ThemeProvider extend={brandExtend}>
+        <ThemeProbe />
+      </ThemeProvider>
+    );
+    expect(seen.length).toBeGreaterThan(1);
+    expect(Object.is(seen[0], seen[seen.length - 1])).toBe(true);
+  });
+
+  it('types the extension as a deep partial of Theme', () => {
+    const ok: ThemeExtension = { color: { brand: { default: '#000' } } };
+    // @ts-expect-error a colour is a string
+    const bad: ThemeExtension = { color: { brand: { default: 1 } } };
+    expect([ok, bad]).toHaveLength(2);
   });
 });

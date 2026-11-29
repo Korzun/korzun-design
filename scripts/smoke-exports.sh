@@ -69,7 +69,7 @@ import { Space, Alert, Code, Page, Surface, Table, CodeBlock, MetaLine, useSurfa
 import { Anchor, Button, Menu, Modal, Slider, useModal, type AnchorItem, type AnchorProps, type ButtonProps, type ModalProps, type MenuItem, type MenuProps, type PopoverSide, type SliderDetent, type SliderProps } from '@korzun/design/control';
 import { useIsStandalone } from '@korzun/design/hooks';
 import { CheckIcon } from '@korzun/design/icon';
-import { ThemeProvider, type SpaceValue, type Theme } from '@korzun/design/theme';
+import { ThemeProvider, type SpaceValue, type Theme, type ThemeExtension } from '@korzun/design/theme';
 import { useToast } from '@korzun/design/toast';
 
 export const typeProbe: [ButtonProps['radius'], CardProps['size']] = ['card', 'small'];
@@ -85,6 +85,7 @@ export const sliderProbe: [SliderProps['step'], SliderDetent] = [null, { value: 
 export const menuProbe: [MenuItem, MenuProps['surface']] = [{ label: 'Open', to: '/x' }, 'glass'];
 export const anchorProbe: [AnchorProps['variant'], AnchorItem['level'], typeof Anchor] = ['minimap', 2, Anchor];
 export const surfaceProbe: [AlertTone, AlertProps['title'], SpaceValue, Theme['space']['sm']] = ['warning', 'Overdue', '1rem', '0.5rem'];
+export const extendProbe: ThemeExtension = { color: { brand: { default: '#000' } } };
 export const probe = [Alert, Code, CodeBlock, Surface, Table, useSurfaceRadius, ThemeProvider, Anchor, Button, Menu, Modal, Slider, useModal, Page, CheckIcon, useToast, useIsStandalone, applyTransparency];
 TS
 

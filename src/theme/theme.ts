@@ -47,6 +47,16 @@ type Recipe = { [key: string]: Recipe | string | number };
 /** A rem length, so a space value can feed props that only accept rem (Popover `gap`). */
 export type SpaceValue = `${number}rem`;
 
+/** Recurses into plain objects; arrays, strings, numbers and functions are replaced whole. */
+type DeepPartial<T> = T extends readonly unknown[] | ((...args: never[]) => unknown)
+  ? T
+  : T extends object
+    ? { [K in keyof T]?: DeepPartial<T[K]> }
+    : T;
+
+/** What `ThemeProvider`'s `extend` takes for one mode: any part of `Theme`, merged over the library's tokens. Add keys of your own by augmenting `Theme`. */
+export type ThemeExtension = DeepPartial<Theme>;
+
 /** The token object that `useTheme` returns and `createUseStyles` passes to a style function. Every key is described in [tokens](tokens.md). */
 export interface Theme {
   colorScheme: ThemeMode;

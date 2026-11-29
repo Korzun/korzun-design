@@ -3,7 +3,7 @@ import { ThemeProvider as JssThemeProvider } from 'react-jss';
 
 import { Context, type ThemeSetting } from './context.js';
 import { GlobalStyles } from './global-styles.js';
-import { darkTheme, lightTheme, type ThemeMode } from './theme.js';
+import { darkTheme, lightTheme, type Theme, type ThemeExtension, type ThemeMode } from './theme.js';
 
 const DEVICE_KEY = 'theme-setting';
 const DARK_QUERY = '(prefers-color-scheme: dark)';
@@ -36,6 +36,21 @@ const readSetting = (identity: string | null): ThemeSetting => {
   return isSetting(device) ? device : 'auto';
 };
 
+const isPlain = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' &&
+  value !== null &&
+  (Object.getPrototypeOf(value) === Object.prototype || Object.getPrototypeOf(value) === null);
+
+// Copies only the objects along a path the extension changes; every other
+// branch stays the library's own object. Arrays and primitives are replaced
+// whole.
+const deepMerge = (base: unknown, ext: unknown): unknown => {
+  if (!isPlain(base) || !isPlain(ext)) return ext === undefined ? base : ext;
+  const out: Record<string, unknown> = { ...base };
+  for (const key of Object.keys(ext)) out[key] = deepMerge(base[key], ext[key]);
+  return out;
+};
+
 export type ThemeProviderProps = {
   /** The app. */
   children: ReactNode;
@@ -43,8 +58,12 @@ export type ThemeProviderProps = {
    * Whose light, dark or auto choice this is, for example the signed-in user's id. With `null` (the default) the choice is saved for the whole device in `localStorage` under `theme-setting`. With an identity it is saved per user under `theme-setting:<identity>` and restored when they return; a user with no saved choice starts from the device's.
    */
   identity?: string | null;
+  /**
+   * Tokens of the app's own, merged over the library's theme for each mode: any part of `Theme`, overriding a library token or adding a new key (type new keys by augmenting `Theme`). Define the object once, at module level: the theme is rebuilt only when an object you pass changes.
+   */
+  extend?: { light?: ThemeExtension; dark?: ThemeExtension };
 };
-export const ThemeProvider = ({ children, identity = null }: ThemeProviderProps) => {
+export const ThemeProvider = ({ children, identity = null, extend }: ThemeProviderProps) => {
   const [scope, setScope] = useState(identity);
   const [setting, setSettingState] = useState<ThemeSetting>(() => readSetting(identity));
   const [systemDark, setSystemDark] = useState<boolean>(
@@ -80,7 +99,16 @@ export const ThemeProvider = ({ children, identity = null }: ThemeProviderProps)
   );
 
   const resolvedMode: ThemeMode = setting === 'auto' ? (systemDark ? 'dark' : 'light') : setting;
-  const theme = resolvedMode === 'dark' ? darkTheme : lightTheme;
+  const extension = resolvedMode === 'dark' ? extend?.dark : extend?.light;
+  const theme = useMemo(
+    () =>
+      extension === undefined
+        ? resolvedMode === 'dark'
+          ? darkTheme
+          : lightTheme
+        : (deepMerge(resolvedMode === 'dark' ? darkTheme : lightTheme, extension) as Theme),
+    [resolvedMode, extension]
+  );
 
   const value = useMemo(
     () => ({ setting, setSetting, resolvedMode }),

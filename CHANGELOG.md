@@ -3,6 +3,7 @@
 ## 0.8.0 — 2026-11-28
 
 - [ThemeProvider] With no `identity` the light/dark/auto choice is now saved for the device (`theme-setting`); signed in, it is saved per user as before, a user with no saved choice starts from the device's, and signing out returns to the device's choice instead of `'auto'`.
+- [ThemeProvider] New `extend` ({ light, dark }): the app's own tokens, merged deeply over the library's theme for each mode, to override a library token or add keys (type them by augmenting `Theme`). Define it at module level; the theme is rebuilt only when an object you pass changes. New `ThemeExtension` type export.
 
 ## 0.7.0 — 2026-11-28
 

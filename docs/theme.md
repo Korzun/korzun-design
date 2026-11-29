@@ -19,6 +19,7 @@ import {
   useThemeSetting,
   type SpaceValue,
   type Theme,
+  type ThemeExtension,
   type ThemeMode,
   type ThemeProviderProps,
   type ThemeSetting,
@@ -70,6 +71,38 @@ useTheme(): Theme
 
 Returns the current `Theme` object, for values needed outside a stylesheet.
 `theme.colorScheme` is the mode it resolved to, `'light'` or `'dark'`.
+
+### Moving an app onto the library theme
+
+Replace the app's own provider with `ThemeProvider` and pass the app's tokens
+through `extend`, one object per mode. Define it at module level: the theme is
+rebuilt only when an object you pass changes, so an inline literal rebuilds it
+on every render.
+
+```tsx
+const extend = {
+  light: { color: { brand: { default: '#7c3aed' } }, app: { accent: '#db2777' } },
+  dark: { color: { brand: { default: '#a78bfa' } }, app: { accent: '#f472b6' } },
+};
+
+<ThemeProvider extend={extend}>{app}</ThemeProvider>
+```
+
+An extension is merged deeply over the library's theme: a key you give replaces
+that token, every other token stays, and arrays and strings are replaced whole.
+Type the keys you add by augmenting `Theme`:
+
+```ts
+declare module '@korzun/design/theme' {
+  interface Theme {
+    app: { accent: string };
+  }
+}
+```
+
+`ThemeExtension` (any part of `Theme`) types an extension object. Once `Theme`
+is augmented, `app` is required in `Theme` but optional in an extension, so
+add the new keys to both modes.
 
 ### Writing styles
 
@@ -283,6 +316,58 @@ export default function Values() {
 }
 ```
 
+### Extend the theme with app tokens
+
+`extend` merges the app's own tokens over the library's, per mode: it can override a library token (here the brand colour) or add keys of your own. Type your keys by augmenting `Theme` with `declare module '@korzun/design/theme'`. Define the object once, at module level, so the theme is not rebuilt on every render.
+
+```tsx
+import { Space, Text } from '@korzun/design/component';
+import {
+  ThemeProvider,
+  createUseStyles,
+  type Theme,
+  type ThemeExtension,
+} from '@korzun/design/theme';
+
+type AppTheme = Theme & { app: { accent: string } };
+
+const extend: { light: ThemeExtension; dark: ThemeExtension } = {
+  light: { color: { brand: { default: '#7c3aed' } }, app: { accent: '#db2777' } } as ThemeExtension,
+  dark: { color: { brand: { default: '#a78bfa' } }, app: { accent: '#f472b6' } } as ThemeExtension,
+};
+
+const useStyle = createUseStyles((theme: AppTheme) => ({
+  swatch: {
+    width: 40,
+    height: 40,
+    borderRadius: theme.radius.md,
+    border: `1px solid ${theme.color.border.default}`,
+  },
+  brand: { backgroundColor: theme.color.brand.default },
+  accent: { backgroundColor: theme.app.accent },
+}));
+
+const Swatches = () => {
+  const styles = useStyle();
+  return (
+    <Space gap="md" align="center">
+      <div className={`${styles.swatch} ${styles.brand}`} />
+      <Text tone="muted">brand (overridden)</Text>
+      <div className={`${styles.swatch} ${styles.accent}`} />
+      <Text tone="muted">app.accent (added)</Text>
+    </Space>
+  );
+};
+
+export default function Extend() {
+  return (
+    <ThemeProvider extend={extend}>
+      <Swatches />
+    </ThemeProvider>
+  );
+}
+```
+
 <!-- /generated:examples -->
 
 <!-- generated:props -->
@@ -292,6 +377,7 @@ export default function Values() {
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `children` (required) | `ReactNode` |  | The app. |
+| `extend` | `{ light?:` [ThemeExtension](#types)`; dark?:` [ThemeExtension](#types)`; }` |  | Tokens of the app's own, merged over the library's theme for each mode: any part of `Theme`, overriding a library token or adding a new key (type new keys by augmenting `Theme`). Define the object once, at module level: the theme is rebuilt only when an object you pass changes. |
 | `identity` | `string \| null` | `null` | Whose light, dark or auto choice this is, for example the signed-in user's id. With `null` (the default) the choice is saved for the whole device in `localStorage` under `theme-setting`. With an identity it is saved per user under `theme-setting:<identity>` and restored when they return; a user with no saved choice starts from the device's. |
 
 ### Theme
@@ -320,6 +406,8 @@ The token object that `useTheme` returns and `createUseStyles` passes to a style
 ```ts
 /** A rem length, so a space value can feed props that only accept rem (Popover `gap`). */
 type SpaceValue = `${number}rem`;
+/** What `ThemeProvider`'s `extend` takes for one mode: any part of `Theme`, merged over the library's tokens. Add keys of your own by augmenting `Theme`. */
+type ThemeExtension = DeepPartial<Theme>;
 type ThemeMode = 'light' | 'dark';
 /** The user's appearance choice; `'auto'` follows the operating system. */
 type ThemeSetting = 'light' | 'dark' | 'auto';
@@ -340,6 +428,7 @@ This module has no styles of its own.
 ## Changelog
 
 - **0.8.0** (2026-11-28): With no `identity` the light/dark/auto choice is now saved for the device (`theme-setting`); signed in, it is saved per user as before, a user with no saved choice starts from the device's, and signing out returns to the device's choice instead of `'auto'`.
+- **0.8.0** (2026-11-28): New `extend` ({ light, dark }): the app's own tokens, merged deeply over the library's theme for each mode, to override a library token or add keys (type them by augmenting `Theme`). Define it at module level; the theme is rebuilt only when an object you pass changes. New `ThemeExtension` type export.
 - **0.7.0** (2026-11-28): **Breaking:** `size.metadataValue` (and the `size` group) is removed; `MetadataList` was its only user.
 - **0.7.0** (2026-11-28): New `color.code` palette (foreground, keyword, string, function, parameter, constant, punctuation, comment, link) for syntax colours, and `recipe.codeBlock`, `recipe.inlineCode` and `recipe.codeColours` (the ten `--code-*` variables Shiki's css-variables theme reads, from `color.code`) for code rendered outside `CodeBlock` and `Code`.
 - **0.7.0** (2026-11-28): `GlobalStyles` (rendered by `ThemeProvider`) ships the reset the components are drawn against: every element is `box-sizing: border-box` with no default margin or padding, as in Bookplate's and Scribe's `index.html`. Without it a text field was 51px tall instead of `layout.controlHeight` (33px). An app that already carries this reset sees no change; one that relied on browser default margins (`p`, `h1`, `ul`) loses them.
