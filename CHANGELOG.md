@@ -2,6 +2,7 @@
 
 ## 0.8.0 — 2026-11-28
 
+- [Timeline] New `Timeline` (component): a vertical list of events from `items` (`key`, `title`, optional `meta`, `description`, `icon` (an icon component, drawn in place of the dot) and `tone` (a `Chip` tone, neutral when unset)), each node joined to the next by a line. The node stays beside the title's first line however the entry wraps. Display only; content may hold links. New `TimelineItem` type export.
 - [Combobox] New `Combobox` (control): free text with suggestions, the WAI-ARIA combobox with list autocomplete. Takes `value`, `onChange(text)` on every key, `options` as `Select`'s (with `description` and `disabled`) shown as given, without filtering, and `onSelect({ value, label })` on Enter or a click; the match in each label is highlighted. Also `loading` (a spinner row), `emptyText`, `label`/`ariaLabel`, `placeholder`, `prefix`, `name` (the text submits with a form) and `disabled`. Escape closes the list and keeps the text; Enter with no active option is left to the form.
 - [Select] Its match highlighting and disabled-option skipping moved to an internal file shared with `Combobox`; no behaviour change.
 - [TextInput] The field shrinks with its row (`min-width: 0`): at phone width a native input's own width (about 20 characters at the 16px phone font) overflowed a horizontal row, pushing it past the label once focused.

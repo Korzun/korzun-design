@@ -46,7 +46,7 @@ export const SECTIONS = Object.freeze([
     ],
   },
   { name: 'Overlays', modules: ['confirm-modal', 'menu', 'modal', 'popover'] },
-  { name: 'Data display', modules: ['chip', 'code-block', 'meta-line', 'table'] },
+  { name: 'Data display', modules: ['chip', 'code-block', 'meta-line', 'table', 'timeline'] },
   {
     name: 'Feedback',
     modules: ['alert', 'empty-state', 'error-message', 'progress-circle', 'spinner', 'toast'],

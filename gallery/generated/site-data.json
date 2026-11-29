@@ -11583,6 +11583,412 @@
       ]
     },
     {
+      "id": "component/timeline",
+      "slug": "timeline",
+      "entry": "@korzun/design/component",
+      "docPath": "docs/component/timeline.md",
+      "title": "Timeline",
+      "description": "A vertical list of events, each a coloured dot or icon joined by a line, with a title, meta line and description.",
+      "category": "Data display",
+      "values": [
+        "Timeline"
+      ],
+      "types": [
+        "TimelineItem",
+        "TimelineProps"
+      ],
+      "importLine": "import { Timeline, type TimelineItem, type TimelineProps } from '@korzun/design/component'",
+      "body": "A vertical list of events, such as a record's history. Each entry has a dot or an\nicon in a tone colour, a title, and optionally a meta line and a description;\na line joins each node to the next. It only displays: the entries have no\ninteraction of their own.\n\nUse something else for: rows of one kind of data across records (`Table`), a\nshort run of facts about one record (`MetaLine`).\n\n## Usage\n\n### Content\n\n`title`, `meta` and `description` take any node, so they can hold a link, a\n`time` element or a `Chip`. Links in them are focusable as usual; the Timeline\nadds nothing to the tab order.\n\n### Tones and icons\n\n`tone` takes a `Chip` tone and colours the dot, or the icon, with that tone's\ntext colour. An entry with no `tone` is `neutral`. `icon` takes an icon\ncomponent, not an element (`icon: CheckIcon`), and replaces the dot. The node\nis decorative and hidden from screen readers, so the title must say what\nhappened.\n\n### Layout\n\nThe node stays beside the title's first line when the title wraps, and the\nconnector runs from under one node to just above the next however tall the\nentry grows. Long unbroken words wrap instead of widening the list.\n\n### Semantics\n\nAn ordered list (`ol`) with one `li` per entry, in the order given. Pass the\nnewest first or last as the reading needs.\n\n### Styling\n\n`className` goes on the list. Spacing, sizes and colours come from theme\ntokens. The dot is a fixed circle, a glyph smaller than a line of text, so it\ndoes not follow surface depth (see [corners](../corners.md)).\n\n## Do / don't\n\n- Do pass a stable `key` per entry; it keys the list.\n- Do pick `tone` by meaning (`success`, `danger`), as for `Chip`.\n- Don't rely on the node colour alone to tell entries apart; say it in the title.\n- Don't put a button in `title` to make the entry clickable; the Timeline is for reading.",
+      "examples": [
+        {
+          "file": "src/component/timeline/examples/01-basic.tsx",
+          "slug": "basic",
+          "order": 1,
+          "title": "Basic",
+          "description": "A short history: each entry has a `title` and a `meta` line, and a line joins one dot to the next.",
+          "code": "import { Timeline } from '@korzun/design/component';\n\nexport default function Basic() {\n  return (\n    <Timeline\n      items={[\n        { key: 'published', title: 'Published', meta: '2 hours ago' },\n        { key: 'reviewed', title: 'Reviewed by Anna', meta: 'Yesterday' },\n        { key: 'drafted', title: 'Draft created', meta: '3 days ago' },\n      ]}\n    />\n  );\n}\n"
+        },
+        {
+          "file": "src/component/timeline/examples/02-tones.tsx",
+          "slug": "tones",
+          "order": 2,
+          "title": "Tones",
+          "description": "`tone` colours the dot with a chip tone's text colour; each entry here is labelled with its tone. An entry with no `tone` is neutral.",
+          "code": "import { Timeline } from '@korzun/design/component';\n\nexport default function Tones() {\n  return (\n    <Timeline\n      items={[\n        { key: 'success', title: 'success: render finished', tone: 'success' },\n        { key: 'warning', title: 'warning: retried twice', tone: 'warning' },\n        { key: 'danger', title: 'danger: upload failed', tone: 'danger' },\n        { key: 'info', title: 'info: scheduled', tone: 'info' },\n        { key: 'subject', title: 'subject: filed under Fiction', tone: 'subject' },\n        { key: 'author', title: 'author: matched to George Eliot', tone: 'author' },\n        { key: 'neutral', title: 'neutral: no change', tone: 'neutral' },\n        { key: 'unset', title: 'no tone: no change' },\n      ]}\n    />\n  );\n}\n"
+        },
+        {
+          "file": "src/component/timeline/examples/03-icons.tsx",
+          "slug": "icons",
+          "order": 3,
+          "title": "Icons",
+          "description": "`icon` takes an icon component, not an element, and draws it in place of the dot in the entry's tone. The icon is decorative: the title says what happened.",
+          "code": "import { Timeline } from '@korzun/design/component';\nimport { CheckIcon, ClockIcon, UploadIcon, XIcon } from '@korzun/design/icon';\n\nexport default function Icons() {\n  return (\n    <Timeline\n      items={[\n        {\n          key: 'done',\n          title: 'Import finished',\n          meta: 'Just now',\n          icon: CheckIcon,\n          tone: 'success',\n        },\n        {\n          key: 'failed',\n          title: 'Cover upload failed',\n          meta: '4 minutes ago',\n          icon: XIcon,\n          tone: 'danger',\n        },\n        {\n          key: 'upload',\n          title: 'Upload started',\n          meta: '6 minutes ago',\n          icon: UploadIcon,\n          tone: 'info',\n        },\n        { key: 'queued', title: 'Queued', meta: '7 minutes ago', icon: ClockIcon },\n        { key: 'dot', title: 'An entry with no icon keeps its dot', meta: '8 minutes ago' },\n      ]}\n    />\n  );\n}\n"
+        },
+        {
+          "file": "src/component/timeline/examples/04-with-meta.tsx",
+          "slug": "with-meta",
+          "order": 4,
+          "title": "With meta",
+          "description": "`meta` is a small line under the title and `description` is longer text under that. Both take any node, so they can hold a link. A long description lets the line grow with the entry and still reach the next dot.",
+          "code": "import { Chip, Timeline } from '@korzun/design/component';\n\nexport default function WithMeta() {\n  return (\n    <Timeline\n      items={[\n        {\n          key: 'v3',\n          title: <a href=\"/releases/3\">Version 3.0 released</a>,\n          meta: (\n            <>\n              <time dateTime=\"2026-11-28\">28 Nov 2026</time> · Simon\n            </>\n          ),\n          description:\n            'Adds the Timeline, Combobox and FileDrop components, and moves the theme to a device-wide setting. Upgrading needs no code changes unless you override the nav tokens, in which case read the migration notes first.',\n          tone: 'success',\n        },\n        {\n          key: 'rc',\n          title: 'Release candidate',\n          meta: (\n            <Chip size=\"sm\" tone=\"warning\">\n              Pre-release\n            </Chip>\n          ),\n          tone: 'warning',\n        },\n        {\n          key: 'start',\n          title: 'Work started',\n          meta: '14 Oct 2026',\n          description: 'First commit.',\n        },\n      ]}\n    />\n  );\n}\n"
+        },
+        {
+          "file": "src/component/timeline/examples/05-long-text.tsx",
+          "slug": "long-text",
+          "order": 5,
+          "title": "Long text",
+          "description": "A title that wraps keeps the dot beside its first line, and a long unbroken word wraps instead of widening the list.",
+          "code": "import { Card, Timeline } from '@korzun/design/component';\n\nexport default function LongText() {\n  return (\n    <Card title=\"Activity\">\n      <Timeline\n        items={[\n          {\n            key: 'a',\n            title:\n              'Imported “The Brothers Karamazov (Translated by Constance Garnett, with an introduction and notes)” from the shared library',\n            meta: 'checksum 9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08',\n            description:\n              'The file was converted from MOBI, the cover was re-cut to 2:3, and three chapters whose headings were missing were given titles from the contents page.',\n            tone: 'success',\n          },\n          { key: 'b', title: 'Short entry', meta: 'Yesterday', tone: 'info' },\n        ]}\n      />\n    </Card>\n  );\n}\n"
+        }
+      ],
+      "preview": {
+        "file": "src/component/timeline/examples/preview.tsx",
+        "slug": "preview",
+        "order": 0,
+        "title": "Preview",
+        "description": "",
+        "code": "import { Timeline } from '@korzun/design/component';\nimport { CheckIcon } from '@korzun/design/icon';\n\nexport default function Preview() {\n  return (\n    <Timeline\n      items={[\n        { key: 'a', title: 'Published', meta: '2 hours ago', icon: CheckIcon, tone: 'success' },\n        { key: 'b', title: 'Reviewed', meta: 'Yesterday', tone: 'info' },\n        { key: 'c', title: 'Draft created', meta: '3 days ago' },\n      ]}\n    />\n  );\n}\n"
+      },
+      "tables": [
+        {
+          "name": "TimelineProps",
+          "kind": "props",
+          "rows": [
+            {
+              "name": "className",
+              "type": "string",
+              "required": false,
+              "description": "On the list element, added last. Override with `'&&'` specificity, never `!important`."
+            },
+            {
+              "name": "items",
+              "type": "TimelineItem[]",
+              "required": true,
+              "description": "The entries, in the order shown, usually newest first. A line joins each node to the next; the last has none."
+            }
+          ]
+        },
+        {
+          "name": "TimelineItem",
+          "kind": "object",
+          "rows": [
+            {
+              "name": "description",
+              "type": "ReactNode",
+              "required": false,
+              "description": "Longer text under the meta. May hold links."
+            },
+            {
+              "name": "icon",
+              "type": "ComponentType<IconProps>",
+              "required": false,
+              "description": "An icon component (not an element) drawn in place of the dot. It is decorative: hidden from screen readers."
+            },
+            {
+              "name": "key",
+              "type": "string",
+              "required": true,
+              "description": "Identifies the item across renders; unique in the list."
+            },
+            {
+              "name": "meta",
+              "type": "ReactNode",
+              "required": false,
+              "description": "A smaller line under the title, such as a time or an author. May hold a link."
+            },
+            {
+              "name": "title",
+              "type": "ReactNode",
+              "required": true,
+              "description": "The item's first line, in medium weight. May hold a link."
+            },
+            {
+              "name": "tone",
+              "type": "'status' | 'author' | 'series' | 'subject' | 'book' | 'entryType' | 'user' | 'rating' | 'neutral' | 'success' | 'warning' | 'danger' | 'info'",
+              "required": false,
+              "description": "Colour of the dot or icon, from the theme's `color.chip` text colours. Unset is `neutral`."
+            }
+          ]
+        }
+      ],
+      "tokens": [
+        {
+          "path": "color.border.default",
+          "kind": "color",
+          "light": "#D9D9D9",
+          "dark": "#3A3B40"
+        },
+        {
+          "path": "color.chip.author.bg",
+          "kind": "color",
+          "light": "rgba(26,122,82,0.08)",
+          "dark": "rgba(52,211,153,0.16)"
+        },
+        {
+          "path": "color.chip.author.border",
+          "kind": "color",
+          "light": "rgba(26,122,82,0.22)",
+          "dark": "rgba(52,211,153,0.30)"
+        },
+        {
+          "path": "color.chip.author.text",
+          "kind": "color",
+          "light": "#1a7a52",
+          "dark": "#7EE6B4"
+        },
+        {
+          "path": "color.chip.book.bg",
+          "kind": "color",
+          "light": "rgba(14, 107, 125, 0.08)",
+          "dark": "rgba(45, 170, 190, 0.18)"
+        },
+        {
+          "path": "color.chip.book.border",
+          "kind": "color",
+          "light": "rgba(14, 107, 125, 0.22)",
+          "dark": "rgba(45, 170, 190, 0.32)"
+        },
+        {
+          "path": "color.chip.book.text",
+          "kind": "color",
+          "light": "#0e6b7d",
+          "dark": "#7FD0DE"
+        },
+        {
+          "path": "color.chip.danger.bg",
+          "kind": "color",
+          "light": "rgba(255, 77, 79, 0.08)",
+          "dark": "rgba(255, 77, 79, 0.16)"
+        },
+        {
+          "path": "color.chip.danger.border",
+          "kind": "color",
+          "light": "rgba(255, 77, 79, 0.22)",
+          "dark": "rgba(255, 77, 79, 0.3)"
+        },
+        {
+          "path": "color.chip.danger.text",
+          "kind": "color",
+          "light": "#D9373e",
+          "dark": "#FF8E8E"
+        },
+        {
+          "path": "color.chip.entryType.bg",
+          "kind": "color",
+          "light": "rgba(192, 65, 94, 0.08)",
+          "dark": "rgba(192, 65, 94, 0.18)"
+        },
+        {
+          "path": "color.chip.entryType.border",
+          "kind": "color",
+          "light": "rgba(192, 65, 94, 0.22)",
+          "dark": "rgba(192, 65, 94, 0.32)"
+        },
+        {
+          "path": "color.chip.entryType.text",
+          "kind": "color",
+          "light": "#c0415e",
+          "dark": "#E89BAC"
+        },
+        {
+          "path": "color.chip.info.bg",
+          "kind": "color",
+          "light": "rgba(23, 119, 255, 0.08)",
+          "dark": "rgba(54, 150, 254, 0.18)"
+        },
+        {
+          "path": "color.chip.info.border",
+          "kind": "color",
+          "light": "rgba(23, 119, 255, 0.24)",
+          "dark": "rgba(54, 150, 254, 0.36)"
+        },
+        {
+          "path": "color.chip.info.text",
+          "kind": "color",
+          "light": "#0758d9",
+          "dark": "#87BAFF"
+        },
+        {
+          "path": "color.chip.neutral.bg",
+          "kind": "color",
+          "light": "rgba(110, 110, 110, 0.08)",
+          "dark": "rgba(156, 161, 171, 0.16)"
+        },
+        {
+          "path": "color.chip.neutral.border",
+          "kind": "color",
+          "light": "rgba(110, 110, 110, 0.22)",
+          "dark": "rgba(156, 161, 171, 0.3)"
+        },
+        {
+          "path": "color.chip.neutral.text",
+          "kind": "color",
+          "light": "#5E5E5E",
+          "dark": "#A8ADB6"
+        },
+        {
+          "path": "color.chip.rating.bg",
+          "kind": "color",
+          "light": "rgba(181,69,27,0.08)",
+          "dark": "rgba(181,69,27,0.18)"
+        },
+        {
+          "path": "color.chip.rating.border",
+          "kind": "color",
+          "light": "rgba(181,69,27,0.22)",
+          "dark": "rgba(181,69,27,0.32)"
+        },
+        {
+          "path": "color.chip.rating.text",
+          "kind": "color",
+          "light": "#b5451b",
+          "dark": "#F2A07B"
+        },
+        {
+          "path": "color.chip.series.bg",
+          "kind": "color",
+          "light": "rgba(26,95,168,0.08)",
+          "dark": "rgba(96,165,250,0.16)"
+        },
+        {
+          "path": "color.chip.series.border",
+          "kind": "color",
+          "light": "rgba(26,95,168,0.22)",
+          "dark": "rgba(96,165,250,0.30)"
+        },
+        {
+          "path": "color.chip.series.text",
+          "kind": "color",
+          "light": "#1a5fa8",
+          "dark": "#8EC3F5"
+        },
+        {
+          "path": "color.chip.status.bg",
+          "kind": "color",
+          "light": "rgba(109,63,192,0.08)",
+          "dark": "rgba(167,139,250,0.16)"
+        },
+        {
+          "path": "color.chip.status.border",
+          "kind": "color",
+          "light": "rgba(109,63,192,0.22)",
+          "dark": "rgba(167,139,250,0.30)"
+        },
+        {
+          "path": "color.chip.status.text",
+          "kind": "color",
+          "light": "#6d3fc0",
+          "dark": "#C9B0F2"
+        },
+        {
+          "path": "color.chip.subject.bg",
+          "kind": "color",
+          "light": "rgba(138,94,0,0.08)",
+          "dark": "rgba(217,168,67,0.16)"
+        },
+        {
+          "path": "color.chip.subject.border",
+          "kind": "color",
+          "light": "rgba(138,94,0,0.22)",
+          "dark": "rgba(217,168,67,0.30)"
+        },
+        {
+          "path": "color.chip.subject.text",
+          "kind": "color",
+          "light": "#8a5e00",
+          "dark": "#E8C879"
+        },
+        {
+          "path": "color.chip.success.bg",
+          "kind": "color",
+          "light": "rgba(22, 163, 74, 0.08)",
+          "dark": "rgba(34, 197, 94, 0.16)"
+        },
+        {
+          "path": "color.chip.success.border",
+          "kind": "color",
+          "light": "rgba(22, 163, 74, 0.22)",
+          "dark": "rgba(34, 197, 94, 0.3)"
+        },
+        {
+          "path": "color.chip.success.text",
+          "kind": "color",
+          "light": "#15803d",
+          "dark": "#86EFAC"
+        },
+        {
+          "path": "color.chip.user.bg",
+          "kind": "color",
+          "light": "rgba(162,58,149,0.08)",
+          "dark": "rgba(162,58,149,0.16)"
+        },
+        {
+          "path": "color.chip.user.border",
+          "kind": "color",
+          "light": "rgba(162,58,149,0.22)",
+          "dark": "rgba(162,58,149,0.30)"
+        },
+        {
+          "path": "color.chip.user.text",
+          "kind": "color",
+          "light": "#a23a95",
+          "dark": "#E7A6DA"
+        },
+        {
+          "path": "color.chip.warning.bg",
+          "kind": "color",
+          "light": "rgba(234,179,8,0.16)",
+          "dark": "rgba(234,179,8,0.20)"
+        },
+        {
+          "path": "color.chip.warning.border",
+          "kind": "color",
+          "light": "rgba(202,138,4,0.40)",
+          "dark": "rgba(234,179,8,0.42)"
+        },
+        {
+          "path": "color.chip.warning.text",
+          "kind": "color",
+          "light": "#854d0e",
+          "dark": "#FDE047"
+        },
+        {
+          "path": "lineHeight.body",
+          "kind": "value",
+          "light": "1.3",
+          "dark": "1.3"
+        },
+        {
+          "path": "radius.circle",
+          "kind": "value",
+          "light": "50%",
+          "dark": "50%"
+        },
+        {
+          "path": "space.xs",
+          "kind": "value",
+          "light": "0.25rem",
+          "dark": "0.25rem"
+        },
+        {
+          "path": "space.xxl",
+          "kind": "value",
+          "light": "1rem",
+          "dark": "1rem"
+        }
+      ],
+      "changelog": [
+        {
+          "version": "0.8.0",
+          "date": "2026-11-28",
+          "tags": [
+            "Timeline"
+          ],
+          "text": "New `Timeline` (component): a vertical list of events from `items` (`key`, `title`, optional `meta`, `description`, `icon` (an icon component, drawn in place of the dot) and `tone` (a `Chip` tone, neutral when unset)), each node joined to the next by a line. The node stays beside the title's first line however the entry wraps. Display only; content may hold links. New `TimelineItem` type export."
+        }
+      ]
+    },
+    {
       "id": "component/alert",
       "slug": "alert",
       "entry": "@korzun/design/component",
@@ -13696,6 +14102,14 @@
           "version": "0.8.0",
           "date": "2026-11-28",
           "tags": [
+            "Timeline"
+          ],
+          "text": "New `Timeline` (component): a vertical list of events from `items` (`key`, `title`, optional `meta`, `description`, `icon` (an icon component, drawn in place of the dot) and `tone` (a `Chip` tone, neutral when unset)), each node joined to the next by a line. The node stays beside the title's first line however the entry wraps. Display only; content may hold links. New `TimelineItem` type export."
+        },
+        {
+          "version": "0.8.0",
+          "date": "2026-11-28",
+          "tags": [
             "Combobox"
           ],
           "text": "New `Combobox` (control): free text with suggestions, the WAI-ARIA combobox with list autocomplete. Takes `value`, `onChange(text)` on every key, `options` as `Select`'s (with `description` and `disabled`) shown as given, without filtering, and `onSelect({ value, label })` on Enter or a click; the match in each label is highlighted. Also `loading` (a spinner row), `emptyText`, `label`/`ariaLabel`, `placeholder`, `prefix`, `name` (the text submits with a form) and `disabled`. Escape closes the list and keeps the text; Enter with no active option is left to the form."
@@ -15061,6 +15475,8 @@
     "MetaLineItem": "meta-line",
     "TableProps": "table",
     "TableColumn": "table",
+    "TimelineProps": "timeline",
+    "TimelineItem": "timeline",
     "AlertProps": "alert",
     "AlertTone": "alert",
     "EmptyStateProps": "empty-state",
