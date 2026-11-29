@@ -1,6 +1,6 @@
 ---
 title: Chip
-description: A small coloured chip for a category, status or value, optionally clickable.
+description: A small coloured chip for a category, status or value, optionally clickable or removable.
 category: Data display
 ---
 # Chip
@@ -13,10 +13,12 @@ category: Data display
 
 A small coloured chip (an inline `<span>`) for a category, status, or value:
 an author, a subject, "Read only". Optionally clickable, in which case it
-becomes `role="button"` with `tabIndex=0` and Enter/Space.
+becomes `role="button"` with `tabIndex=0` and Enter/Space. `onRemove` adds a
+small × button after the label (named `Remove <label>`; set `removeLabel` for
+non-text children), and pressing it does not fire the chip's `onClick`.
 
 Use something else for: an editable list of chips (`ChipsInput` in
-`@korzun/design/control`), an action (`Button`), a count on a nav tab
+`@korzun/design/control`, which builds on `onRemove`), an action (`Button`), a count on a nav tab
 (`NavItem.badge`).
 
 ## Usage
@@ -281,6 +283,33 @@ export default function InCard() {
 }
 ```
 
+### Removable
+
+`onRemove` adds a small × button after the label. It is named `Remove <label>` for a text label (set `removeLabel` for other children or another language), and pressing it does not trigger the chip's `onClick`. For a whole editable list, use `ChipsInput`, which builds on this.
+
+```tsx
+import { Chip, Space, Text } from '@korzun/design/component';
+import { useState } from 'react';
+
+const initial = ['Fantasy', 'Science fiction', 'Mystery'];
+
+export default function Removable() {
+  const [genres, setGenres] = useState(initial);
+  return (
+    <Space direction="vertical" gap="sm" align="start">
+      <Space wrap>
+        {genres.map((genre) => (
+          <Chip key={genre} onRemove={() => setGenres(genres.filter((g) => g !== genre))}>
+            {genre}
+          </Chip>
+        ))}
+      </Space>
+      <Text tone="muted">{genres.length === 0 ? 'All removed' : `${genres.length} left`}</Text>
+    </Space>
+  );
+}
+```
+
 <!-- /generated:examples -->
 
 <!-- generated:props -->
@@ -291,6 +320,8 @@ export default function InCard() {
 | --- | --- | --- | --- |
 | `children` (required) | `ReactNode` |  | The label. |
 | `onClick` | `() => void` |  | Makes it a button: `role="button"`, focusable, pointer cursor, Enter/Space activate it, and hover deepens the tone. Receives no event. |
+| `onRemove` | `() => void` |  | Adds a small × button after the label that calls this when pressed (click, Enter or Space). It does not trigger `onClick`. The button is named by `removeLabel`. Leave it off for a read-only chip, as `ChipsInput` does while disabled. |
+| `removeLabel` | `string` |  | The remove button's accessible name. Defaults to `Remove <label>` when the children are a string; set it for any other children, or in a language other than English. In development a missing one logs a console warning once. |
 | `size` | `'sm' \| 'md'` | `'md'` | `sm` is compact (tight line height) and fits inside a normal text line, so rows keep the same height with or without chips. |
 | `tone` | `'status' \| 'author' \| 'series' \| 'subject' \| 'book' \| 'entryType' \| 'user' \| 'rating' \| 'neutral' \| 'success' \| 'warning' \| 'danger' \| 'info'` | `'subject'` | Colour, from the theme's `color.chip` tokens. Status tones report a state; label tones name a kind of thing, and `status` is a legacy label tone despite its name. See [Choosing a tone](#choosing-a-tone). |
 
@@ -308,6 +339,7 @@ type ChipTone = 'status' | 'author' | 'series' | 'subject' | 'book' | 'entryType
 
 | Token | Light | Dark |
 | --- | --- | --- |
+| `theme.color.border.focus` | `#0758d9` | `#3696fe` |
 | `theme.color.chip.author.bg` | `rgba(26,122,82,0.08)` | `rgba(52,211,153,0.16)` |
 | `theme.color.chip.author.border` | `rgba(26,122,82,0.22)` | `rgba(52,211,153,0.30)` |
 | `theme.color.chip.author.text` | `#1a7a52` | `#7EE6B4` |
@@ -347,6 +379,7 @@ type ChipTone = 'status' | 'author' | 'series' | 'subject' | 'book' | 'entryType
 | `theme.color.chip.warning.bg` | `rgba(234,179,8,0.16)` | `rgba(234,179,8,0.20)` |
 | `theme.color.chip.warning.border` | `rgba(202,138,4,0.40)` | `rgba(234,179,8,0.42)` |
 | `theme.color.chip.warning.text` | `#854d0e` | `#FDE047` |
+| `theme.color.danger.default` | `#FF4D4F` | `#FF4D4F` |
 | `theme.fontSize.sm` | `0.75rem` | `0.75rem` |
 | `theme.fontSize.xs` | `0.7rem` | `0.7rem` |
 | `theme.fontWeight.medium` | `500` | `500` |
@@ -354,9 +387,11 @@ type ChipTone = 'status' | 'author' | 'series' | 'subject' | 'book' | 'entryType
 | `theme.radius.lg` | `16px` | `16px` |
 | `theme.radius.md` | `8px` | `8px` |
 | `theme.radius.sm` | `4px` | `4px` |
+| `theme.recipe.focusRing` | [recipe](../tokens.md#recipe) | [recipe](../tokens.md#recipe) |
 | `theme.space.md` | `0.5rem` | `0.5rem` |
 | `theme.space.sm` | `0.375rem` | `0.375rem` |
 | `theme.space.xs` | `0.25rem` | `0.25rem` |
+| `theme.space.xxs` | `0.125rem` | `0.125rem` |
 | `theme.space.xxxs` | `0.1rem` | `0.1rem` |
 
 <!-- /generated:tokens -->
@@ -365,6 +400,7 @@ type ChipTone = 'status' | 'author' | 'series' | 'subject' | 'book' | 'entryType
 
 ## Changelog
 
+- **0.8.0** (2026-11-28): New `Chip` `onRemove` and `removeLabel`: a × button after the label, named `Remove <label>` for a text label (a development warning asks for `removeLabel` otherwise), with the theme focus ring and a larger touch target on touch screens. `ChipsInput` now draws its chips with it; they look and behave as before.
 - **0.7.0** (2026-11-28): **Breaking:** `Tag` is renamed `Chip` (`TagProps` → `ChipProps`, `TagTone` → `ChipTone`), so it shares a name with `ChipsInput` and the `color.chip` tokens it draws from. Props and look are unchanged.
 - **0.7.0** (2026-11-28): **Breaking:** `chipColor` is renamed `tone` and takes a `ChipTone`, as `Chip` does; the `ChipColor` type is removed (use `ChipTone` from `@korzun/design/component`).
 - **0.7.0** (2026-11-28): Corners follow surface depth, like `Button` and `Select`: `lg` directly on a `Page`, `md` in a Card or Dialog (unchanged), `sm` two or more levels in (a nested Card, a `CardRow` or `Surface` in a Card, a Popover). A field's shaded row and the field in it take the same radius; `ChipsInput` chips and a horizontal `Switch`'s `inset` track are a step squarer than their box. With no surface above, each keeps its 0.6.0 look. **Visible changes:** fields and Tags placed directly on a Page get 16px corners, and Tags inside a `CardRow` in a Card get 4px. A text field, `ChipsInput` box or field label directly on a Page also moves its text 16px in from the edge (8px elsewhere), the inset `Button` keeps, so it clears the deeper corner.

@@ -1,5 +1,6 @@
 import { fireEvent, screen } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import userEvent from '@testing-library/user-event';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { renderWithProviders } from '../../test-utils.js';
 import { lightTheme } from '../../theme/theme.js';
@@ -70,5 +71,77 @@ describe('Chip', () => {
     fireEvent.click(chip);
     fireEvent.keyDown(chip, { key: 'Enter' });
     expect(onClick).toHaveBeenCalledTimes(2);
+  });
+
+  describe('onRemove', () => {
+    afterEach(() => vi.restoreAllMocks());
+
+    it('renders a Remove button that calls onRemove once on click and on Enter', async () => {
+      const user = userEvent.setup();
+      const onRemove = vi.fn();
+      renderWithProviders(<Chip onRemove={onRemove}>Fantasy</Chip>);
+      const button = screen.getByRole('button', { name: 'Remove Fantasy' });
+      await user.click(button);
+      expect(onRemove).toHaveBeenCalledTimes(1);
+      button.focus();
+      await user.keyboard('{Enter}');
+      expect(onRemove).toHaveBeenCalledTimes(2);
+    });
+
+    it('does not trigger the chip onClick', async () => {
+      const user = userEvent.setup();
+      const onClick = vi.fn();
+      const onRemove = vi.fn();
+      renderWithProviders(
+        <Chip onClick={onClick} onRemove={onRemove}>
+          Fantasy
+        </Chip>
+      );
+      const button = screen.getByRole('button', { name: 'Remove Fantasy' });
+      await user.click(button);
+      button.focus();
+      await user.keyboard('{Enter}');
+      await user.keyboard(' ');
+      expect(onRemove).toHaveBeenCalledTimes(3);
+      expect(onClick).not.toHaveBeenCalled();
+    });
+
+    it('has no button without onRemove', () => {
+      renderWithProviders(<Chip>Fantasy</Chip>);
+      expect(screen.queryByRole('button')).toBeNull();
+    });
+
+    it('removeLabel overrides the default name', () => {
+      renderWithProviders(
+        <Chip onRemove={() => {}} removeLabel="Drop genre">
+          Fantasy
+        </Chip>
+      );
+      expect(screen.getByRole('button', { name: 'Drop genre' })).toBeTruthy();
+    });
+
+    it('warns in development when the children are not a string and there is no removeLabel', () => {
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+      renderWithProviders(
+        <Chip onRemove={() => {}}>
+          <b>Fantasy</b>
+        </Chip>
+      );
+      expect(warn).toHaveBeenCalledTimes(1);
+      expect(warn.mock.calls[0][0]).toMatch(/removeLabel/);
+    });
+
+    it('does not warn for string children or when removeLabel is set', () => {
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+      renderWithProviders(
+        <>
+          <Chip onRemove={() => {}}>Fantasy</Chip>
+          <Chip onRemove={() => {}} removeLabel="Remove it">
+            <b>Fantasy</b>
+          </Chip>
+        </>
+      );
+      expect(warn).not.toHaveBeenCalled();
+    });
   });
 });

@@ -16,6 +16,7 @@
 - [NavDesktop] New `variant`: `'tabs'` (default) is the 0.7.0 look; `'links'` is a site header with left-aligned text links, the current one in brand colour with no underline, on `bg.card` with a bottom rule.
 - [NavDesktop] New `brand` and `end` slots (a logo or name before the links; a theme switch or account menu after them), `ariaLabel` (default "Main"; the `<nav>` was unnamed before) and `mobile`: `'hide'` (default) is the 0.7.0 behaviour, `'scroll'` keeps the bar on phones as a sticky header with the links on a second row that scrolls sideways. New `NAV_DESKTOP_MOBILE_HEIGHT` export, that header's height, for anchor offsets. The root now carries `data-testid="nav-desktop"`.
 - [NavDesktop] Links show the theme's focus ring (`border.focus`) on keyboard focus; before, they had only the browser's default outline. With `mobile="scroll"` the ring is inset so the scrolling row cannot clip it.
+- [Chip, ChipsInput] New `Chip` `onRemove` and `removeLabel`: a × button after the label, named `Remove <label>` for a text label (a development warning asks for `removeLabel` otherwise), with the theme focus ring and a larger touch target on touch screens. `ChipsInput` now draws its chips with it; they look and behave as before.
 
 ## 0.7.0 — 2026-11-28
 

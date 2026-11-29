@@ -4453,246 +4453,6 @@
           "dark": "rgba(23, 119, 255, 0.2)"
         },
         {
-          "path": "color.chip.author.bg",
-          "kind": "color",
-          "light": "rgba(26,122,82,0.08)",
-          "dark": "rgba(52,211,153,0.16)"
-        },
-        {
-          "path": "color.chip.author.border",
-          "kind": "color",
-          "light": "rgba(26,122,82,0.22)",
-          "dark": "rgba(52,211,153,0.30)"
-        },
-        {
-          "path": "color.chip.author.text",
-          "kind": "color",
-          "light": "#1a7a52",
-          "dark": "#7EE6B4"
-        },
-        {
-          "path": "color.chip.book.bg",
-          "kind": "color",
-          "light": "rgba(14, 107, 125, 0.08)",
-          "dark": "rgba(45, 170, 190, 0.18)"
-        },
-        {
-          "path": "color.chip.book.border",
-          "kind": "color",
-          "light": "rgba(14, 107, 125, 0.22)",
-          "dark": "rgba(45, 170, 190, 0.32)"
-        },
-        {
-          "path": "color.chip.book.text",
-          "kind": "color",
-          "light": "#0e6b7d",
-          "dark": "#7FD0DE"
-        },
-        {
-          "path": "color.chip.danger.bg",
-          "kind": "color",
-          "light": "rgba(255, 77, 79, 0.08)",
-          "dark": "rgba(255, 77, 79, 0.16)"
-        },
-        {
-          "path": "color.chip.danger.border",
-          "kind": "color",
-          "light": "rgba(255, 77, 79, 0.22)",
-          "dark": "rgba(255, 77, 79, 0.3)"
-        },
-        {
-          "path": "color.chip.danger.text",
-          "kind": "color",
-          "light": "#D9373e",
-          "dark": "#FF8E8E"
-        },
-        {
-          "path": "color.chip.entryType.bg",
-          "kind": "color",
-          "light": "rgba(192, 65, 94, 0.08)",
-          "dark": "rgba(192, 65, 94, 0.18)"
-        },
-        {
-          "path": "color.chip.entryType.border",
-          "kind": "color",
-          "light": "rgba(192, 65, 94, 0.22)",
-          "dark": "rgba(192, 65, 94, 0.32)"
-        },
-        {
-          "path": "color.chip.entryType.text",
-          "kind": "color",
-          "light": "#c0415e",
-          "dark": "#E89BAC"
-        },
-        {
-          "path": "color.chip.info.bg",
-          "kind": "color",
-          "light": "rgba(23, 119, 255, 0.08)",
-          "dark": "rgba(54, 150, 254, 0.18)"
-        },
-        {
-          "path": "color.chip.info.border",
-          "kind": "color",
-          "light": "rgba(23, 119, 255, 0.24)",
-          "dark": "rgba(54, 150, 254, 0.36)"
-        },
-        {
-          "path": "color.chip.info.text",
-          "kind": "color",
-          "light": "#0758d9",
-          "dark": "#87BAFF"
-        },
-        {
-          "path": "color.chip.neutral.bg",
-          "kind": "color",
-          "light": "rgba(110, 110, 110, 0.08)",
-          "dark": "rgba(156, 161, 171, 0.16)"
-        },
-        {
-          "path": "color.chip.neutral.border",
-          "kind": "color",
-          "light": "rgba(110, 110, 110, 0.22)",
-          "dark": "rgba(156, 161, 171, 0.3)"
-        },
-        {
-          "path": "color.chip.neutral.text",
-          "kind": "color",
-          "light": "#5E5E5E",
-          "dark": "#A8ADB6"
-        },
-        {
-          "path": "color.chip.rating.bg",
-          "kind": "color",
-          "light": "rgba(181,69,27,0.08)",
-          "dark": "rgba(181,69,27,0.18)"
-        },
-        {
-          "path": "color.chip.rating.border",
-          "kind": "color",
-          "light": "rgba(181,69,27,0.22)",
-          "dark": "rgba(181,69,27,0.32)"
-        },
-        {
-          "path": "color.chip.rating.text",
-          "kind": "color",
-          "light": "#b5451b",
-          "dark": "#F2A07B"
-        },
-        {
-          "path": "color.chip.series.bg",
-          "kind": "color",
-          "light": "rgba(26,95,168,0.08)",
-          "dark": "rgba(96,165,250,0.16)"
-        },
-        {
-          "path": "color.chip.series.border",
-          "kind": "color",
-          "light": "rgba(26,95,168,0.22)",
-          "dark": "rgba(96,165,250,0.30)"
-        },
-        {
-          "path": "color.chip.series.text",
-          "kind": "color",
-          "light": "#1a5fa8",
-          "dark": "#8EC3F5"
-        },
-        {
-          "path": "color.chip.status.bg",
-          "kind": "color",
-          "light": "rgba(109,63,192,0.08)",
-          "dark": "rgba(167,139,250,0.16)"
-        },
-        {
-          "path": "color.chip.status.border",
-          "kind": "color",
-          "light": "rgba(109,63,192,0.22)",
-          "dark": "rgba(167,139,250,0.30)"
-        },
-        {
-          "path": "color.chip.status.text",
-          "kind": "color",
-          "light": "#6d3fc0",
-          "dark": "#C9B0F2"
-        },
-        {
-          "path": "color.chip.subject.bg",
-          "kind": "color",
-          "light": "rgba(138,94,0,0.08)",
-          "dark": "rgba(217,168,67,0.16)"
-        },
-        {
-          "path": "color.chip.subject.border",
-          "kind": "color",
-          "light": "rgba(138,94,0,0.22)",
-          "dark": "rgba(217,168,67,0.30)"
-        },
-        {
-          "path": "color.chip.subject.text",
-          "kind": "color",
-          "light": "#8a5e00",
-          "dark": "#E8C879"
-        },
-        {
-          "path": "color.chip.success.bg",
-          "kind": "color",
-          "light": "rgba(22, 163, 74, 0.08)",
-          "dark": "rgba(34, 197, 94, 0.16)"
-        },
-        {
-          "path": "color.chip.success.border",
-          "kind": "color",
-          "light": "rgba(22, 163, 74, 0.22)",
-          "dark": "rgba(34, 197, 94, 0.3)"
-        },
-        {
-          "path": "color.chip.success.text",
-          "kind": "color",
-          "light": "#15803d",
-          "dark": "#86EFAC"
-        },
-        {
-          "path": "color.chip.user.bg",
-          "kind": "color",
-          "light": "rgba(162,58,149,0.08)",
-          "dark": "rgba(162,58,149,0.16)"
-        },
-        {
-          "path": "color.chip.user.border",
-          "kind": "color",
-          "light": "rgba(162,58,149,0.22)",
-          "dark": "rgba(162,58,149,0.30)"
-        },
-        {
-          "path": "color.chip.user.text",
-          "kind": "color",
-          "light": "#a23a95",
-          "dark": "#E7A6DA"
-        },
-        {
-          "path": "color.chip.warning.bg",
-          "kind": "color",
-          "light": "rgba(234,179,8,0.16)",
-          "dark": "rgba(234,179,8,0.20)"
-        },
-        {
-          "path": "color.chip.warning.border",
-          "kind": "color",
-          "light": "rgba(202,138,4,0.40)",
-          "dark": "rgba(234,179,8,0.42)"
-        },
-        {
-          "path": "color.chip.warning.text",
-          "kind": "color",
-          "light": "#854d0e",
-          "dark": "#FDE047"
-        },
-        {
-          "path": "color.danger.default",
-          "kind": "color",
-          "light": "#FF4D4F",
-          "dark": "#FF4D4F"
-        },
-        {
           "path": "color.text.muted",
           "kind": "color",
           "light": "#6E6E6E",
@@ -4715,12 +4475,6 @@
           "kind": "value",
           "light": "0.75rem",
           "dark": "0.75rem"
-        },
-        {
-          "path": "fontWeight.medium",
-          "kind": "value",
-          "light": "500",
-          "dark": "500"
         },
         {
           "path": "layout.controlHeight",
@@ -4793,15 +4547,18 @@
           "kind": "value",
           "light": "1rem",
           "dark": "1rem"
-        },
-        {
-          "path": "space.xxs",
-          "kind": "value",
-          "light": "0.125rem",
-          "dark": "0.125rem"
         }
       ],
       "changelog": [
+        {
+          "version": "0.8.0",
+          "date": "2026-11-28",
+          "tags": [
+            "Chip",
+            "ChipsInput"
+          ],
+          "text": "New `Chip` `onRemove` and `removeLabel`: a × button after the label, named `Remove <label>` for a text label (a development warning asks for `removeLabel` otherwise), with the theme focus ring and a larger touch target on touch screens. `ChipsInput` now draws its chips with it; they look and behave as before."
+        },
         {
           "version": "0.7.0",
           "date": "2026-11-28",
@@ -8891,7 +8648,7 @@
       "entry": "@korzun/design/component",
       "docPath": "docs/component/chip.md",
       "title": "Chip",
-      "description": "A small coloured chip for a category, status or value, optionally clickable.",
+      "description": "A small coloured chip for a category, status or value, optionally clickable or removable.",
       "category": "Data display",
       "values": [
         "Chip"
@@ -8901,7 +8658,7 @@
         "ChipTone"
       ],
       "importLine": "import { Chip, type ChipProps, type ChipTone } from '@korzun/design/component'",
-      "body": "A small coloured chip (an inline `<span>`) for a category, status, or value:\nan author, a subject, \"Read only\". Optionally clickable, in which case it\nbecomes `role=\"button\"` with `tabIndex=0` and Enter/Space.\n\nUse something else for: an editable list of chips (`ChipsInput` in\n`@korzun/design/control`), an action (`Button`), a count on a nav tab\n(`NavItem.badge`).\n\n## Usage\n\n### Choosing a tone\n\n`ChipTone` is `keyof Theme['color']['chip']`. There are two groups: label tones\nare **domain names** (what kind of thing the tag names) and status tones are\n**meanings** (what state it reports). Neither group is a set of colour names:\nnever pick a tone for its colour. Pick by what the tag *is*:\n\nStatus tones report a state:\n\n| Tone | Use for |\n|---|---|\n| `success` | Something went well (Published, Paid). |\n| `warning` | Needs attention soon (Overdue, Expiring). |\n| `danger` | Something failed or is blocked (Failed, Rejected). |\n| `info` | Neutral news (Scheduled, New). |\n| `neutral` | A state with no category (\"no change\"): quiet grey. |\n\nLabel tones name a kind of thing:\n\n| Tone | Use for |\n|---|---|\n| `status` | Legacy; kept for Bookplate's existing chips. Don't pick it for new state tags. |\n| `author` | A person who wrote something. |\n| `series` | A series name. |\n| `subject` | A subject / genre / keyword. The default. |\n| `book` | A book or title. |\n| `entryType` | The kind of an entry or record. |\n| `user` | An app user / account. |\n| `rating` | A rating value. |\n\nNote the name clash: `status` is a legacy label tone despite its name; for a state use `success`/`warning`/`danger`/`info`, or `neutral` when it carries no meaning.\n\nEach tone has its own `text`, `bg`, and `border` in both light and dark themes.\nA consumer's theme can't add tones; the list is fixed by the `Theme` type.\n\n### Styling\n\nNo `className`, no `ariaLabel`.\n\n### Corners\n\nAt both sizes the corners follow surface depth: `md` in a Card or modal, `lg`\ndirectly on a `Page`, `sm` one more level in (a `CardRow` in a Card, a Popover);\nsee [corners](../corners.md).\n\n## Do / don't\n\n- Do choose `tone` by meaning, so the same kind of thing is the same colour\n  everywhere.\n- Do use `tone=\"warning\"` for \"Overdue\".\n- Do use `size=\"sm\"` inside text rows and lists.\n- Don't use `neutral` just to make a tag grey when it has a category.\n- Don't use `subject` or `author` to mean warning or success.\n- Don't use `info` to look like a link (it shares a hue with links; use\n  `Button type=\"link\"` for actions).\n- Don't use `status` for a new state tag; it is a legacy label tone.\n- Don't nest a clickable Chip inside another clickable element (Button, a\n  clickable Card); both would fire.",
+      "body": "A small coloured chip (an inline `<span>`) for a category, status, or value:\nan author, a subject, \"Read only\". Optionally clickable, in which case it\nbecomes `role=\"button\"` with `tabIndex=0` and Enter/Space. `onRemove` adds a\nsmall × button after the label (named `Remove <label>`; set `removeLabel` for\nnon-text children), and pressing it does not fire the chip's `onClick`.\n\nUse something else for: an editable list of chips (`ChipsInput` in\n`@korzun/design/control`, which builds on `onRemove`), an action (`Button`), a count on a nav tab\n(`NavItem.badge`).\n\n## Usage\n\n### Choosing a tone\n\n`ChipTone` is `keyof Theme['color']['chip']`. There are two groups: label tones\nare **domain names** (what kind of thing the tag names) and status tones are\n**meanings** (what state it reports). Neither group is a set of colour names:\nnever pick a tone for its colour. Pick by what the tag *is*:\n\nStatus tones report a state:\n\n| Tone | Use for |\n|---|---|\n| `success` | Something went well (Published, Paid). |\n| `warning` | Needs attention soon (Overdue, Expiring). |\n| `danger` | Something failed or is blocked (Failed, Rejected). |\n| `info` | Neutral news (Scheduled, New). |\n| `neutral` | A state with no category (\"no change\"): quiet grey. |\n\nLabel tones name a kind of thing:\n\n| Tone | Use for |\n|---|---|\n| `status` | Legacy; kept for Bookplate's existing chips. Don't pick it for new state tags. |\n| `author` | A person who wrote something. |\n| `series` | A series name. |\n| `subject` | A subject / genre / keyword. The default. |\n| `book` | A book or title. |\n| `entryType` | The kind of an entry or record. |\n| `user` | An app user / account. |\n| `rating` | A rating value. |\n\nNote the name clash: `status` is a legacy label tone despite its name; for a state use `success`/`warning`/`danger`/`info`, or `neutral` when it carries no meaning.\n\nEach tone has its own `text`, `bg`, and `border` in both light and dark themes.\nA consumer's theme can't add tones; the list is fixed by the `Theme` type.\n\n### Styling\n\nNo `className`, no `ariaLabel`.\n\n### Corners\n\nAt both sizes the corners follow surface depth: `md` in a Card or modal, `lg`\ndirectly on a `Page`, `sm` one more level in (a `CardRow` in a Card, a Popover);\nsee [corners](../corners.md).\n\n## Do / don't\n\n- Do choose `tone` by meaning, so the same kind of thing is the same colour\n  everywhere.\n- Do use `tone=\"warning\"` for \"Overdue\".\n- Do use `size=\"sm\"` inside text rows and lists.\n- Don't use `neutral` just to make a tag grey when it has a category.\n- Don't use `subject` or `author` to mean warning or success.\n- Don't use `info` to look like a link (it shares a hue with links; use\n  `Button type=\"link\"` for actions).\n- Don't use `status` for a new state tag; it is a legacy label tone.\n- Don't nest a clickable Chip inside another clickable element (Button, a\n  clickable Card); both would fire.",
       "examples": [
         {
           "file": "src/component/chip/examples/01-basic.tsx",
@@ -8950,6 +8707,14 @@
           "title": "In a card",
           "description": "Compact `sm` chips in rows inside a `Card`. A kind of thing keeps its own tone; a state with no meaning to signal is `neutral`.",
           "code": "import { Card, Space, Chip, Text } from '@korzun/design/component';\n\nexport default function InCard() {\n  return (\n    <Card title=\"Metadata fixes\">\n      <Space direction=\"vertical\" gap=\"sm\">\n        <Space wrap gap=\"xs\">\n          <Text>Middlemarch</Text>\n          <Chip size=\"sm\" tone=\"author\">\n            George Eliot\n          </Chip>\n          <Chip size=\"sm\">Fiction</Chip>\n          <Chip size=\"sm\">Classic</Chip>\n        </Space>\n        <Space gap=\"xs\">\n          <Text>Access</Text>\n          <Chip size=\"sm\" tone=\"neutral\">\n            Read only\n          </Chip>\n        </Space>\n      </Space>\n    </Card>\n  );\n}\n"
+        },
+        {
+          "file": "src/component/chip/examples/07-removable.tsx",
+          "slug": "removable",
+          "order": 7,
+          "title": "Removable",
+          "description": "`onRemove` adds a small × button after the label. It is named `Remove <label>` for a text label (set `removeLabel` for other children or another language), and pressing it does not trigger the chip's `onClick`. For a whole editable list, use `ChipsInput`, which builds on this.",
+          "code": "import { Chip, Space, Text } from '@korzun/design/component';\nimport { useState } from 'react';\n\nconst initial = ['Fantasy', 'Science fiction', 'Mystery'];\n\nexport default function Removable() {\n  const [genres, setGenres] = useState(initial);\n  return (\n    <Space direction=\"vertical\" gap=\"sm\" align=\"start\">\n      <Space wrap>\n        {genres.map((genre) => (\n          <Chip key={genre} onRemove={() => setGenres(genres.filter((g) => g !== genre))}>\n            {genre}\n          </Chip>\n        ))}\n      </Space>\n      <Text tone=\"muted\">{genres.length === 0 ? 'All removed' : `${genres.length} left`}</Text>\n    </Space>\n  );\n}\n"
         }
       ],
       "preview": {
@@ -8978,6 +8743,18 @@
               "description": "Makes it a button: `role=\"button\"`, focusable, pointer cursor, Enter/Space activate it, and hover deepens the tone. Receives no event."
             },
             {
+              "name": "onRemove",
+              "type": "() => void",
+              "required": false,
+              "description": "Adds a small × button after the label that calls this when pressed (click, Enter or Space). It does not trigger `onClick`. The button is named by `removeLabel`. Leave it off for a read-only chip, as `ChipsInput` does while disabled."
+            },
+            {
+              "name": "removeLabel",
+              "type": "string",
+              "required": false,
+              "description": "The remove button's accessible name. Defaults to `Remove <label>` when the children are a string; set it for any other children, or in a language other than English. In development a missing one logs a console warning once."
+            },
+            {
               "name": "size",
               "type": "'sm' | 'md'",
               "required": false,
@@ -9001,6 +8778,12 @@
         }
       ],
       "tokens": [
+        {
+          "path": "color.border.focus",
+          "kind": "color",
+          "light": "#0758d9",
+          "dark": "#3696fe"
+        },
         {
           "path": "color.chip.author.bg",
           "kind": "color",
@@ -9236,6 +9019,12 @@
           "dark": "#FDE047"
         },
         {
+          "path": "color.danger.default",
+          "kind": "color",
+          "light": "#FF4D4F",
+          "dark": "#FF4D4F"
+        },
+        {
           "path": "fontSize.sm",
           "kind": "value",
           "light": "0.75rem",
@@ -9278,6 +9067,12 @@
           "dark": "4px"
         },
         {
+          "path": "recipe.focusRing",
+          "kind": "recipe",
+          "light": null,
+          "dark": null
+        },
+        {
           "path": "space.md",
           "kind": "value",
           "light": "0.5rem",
@@ -9296,6 +9091,12 @@
           "dark": "0.25rem"
         },
         {
+          "path": "space.xxs",
+          "kind": "value",
+          "light": "0.125rem",
+          "dark": "0.125rem"
+        },
+        {
           "path": "space.xxxs",
           "kind": "value",
           "light": "0.1rem",
@@ -9303,6 +9104,15 @@
         }
       ],
       "changelog": [
+        {
+          "version": "0.8.0",
+          "date": "2026-11-28",
+          "tags": [
+            "Chip",
+            "ChipsInput"
+          ],
+          "text": "New `Chip` `onRemove` and `removeLabel`: a × button after the label, named `Remove <label>` for a text label (a development warning asks for `removeLabel` otherwise), with the theme focus ring and a larger touch target on touch screens. `ChipsInput` now draws its chips with it; they look and behave as before."
+        },
         {
           "version": "0.7.0",
           "date": "2026-11-28",
@@ -12275,6 +12085,15 @@
             "NavDesktop"
           ],
           "text": "Links show the theme's focus ring (`border.focus`) on keyboard focus; before, they had only the browser's default outline. With `mobile=\"scroll\"` the ring is inset so the scrolling row cannot clip it."
+        },
+        {
+          "version": "0.8.0",
+          "date": "2026-11-28",
+          "tags": [
+            "Chip",
+            "ChipsInput"
+          ],
+          "text": "New `Chip` `onRemove` and `removeLabel`: a × button after the label, named `Remove <label>` for a text label (a development warning asks for `removeLabel` otherwise), with the theme focus ring and a larger touch target on touch screens. `ChipsInput` now draws its chips with it; they look and behave as before."
         }
       ]
     },
