@@ -1,4 +1,6 @@
-import { applyTransparency, isNumeric } from './utils.js';
+import { createElement } from 'react';
+
+import { applyTransparency, isNumeric, hasContent } from './utils.js';
 
 describe('applyTransparency', () => {
   it('converts a 6-digit hex colour', () => {
@@ -43,5 +45,17 @@ describe('isNumeric', () => {
   );
   it('rejects non-string values', () => {
     expect(isNumeric(5 as unknown as string)).toBe(false);
+  });
+});
+
+describe('hasContent', () => {
+  it.each([undefined, null, true, false, '', [], [null, false, ''], [[], [undefined]]])(
+    'is false for %j',
+    (node) => {
+      expect(hasContent(node as never)).toBe(false);
+    }
+  );
+  it.each(['a', 0, 5, ['', 'a'], [null, 0], createElement('b')])('is true for %j', (node) => {
+    expect(hasContent(node as never)).toBe(true);
   });
 });
