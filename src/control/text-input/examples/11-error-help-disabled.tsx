@@ -8,6 +8,7 @@
  */
 import { Space } from '@korzun/design/component';
 import { TextInput } from '@korzun/design/control';
+import { CircleXIcon, SearchIcon } from '@korzun/design/icon';
 import { useState } from 'react';
 
 export default function ErrorHelpDisabled() {
@@ -42,6 +43,15 @@ export default function ErrorHelpDisabled() {
         value=""
         error="Required"
         help="Six digits"
+      />
+      <TextInput
+        name="search"
+        ariaLabel="Search"
+        value="dune"
+        prefix={SearchIcon}
+        action={{ icon: CircleXIcon, action: () => {}, ariaLabel: 'Clear' }}
+        error="No results"
+        fullWidth
       />
       <TextInput name="locked" label="Library" value="Main" disabled fullWidth />
     </Space>

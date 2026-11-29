@@ -35,7 +35,7 @@ export type TextInputProps = {
   error?: string;
   /** Stretches the field to the full width of its row in every layout (the `inline` layout becomes block-level), so apps need not style the input. */
   fullWidth?: boolean;
-  /** Muted hint under the field, linked to the input with `aria-describedby`. Replaced by `error` while there is one. */
+  /** Hint under the field, linked to the input with `aria-describedby`. Replaced by `error` while there is one. */
   help?: React.ReactNode;
   /** Visible label, linked to the input so it names it. */
   label?: string;
@@ -157,61 +157,66 @@ export const TextInput = ({
         </label>
       )}
       <div className={style.inputContainer}>
-        <input
-          autoCapitalize={autoCapitalize}
-          aria-label={label ? undefined : ariaLabel}
-          autoComplete={autoComplete}
-          aria-describedby={hasMessage ? messageId : undefined}
-          aria-invalid={isInvalid ? true : undefined}
-          className={cx(style.input, {
-            [style.danger]: isInvalid,
-            [style.isAction]: action !== undefined,
-            [style.isPrefix]: Prefix !== undefined,
-          })}
-          disabled={disabled}
-          id={id}
-          maxLength={maxLength}
-          name={name}
-          onBlur={onBlur}
-          onChange={handleValueChange}
-          onKeyDown={onKeyDown}
-          placeholder={placeholder}
-          type={password ? 'password' : 'text'}
-          value={internalValue}
-        />
-        {Prefix && (
-          <span className={style.prefix} aria-hidden="true">
-            <Prefix height={PREFIX_SIZE} width={PREFIX_SIZE} strokeWidth={2} />
-          </span>
-        )}
-        {action && (
-          <div className={cx(style.action)}>
-            <Button
-              type="link"
-              danger={action.danger}
-              disabled={disabled}
-              ariaLabel={action.ariaLabel}
-              onClick={action.action}
+        <div className={style.control}>
+          <input
+            autoCapitalize={autoCapitalize}
+            aria-label={label ? undefined : ariaLabel}
+            autoComplete={autoComplete}
+            aria-describedby={hasMessage ? messageId : undefined}
+            aria-invalid={isInvalid ? true : undefined}
+            className={cx(style.input, {
+              [style.danger]: isInvalid,
+              [style.isAction]: action !== undefined,
+              [style.isPrefix]: Prefix !== undefined,
+            })}
+            disabled={disabled}
+            id={id}
+            maxLength={maxLength}
+            name={name}
+            onBlur={onBlur}
+            onChange={handleValueChange}
+            onKeyDown={onKeyDown}
+            placeholder={placeholder}
+            type={password ? 'password' : 'text'}
+            value={internalValue}
+          />
+          {Prefix && (
+            <span className={style.prefix} aria-hidden="true">
+              <Prefix height={PREFIX_SIZE} width={PREFIX_SIZE} strokeWidth={2} />
+            </span>
+          )}
+          {action && (
+            <div className={cx(style.action)}>
+              <Button
+                type="link"
+                danger={action.danger}
+                disabled={disabled}
+                ariaLabel={action.ariaLabel}
+                onClick={action.action}
+              >
+                <action.icon height={20} width={20} strokeWidth={2} />
+              </Button>
+            </div>
+          )}
+          {showCounter && (
+            <span
+              className={cx(
+                style.counter,
+                remaining !== undefined && remaining <= 0 && style.counterDanger
+              )}
             >
-              <action.icon height={20} width={20} strokeWidth={2} />
-            </Button>
-          </div>
-        )}
-        {showCounter && (
-          <span
-            className={cx(
-              style.counter,
-              remaining !== undefined && remaining <= 0 && style.counterDanger
-            )}
-          >
-            {currentLength}/{maxLength}
-          </span>
-        )}
-        {hasMessage && (
-          <div id={messageId} className={cx(style.message, errorText !== undefined && style.error)}>
-            {message}
-          </div>
-        )}
+              {currentLength}/{maxLength}
+            </span>
+          )}
+        </div>
+        {/* Always rendered, so a newly set error is announced by the live region. */}
+        <div
+          id={messageId}
+          aria-live="polite"
+          className={cx(style.message, errorText !== undefined && style.error)}
+        >
+          {hasMessage ? message : null}
+        </div>
       </div>
     </div>
   );

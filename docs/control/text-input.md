@@ -39,8 +39,8 @@ only while there is text.
 
 ### Error, help and disabled
 
-`error` shows a red message under the field and turns the label and border red;
-`help` shows a muted hint in the same place, and with both only the error shows.
+`error` shows a red message under the field (in the theme's text-grade red, with `danger.default` kept for the border) and turns the label and border red;
+`help` shows a hint in the same place, and with both only the error shows.
 The input points at the message with `aria-describedby` and `error` sets
 `aria-invalid`. A failing `validate` styles the field the same way and now sets
 `aria-invalid` too, but has no text of its own; pass `error` as well when you
@@ -455,6 +455,7 @@ row without styling the input.
 ```tsx
 import { Space } from '@korzun/design/component';
 import { TextInput } from '@korzun/design/control';
+import { CircleXIcon, SearchIcon } from '@korzun/design/icon';
 import { useState } from 'react';
 
 export default function ErrorHelpDisabled() {
@@ -490,6 +491,15 @@ export default function ErrorHelpDisabled() {
         error="Required"
         help="Six digits"
       />
+      <TextInput
+        name="search"
+        ariaLabel="Search"
+        value="dune"
+        prefix={SearchIcon}
+        action={{ icon: CircleXIcon, action: () => {}, ariaLabel: 'Clear' }}
+        error="No results"
+        fullWidth
+      />
       <TextInput name="locked" label="Library" value="Main" disabled fullWidth />
     </Space>
   );
@@ -511,7 +521,7 @@ export default function ErrorHelpDisabled() {
 | `disabled` | `boolean` | `false` | Greys the field out and blocks typing and the `action` button. |
 | `error` | `string` |  | Red message under the field, linked to the input with `aria-describedby`. It also turns label and border red and sets `aria-invalid`, like a failing `validate`; it does not stop `onChange`. With a `help` too, only the error is shown. |
 | `fullWidth` | `boolean` | `false` | Stretches the field to the full width of its row in every layout (the `inline` layout becomes block-level), so apps need not style the input. |
-| `help` | `ReactNode` |  | Muted hint under the field, linked to the input with `aria-describedby`. Replaced by `error` while there is one. |
+| `help` | `ReactNode` |  | Hint under the field, linked to the input with `aria-describedby`. Replaced by `error` while there is one. |
 | `label` | `string` |  | Visible label, linked to the input so it names it. |
 | `layout` | `'horizontal' \| 'vertical' \| 'inline'` | `'horizontal'` | `horizontal` and `vertical` paint a shaded card-header row with corners that follow surface depth ([corners](../corners.md)); `inline` paints nothing. |
 | `maxLength` | `number` |  | Native limit, plus an `n/max` counter once within `max(10% of max, 10)` characters; the counter turns red at the limit. |
@@ -546,9 +556,11 @@ Trailing icon button of a `TextInput`.
 | Token | Light | Dark |
 | --- | --- | --- |
 | `theme.color.bg.cardHeader` | `#EEEEEE` | `#232427` |
+| `theme.color.chip.danger.text` | `#D9373e` | `#FF8E8E` |
 | `theme.color.danger.default` | `#FF4D4F` | `#FF4D4F` |
 | `theme.color.text.faint` | `#9ca3af` | `#6E7480` |
 | `theme.color.text.muted` | `#6E6E6E` | `#9CA1AB` |
+| `theme.color.text.secondary` | `#5A6375` | `#C8CBD2` |
 | `theme.fontSize.xs` | `0.7rem` | `0.7rem` |
 | `theme.fontSize.xxs` | `0.6rem` | `0.6rem` |
 | `theme.layout.controlHeight` | `2.0625rem` | `2.0625rem` |

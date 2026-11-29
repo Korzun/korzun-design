@@ -51,26 +51,33 @@ export const useStyle = createUseStyles((theme: Theme) => ({
   },
   inputContainer: {
     display: 'flex',
-    flexDirection: 'row',
+    flexDirection: 'column',
     flexGrow: 1,
+    minWidth: 0,
+  },
+  // The field itself: the positioning box of the prefix, action and counter, so
+  // the message below it cannot move them.
+  control: {
+    display: 'flex',
+    flexDirection: 'row',
     alignItems: 'center',
-    // The message wraps onto its own line under the field.
-    flexWrap: 'wrap',
     position: 'relative',
   },
   message: {
-    flexBasis: '100%',
+    // Empty (no message), it takes no room.
+    '&:empty': { display: 'none' },
     width: 0,
     minWidth: '100%',
     boxSizing: 'border-box',
     padding: `${theme.space.xs} ${theme.space.md}`,
     fontSize: theme.fontSize.xs,
     lineHeight: theme.lineHeight.body,
-    color: theme.color.text.muted,
+    color: theme.color.text.secondary,
     overflowWrap: 'anywhere',
   },
   error: {
-    color: theme.color.danger.default,
+    // Text-grade red: `danger.default` is ~2.8:1 on the shaded row at this size.
+    color: theme.color.chip.danger.text,
   },
   input: {
     ...theme.recipe.input,

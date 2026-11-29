@@ -7014,7 +7014,7 @@
         "TextInputProps"
       ],
       "importLine": "import { TextInput, type TextInputAction, type TextInputProps } from '@korzun/design/control'",
-      "body": "A single-line text (or password) field with an optional label, optional\nvalidation (with `error` and `help` messages), and a character counter that appears near `maxLength`. The default\n`horizontal` layout puts the label and field on one shaded row, which is how\nform fields look inside a `Card`.\n\nUse something else for: multi-line text (`TextArea`), numbers (`NumberInput`),\npicking from a list (`Select`), a list of tags (`ChipsInput`), dates\n(`DateTimeInput`).\n\n## Usage\n\n### Controlled-ish\n\nThe field keeps its own text. It re-syncs from `value` only when the `value`\nprop changes. While `validate` fails, the field shows the invalid text but\n`onChange` is not called, so your state keeps the last valid value. Track\n`onValidChange` to block submit.\n\n### Icons inside the field\n\n`prefix` draws a decorative icon at the field's left end (`prefix={SearchIcon}`),\nin `text.muted`; the text moves clear of it. It is hidden from screen readers\nand lets clicks through to the field. `action` puts an icon button at the right\nend. Together they make a search box: a search icon, and a clear button shown\nonly while there is text.\n\n### Error, help and disabled\n\n`error` shows a red message under the field and turns the label and border red;\n`help` shows a muted hint in the same place, and with both only the error shows.\nThe input points at the message with `aria-describedby` and `error` sets\n`aria-invalid`. A failing `validate` styles the field the same way and now sets\n`aria-invalid` too, but has no text of its own; pass `error` as well when you\nwant one. `error` does not block `onChange`: it is your message, not a rule.\n`onBlur` receives the event on leaving the field, a good moment to set `error`.\n`disabled` greys the field out and disables its `action` button.\n\n### Full width\n\n`fullWidth` makes the field fill its row in every layout; `inline` becomes\nblock-level while it is set. Use it instead of styling the input.\n\n### What it has no prop for\n\nNo `className`, no `id`.\n\n## Do / don't\n\n- Do keep the default `horizontal` layout for fields in a `Card` body; use\n  `vertical` when the label is long or the field is wide.\n- Do coalesce `undefined` (`v ?? ''`) if your state is a plain string.\n- Do give an `action` an `ariaLabel`; the icon alone has no name.\n- Do name a field with a `prefix` by `label` or `ariaLabel`; the icon says nothing to a screen reader.\n- Don't use `prefix` for something clickable; use `action`.\n- Do set `ariaLabel` on a field with no visible `label`.\n- Don't style the input to make it wide; use `fullWidth`.",
+      "body": "A single-line text (or password) field with an optional label, optional\nvalidation (with `error` and `help` messages), and a character counter that appears near `maxLength`. The default\n`horizontal` layout puts the label and field on one shaded row, which is how\nform fields look inside a `Card`.\n\nUse something else for: multi-line text (`TextArea`), numbers (`NumberInput`),\npicking from a list (`Select`), a list of tags (`ChipsInput`), dates\n(`DateTimeInput`).\n\n## Usage\n\n### Controlled-ish\n\nThe field keeps its own text. It re-syncs from `value` only when the `value`\nprop changes. While `validate` fails, the field shows the invalid text but\n`onChange` is not called, so your state keeps the last valid value. Track\n`onValidChange` to block submit.\n\n### Icons inside the field\n\n`prefix` draws a decorative icon at the field's left end (`prefix={SearchIcon}`),\nin `text.muted`; the text moves clear of it. It is hidden from screen readers\nand lets clicks through to the field. `action` puts an icon button at the right\nend. Together they make a search box: a search icon, and a clear button shown\nonly while there is text.\n\n### Error, help and disabled\n\n`error` shows a red message under the field (in the theme's text-grade red, with `danger.default` kept for the border) and turns the label and border red;\n`help` shows a hint in the same place, and with both only the error shows.\nThe input points at the message with `aria-describedby` and `error` sets\n`aria-invalid`. A failing `validate` styles the field the same way and now sets\n`aria-invalid` too, but has no text of its own; pass `error` as well when you\nwant one. `error` does not block `onChange`: it is your message, not a rule.\n`onBlur` receives the event on leaving the field, a good moment to set `error`.\n`disabled` greys the field out and disables its `action` button.\n\n### Full width\n\n`fullWidth` makes the field fill its row in every layout; `inline` becomes\nblock-level while it is set. Use it instead of styling the input.\n\n### What it has no prop for\n\nNo `className`, no `id`.\n\n## Do / don't\n\n- Do keep the default `horizontal` layout for fields in a `Card` body; use\n  `vertical` when the label is long or the field is wide.\n- Do coalesce `undefined` (`v ?? ''`) if your state is a plain string.\n- Do give an `action` an `ariaLabel`; the icon alone has no name.\n- Do name a field with a `prefix` by `label` or `ariaLabel`; the icon says nothing to a screen reader.\n- Don't use `prefix` for something clickable; use `action`.\n- Do set `ariaLabel` on a field with no visible `label`.\n- Don't style the input to make it wide; use `fullWidth`.",
       "examples": [
         {
           "file": "src/control/text-input/examples/01-basic.tsx",
@@ -7102,7 +7102,7 @@
           "order": 11,
           "title": "Error, help, disabled and full width",
           "description": "`error` is a red message under the field that also turns the label and border\nred and sets `aria-invalid`; `help` is a muted hint in the same place (with both,\nonly the error shows). Both are linked to the input with `aria-describedby`, in\nevery layout. `disabled` greys the field and its action out, `onBlur` is the place\nto validate on leaving the field, and `fullWidth` stretches the field across its\nrow without styling the input.",
-          "code": "import { Space } from '@korzun/design/component';\nimport { TextInput } from '@korzun/design/control';\nimport { useState } from 'react';\n\nexport default function ErrorHelpDisabled() {\n  const [email, setEmail] = useState<string | undefined>('ada');\n  const [touched, setTouched] = useState(true);\n  const error = touched && !email?.includes('@') ? 'Enter an email address' : undefined;\n  return (\n    <Space direction=\"vertical\" gap=\"lg\">\n      <TextInput\n        name=\"email\"\n        layout=\"horizontal\"\n        label=\"Email\"\n        value={email}\n        onChange={setEmail}\n        onBlur={() => setTouched(true)}\n        error={error}\n        help=\"We never share it\"\n        fullWidth\n      />\n      <TextInput\n        name=\"vertical\"\n        layout=\"vertical\"\n        label=\"Display name\"\n        value=\"Ada\"\n        help=\"Shown on your reviews\"\n        fullWidth\n      />\n      <TextInput\n        name=\"inline\"\n        layout=\"inline\"\n        label=\"Code\"\n        value=\"\"\n        error=\"Required\"\n        help=\"Six digits\"\n      />\n      <TextInput name=\"locked\" label=\"Library\" value=\"Main\" disabled fullWidth />\n    </Space>\n  );\n}\n"
+          "code": "import { Space } from '@korzun/design/component';\nimport { TextInput } from '@korzun/design/control';\nimport { CircleXIcon, SearchIcon } from '@korzun/design/icon';\nimport { useState } from 'react';\n\nexport default function ErrorHelpDisabled() {\n  const [email, setEmail] = useState<string | undefined>('ada');\n  const [touched, setTouched] = useState(true);\n  const error = touched && !email?.includes('@') ? 'Enter an email address' : undefined;\n  return (\n    <Space direction=\"vertical\" gap=\"lg\">\n      <TextInput\n        name=\"email\"\n        layout=\"horizontal\"\n        label=\"Email\"\n        value={email}\n        onChange={setEmail}\n        onBlur={() => setTouched(true)}\n        error={error}\n        help=\"We never share it\"\n        fullWidth\n      />\n      <TextInput\n        name=\"vertical\"\n        layout=\"vertical\"\n        label=\"Display name\"\n        value=\"Ada\"\n        help=\"Shown on your reviews\"\n        fullWidth\n      />\n      <TextInput\n        name=\"inline\"\n        layout=\"inline\"\n        label=\"Code\"\n        value=\"\"\n        error=\"Required\"\n        help=\"Six digits\"\n      />\n      <TextInput\n        name=\"search\"\n        ariaLabel=\"Search\"\n        value=\"dune\"\n        prefix={SearchIcon}\n        action={{ icon: CircleXIcon, action: () => {}, ariaLabel: 'Clear' }}\n        error=\"No results\"\n        fullWidth\n      />\n      <TextInput name=\"locked\" label=\"Library\" value=\"Main\" disabled fullWidth />\n    </Space>\n  );\n}\n"
         }
       ],
       "preview": {
@@ -7166,7 +7166,7 @@
               "name": "help",
               "type": "ReactNode",
               "required": false,
-              "description": "Muted hint under the field, linked to the input with `aria-describedby`. Replaced by `error` while there is one."
+              "description": "Hint under the field, linked to the input with `aria-describedby`. Replaced by `error` while there is one."
             },
             {
               "name": "label",
@@ -7294,6 +7294,12 @@
           "dark": "#232427"
         },
         {
+          "path": "color.chip.danger.text",
+          "kind": "color",
+          "light": "#D9373e",
+          "dark": "#FF8E8E"
+        },
+        {
           "path": "color.danger.default",
           "kind": "color",
           "light": "#FF4D4F",
@@ -7310,6 +7316,12 @@
           "kind": "color",
           "light": "#6E6E6E",
           "dark": "#9CA1AB"
+        },
+        {
+          "path": "color.text.secondary",
+          "kind": "color",
+          "light": "#5A6375",
+          "dark": "#C8CBD2"
         },
         {
           "path": "fontSize.xs",

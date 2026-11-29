@@ -173,7 +173,7 @@ describe('error and help', () => {
       channels(lightTheme.color.danger.default)
     );
     expect(channels(getComputedStyle(described()!).color)).toEqual(
-      channels(lightTheme.color.danger.default)
+      channels(lightTheme.color.chip.danger.text)
     );
     expect(channels(getComputedStyle(screen.getByText('Name')).color)).toEqual(
       channels(lightTheme.color.danger.default)
@@ -184,7 +184,7 @@ describe('error and help', () => {
     renderWithProviders(<TextInput name="n" label="Email" value="" help="We never share it" />);
     expect(described()).toHaveTextContent('We never share it');
     expect(channels(getComputedStyle(described()!).color)).toEqual(
-      channels(lightTheme.color.text.muted)
+      channels(lightTheme.color.text.secondary)
     );
     expect(input()).not.toHaveAttribute('aria-invalid');
   });
@@ -212,6 +212,18 @@ describe('error and help', () => {
     expect(input()).not.toHaveAttribute('aria-describedby');
   });
 
+  it('keeps a live region that announces an error set later', () => {
+    const { rerender } = renderWithProviders(<TextInput name="n" label="Name" value="" />);
+    const region = document.querySelector('[aria-live="polite"]')!;
+    expect(region).toBeInTheDocument();
+    expect(region).toBeEmptyDOMElement();
+    expect(input()).not.toHaveAttribute('aria-describedby');
+    rerender(<TextInput name="n" label="Name" value="" error="Required" />);
+    expect(document.querySelector('[aria-live="polite"]')).toBe(region);
+    expect(region).toHaveTextContent('Required');
+    expect(input()).toHaveAttribute('aria-describedby', region.id);
+  });
+
   it('shows the message in every layout', () => {
     renderWithProviders(
       <>
@@ -234,7 +246,9 @@ describe('fullWidth', () => {
     const root = container.firstElementChild!;
     expect(getComputedStyle(root).width).toBe('100%');
     expect(getComputedStyle(root).display).toBe('flex');
-    expect(getComputedStyle(root.querySelector('input')!.parentElement!).flexGrow).toBe('1');
+    expect(
+      getComputedStyle(root.querySelector('input')!.parentElement!.parentElement!).flexGrow
+    ).toBe('1');
     expect(getComputedStyle(root.querySelector('input')!).flexGrow).toBe('1');
   });
 
