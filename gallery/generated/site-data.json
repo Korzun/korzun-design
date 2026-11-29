@@ -4285,6 +4285,296 @@
       ]
     },
     {
+      "id": "control/checkbox",
+      "slug": "checkbox",
+      "entry": "@korzun/design/control",
+      "docPath": "docs/control/checkbox.md",
+      "title": "Checkbox",
+      "description": "A labelled checkbox with description and indeterminate state, and CheckboxGroup for a set sharing one array value.",
+      "category": "Inputs",
+      "values": [
+        "Checkbox",
+        "CheckboxGroup"
+      ],
+      "types": [
+        "CheckboxGroupProps",
+        "CheckboxProps",
+        "ChoiceOption"
+      ],
+      "importLine": "import { Checkbox, CheckboxGroup, type CheckboxGroupProps, type CheckboxProps, type ChoiceOption } from '@korzun/design/control'",
+      "body": "`Checkbox` is a native checkbox with a drawn box beside its label: a brand-filled\nbox with a tick when checked, a dash when `indeterminate`. `CheckboxGroup` names a\nset of them with a legend and keeps their values as one array.\n\nUse something else for: an immediate on/off setting that saves as you flip it\n(`Switch`), exactly one choice from a few (`RadioGroup`), a long list of options\nto pick from (`Select`).\n\n## Usage\n\n### Behaviour\n\n- Controlled: the box shows `checked`, and `onChange` receives the new boolean,\n  not an event. Without a change to `checked` the box does not flip.\n- Clicking the label or the `description` toggles the box; only the label names\n  it, the description is announced after the name.\n- `indeterminate` is for a parent over a partly chosen list (see the Select all\n  example). It shows a dash and reports `aria-checked=\"mixed\"`, and a click\n  still calls `onChange` with the opposite of `checked`; work out the parent's\n  state from its children yourself.\n- `CheckboxGroup` holds `value` as an array of the checked options' values.\n  `onChange` gets that array in `options` order, not click order; a value in\n  `value` that is no option is kept. An option can be `disabled` on its own, and\n  the group's `disabled` blocks all of them.\n- `ChoiceOption` is the option shape both groups take: `value`, `label`,\n  optional `description` and `disabled`.\n\n### Keyboard\n\nTab moves to each checkbox; Space toggles the focused one. Escape and other keys\nare not handled, so they reach a surrounding dialog.\n\n### Forms\n\n`name` and `value` go on the native input, so a checked box submits\n`name=value` (`on` with no `value`) with a surrounding `<form>` and an unchecked\none submits nothing. A `CheckboxGroup` with a `name` submits one entry per checked\noption, read back with `formData.getAll(name)`.\n\n### Styling\n\n`className` lands on the root (the `<label>`); override with `'&&'`. `ref` is the\nnative input, for focusing it. The tick box is 1.25em, so it follows the label's\ntext size; the keyboard focus ring shows around the box only for keyboard focus.\nOn a touch screen the row is at least 44px tall, so it is easy to hit.\n\n### Corners\n\nThe box has a fixed `sm` corner at every surface depth: it is a glyph smaller than\na line of text, so it does not step with its surroundings. See [corners](../corners.md).\n\n## Do / don't\n\n- Do write the label as the choice itself (\"Remember me\"), not \"Check to remember\".\n- Do give a group a `label`: it is what a screen reader reads on entering it.\n- Do put short helper text in `description` rather than a second line in `label`.\n- Don't use a checkbox for something that takes effect at once; use `Switch`.\n- Don't hide the label; every checkbox needs visible text.",
+      "examples": [
+        {
+          "file": "src/control/checkbox/examples/01-basic.tsx",
+          "slug": "basic",
+          "order": 1,
+          "title": "Basic",
+          "description": "A controlled checkbox. `onChange` gets the new state, not an event; click the box or its label, or focus it and press Space.",
+          "code": "import { Checkbox } from '@korzun/design/control';\nimport { useState } from 'react';\n\nexport default function Basic() {\n  const [remember, setRemember] = useState(false);\n  return <Checkbox label=\"Remember me\" checked={remember} onChange={setRemember} />;\n}\n"
+        },
+        {
+          "file": "src/control/checkbox/examples/02-description.tsx",
+          "slug": "description",
+          "order": 2,
+          "title": "With a description",
+          "description": "`description` adds helper text under the label. A screen reader reads it after the name, and clicking it toggles the box too.",
+          "code": "import { Checkbox } from '@korzun/design/control';\nimport { useState } from 'react';\n\nexport default function WithDescription() {\n  const [digest, setDigest] = useState(true);\n  return (\n    <Checkbox\n      label=\"Weekly digest\"\n      description=\"One email on Mondays with what was added to your library.\"\n      checked={digest}\n      onChange={setDigest}\n    />\n  );\n}\n"
+        },
+        {
+          "file": "src/control/checkbox/examples/03-indeterminate.tsx",
+          "slug": "indeterminate",
+          "order": 3,
+          "title": "Select all",
+          "description": "`indeterminate` shows a dash for a parent over a partly chosen list. Clicking it asks for the opposite of `checked`, so the parent is checked when nothing or some are chosen, and clears when all are.",
+          "code": "import { Space } from '@korzun/design/component';\nimport { Checkbox } from '@korzun/design/control';\nimport { useState } from 'react';\n\nconst SHELVES = ['Fiction', 'History', 'Science'];\n\nexport default function SelectAll() {\n  const [chosen, setChosen] = useState<string[]>(['History']);\n  const all = chosen.length === SHELVES.length;\n  const some = chosen.length > 0 && !all;\n  return (\n    <Space direction=\"vertical\" gap=\"xs\" align=\"start\">\n      <Checkbox\n        label=\"All shelves\"\n        checked={all}\n        indeterminate={some}\n        onChange={(on) => setChosen(on ? SHELVES : [])}\n      />\n      <Space direction=\"vertical\" gap=\"xs\" align=\"start\">\n        {SHELVES.map((shelf) => (\n          <Checkbox\n            key={shelf}\n            label={shelf}\n            checked={chosen.includes(shelf)}\n            onChange={(on) =>\n              setChosen(on ? [...chosen, shelf] : chosen.filter((s) => s !== shelf))\n            }\n          />\n        ))}\n      </Space>\n    </Space>\n  );\n}\n"
+        },
+        {
+          "file": "src/control/checkbox/examples/04-group.tsx",
+          "slug": "group",
+          "order": 4,
+          "title": "Group",
+          "description": "`CheckboxGroup` names a set of checkboxes and holds their values as one array, always in `options` order. `direction=\"horizontal\"` lays them in a row that wraps; an option can be `disabled` on its own.",
+          "code": "import { Space, Text } from '@korzun/design/component';\nimport { CheckboxGroup } from '@korzun/design/control';\nimport { useState } from 'react';\n\nconst FORMATS = [\n  { value: 'epub', label: 'EPUB', description: 'Reflowable text, best on most readers.' },\n  { value: 'pdf', label: 'PDF' },\n  { value: 'mobi', label: 'MOBI', disabled: true },\n];\n\nexport default function Group() {\n  const [formats, setFormats] = useState(['epub']);\n  return (\n    <Space direction=\"vertical\">\n      <CheckboxGroup label=\"Formats\" options={FORMATS} value={formats} onChange={setFormats} />\n      <CheckboxGroup\n        label=\"Formats, in a row\"\n        direction=\"horizontal\"\n        options={FORMATS}\n        value={formats}\n        onChange={setFormats}\n      />\n      <Text tone=\"muted\">Chosen: {formats.join(', ') || 'none'}</Text>\n    </Space>\n  );\n}\n"
+        },
+        {
+          "file": "src/control/checkbox/examples/05-disabled.tsx",
+          "slug": "disabled",
+          "order": 5,
+          "title": "Disabled",
+          "description": "`disabled` fades the checkbox and blocks it, checked or not. It leaves the tab order and is not submitted.",
+          "code": "import { Space } from '@korzun/design/component';\nimport { Checkbox } from '@korzun/design/control';\n\nexport default function Disabled() {\n  return (\n    <Space direction=\"vertical\" gap=\"xs\" align=\"start\">\n      <Checkbox label=\"Unchecked\" checked={false} disabled onChange={() => {}} />\n      <Checkbox label=\"Checked\" checked disabled onChange={() => {}} />\n      <Checkbox label=\"Mixed\" checked={false} indeterminate disabled onChange={() => {}} />\n    </Space>\n  );\n}\n"
+        },
+        {
+          "file": "src/control/checkbox/examples/06-in-a-form.tsx",
+          "slug": "in-a-form",
+          "order": 6,
+          "title": "In a form",
+          "description": "`name` submits the value with the form: a checked box adds `name=value` (`on` when there is no `value`), an unchecked one adds nothing. Submit shows what the form sent.",
+          "code": "import { Card, Space, Text } from '@korzun/design/component';\nimport { Button, Checkbox, CheckboxGroup } from '@korzun/design/control';\nimport { type FormEvent, useState } from 'react';\n\nconst TOPICS = [\n  { value: 'new', label: 'New releases' },\n  { value: 'sales', label: 'Sales' },\n  { value: 'events', label: 'Author events' },\n];\n\nexport default function InAForm() {\n  const [terms, setTerms] = useState(false);\n  const [topics, setTopics] = useState(['new']);\n  const [sent, setSent] = useState<string | null>(null);\n  const submit = (e: FormEvent<HTMLFormElement>) => {\n    e.preventDefault();\n    setSent(new URLSearchParams(new FormData(e.currentTarget) as never).toString());\n  };\n  return (\n    <Card title=\"Subscribe\">\n      <form onSubmit={submit}>\n        <Space direction=\"vertical\">\n          <CheckboxGroup\n            label=\"Topics\"\n            name=\"topic\"\n            options={TOPICS}\n            value={topics}\n            onChange={setTopics}\n          />\n          <Checkbox name=\"terms\" label=\"I accept the terms\" checked={terms} onChange={setTerms} />\n          <Space justify=\"end\">\n            <Button type=\"primary\" submit>\n              Subscribe\n            </Button>\n          </Space>\n          {sent !== null && <Text tone=\"muted\">Sent {sent || 'nothing'}</Text>}\n        </Space>\n      </form>\n    </Card>\n  );\n}\n"
+        }
+      ],
+      "preview": {
+        "file": "src/control/checkbox/examples/preview.tsx",
+        "slug": "preview",
+        "order": 0,
+        "title": "Preview",
+        "description": "",
+        "code": "import { Space } from '@korzun/design/component';\nimport { Checkbox } from '@korzun/design/control';\nimport { useState } from 'react';\n\nexport default function Preview() {\n  const [a, setA] = useState(true);\n  const [b, setB] = useState(false);\n  return (\n    <Space direction=\"vertical\" gap=\"xs\" align=\"start\">\n      <Checkbox label=\"Weekly digest\" checked={a} onChange={setA} />\n      <Checkbox label=\"Sale alerts\" checked={b} onChange={setB} />\n      <Checkbox label=\"All shelves\" checked={false} indeterminate onChange={() => {}} />\n    </Space>\n  );\n}\n"
+      },
+      "tables": [
+        {
+          "name": "CheckboxGroupProps",
+          "kind": "props",
+          "rows": [
+            {
+              "name": "direction",
+              "type": "'vertical' | 'horizontal'",
+              "required": false,
+              "description": "`'vertical'` stacks the options, `'horizontal'` lays them in a row that wraps.",
+              "default": "'vertical'"
+            },
+            {
+              "name": "disabled",
+              "type": "boolean",
+              "required": false,
+              "description": "Fades and blocks every option.",
+              "default": "false"
+            },
+            {
+              "name": "label",
+              "type": "ReactNode",
+              "required": true,
+              "description": "The group's visible name; a screen reader announces it on entering the group."
+            },
+            {
+              "name": "name",
+              "type": "string",
+              "required": false,
+              "description": "The field name every checkbox submits its value under; a checked option adds one entry."
+            },
+            {
+              "name": "onChange",
+              "type": "(value: string[]) => void",
+              "required": true,
+              "description": "Receives the checked values in `options` order, not the order they were clicked."
+            },
+            {
+              "name": "options",
+              "type": "ChoiceOption[]",
+              "required": true,
+              "description": "The checkboxes, in display order."
+            },
+            {
+              "name": "value",
+              "type": "string[]",
+              "required": true,
+              "description": "The `value`s of the checked options."
+            }
+          ]
+        },
+        {
+          "name": "CheckboxProps",
+          "kind": "props",
+          "rows": [
+            {
+              "name": "checked",
+              "type": "boolean",
+              "required": true,
+              "description": "Controlled state. Without a change to it the box does not flip."
+            },
+            {
+              "name": "className",
+              "type": "string",
+              "required": false,
+              "description": "Extra class on the root, added last. Override with `'&&'` specificity."
+            },
+            {
+              "name": "description",
+              "type": "ReactNode",
+              "required": false,
+              "description": "Helper text under the label, linked by `aria-describedby`. Clicking it toggles the box too."
+            },
+            {
+              "name": "disabled",
+              "type": "boolean",
+              "required": false,
+              "description": "Fades the checkbox and blocks it; it leaves the tab order and is not submitted.",
+              "default": "false"
+            },
+            {
+              "name": "indeterminate",
+              "type": "boolean",
+              "required": false,
+              "description": "Shows a dash instead of a tick, for a \"select all\" over a partly chosen list, and reports `aria-checked=\"mixed\"`. Clicking still calls `onChange` with the opposite of `checked`.",
+              "default": "false"
+            },
+            {
+              "name": "label",
+              "type": "ReactNode",
+              "required": true,
+              "description": "Visible label and accessible name. Clicking it toggles the box."
+            },
+            {
+              "name": "name",
+              "type": "string",
+              "required": false,
+              "description": "The field name the value is submitted under in a surrounding `<form>`."
+            },
+            {
+              "name": "onChange",
+              "type": "(checked: boolean) => void",
+              "required": true,
+              "description": "Receives the new state, not an event. Not called while `disabled`."
+            },
+            {
+              "name": "ref",
+              "type": "Ref<HTMLInputElement>",
+              "required": false,
+              "description": "Ref to the native `<input type=\"checkbox\">`, to focus it."
+            },
+            {
+              "name": "value",
+              "type": "string",
+              "required": false,
+              "description": "What a checked box submits under `name`."
+            }
+          ]
+        },
+        {
+          "name": "ChoiceOption",
+          "kind": "object",
+          "rows": [
+            {
+              "name": "description",
+              "type": "ReactNode",
+              "required": false,
+              "description": "Helper text under the label, linked to the option by `aria-describedby`."
+            },
+            {
+              "name": "disabled",
+              "type": "boolean",
+              "required": false,
+              "description": "Greys this option and blocks it, leaving the others usable."
+            },
+            {
+              "name": "label",
+              "type": "ReactNode",
+              "required": true,
+              "description": "The visible label and accessible name."
+            },
+            {
+              "name": "value",
+              "type": "string",
+              "required": true,
+              "description": "What the option stands for; the group's `value` holds these. Unique within the group."
+            }
+          ],
+          "description": "One option of a [CheckboxGroup](./checkbox.md) or a [RadioGroup](./radio-group.md)."
+        }
+      ],
+      "tokens": [
+        {
+          "path": "color.bg.input",
+          "kind": "color",
+          "light": "#FFFFFF",
+          "dark": "#1A1B1E"
+        },
+        {
+          "path": "color.border.focus",
+          "kind": "color",
+          "light": "#0758d9",
+          "dark": "#3696fe"
+        },
+        {
+          "path": "color.brand.default",
+          "kind": "color",
+          "light": "#1777FF",
+          "dark": "#3696fe"
+        },
+        {
+          "path": "color.text.muted",
+          "kind": "color",
+          "light": "#6E6E6E",
+          "dark": "#9CA1AB"
+        },
+        {
+          "path": "radius.sm",
+          "kind": "value",
+          "light": "4px",
+          "dark": "4px"
+        },
+        {
+          "path": "recipe.focusRing",
+          "kind": "recipe",
+          "light": null,
+          "dark": null
+        },
+        {
+          "path": "space.md",
+          "kind": "value",
+          "light": "0.5rem",
+          "dark": "0.5rem"
+        },
+        {
+          "path": "transition.fast",
+          "kind": "value",
+          "light": "0.1s ease-in",
+          "dark": "0.1s ease-in"
+        }
+      ],
+      "changelog": [
+        {
+          "version": "0.8.0",
+          "date": "2026-11-28",
+          "tags": [
+            "Checkbox",
+            "CheckboxGroup"
+          ],
+          "text": "New `Checkbox` (control): `checked`, `onChange`, `label`, optional `description`, `indeterminate`, `disabled`, `name` and `value`, on a native input so it submits with a form. New `CheckboxGroup` (a legend, `options`, an array `value` returned in option order, `direction`). New `ChoiceOption` type export, shared with `RadioGroup`."
+        }
+      ]
+    },
+    {
       "id": "control/chips-input",
       "slug": "chips-input",
       "entry": "@korzun/design/control",
@@ -5275,6 +5565,177 @@
             "NumberInput"
           ],
           "text": "The visible `label` is linked to its field (`htmlFor` and a generated `id`), so it names the field and clicking it focuses the field. A new `ariaLabel` prop names a field that has no visible `label`; with a `label` it is ignored."
+        }
+      ]
+    },
+    {
+      "id": "control/radio-group",
+      "slug": "radio-group",
+      "entry": "@korzun/design/control",
+      "docPath": "docs/control/radio-group.md",
+      "title": "RadioGroup",
+      "description": "A labelled group of radio buttons where exactly one option is chosen, with arrow-key navigation.",
+      "category": "Inputs",
+      "values": [
+        "RadioGroup"
+      ],
+      "types": [
+        "RadioGroupProps"
+      ],
+      "importLine": "import { RadioGroup, type RadioGroupProps } from '@korzun/design/control'",
+      "body": "`RadioGroup` draws a set of native radio buttons under a legend: a ring with a\nbrand dot on the chosen one. It takes the same `ChoiceOption` shape as\n`CheckboxGroup` (see [Checkbox](./checkbox.md)).\n\nUse something else for: choosing none, one or several (`CheckboxGroup`), two or\nthree short labels that act like tabs or a view switch (`SegmentedControl`), more\nthan about six options (`Select`).\n\n## Usage\n\n### Behaviour\n\n- Controlled: `value` is the chosen option's `value`, or `undefined` for none\n  chosen. `onChange` receives the option's `value`; without a change to `value`\n  the choice does not move.\n- Choosing is never undone by clicking the chosen option again; to allow \"none\",\n  add an option for it.\n- An option's `description` is helper text under its label, linked by\n  `aria-describedby`. Clicking it chooses the option.\n- `direction=\"horizontal\"` lays the options in a row that wraps; `'vertical'` is\n  the default.\n- An option's `disabled` blocks that option; the group's `disabled` blocks all.\n\n### Keyboard\n\nTab enters the group at the chosen option (or the first enabled one when none is\nchosen) and leaves it on the next Tab. ArrowDown and ArrowRight choose the next\nenabled option, ArrowUp and ArrowLeft the previous one, wrapping at the ends and\nskipping disabled options. Escape and other keys are not handled, so they reach a\nsurrounding dialog.\n\n### Forms\n\n`name` goes on every native radio, so the chosen value submits as `name=value`\nwith a surrounding `<form>`, and nothing submits while none is chosen. Without a\n`name` the radios still group for the keyboard, but nothing is submitted.\n\n### Styling\n\nThe ring is 1.25em, so it follows the label's text size, and the keyboard focus\nring shows around it only for keyboard focus. On a touch screen each row is at\nleast 44px tall.\n\n### Corners\n\nThe ring is a circle at every surface depth, so it does not step with its\nsurroundings. See [corners](../corners.md).\n\n## Do / don't\n\n- Do give the group a `label`: it is what a screen reader reads on entering it.\n- Do start with a value chosen when one option is a sensible default.\n- Don't use a radio group for a yes/no setting; use `Switch` or `Checkbox`.\n- Don't put more than a short sentence in a `description`.",
+      "examples": [
+        {
+          "file": "src/control/radio-group/examples/01-basic.tsx",
+          "slug": "basic",
+          "order": 1,
+          "title": "Basic",
+          "description": "A controlled group where exactly one option is chosen. `onChange` gets the option's `value`. Tab enters the group at the chosen option; the arrow keys move to and choose the next enabled one, wrapping.",
+          "code": "import { Space, Text } from '@korzun/design/component';\nimport { RadioGroup } from '@korzun/design/control';\nimport { useState } from 'react';\n\nconst SORTS = [\n  { value: 'title', label: 'Title' },\n  { value: 'author', label: 'Author' },\n  { value: 'added', label: 'Date added' },\n];\n\nexport default function Basic() {\n  const [sort, setSort] = useState<string | undefined>('title');\n  return (\n    <Space direction=\"vertical\">\n      <RadioGroup label=\"Sort by\" options={SORTS} value={sort} onChange={setSort} />\n      <Text tone=\"muted\">Sorting by {sort}</Text>\n    </Space>\n  );\n}\n"
+        },
+        {
+          "file": "src/control/radio-group/examples/02-descriptions.tsx",
+          "slug": "descriptions",
+          "order": 2,
+          "title": "Descriptions and rows",
+          "description": "An option's `description` is helper text under its label, linked by `aria-describedby`. `direction=\"horizontal\"` lays the options in a row that wraps. `value={undefined}` starts with nothing chosen.",
+          "code": "import { Space } from '@korzun/design/component';\nimport { RadioGroup } from '@korzun/design/control';\nimport { useState } from 'react';\n\nconst SHELVES = [\n  { value: 'private', label: 'Private', description: 'Only you can see this shelf.' },\n  { value: 'friends', label: 'Friends', description: 'People you follow back.' },\n  { value: 'public', label: 'Public', description: 'Anyone with the link.' },\n];\n\nconst SIZES = [\n  { value: 's', label: 'Small' },\n  { value: 'm', label: 'Medium' },\n  { value: 'l', label: 'Large' },\n];\n\nexport default function Descriptions() {\n  const [visibility, setVisibility] = useState<string | undefined>('private');\n  const [size, setSize] = useState<string | undefined>(undefined);\n  return (\n    <Space direction=\"vertical\">\n      <RadioGroup\n        label=\"Visibility\"\n        options={SHELVES}\n        value={visibility}\n        onChange={setVisibility}\n      />\n      <RadioGroup\n        label=\"Cover size\"\n        direction=\"horizontal\"\n        options={SIZES}\n        value={size}\n        onChange={setSize}\n      />\n    </Space>\n  );\n}\n"
+        },
+        {
+          "file": "src/control/radio-group/examples/03-disabled.tsx",
+          "slug": "disabled",
+          "order": 3,
+          "title": "Disabled",
+          "description": "`disabled` fades and blocks every option. An option's own `disabled` blocks just that one, and the arrow keys skip it.",
+          "code": "import { Space } from '@korzun/design/component';\nimport { RadioGroup } from '@korzun/design/control';\nimport { useState } from 'react';\n\nconst PLANS = [\n  { value: 'free', label: 'Free' },\n  { value: 'pro', label: 'Pro' },\n  { value: 'team', label: 'Team', disabled: true },\n];\n\nexport default function Disabled() {\n  const [plan, setPlan] = useState<string | undefined>('pro');\n  return (\n    <Space direction=\"vertical\">\n      <RadioGroup label=\"Plan\" options={PLANS} value={plan} onChange={setPlan} />\n      <RadioGroup label=\"Plan (locked)\" options={PLANS} value=\"pro\" onChange={() => {}} disabled />\n    </Space>\n  );\n}\n"
+        },
+        {
+          "file": "src/control/radio-group/examples/04-in-a-form.tsx",
+          "slug": "in-a-form",
+          "order": 4,
+          "title": "In a form",
+          "description": "`name` submits the chosen value with the form as `name=value`; with nothing chosen the field is absent. Submit shows what the form sent.",
+          "code": "import { Card, Space, Text } from '@korzun/design/component';\nimport { Button, RadioGroup } from '@korzun/design/control';\nimport { type FormEvent, useState } from 'react';\n\nconst DELIVERY = [\n  { value: 'email', label: 'Email' },\n  { value: 'kindle', label: 'Send to Kindle' },\n  { value: 'download', label: 'Download only' },\n];\n\nexport default function InAForm() {\n  const [delivery, setDelivery] = useState<string | undefined>('email');\n  const [sent, setSent] = useState<string | null>(null);\n  const submit = (e: FormEvent<HTMLFormElement>) => {\n    e.preventDefault();\n    setSent(String(new FormData(e.currentTarget).get('delivery')));\n  };\n  return (\n    <Card title=\"Delivery\">\n      <form onSubmit={submit}>\n        <Space direction=\"vertical\">\n          <RadioGroup\n            label=\"How should new books reach you?\"\n            name=\"delivery\"\n            options={DELIVERY}\n            value={delivery}\n            onChange={setDelivery}\n          />\n          <Space justify=\"end\">\n            <Button type=\"primary\" submit>\n              Save\n            </Button>\n          </Space>\n          {sent !== null && <Text tone=\"muted\">Sent delivery={sent}</Text>}\n        </Space>\n      </form>\n    </Card>\n  );\n}\n"
+        }
+      ],
+      "preview": {
+        "file": "src/control/radio-group/examples/preview.tsx",
+        "slug": "preview",
+        "order": 0,
+        "title": "Preview",
+        "description": "",
+        "code": "import { RadioGroup } from '@korzun/design/control';\nimport { useState } from 'react';\n\nconst SORTS = [\n  { value: 'title', label: 'Title' },\n  { value: 'author', label: 'Author' },\n  { value: 'added', label: 'Date added' },\n];\n\nexport default function Preview() {\n  const [sort, setSort] = useState<string | undefined>('author');\n  return <RadioGroup label=\"Sort by\" options={SORTS} value={sort} onChange={setSort} />;\n}\n"
+      },
+      "tables": [
+        {
+          "name": "RadioGroupProps",
+          "kind": "props",
+          "rows": [
+            {
+              "name": "direction",
+              "type": "'vertical' | 'horizontal'",
+              "required": false,
+              "description": "`'vertical'` stacks the options, `'horizontal'` lays them in a row that wraps.",
+              "default": "'vertical'"
+            },
+            {
+              "name": "disabled",
+              "type": "boolean",
+              "required": false,
+              "description": "Fades and blocks every option.",
+              "default": "false"
+            },
+            {
+              "name": "label",
+              "type": "ReactNode",
+              "required": true,
+              "description": "The group's visible name; a screen reader announces it on entering the group."
+            },
+            {
+              "name": "name",
+              "type": "string",
+              "required": false,
+              "description": "The field name the chosen value is submitted under in a surrounding `<form>`. Without it the radios still group for the keyboard, but nothing is submitted."
+            },
+            {
+              "name": "onChange",
+              "type": "(value: string) => void",
+              "required": true,
+              "description": "Receives the chosen option's `value`. Not called for a disabled option."
+            },
+            {
+              "name": "options",
+              "type": "ChoiceOption[]",
+              "required": true,
+              "description": "The choices, in display order."
+            },
+            {
+              "name": "value",
+              "type": "string | undefined",
+              "required": true,
+              "description": "The `value` of the chosen option; `undefined` for none chosen."
+            }
+          ]
+        }
+      ],
+      "tokens": [
+        {
+          "path": "color.bg.input",
+          "kind": "color",
+          "light": "#FFFFFF",
+          "dark": "#1A1B1E"
+        },
+        {
+          "path": "color.border.focus",
+          "kind": "color",
+          "light": "#0758d9",
+          "dark": "#3696fe"
+        },
+        {
+          "path": "color.brand.default",
+          "kind": "color",
+          "light": "#1777FF",
+          "dark": "#3696fe"
+        },
+        {
+          "path": "color.text.muted",
+          "kind": "color",
+          "light": "#6E6E6E",
+          "dark": "#9CA1AB"
+        },
+        {
+          "path": "radius.circle",
+          "kind": "value",
+          "light": "50%",
+          "dark": "50%"
+        },
+        {
+          "path": "recipe.focusRing",
+          "kind": "recipe",
+          "light": null,
+          "dark": null
+        },
+        {
+          "path": "space.md",
+          "kind": "value",
+          "light": "0.5rem",
+          "dark": "0.5rem"
+        },
+        {
+          "path": "transition.fast",
+          "kind": "value",
+          "light": "0.1s ease-in",
+          "dark": "0.1s ease-in"
+        }
+      ],
+      "changelog": [
+        {
+          "version": "0.8.0",
+          "date": "2026-11-28",
+          "tags": [
+            "RadioGroup"
+          ],
+          "text": "New `RadioGroup` (control): a labelled set of native radios from `options` with one chosen `value`; Tab enters at the chosen option and the arrow keys move and choose, wrapping and skipping disabled ones. Takes `name`, `direction` and `disabled`."
         }
       ]
     },
@@ -12130,6 +12591,23 @@
           "version": "0.8.0",
           "date": "2026-11-28",
           "tags": [
+            "Checkbox",
+            "CheckboxGroup"
+          ],
+          "text": "New `Checkbox` (control): `checked`, `onChange`, `label`, optional `description`, `indeterminate`, `disabled`, `name` and `value`, on a native input so it submits with a form. New `CheckboxGroup` (a legend, `options`, an array `value` returned in option order, `direction`). New `ChoiceOption` type export, shared with `RadioGroup`."
+        },
+        {
+          "version": "0.8.0",
+          "date": "2026-11-28",
+          "tags": [
+            "RadioGroup"
+          ],
+          "text": "New `RadioGroup` (control): a labelled set of native radios from `options` with one chosen `value`; Tab enters at the chosen option and the arrow keys move and choose, wrapping and skipping disabled ones. Takes `name`, `direction` and `disabled`."
+        },
+        {
+          "version": "0.8.0",
+          "date": "2026-11-28",
+          "tags": [
             "ConfirmModal"
           ],
           "text": "New `form`: the body sits in a `<form>` and Confirm is its submit button, so Enter in a field confirms once, and never while Confirm is disabled or `loading`. In this mode Confirm is a native disabled button rather than `aria-disabled`. New `confirmPhrase` (implies `form`): a field labelled `Type \"<phrase>\" to confirm`, focused on open and cleared on close, keeps Confirm disabled until it holds exactly the phrase."
@@ -13367,12 +13845,16 @@
     "ButtonProps": "button",
     "ButtonRadiusValue": "button",
     "ButtonTypeValue": "button",
+    "CheckboxGroupProps": "checkbox",
+    "CheckboxProps": "checkbox",
+    "ChoiceOption": "checkbox",
     "ChipsInputProps": "chips-input",
     "DateTimeInputProps": "date-time-input",
     "FieldListProps": "field-list",
     "ColumnDescriptor": "field-list",
     "FieldRow": "field-list",
     "NumberInputProps": "number-input",
+    "RadioGroupProps": "radio-group",
     "SegmentedControlProps": "segmented-control",
     "SegmentedOption": "segmented-control",
     "SelectProps": "select",

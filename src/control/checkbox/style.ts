@@ -1,0 +1,76 @@
+import { createUseStyles, type Theme } from '../../theme/index.js';
+
+// Literals, each with its reason:
+// - `1.25em` box size and `1.5em` control height: the box tracks the label's
+//   text size, and the control is one line tall so the box centres on the
+//   label's first line;
+// - `2px` box border and `2px` focus-ring offset: the border is the 3:1
+//   outline (text.muted) and the offset keeps the focus ring off it; the ring
+//   itself is `recipe.focusRing`;
+// - `0.5` opacity on a disabled checkbox: the library's disabled fade, as Button;
+// - `44px` minimum row height on a coarse pointer (touch target size);
+// - `100%` on the hidden input: it covers the box, so a tap on the box lands
+//   on the real input;
+// - `0` margins and opacity on the hidden input, `none` fieldset reset.
+// The box corner is fixed at `radius.sm`: a glyph smaller than a line of text.
+
+export const useStyle = createUseStyles((theme: Theme) => ({
+  root: {
+    // Hugs its content: a full-width row would make the whole line a click target.
+    display: 'inline-flex',
+    alignItems: 'center',
+    cursor: 'pointer',
+    '@media (pointer: coarse)': { minHeight: '44px' },
+    '&$disabled': { opacity: 0.5, cursor: 'not-allowed' },
+  },
+  control: {
+    position: 'relative',
+    display: 'inline-flex',
+    alignItems: 'center',
+    flexShrink: 0,
+    height: '1.5em',
+  },
+  input: {
+    position: 'absolute',
+    inset: 0,
+    width: '100%',
+    height: '100%',
+    margin: 0,
+    opacity: 0,
+    cursor: 'inherit',
+  },
+  box: {
+    boxSizing: 'border-box',
+    display: 'inline-flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    width: '1.25em',
+    height: '1.25em',
+    border: `2px solid ${theme.color.text.muted}`,
+    borderRadius: theme.radius.sm,
+    backgroundColor: theme.color.bg.input,
+    color: theme.color.bg.input,
+    ...theme.recipe.focusRing,
+    outlineOffset: '2px',
+    transition: theme.transition.fast,
+    '$root:hover:not($disabled) &': { borderColor: theme.color.brand.default },
+    '$input:focus-visible + &': { outlineColor: theme.color.border.focus },
+    '&$filled': {
+      backgroundColor: theme.color.brand.default,
+      borderColor: theme.color.brand.default,
+    },
+  },
+  glyph: { width: '100%', height: '100%' },
+  filled: {},
+  disabled: {},
+  group: {
+    border: 0,
+    margin: 0,
+    padding: 0,
+    minInlineSize: 0,
+  },
+  legend: {
+    padding: 0,
+    marginBottom: theme.space.md,
+  },
+}));

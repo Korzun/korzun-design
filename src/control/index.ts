@@ -6,6 +6,13 @@ export {
   type ButtonRadiusValue,
   type ButtonTypeValue,
 } from './button/index.js';
+export {
+  Checkbox,
+  CheckboxGroup,
+  type CheckboxGroupProps,
+  type CheckboxProps,
+  type ChoiceOption,
+} from './checkbox/index.js';
 export { ChipsInput, type ChipsInputProps } from './chips-input/index.js';
 export { ConfirmModal, type ConfirmModalProps } from './confirm-modal/index.js';
 export { DateTimeInput, type DateTimeInputProps } from './date-time-input/index.js';
@@ -45,6 +52,7 @@ export {
   type PopoverProps,
   type PopoverSide,
 } from './popover/index.js';
+export { RadioGroup, type RadioGroupProps } from './radio-group/index.js';
 export { Select, type SelectOption, type SelectProps } from './select/index.js';
 export {
   SegmentedControl,

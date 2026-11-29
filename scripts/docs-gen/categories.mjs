@@ -28,10 +28,12 @@ export const SECTIONS = Object.freeze([
     name: 'Inputs',
     modules: [
       'button',
+      'checkbox',
       'chips-input',
       'date-time-input',
       'field-list',
       'number-input',
+      'radio-group',
       'segmented-control',
       'select',
       'slider',
