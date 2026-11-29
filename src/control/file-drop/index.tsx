@@ -85,17 +85,24 @@ export const FileDrop = ({
   // dragenter and dragleave also fire for every child the pointer crosses, so
   // count them: the drag is over the zone while more entered than left.
   const depth = useRef(0);
+  // Whether a drag is being counted: set by its first enter, cleared wherever the count
+  // returns to none. A ref, not `over`, which a render has not caught up with mid-batch.
+  const counting = useRef(false);
   const [over, setOver] = useState(false);
   const dragging = over && !disabled;
 
   // Toggling `disabled` mid-drag drops the events the count depends on, so start
   // again from none either way: the highlight is cleared here, while rendering (a
-  // prop-change adjustment), and the count is zeroed by the next drag's first enter.
+  // prop-change adjustment), and the count in an effect (no state set there).
   const [wasDisabled, setWasDisabled] = useState(disabled);
   if (wasDisabled !== disabled) {
     setWasDisabled(disabled);
     setOver(false);
   }
+  useEffect(() => {
+    depth.current = 0;
+    counting.current = false;
+  }, [disabled]);
 
   // A drag that ends elsewhere (dropped outside, cancelled, or a child that
   // unmounted so its leave never fired) must not leave the zone lit.
@@ -103,6 +110,7 @@ export const FileDrop = ({
     if (!over) return;
     const reset = () => {
       depth.current = 0;
+      counting.current = false;
       setOver(false);
     };
     document.addEventListener('drop', reset);
@@ -131,8 +139,11 @@ export const FileDrop = ({
   const onDragEnter = (event: DragEvent) => {
     if (disabled || !carriesFiles(event)) return;
     event.preventDefault();
-    // Not lit means no drag is being counted, so whatever is left in the count is stale.
-    if (!over) depth.current = 0;
+    // The first enter of a drag starts the count afresh.
+    if (!counting.current) {
+      counting.current = true;
+      depth.current = 0;
+    }
     depth.current += 1;
     setOver(true);
   };
@@ -152,13 +163,17 @@ export const FileDrop = ({
     const to = event.relatedTarget;
     if (to instanceof Node && !event.currentTarget.contains(to)) depth.current = 0;
     else depth.current = Math.max(0, depth.current - 1);
-    if (depth.current === 0) setOver(false);
+    if (depth.current === 0) {
+      counting.current = false;
+      setOver(false);
+    }
   };
   const onDrop = (event: DragEvent) => {
     if (!carriesFiles(event)) return;
     event.preventDefault();
     if (disabled) return;
     depth.current = 0;
+    counting.current = false;
     setOver(false);
     receive(Array.from(event.dataTransfer?.files ?? []));
   };

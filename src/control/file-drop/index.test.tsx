@@ -1,4 +1,4 @@
-import { createEvent, fireEvent, screen } from '@testing-library/react';
+import { act, createEvent, fireEvent, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createRef } from 'react';
 import { describe, expect, it, vi } from 'vitest';
@@ -135,6 +135,19 @@ describe('FileDrop dragging', () => {
     fireEvent.dragEnter(zone);
     // Moving onto a child: the child's enter fires before the zone's leave.
     fireEvent.dragEnter(label);
+    leave(zone, label);
+    expect(zone).toHaveAttribute('data-dragging');
+    leave(label, document.body);
+    expect(zone).not.toHaveAttribute('data-dragging');
+  });
+
+  it('counts enters that land before a re-render: zone and child in one batch, then the zone leave', () => {
+    const { zone } = setup();
+    const label = screen.getByText('Drop books here');
+    act(() => {
+      fireEvent.dragEnter(zone);
+      fireEvent.dragEnter(label);
+    });
     leave(zone, label);
     expect(zone).toHaveAttribute('data-dragging');
     leave(label, document.body);
