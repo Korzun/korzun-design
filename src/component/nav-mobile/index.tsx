@@ -349,7 +349,15 @@ const Pill = ({
         aria-hidden={showMinimized ? undefined : true}
         inert={showMinimized ? undefined : true}
         aria-expanded={false}
-        aria-label="Show navigation"
+        aria-label={
+          showMinimized && hasBadge(minimizedBadge)
+            ? `Show navigation, ${badgeText({
+                badge: minimizedBadge,
+                // The summary dot has no tab of its own to take words from.
+                badgeLabel: activeItem?.badge === undefined ? undefined : activeItem.badgeLabel,
+              })}`
+            : 'Show navigation'
+        }
         onClick={onExpand}
       >
         <BadgedIcon

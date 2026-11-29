@@ -2730,7 +2730,7 @@
               "name": "badgeMax",
               "type": "number",
               "required": false,
-              "description": "The largest count shown as it is; above it the badge reads `9+` (for the default 9)."
+              "description": "The largest count shown as it is; above it the badge reads `9+` (for the default 9). Anything but a positive integer (`0`, a negative or a fraction) falls back to 9."
             },
             {
               "name": "Icon",
@@ -2896,7 +2896,7 @@
             "NavDesktop",
             "NavMobile"
           ],
-          "text": "A badge count above the new `badgeMax` (default 9) now shows as `9+`; before, every count was shown in full."
+          "text": "A badge count above the new `badgeMax` (default 9) now shows as `9+`; before, every count was shown in full. A `badgeMax` that is not a positive integer (`0`, a negative, a fraction) counts as 9."
         },
         {
           "version": "0.8.0",
@@ -2905,7 +2905,7 @@
             "NavDesktop",
             "NavMobile"
           ],
-          "text": "Badges now have accessible text: the new `badgeLabel` (default \"`n` new\" for a count, \"New\" for a dot) is read after the label, and the link's name leaves out the visible count. Before, a screen reader heard the bare number run into the label. On an item with no icon the badge sits after the label."
+          "text": "Badges now have accessible text: the new `badgeLabel` (default \"`n` new\" for a count, \"New\" for a dot) is read after the label, and the link's name leaves out the visible count. Before, a screen reader heard the bare number run into the label. On an item with no icon the badge sits after the label. NavMobile's minimised \"Show navigation\" button carries the same words (\"Show navigation, 4 new\")."
         },
         {
           "version": "0.8.0",
@@ -2929,7 +2929,7 @@
           "tags": [
             "NavDesktop"
           ],
-          "text": "Links show the theme's focus ring (`border.focus`) on keyboard focus; before, they had only the browser's default outline. With `mobile=\"scroll\"` the ring is inset so the scrolling row cannot clip it."
+          "text": "Links show the theme's focus ring (`border.focus`) on keyboard focus, 3px clear of the link; before, they had only the browser's default outline. With `mobile=\"scroll\"` the ring is inset so the scrolling row cannot clip it."
         }
       ]
     },
@@ -3040,13 +3040,13 @@
               "name": "badgeMax",
               "type": "number",
               "required": false,
-              "description": "The largest count shown as it is; above it the badge reads `9+` (for the default 9)."
+              "description": "The largest count shown as it is; above it the badge reads `9+` (for the default 9). Anything but a positive integer (`0`, a negative or a fraction) falls back to 9."
             },
             {
               "name": "Icon",
               "type": "NonNullable<NavItem['Icon']>",
               "required": true,
-              "description": ""
+              "description": "An icon component (`HomeIcon`), not an element; required here because the shape draws the icon alone (18×18 in a `NavMobile` circle)."
             },
             {
               "name": "label",
@@ -3091,6 +3091,12 @@
           "dark": "@media (min-width: 641px)"
         },
         {
+          "path": "color.border.focus",
+          "kind": "color",
+          "light": "#0758d9",
+          "dark": "#3696fe"
+        },
+        {
           "path": "color.brand.default",
           "kind": "color",
           "light": "#1777FF",
@@ -3107,6 +3113,12 @@
           "kind": "value",
           "light": "999px",
           "dark": "999px"
+        },
+        {
+          "path": "recipe.focusRing",
+          "kind": "recipe",
+          "light": null,
+          "dark": null
         },
         {
           "path": "recipe.glass",
@@ -3201,7 +3213,7 @@
             "NavDesktop",
             "NavMobile"
           ],
-          "text": "A badge count above the new `badgeMax` (default 9) now shows as `9+`; before, every count was shown in full."
+          "text": "A badge count above the new `badgeMax` (default 9) now shows as `9+`; before, every count was shown in full. A `badgeMax` that is not a positive integer (`0`, a negative, a fraction) counts as 9."
         },
         {
           "version": "0.8.0",
@@ -3210,7 +3222,7 @@
             "NavDesktop",
             "NavMobile"
           ],
-          "text": "Badges now have accessible text: the new `badgeLabel` (default \"`n` new\" for a count, \"New\" for a dot) is read after the label, and the link's name leaves out the visible count. Before, a screen reader heard the bare number run into the label. On an item with no icon the badge sits after the label."
+          "text": "Badges now have accessible text: the new `badgeLabel` (default \"`n` new\" for a count, \"New\" for a dot) is read after the label, and the link's name leaves out the visible count. Before, a screen reader heard the bare number run into the label. On an item with no icon the badge sits after the label. NavMobile's minimised \"Show navigation\" button carries the same words (\"Show navigation, 4 new\")."
         },
         {
           "version": "0.8.0",
@@ -3218,7 +3230,15 @@
           "tags": [
             "NavMobile"
           ],
-          "text": "Breaking for TypeScript: `NavPill.collapsed` takes a `NavIconItem` (a `NavItem` whose `Icon` is required, new type export), as the circle draws the icon alone. A side whose tabs include one without an icon no longer minimises on scroll."
+          "text": "Breaking for TypeScript: `NavPill.collapsed` takes a `NavIconItem` (a `NavItem` whose `Icon` is required, new type export), as the circle draws the icon alone. A side whose tabs include one without an icon never minimises on scroll."
+        },
+        {
+          "version": "0.8.0",
+          "date": "2026-11-28",
+          "tags": [
+            "NavMobile"
+          ],
+          "text": "Its links, collapsed circle and minimised button show the theme's focus ring (`border.focus`) on keyboard focus, drawn inside the pill so its clipping cannot cut it off."
         }
       ]
     },
@@ -3238,7 +3258,7 @@
         "TabsProps"
       ],
       "importLine": "import { Tabs, type TabItem, type TabsProps } from '@korzun/design/control'",
-      "body": "`Tabs` draws a row of text tabs with a rule under it and a heavier underline on\nthe current one, the look of `NavDesktop`'s icon tabs without the icons. It runs\nin one of two modes, chosen by whether the items carry `content`.\n\nUse something else for: two or three short options that set a value\n(`SegmentedControl`), links between the pages of an app (`NavDesktop`), a choice\ninside a form (`RadioGroup`).\n\n## Usage\n\n### Content tabs and route tabs\n\n- With `content` on the items, `Tabs` renders the current item's panel under the\n  row (`role=\"tabpanel\"`, labelled by its tab) and only that panel. Tabs\n  activate as the arrow keys move focus.\n- Without `content`, no panel renders and the tabs only report the choice: use\n  them for routes, with the page below rendered by your router. Arrow keys move\n  focus only, and Enter or Space activates the focused tab.\n- Controlled: `value` is the current tab's `key`; without a change to it the\n  current tab does not move. `onChange` receives a `key`, never for a disabled\n  tab.\n\nFor route tabs, take `value` from the location and navigate in `onChange`:\n\n```tsx\nconst { pathname } = useLocation();\nconst navigate = useNavigate();\nreturn <Tabs ariaLabel=\"Browse\" items={ROUTES} value={pathname} onChange={navigate} />;\n```\n\nIt needs the app's router, so it is shown as code.\n\n### Keyboard\n\nTab enters the row at the current tab, and the next Tab leaves it for the panel\nor the page. ArrowRight and ArrowLeft move to the next and previous enabled tab,\nwrapping at the ends; Home and End go to the first and last enabled one. Other\nkeys are not handled, so Escape reaches a surrounding dialog.\n\n### Overflow\n\nThe row stays on one line and scrolls sideways when the tabs outgrow it, with no\nscrollbar. The focus ring is drawn inside each tab so the scrolling row never\nclips it. On a touch screen each tab is at least 44px tall.\n\n### Badges\n\nAn item's `badge` draws the shared red count after its label, `9+` above nine.\nThe tab's accessible name is its label plus \"N new\".\n\n### Styling\n\nThe root takes `className`.\n\n### Corners\n\nTabs have no corners, so they do not step with their surroundings. See\n[corners](../corners.md).",
+      "body": "`Tabs` draws a row of text tabs with a rule under it and a heavier underline on\nthe current one, the look of `NavDesktop`'s icon tabs without the icons. It runs\nin one of two modes, chosen by whether the items carry `content`.\n\nUse something else for: two or three short options that set a value\n(`SegmentedControl`), links between the pages of an app (`NavDesktop`), a choice\ninside a form (`RadioGroup`).\n\n## Usage\n\n### Content tabs and route tabs\n\n- With `content` on the items, `Tabs` renders the current item's panel under the\n  row (`role=\"tabpanel\"`, labelled by its tab) and only that panel. Tabs\n  activate as the arrow keys move focus.\n- Without `content`, no panel renders and the tabs only report the choice: use\n  them for routes, with the page below rendered by your router. Arrow keys move\n  focus only, and Enter or Space activates the focused tab.\n- Controlled: `value` is the current tab's `key`; without a change to it the\n  current tab does not move. `onChange` receives a `key`, never for a disabled\n  tab. A `value` that names a disabled item is still shown (its panel renders and\n  its tab is `aria-selected`): disabled stops the user choosing a tab, not your\n  app showing one.\n\nFor route tabs, take `value` from the location and navigate in `onChange`:\n\n```tsx\nconst { pathname } = useLocation();\nconst navigate = useNavigate();\nreturn <Tabs ariaLabel=\"Browse\" items={ROUTES} value={pathname} onChange={navigate} />;\n```\n\nIt needs the app's router, so it is shown as code.\n\n### Keyboard\n\nTab enters the row at the current tab, and the next Tab leaves it for the panel\nor the page. While focus is in the row the focused tab is the Tab stop (a roving\ntabindex), so after moving by arrow in route tabs Shift+Tab leaves the row instead\nof landing on the selected tab; once focus is out, the selected tab is the stop\nagain. The panel is a Tab stop (`tabindex=\"0\"`) only when its content holds\nnothing focusable; otherwise Tab goes straight to the content. ArrowRight and ArrowLeft move to the next and previous enabled tab,\nwrapping at the ends; Home and End go to the first and last enabled one. Other\nkeys are not handled, so Escape reaches a surrounding dialog.\n\n### Overflow\n\nThe row stays on one line and scrolls sideways when the tabs outgrow it, with no\nscrollbar. The focus ring is drawn inside each tab so the scrolling row never\nclips it, above the 2px underline rather than over it. On a touch screen each tab is at least 44px tall.\n\n### Badges\n\nAn item's `badge` draws the shared red count after its label, `9+` above nine.\nThe tab's accessible name is its label plus \"N new\".\n\n### Styling\n\nThe root takes `className`.\n\n### Corners\n\nTabs have no corners, so they do not step with their surroundings. See\n[corners](../corners.md).",
       "examples": [
         {
           "file": "src/control/tabs/examples/01-basic.tsx",
@@ -3344,7 +3364,7 @@
               "name": "disabled",
               "type": "boolean",
               "required": false,
-              "description": "Fades and blocks the tab, and the arrow keys skip it."
+              "description": "Fades and blocks the tab, and the arrow keys skip it. A `value` that names it still shows its panel: disabled stops the user choosing it, not the app showing it."
             },
             {
               "name": "key",
@@ -3425,7 +3445,7 @@
           "tags": [
             "Tabs"
           ],
-          "text": "New `Tabs` (control): an underlined, sideways-scrolling tab row from `items` (`key`, `label`, optional `badge`, `disabled`, `content`), with `value`, `onChange` and `ariaLabel`. With `content` it renders the current panel and activates on arrow keys; without it (route tabs) arrows only move focus and Enter or Space activates. New `TabItem` type export."
+          "text": "New `Tabs` (control): an underlined, sideways-scrolling tab row from `items` (`key`, `label`, optional `badge`, `disabled`, `content`), with `value`, `onChange` and `ariaLabel`. With `content` it renders the current panel and activates on arrow keys; without it (route tabs) arrows only move focus and Enter or Space activates, and the focused tab is the Tab stop while focus is in the row. A `value` naming a disabled item still shows its panel and marks it selected. The panel is a Tab stop only when its content holds nothing focusable. The focus ring sits above the 2px underline instead of covering it. New `TabItem` type export."
         }
       ]
     },
@@ -14629,7 +14649,7 @@
             "NavDesktop",
             "NavMobile"
           ],
-          "text": "A badge count above the new `badgeMax` (default 9) now shows as `9+`; before, every count was shown in full."
+          "text": "A badge count above the new `badgeMax` (default 9) now shows as `9+`; before, every count was shown in full. A `badgeMax` that is not a positive integer (`0`, a negative, a fraction) counts as 9."
         },
         {
           "version": "0.8.0",
@@ -14638,7 +14658,7 @@
             "NavDesktop",
             "NavMobile"
           ],
-          "text": "Badges now have accessible text: the new `badgeLabel` (default \"`n` new\" for a count, \"New\" for a dot) is read after the label, and the link's name leaves out the visible count. Before, a screen reader heard the bare number run into the label. On an item with no icon the badge sits after the label."
+          "text": "Badges now have accessible text: the new `badgeLabel` (default \"`n` new\" for a count, \"New\" for a dot) is read after the label, and the link's name leaves out the visible count. Before, a screen reader heard the bare number run into the label. On an item with no icon the badge sits after the label. NavMobile's minimised \"Show navigation\" button carries the same words (\"Show navigation, 4 new\")."
         },
         {
           "version": "0.8.0",
@@ -14646,7 +14666,7 @@
           "tags": [
             "NavMobile"
           ],
-          "text": "Breaking for TypeScript: `NavPill.collapsed` takes a `NavIconItem` (a `NavItem` whose `Icon` is required, new type export), as the circle draws the icon alone. A side whose tabs include one without an icon no longer minimises on scroll."
+          "text": "Breaking for TypeScript: `NavPill.collapsed` takes a `NavIconItem` (a `NavItem` whose `Icon` is required, new type export), as the circle draws the icon alone. A side whose tabs include one without an icon never minimises on scroll."
         },
         {
           "version": "0.8.0",
@@ -14670,7 +14690,15 @@
           "tags": [
             "NavDesktop"
           ],
-          "text": "Links show the theme's focus ring (`border.focus`) on keyboard focus; before, they had only the browser's default outline. With `mobile=\"scroll\"` the ring is inset so the scrolling row cannot clip it."
+          "text": "Links show the theme's focus ring (`border.focus`) on keyboard focus, 3px clear of the link; before, they had only the browser's default outline. With `mobile=\"scroll\"` the ring is inset so the scrolling row cannot clip it."
+        },
+        {
+          "version": "0.8.0",
+          "date": "2026-11-28",
+          "tags": [
+            "NavMobile"
+          ],
+          "text": "Its links, collapsed circle and minimised button show the theme's focus ring (`border.focus`) on keyboard focus, drawn inside the pill so its clipping cannot cut it off."
         },
         {
           "version": "0.8.0",
@@ -14678,7 +14706,7 @@
           "tags": [
             "Tabs"
           ],
-          "text": "New `Tabs` (control): an underlined, sideways-scrolling tab row from `items` (`key`, `label`, optional `badge`, `disabled`, `content`), with `value`, `onChange` and `ariaLabel`. With `content` it renders the current panel and activates on arrow keys; without it (route tabs) arrows only move focus and Enter or Space activates. New `TabItem` type export."
+          "text": "New `Tabs` (control): an underlined, sideways-scrolling tab row from `items` (`key`, `label`, optional `badge`, `disabled`, `content`), with `value`, `onChange` and `ariaLabel`. With `content` it renders the current panel and activates on arrow keys; without it (route tabs) arrows only move focus and Enter or Space activates, and the focused tab is the Tab stop while focus is in the row. A `value` naming a disabled item still shows its panel and marks it selected. The panel is a Tab stop only when its content holds nothing focusable. The focus ring sits above the 2px underline instead of covering it. New `TabItem` type export."
         },
         {
           "version": "0.8.0",

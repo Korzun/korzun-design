@@ -14,14 +14,17 @@ export interface NavItem {
   active: boolean | 'section';
   /** A positive number draws a red count (on the icon's corner, or after the label without an icon) and `0` draws nothing. `'dot'` draws a red dot for "active, nothing to decide yet". */
   badge?: number | 'dot';
-  /** The largest count shown as it is; above it the badge reads `9+` (for the default 9). */
+  /** The largest count shown as it is; above it the badge reads `9+` (for the default 9). Anything but a positive integer (`0`, a negative or a fraction) falls back to 9. */
   badgeMax?: number;
   /** What screen readers hear for the badge, read after the label. Defaults to `` `${badge} new` `` for a count and `'New'` for a dot. */
   badgeLabel?: string;
 }
 
 /** A `NavItem` whose `Icon` is required: for the shapes that draw the icon alone, such as `NavPill.collapsed`. */
-export type NavIconItem = NavItem & { Icon: NonNullable<NavItem['Icon']> };
+export type NavIconItem = NavItem & {
+  /** An icon component (`HomeIcon`), not an element; required here because the shape draws the icon alone (18×18 in a `NavMobile` circle). */
+  Icon: NonNullable<NavItem['Icon']>;
+};
 
 /** `aria-current` for an item's `active`. */
 export const ariaCurrent = (active: NavItem['active']): 'page' | 'true' | undefined =>

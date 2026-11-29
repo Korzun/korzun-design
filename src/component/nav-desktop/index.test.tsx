@@ -154,17 +154,23 @@ describe('NavDesktop badge cap and label', () => {
 
   it('gives the badge accessible text, "n new" by default', () => {
     renderWithProviders(<NavDesktop items={inbox({})} />);
-    expect(screen.getByRole('link', { name: /Inbox.*12 new/ })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Inbox 12 new' })).toBeInTheDocument();
+  });
+
+  it.each([0, -3, 2.5, Number.NaN])('falls back to 9 for badgeMax %s', (badgeMax) => {
+    renderWithProviders(<NavDesktop items={inbox({ badgeMax })} />);
+    expect(screen.getByText('9+')).toBeInTheDocument();
+    expect(screen.queryByText('12')).toBeNull();
   });
 
   it('uses a custom badgeLabel', () => {
     renderWithProviders(<NavDesktop items={inbox({ badgeLabel: '12 unread' })} />);
-    expect(screen.getByRole('link', { name: /Inbox.*12 unread/ })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Inbox 12 unread' })).toBeInTheDocument();
   });
 
   it('labels a dot "New" by default', () => {
     renderWithProviders(<NavDesktop items={inbox({ badge: 'dot' })} />);
-    expect(screen.getByRole('link', { name: /Inbox.*New/ })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Inbox New' })).toBeInTheDocument();
   });
 
   it('keeps the plain label as the name without a badge', () => {
@@ -201,10 +207,12 @@ describe('NavDesktop slots, variant and mobile mode', () => {
     const active = getComputedStyle(linkFor('Library') as HTMLElement);
     expect(channels(active.color)).toEqual(channels(lightTheme.color.brand.default));
     expect(active.textDecoration).not.toContain('underline');
-    expect(channels(active.borderBottomColor || 'transparent')).not.toEqual(
-      channels(lightTheme.color.text.primary)
-    );
+    // No underline at all: the links variant draws no bottom border on a link,
+    // current or not (its only rule is the header's, on the root).
     expect(active.borderBottomStyle === '' || active.borderBottomStyle === 'none').toBe(true);
+    expect(getComputedStyle(screen.getByTestId('nav-desktop')).borderBottomColor).toSatisfy(
+      (c: string) => channels(c).join() === channels(lightTheme.color.border.default).join()
+    );
     const root = getComputedStyle(screen.getByTestId('nav-desktop'));
     expect(channels(root.backgroundColor)).toEqual(channels(lightTheme.color.bg.card));
   });
@@ -213,6 +221,13 @@ describe('NavDesktop slots, variant and mobile mode', () => {
     renderWithProviders(<NavDesktop items={items} />);
     const active = getComputedStyle(linkFor('Library') as HTMLElement);
     expect(channels(active.borderBottomColor)).toEqual(channels(lightTheme.color.text.primary));
+  });
+
+  it('tabs: an inactive link has a transparent underline, so the row does not shift', () => {
+    renderWithProviders(<NavDesktop items={items} />);
+    const inactive = getComputedStyle(linkFor('Upload') as HTMLElement);
+    expect(inactive.borderBottomWidth).toBe('2px');
+    expect(['transparent', 'rgba(0, 0, 0, 0)']).toContain(inactive.borderBottomColor);
   });
 
   it('mobile="scroll" adds the scroll class; hide does not', () => {
@@ -254,13 +269,17 @@ describe('NavDesktop keyboard focus', () => {
       const base = getComputedStyle(link);
       expect(base.outlineStyle).toBe('solid');
       expect(base.outlineWidth).toBe('2px');
+      // Clear of the text rather than tight against it.
+      expect(base.outlineOffset).toBe('3px');
     }
   );
 
   it('insets the ring with mobile="scroll", so the scrolling row cannot clip it', () => {
     renderWithProviders(<NavDesktop items={items} variant="links" mobile="scroll" />);
     const link = linkFor('Upload') as HTMLElement;
-    const scrollRules = rulesFor(link, '').filter((rule) => rule.includes('outline-offset'));
+    const scrollRules = rulesFor(link, '').filter(
+      (rule) => rule.includes('outline-offset') && rule.includes('-2px')
+    );
     expect(scrollRules).toHaveLength(1);
     expect(scrollRules[0]).toMatch(/outline-offset: -2px/);
   });

@@ -44,13 +44,16 @@ for (const area of ENTRIES) {
   }
 }
 
+// Exports that start upper-case but are not components, so take no props type.
+const NOT_COMPONENTS = new Set(['NAV_DESKTOP_MOBILE_HEIGHT']);
+
 for (const area of ['control', 'component']) {
   const { values, types } = barrelExports(
     readFileSync(join(repo, 'src', area, 'index.ts'), 'utf8')
   );
   for (const name of values) {
     if (!/^[A-Z]/.test(name)) continue; // hooks and helpers take arguments, not props
-    if (/^[A-Z0-9_]+$/.test(name)) continue; // constants (NAV_DESKTOP_MOBILE_HEIGHT) are not components
+    if (NOT_COMPONENTS.has(name)) continue;
     test(`${area} barrel exports ${name}Props`, () => {
       assert.ok(
         types.has(`${name}Props`),

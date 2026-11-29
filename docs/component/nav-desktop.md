@@ -227,7 +227,7 @@ A single navigation destination, shared by the desktop and mobile layouts.
 | `active` (required) | `boolean \| 'section'` |  | You compute this, for example from `useLocation().pathname`: the nav does not match routes. `true` is the current page (`aria-current="page"`); `'section'` is a page inside this item's section (`aria-current="true"`). Both are drawn as current. |
 | `badge` | `number \| 'dot'` |  | A positive number draws a red count (on the icon's corner, or after the label without an icon) and `0` draws nothing. `'dot'` draws a red dot for "active, nothing to decide yet". |
 | `badgeLabel` | `string` |  | What screen readers hear for the badge, read after the label. Defaults to `` `${badge} new` `` for a count and `'New'` for a dot. |
-| `badgeMax` | `number` |  | The largest count shown as it is; above it the badge reads `9+` (for the default 9). |
+| `badgeMax` | `number` |  | The largest count shown as it is; above it the badge reads `9+` (for the default 9). Anything but a positive integer (`0`, a negative or a fraction) falls back to 9. |
 | `Icon` | `(props: IconProps) => ReactElement` |  | An icon component (`HomeIcon`), not an element. Drawn at 14×14 in a tab and 18×18 in a `NavMobile` circle. Without one the item shows its label alone. |
 | `label` (required) | `string` |  | Visible text. |
 | `to` (required) | `string` |  | Route path passed to react-router `<Link to>`. Must be unique within a list, as it is the key. |
@@ -268,10 +268,10 @@ A single navigation destination, shared by the desktop and mobile layouts.
 
 - **0.8.0** (2026-11-28): **Breaking** for TypeScript: `NavItem.Icon` is optional, so code that renders `<item.Icon />` from a `NavItem` no longer compiles without a check. Without one, NavDesktop shows the label alone and a NavMobile tab shows its label in the pill.
 - **0.8.0** (2026-11-28): **Breaking** for TypeScript: `NavItem.active` widens to `boolean | 'section'`, so code that reads it as a `boolean` needs a check. `'section'` sets `aria-current="true"` (a page inside that section) and is drawn as current; `true` still sets `aria-current="page"`.
-- **0.8.0** (2026-11-28): A badge count above the new `badgeMax` (default 9) now shows as `9+`; before, every count was shown in full.
-- **0.8.0** (2026-11-28): Badges now have accessible text: the new `badgeLabel` (default "`n` new" for a count, "New" for a dot) is read after the label, and the link's name leaves out the visible count. Before, a screen reader heard the bare number run into the label. On an item with no icon the badge sits after the label.
+- **0.8.0** (2026-11-28): A badge count above the new `badgeMax` (default 9) now shows as `9+`; before, every count was shown in full. A `badgeMax` that is not a positive integer (`0`, a negative, a fraction) counts as 9.
+- **0.8.0** (2026-11-28): Badges now have accessible text: the new `badgeLabel` (default "`n` new" for a count, "New" for a dot) is read after the label, and the link's name leaves out the visible count. Before, a screen reader heard the bare number run into the label. On an item with no icon the badge sits after the label. NavMobile's minimised "Show navigation" button carries the same words ("Show navigation, 4 new").
 - **0.8.0** (2026-11-28): New `variant`: `'tabs'` (default) is the 0.7.0 look; `'links'` is a site header with left-aligned text links, the current one in brand colour with no underline, on `bg.card` with a bottom rule.
 - **0.8.0** (2026-11-28): New `brand` and `end` slots (a logo or name before the links; a theme switch or account menu after them), `ariaLabel` (default "Main"; the `<nav>` was unnamed before) and `mobile`: `'hide'` (default) is the 0.7.0 behaviour, `'scroll'` keeps the bar on phones as a sticky header with the links on a second row that scrolls sideways. New `NAV_DESKTOP_MOBILE_HEIGHT` export, that header's height, for anchor offsets. The root now carries `data-testid="nav-desktop"`.
-- **0.8.0** (2026-11-28): Links show the theme's focus ring (`border.focus`) on keyboard focus; before, they had only the browser's default outline. With `mobile="scroll"` the ring is inset so the scrolling row cannot clip it.
+- **0.8.0** (2026-11-28): Links show the theme's focus ring (`border.focus`) on keyboard focus, 3px clear of the link; before, they had only the browser's default outline. With `mobile="scroll"` the ring is inset so the scrolling row cannot clip it.
 
 <!-- /generated:changelog -->

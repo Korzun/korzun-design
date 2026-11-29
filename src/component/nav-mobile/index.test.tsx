@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { MINIMIZE_SPEED } from '../../hooks/use-minimize-on-scroll/index.js';
 import { BookIcon, SettingsIcon, UploadIcon } from '../../icon/index.js';
 import { renderWithProviders } from '../../test-utils.js';
+import { lightTheme } from '../../theme/theme.js';
 import type { NavIconItem, NavItem } from '../nav-types.js';
 import { NavMobile, type NavPill } from './index.js';
 
@@ -149,9 +150,8 @@ const badgeItems = (badge: NavItem['badge']): NavItem[] => [
  * the icon as the item's own geometry changes.
  */
 describe('NavMobile badge placement', () => {
-  // The link's accessible name runs the count into the label ("4Upload"), so
-  // match on the label alone.
-  const uploadLink = () => screen.getByRole('link', { name: /Upload/ });
+  // The link is named by its label and the badge's words, not by the visible count.
+  const uploadLink = (name = 'Upload 4 new') => screen.getByRole('link', { name });
 
   it('renders the count as a readable number, not a dot-sized box', () => {
     renderBar(badgeItems(4));
@@ -175,7 +175,7 @@ describe('NavMobile badge placement', () => {
   it('puts the dot in a wrapper holding the icon and nothing else', () => {
     renderBar(badgeItems('dot'));
 
-    const wrapper = within(uploadLink()).getByTestId('nav-badge-dot').parentElement;
+    const wrapper = within(uploadLink('Upload New')).getByTestId('nav-badge-dot').parentElement;
     expect(wrapper?.querySelector('svg')).toBeTruthy();
     expect(wrapper?.textContent).not.toContain('Add');
   });
@@ -310,7 +310,9 @@ describe('NavMobile minimized by scrolling', () => {
       { to: '/upload', label: 'Upload', Icon: UploadIcon, active: true, badge: 4 },
     ]);
     flickDown();
-    expect(within(showNavigation()).getByText('4')).toBeInTheDocument();
+    expect(
+      within(screen.getByRole('button', { name: 'Show navigation, 4 new' })).getByText('4')
+    ).toBeInTheDocument();
   });
 
   it('summarises hidden siblings as a dot when the active tab has no badge', () => {
@@ -319,9 +321,49 @@ describe('NavMobile minimized by scrolling', () => {
       { to: '/upload', label: 'Upload', Icon: UploadIcon, active: false, badge: 4 },
     ]);
     flickDown();
-    const button = showNavigation();
+    const button = screen.getByRole('button', { name: 'Show navigation, New' });
     expect(within(button).getByTestId('nav-badge-dot')).toBeInTheDocument();
     expect(within(button).queryByText('4')).not.toBeInTheDocument();
+  });
+
+  it('gives the minimized button the badge words, so the count is not silent', () => {
+    renderBar([
+      { to: '/library', label: 'Library', Icon: BookIcon, active: false },
+      { to: '/upload', label: 'Upload', Icon: UploadIcon, active: true, badge: 4 },
+    ]);
+    flickDown();
+    expect(screen.getByRole('button', { name: 'Show navigation, 4 new' })).toHaveAttribute(
+      'aria-expanded',
+      'false'
+    );
+  });
+
+  it('uses the active tab badgeLabel, and "New" for the summary dot, on the minimized button', () => {
+    const { unmount } = renderBar([
+      {
+        to: '/upload',
+        label: 'Upload',
+        Icon: UploadIcon,
+        active: true,
+        badge: 4,
+        badgeLabel: '4 unread',
+      },
+    ]);
+    flickDown();
+    expect(screen.getByRole('button', { name: 'Show navigation, 4 unread' })).toBeInTheDocument();
+    unmount();
+    renderBar([
+      { to: '/library', label: 'Library', Icon: BookIcon, active: true },
+      { to: '/upload', label: 'Upload', Icon: UploadIcon, active: false, badge: 4 },
+    ]);
+    flickDown();
+    expect(screen.getByRole('button', { name: 'Show navigation, New' })).toBeInTheDocument();
+  });
+
+  it('keeps the plain name "Show navigation" with no badge', () => {
+    renderBar(items('Library'));
+    flickDown();
+    expect(showNavigation()).toBeInTheDocument();
   });
 
   /**
@@ -425,6 +467,16 @@ describe('NavMobile items without an icon', () => {
     Object.defineProperty(window, 'scrollY', { value: 0, writable: true, configurable: true });
   });
 
+  it('puts an icon-less tab badge after its label, inline', () => {
+    renderBar([{ to: '/inbox', label: 'Inbox', active: false, badge: 3 }]);
+    const link = screen.getByRole('link', { name: 'Inbox 3 new' });
+    const badge = within(link).getByText('3');
+    expect(badge.previousSibling?.textContent).toBe('Inbox');
+    expect(badge.parentElement?.querySelector('svg')).toBeNull();
+    // Follows the label in the row instead of overhanging an icon's corner.
+    expect(getComputedStyle(badge).position).toBe('static');
+  });
+
   it('names a collapsed circle with its badge text while it shows the badge', () => {
     renderWithProviders(
       <NavMobile
@@ -438,7 +490,56 @@ describe('NavMobile items without an icon', () => {
 
   it('gives a capsule badge accessible text and caps it', () => {
     renderBar([{ to: '/inbox', label: 'Inbox', Icon: UploadIcon, active: false, badge: 12 }]);
-    expect(screen.getByRole('link', { name: /Inbox.*12 new/ })).toBeInTheDocument();
-    expect(within(screen.getByRole('link', { name: /Inbox/ })).getByText('9+')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Inbox 12 new' })).toBeInTheDocument();
+    expect(
+      within(screen.getByRole('link', { name: 'Inbox 12 new' })).getByText('9+')
+    ).toBeInTheDocument();
+  });
+});
+
+describe('NavMobile badgeMax', () => {
+  it.each([0, -3, 2.5, Number.NaN])('falls back to 9 for badgeMax %s', (badgeMax) => {
+    renderBar([
+      { to: '/inbox', label: 'Inbox', Icon: UploadIcon, active: false, badge: 12, badgeMax },
+    ]);
+    expect(
+      within(screen.getByRole('link', { name: 'Inbox 12 new' })).getByText('9+')
+    ).toBeInTheDocument();
+  });
+});
+
+describe('NavMobile keyboard focus', () => {
+  // jsdom does not match :focus-visible, so read the rules the browser would apply.
+  const rulesFor = (el: Element): string[] => {
+    const css = Array.from(document.querySelectorAll('style'))
+      .map((style) => style.textContent ?? '')
+      .join('\n');
+    return [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)]
+      .filter(([, selector]) =>
+        Array.from(el.classList).some((cls) => selector.trim().endsWith(`.${cls}:focus-visible`))
+      )
+      .map(([, selector, body]) => `${selector.trim()} {${body}}`);
+  };
+
+  it('gives a capsule tab a solid border.focus ring on :focus-visible, drawn inside the clipping pill', () => {
+    renderBar(items('Library'));
+    const link = linkFor('Upload');
+    const rules = rulesFor(link);
+    expect(rules).toHaveLength(1);
+    expect(rules[0]).toContain(`outline-color: ${lightTheme.color.border.focus}`);
+    const base = getComputedStyle(link);
+    expect(base.outlineStyle).toBe('solid');
+    expect(base.outlineWidth).toBe('2px');
+    // The pill clips its overflow, so a ring outside the tab would be cut off.
+    expect(base.outlineOffset).toBe('-2px');
+  });
+
+  it('gives the collapsed circle and the minimized button the same ring', () => {
+    renderBar(items('Library'), { expanded: 'settings' });
+    const circle = document.querySelector('a[aria-label="Back to library"]') as Element;
+    expect(rulesFor(circle)).toHaveLength(1);
+    const button = document.querySelector('button[aria-label="Show navigation"]') as Element;
+    expect(rulesFor(button)).toHaveLength(1);
+    expect(getComputedStyle(button).outlineOffset).toBe('-2px');
   });
 });
