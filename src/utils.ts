@@ -1,3 +1,9 @@
+import type { ReactNode } from 'react';
+
+/** Internal. Is there anything to render? Not `undefined`, `null`, a boolean or `''`; a numeric `0` is content, not a stray falsy value to swallow (as `value && <X />` would). */
+export const hasContent = (node: ReactNode): boolean =>
+  node !== undefined && node !== null && typeof node !== 'boolean' && node !== '';
+
 export function applyTransparency(color: string, alpha: number): string {
   // Clamp alpha between 0 and 1
   const clampedAlpha = Math.min(1, Math.max(0, alpha));

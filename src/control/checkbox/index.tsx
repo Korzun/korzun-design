@@ -3,6 +3,7 @@ import { type ReactNode, type Ref, useEffect, useId, useImperativeHandle, useRef
 
 import { Space } from '../../component/space/index.js';
 import { Text } from '../../component/text/index.js';
+import { hasContent } from '../../utils.js';
 import { useStyle } from './style.js';
 
 /** One option of a [CheckboxGroup](./checkbox.md) or a [RadioGroup](./radio-group.md). */
@@ -26,7 +27,7 @@ export type CheckboxProps = {
   label: ReactNode;
   /** Helper text under the label, linked by `aria-describedby`. Clicking it toggles the box too. */
   description?: ReactNode;
-  /** Shows a dash instead of a tick, for a "select all" over a partly chosen list, and reports `aria-checked="mixed"`. Clicking still calls `onChange` with the opposite of `checked`. */
+  /** Shows a dash instead of a tick, for a "select all" over a partly chosen list, and sets the input's native `indeterminate` state, which assistive technology reads as mixed. Clicking still calls `onChange` with the opposite of `checked`. */
   indeterminate?: boolean;
   /** Fades the checkbox and blocks it; it leaves the tab order and is not submitted. */
   disabled?: boolean;
@@ -71,7 +72,8 @@ export const Checkbox = ({
   const style = useStyle();
   const id = useId();
   const labelId = `${id}-label`;
-  const descriptionId = description ? `${id}-description` : undefined;
+  const hasDescription = hasContent(description);
+  const descriptionId = hasDescription ? `${id}-description` : undefined;
   const inputRef = useRef<HTMLInputElement>(null);
   useImperativeHandle(ref, () => inputRef.current!, []);
   // `indeterminate` is a DOM property with no attribute, and a click clears it
@@ -94,7 +96,6 @@ export const Checkbox = ({
             value={value}
             aria-labelledby={labelId}
             aria-describedby={descriptionId}
-            aria-checked={indeterminate ? 'mixed' : undefined}
             onChange={(event) => {
               // The click cleared the native state; the prop decides it, and a
               // parent that ignores the click gets no render to re-apply it.
@@ -112,7 +113,7 @@ export const Checkbox = ({
           <Text as="span" id={labelId}>
             {label}
           </Text>
-          {description && (
+          {hasDescription && (
             <Text as="span" id={descriptionId} size="sm" tone="secondary">
               {description}
             </Text>

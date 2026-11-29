@@ -36,7 +36,7 @@ to pick from (`Select`).
 - Clicking the label or the `description` toggles the box; only the label names
   it, the description is announced after the name.
 - `indeterminate` is for a parent over a partly chosen list (see the Select all
-  example). It shows a dash and reports `aria-checked="mixed"`, and a click
+  example). It shows a dash and sets the input's native `indeterminate` state (there is no `aria-checked`), and a click
   still calls `onChange` with the opposite of `checked`; work out the parent's
   state from its children yourself.
 - `CheckboxGroup` holds `value` as an array of the checked options' values.
@@ -283,7 +283,7 @@ export default function InAForm() {
 | `className` | `string` |  | Extra class on the root, added last. Override with `'&&'` specificity. |
 | `description` | `ReactNode` |  | Helper text under the label, linked by `aria-describedby`. Clicking it toggles the box too. |
 | `disabled` | `boolean` | `false` | Fades the checkbox and blocks it; it leaves the tab order and is not submitted. |
-| `indeterminate` | `boolean` | `false` | Shows a dash instead of a tick, for a "select all" over a partly chosen list, and reports `aria-checked="mixed"`. Clicking still calls `onChange` with the opposite of `checked`. |
+| `indeterminate` | `boolean` | `false` | Shows a dash instead of a tick, for a "select all" over a partly chosen list, and sets the input's native `indeterminate` state, which assistive technology reads as mixed. Clicking still calls `onChange` with the opposite of `checked`. |
 | `label` (required) | `ReactNode` |  | Visible label and accessible name. Clicking it toggles the box. |
 | `name` | `string` |  | The field name the value is submitted under in a surrounding `<form>`. |
 | `onChange` (required) | `(checked: boolean) => void` |  | Receives the new state, not an event. Not called while `disabled`. |
@@ -325,6 +325,6 @@ One option of a [CheckboxGroup](./checkbox.md) or a [RadioGroup](./radio-group.m
 
 ## Changelog
 
-- **0.8.0** (2026-11-28): New `Checkbox` (control): `checked`, `onChange`, `label`, optional `description`, `indeterminate`, `disabled`, `name` and `value`, on a native input so it submits with a form. New `CheckboxGroup` (a legend, `options`, an array `value` returned in option order, `direction`). New `ChoiceOption` type export, shared with `RadioGroup`.
+- **0.8.0** (2026-11-28): New `Checkbox` (control): `checked`, `onChange`, `label`, optional `description`, `indeterminate`, `disabled`, `name` and `value`, on a native input so it submits with a form. New `CheckboxGroup` (a legend, `options`, an array `value` returned in option order, `direction`). New `ChoiceOption` type export, shared with `RadioGroup`. An `indeterminate` box is mixed through the input's native `indeterminate` state alone (no `aria-checked`). An empty `description` (`''`, `null`, `false`) renders nothing; a numeric `0` is shown.
 
 <!-- /generated:changelog -->

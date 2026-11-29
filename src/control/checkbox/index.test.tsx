@@ -6,6 +6,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { Page } from '../../component/page/index.js';
 import { Surface } from '../../component/surface/index.js';
 import { renderWithProviders } from '../../test-utils.js';
+import { lightTheme } from '../../theme/theme.js';
 import { Checkbox, CheckboxGroup, type ChoiceOption } from './index.js';
 
 const Controlled = ({ onChange = () => {} }: { onChange?: (c: boolean) => void }) => {
@@ -53,16 +54,81 @@ describe('Checkbox', () => {
     expect(screen.getByRole('checkbox')).not.toBeChecked();
   });
 
-  it('indeterminate sets the DOM property and aria-checked mixed, and clears again', () => {
+  it('indeterminate sets the DOM property and clears again', () => {
     const { rerender } = renderWithProviders(
       <Checkbox label="All" checked={false} indeterminate onChange={() => {}} />
     );
     const box = screen.getByRole('checkbox') as HTMLInputElement;
     expect(box.indeterminate).toBe(true);
-    expect(box).toHaveAttribute('aria-checked', 'mixed');
     rerender(<Checkbox label="All" checked={false} onChange={() => {}} />);
     expect(box.indeterminate).toBe(false);
+  });
+
+  it('leaves the mixed state to the native indeterminate property, with no aria-checked', () => {
+    renderWithProviders(<Checkbox label="All" checked={false} indeterminate onChange={() => {}} />);
+    const box = screen.getByRole('checkbox') as HTMLInputElement;
     expect(box).not.toHaveAttribute('aria-checked');
+    expect(box.indeterminate).toBe(true);
+    expect(box).toBePartiallyChecked();
+  });
+
+  it('lets a parent clear indeterminate on change', async () => {
+    const Parent = () => {
+      const [state, setState] = useState({ checked: false, indeterminate: true });
+      return (
+        <Checkbox
+          label="All"
+          checked={state.checked}
+          indeterminate={state.indeterminate}
+          onChange={(checked) => setState({ checked, indeterminate: false })}
+        />
+      );
+    };
+    renderWithProviders(<Parent />);
+    const box = screen.getByRole('checkbox') as HTMLInputElement;
+    expect(box.indeterminate).toBe(true);
+    await userEvent.click(box);
+    expect(box.checked).toBe(true);
+    expect(box.indeterminate).toBe(false);
+    expect(box).not.toBePartiallyChecked();
+    await userEvent.click(box);
+    expect(box.checked).toBe(false);
+    expect(box.indeterminate).toBe(false);
+  });
+
+  it('submits nothing while disabled, even when checked', () => {
+    const { container } = renderWithProviders(
+      <form>
+        <Checkbox name="remember" label="A" checked disabled onChange={() => {}} />
+      </form>
+    );
+    expect([...new FormData(container.querySelector('form')!).keys()]).toEqual([]);
+  });
+
+  it.each([
+    ['empty string', ''],
+    ['false', false],
+    ['null', null],
+  ])('renders no description for %s', (_name, description) => {
+    renderWithProviders(
+      <Checkbox label="A" description={description} checked={false} onChange={() => {}} />
+    );
+    const box = screen.getByRole('checkbox');
+    expect(box).not.toHaveAttribute('aria-describedby');
+    expect(box.closest('label')).toHaveTextContent(/^A$/);
+  });
+
+  it('keeps a numeric 0 as content, linked as the description rather than left stray', () => {
+    renderWithProviders(<Checkbox label="A" description={0} checked={false} onChange={() => {}} />);
+    expect(screen.getByRole('checkbox')).toHaveAccessibleDescription('0');
+  });
+
+  it('keeps the control exactly one body line tall, so the box centres on the first line', () => {
+    renderWithProviders(<Checkbox label="A" checked={false} onChange={() => {}} />);
+    const control = screen.getByRole('checkbox').parentElement!;
+    // `theme.lineHeight.body` is the line height the app sets on its text, so a control
+    // of that many ems is one line tall.
+    expect(getComputedStyle(control).height).toBe(`${lightTheme.lineHeight.body}em`);
   });
 
   it('indeterminate click asks for the opposite of checked', async () => {
@@ -157,7 +223,7 @@ describe('Checkbox', () => {
         <Checkbox label="A" checked onChange={() => {}} />
       </Page>
     );
-    expect(getComputedStyle(box()).borderRadius).toBe('4px');
+    expect(getComputedStyle(box()).borderRadius).toBe(lightTheme.radius.sm);
   });
 
   it('the box corner is the same two surfaces deep', () => {
@@ -171,7 +237,7 @@ describe('Checkbox', () => {
       </Page>
     );
     expect(getComputedStyle(screen.getByRole('checkbox').nextElementSibling!).borderRadius).toBe(
-      '4px'
+      lightTheme.radius.sm
     );
   });
 });

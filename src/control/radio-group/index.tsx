@@ -3,6 +3,7 @@ import { type ReactNode, useId } from 'react';
 
 import { Space } from '../../component/space/index.js';
 import { Text } from '../../component/text/index.js';
+import { hasContent } from '../../utils.js';
 import type { ChoiceOption } from '../checkbox/index.js';
 import { useStyle } from './style.js';
 
@@ -42,8 +43,13 @@ export const RadioGroup = ({
   // Native radios group by name, so an unnamed group gets a private one.
   const groupName = name ?? `${id}-group`;
   return (
-    <fieldset role="radiogroup" className={style.group} disabled={disabled}>
-      <legend className={style.legend}>
+    <fieldset
+      role="radiogroup"
+      className={style.group}
+      disabled={disabled}
+      aria-labelledby={`${id}-legend`}
+    >
+      <legend id={`${id}-legend`} className={style.legend}>
         <Text weight="semibold" tone="secondary">
           {label}
         </Text>
@@ -56,7 +62,8 @@ export const RadioGroup = ({
       >
         {options.map((option, index) => {
           const optionId = `${id}-${index}`;
-          const descriptionId = option.description ? `${optionId}-description` : undefined;
+          const hasDescription = hasContent(option.description);
+          const descriptionId = hasDescription ? `${optionId}-description` : undefined;
           const isDisabled = disabled || option.disabled;
           const selected = option.value === value;
           return (
@@ -86,7 +93,7 @@ export const RadioGroup = ({
                   <Text as="span" id={`${optionId}-label`}>
                     {option.label}
                   </Text>
-                  {option.description && (
+                  {hasDescription && (
                     <Text as="span" id={descriptionId} size="sm" tone="secondary">
                       {option.description}
                     </Text>

@@ -252,6 +252,6 @@ export default function InAForm() {
 
 ## Changelog
 
-- **0.8.0** (2026-11-28): New `RadioGroup` (control): a labelled set of native radios from `options` with one chosen `value`; Tab enters at the chosen option and the arrow keys move and choose, wrapping and skipping disabled ones. Takes `name`, `direction` and `disabled`.
+- **0.8.0** (2026-11-28): New `RadioGroup` (control): a labelled set of native radios from `options` with one chosen `value`; Tab enters at the chosen option and the arrow keys move and choose, wrapping and skipping disabled ones. Takes `name`, `direction` and `disabled`. The group is named by its legend through `aria-labelledby`.
 
 <!-- /generated:changelog -->

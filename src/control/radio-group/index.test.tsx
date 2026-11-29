@@ -104,6 +104,56 @@ describe('RadioGroup', () => {
     expect(onChange).not.toHaveBeenCalled();
   });
 
+  it('is named by its legend through aria-labelledby', () => {
+    renderWithProviders(<Group />);
+    const group = screen.getByRole('radiogroup');
+    const legendId = group.getAttribute('aria-labelledby');
+    expect(legendId).toBeTruthy();
+    expect(group.querySelector('legend')!.id).toBe(legendId);
+    expect(group).toHaveAccessibleName('Letters');
+  });
+
+  it('submits nothing while disabled, even with a value chosen', () => {
+    const { container } = renderWithProviders(
+      <form>
+        <RadioGroup
+          label="L"
+          name="letter"
+          options={options}
+          value="a"
+          disabled
+          onChange={() => {}}
+        />
+      </form>
+    );
+    expect([...new FormData(container.querySelector('form')!).keys()]).toEqual([]);
+  });
+
+  it('submits nothing for a chosen option that is itself disabled', () => {
+    const { container } = renderWithProviders(
+      <form>
+        <RadioGroup label="L" name="letter" options={options} value="c" onChange={() => {}} />
+      </form>
+    );
+    expect(new FormData(container.querySelector('form')!).get('letter')).toBeNull();
+  });
+
+  it('renders no description for an empty one, and links a numeric 0', () => {
+    renderWithProviders(
+      <RadioGroup
+        label="L"
+        options={[
+          { value: 'a', label: 'Alpha', description: '' },
+          { value: 'b', label: 'Beta', description: 0 },
+        ]}
+        value={undefined}
+        onChange={() => {}}
+      />
+    );
+    expect(screen.getByRole('radio', { name: 'Alpha' })).not.toHaveAttribute('aria-describedby');
+    expect(screen.getByRole('radio', { name: 'Beta' })).toHaveAccessibleDescription('0');
+  });
+
   it('submits the checked value under name, nothing when none is checked', () => {
     const { container, rerender } = renderWithProviders(
       <form>
