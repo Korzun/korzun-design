@@ -262,3 +262,12 @@ describe('fullWidth', () => {
     expect(getComputedStyle(container.firstElementChild!).display).toBe('inline-flex');
   });
 });
+
+describe('narrow rows', () => {
+  // A native input is as wide as its `size` (about 20 characters, wider at the
+  // 16px phone font) unless allowed to shrink, so it overflowed a phone-width row.
+  it('lets the field shrink below its intrinsic width', () => {
+    const { container } = renderWithProviders(<TextInput name="n" label="Name" value="" />);
+    expect(getComputedStyle(container.querySelector('input')!).minWidth).toBe('0px');
+  });
+});

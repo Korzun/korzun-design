@@ -8542,6 +8542,14 @@
           "tags": [
             "TextInput"
           ],
+          "text": "The field shrinks with its row (`min-width: 0`): at phone width a native input's own width (about 20 characters at the 16px phone font) overflowed a horizontal row, pushing it past the label once focused."
+        },
+        {
+          "version": "0.8.0",
+          "date": "2026-11-28",
+          "tags": [
+            "TextInput"
+          ],
           "text": "New `disabled` (greys the field and blocks typing and the action button), `onBlur` (receives the event), `error` (a red message under the field; also turns label and border red and sets `aria-invalid`, as a failing `validate` does, which now sets `aria-invalid` too), `help` (a muted hint under the field; `error` replaces it) and `fullWidth` (the field fills its row in every layout; `inline` becomes block-level). The message is linked with `aria-describedby`."
         },
         {
@@ -13243,6 +13251,14 @@
       "version": "0.8.0",
       "date": "2026-11-28",
       "entries": [
+        {
+          "version": "0.8.0",
+          "date": "2026-11-28",
+          "tags": [
+            "TextInput"
+          ],
+          "text": "The field shrinks with its row (`min-width: 0`): at phone width a native input's own width (about 20 characters at the 16px phone font) overflowed a horizontal row, pushing it past the label once focused."
+        },
         {
           "version": "0.8.0",
           "date": "2026-11-28",

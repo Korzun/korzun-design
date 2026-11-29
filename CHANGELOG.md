@@ -2,6 +2,7 @@
 
 ## 0.8.0 — 2026-11-28
 
+- [TextInput] The field shrinks with its row (`min-width: 0`): at phone width a native input's own width (about 20 characters at the 16px phone font) overflowed a horizontal row, pushing it past the label once focused.
 - [FileDrop] New `FileDrop` (control): a dashed drop zone that is a button, opening the file picker on click, Enter or Space. Takes `onFiles`, `accept` (extensions, MIME types and `image/*`, checked on drops and picks, not only by the browser), `multiple`, `maxSize` and `disabled`, with `label`, `hint` and `children` inside the zone. `onReject(files, reason)` reports `'type'`, `'size'` or `'count'`; a mixed drop passes the valid files on and rejects the rest.
 - [CopyField] New `CopyField` (control): a `value` in a mono box with Copy (Copied for two seconds, announced in a status region), an optional `label` that names its group, `secret` (dots until a Show/Hide toggle with `aria-pressed`), `download` (`filename`, optional `type`) to save the value as a file, `multiline` to keep line breaks, and `copyLabel`.
 - [Button] New `ariaPressed` for a toggle button: renders `aria-pressed` in every mode.

@@ -9,7 +9,8 @@ const clearPrefix = (theme: Theme, inset: string) =>
 
 // Literals: message `width: 0` with `minWidth: 100%` makes it as wide as the field
 // without adding its text to an inline field's shrink-to-fit width; `opacity: 0.5`
-// greys a disabled field, as Select does; `width: 100%` is fullWidth.
+// greys a disabled field, as Select does; `width: 100%` is fullWidth; the
+// input's `minWidth: 0` lets it shrink in a narrow row.
 
 export const useStyle = createUseStyles((theme: Theme) => ({
   root: {
@@ -84,6 +85,9 @@ export const useStyle = createUseStyles((theme: Theme) => ({
     // Shared single-line control height so inputs/select/chips line up on one row.
     height: theme.layout.controlHeight,
     flexGrow: 1,
+    // Shrinks with its row: a native input is otherwise as wide as its `size`,
+    // which overflows a phone-width row.
+    minWidth: 0,
     zIndex: theme.zIndex.base,
     '&$isAction': { paddingRight: theme.space.xxxxxl },
     '&$isPrefix': { paddingLeft: clearPrefix(theme, theme.space.md) },
