@@ -244,10 +244,12 @@ A single navigation destination, shared by the desktop and mobile layouts.
 | `theme.color.bg.card` | `#FCFCFC` | `#1A1B1E` |
 | `theme.color.bg.page` | `#F6F6F9` | `#242527` |
 | `theme.color.border.default` | `#D9D9D9` | `#3A3B40` |
+| `theme.color.border.focus` | `#0758d9` | `#3696fe` |
 | `theme.color.brand.default` | `#1777FF` | `#3696fe` |
 | `theme.color.text.primary` | `#111` | `#F5F5F7` |
 | `theme.color.text.secondary` | `#5A6375` | `#C8CBD2` |
 | `theme.fontSize.md` | `0.875rem` | `0.875rem` |
+| `theme.recipe.focusRing` | [recipe](../tokens.md#recipe) | [recipe](../tokens.md#recipe) |
 | `theme.space.lg` | `0.625rem` | `0.625rem` |
 | `theme.space.md` | `0.5rem` | `0.5rem` |
 | `theme.space.sm` | `0.375rem` | `0.375rem` |
@@ -270,5 +272,6 @@ A single navigation destination, shared by the desktop and mobile layouts.
 - **0.8.0** (2026-11-28): Badges now have accessible text: the new `badgeLabel` (default "`n` new" for a count, "New" for a dot) is read after the label, and the link's name leaves out the visible count. Before, a screen reader heard the bare number run into the label. On an item with no icon the badge sits after the label.
 - **0.8.0** (2026-11-28): New `variant`: `'tabs'` (default) is the 0.7.0 look; `'links'` is a site header with left-aligned text links, the current one in brand colour with no underline, on `bg.card` with a bottom rule.
 - **0.8.0** (2026-11-28): New `brand` and `end` slots (a logo or name before the links; a theme switch or account menu after them), `ariaLabel` (default "Main"; the `<nav>` was unnamed before) and `mobile`: `'hide'` (default) is the 0.7.0 behaviour, `'scroll'` keeps the bar on phones as a sticky header with the links on a second row that scrolls sideways. New `NAV_DESKTOP_MOBILE_HEIGHT` export, that header's height, for anchor offsets. The root now carries `data-testid="nav-desktop"`.
+- **0.8.0** (2026-11-28): Links show the theme's focus ring (`border.focus`) on keyboard focus; before, they had only the browser's default outline. With `mobile="scroll"` the ring is inset so the scrolling row cannot clip it.
 
 <!-- /generated:changelog -->

@@ -2567,6 +2567,12 @@
           "dark": "#3A3B40"
         },
         {
+          "path": "color.border.focus",
+          "kind": "color",
+          "light": "#0758d9",
+          "dark": "#3696fe"
+        },
+        {
           "path": "color.brand.default",
           "kind": "color",
           "light": "#1777FF",
@@ -2589,6 +2595,12 @@
           "kind": "value",
           "light": "0.875rem",
           "dark": "0.875rem"
+        },
+        {
+          "path": "recipe.focusRing",
+          "kind": "recipe",
+          "light": null,
+          "dark": null
         },
         {
           "path": "space.lg",
@@ -2697,6 +2709,14 @@
             "NavDesktop"
           ],
           "text": "New `brand` and `end` slots (a logo or name before the links; a theme switch or account menu after them), `ariaLabel` (default \"Main\"; the `<nav>` was unnamed before) and `mobile`: `'hide'` (default) is the 0.7.0 behaviour, `'scroll'` keeps the bar on phones as a sticky header with the links on a second row that scrolls sideways. New `NAV_DESKTOP_MOBILE_HEIGHT` export, that header's height, for anchor offsets. The root now carries `data-testid=\"nav-desktop\"`."
+        },
+        {
+          "version": "0.8.0",
+          "date": "2026-11-28",
+          "tags": [
+            "NavDesktop"
+          ],
+          "text": "Links show the theme's focus ring (`border.focus`) on keyboard focus; before, they had only the browser's default outline. With `mobile=\"scroll\"` the ring is inset so the scrolling row cannot clip it."
         }
       ]
     },
@@ -12204,6 +12224,14 @@
             "NavDesktop"
           ],
           "text": "New `brand` and `end` slots (a logo or name before the links; a theme switch or account menu after them), `ariaLabel` (default \"Main\"; the `<nav>` was unnamed before) and `mobile`: `'hide'` (default) is the 0.7.0 behaviour, `'scroll'` keeps the bar on phones as a sticky header with the links on a second row that scrolls sideways. New `NAV_DESKTOP_MOBILE_HEIGHT` export, that header's height, for anchor offsets. The root now carries `data-testid=\"nav-desktop\"`."
+        },
+        {
+          "version": "0.8.0",
+          "date": "2026-11-28",
+          "tags": [
+            "NavDesktop"
+          ],
+          "text": "Links show the theme's focus ring (`border.focus`) on keyboard focus; before, they had only the browser's default outline. With `mobile=\"scroll\"` the ring is inset so the scrolling row cannot clip it."
         }
       ]
     },

@@ -227,3 +227,41 @@ describe('NavDesktop slots, variant and mobile mode', () => {
     expect(NAV_DESKTOP_MOBILE_HEIGHT).toBe('calc(2 * 44px + 1px)');
   });
 });
+
+// The JSS rules whose selector ends in one of `el`'s classes with `suffix`, as
+// `selector { body }` text. jsdom does not match `:focus-visible` (or media
+// queries), so the ring is checked in the sheet rather than computed.
+const rulesFor = (el: Element, suffix: string): string[] => {
+  const css = Array.from(document.querySelectorAll('style'))
+    .map((style) => style.textContent ?? '')
+    .join('\n');
+  return [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)]
+    .filter(([, selector]) =>
+      Array.from(el.classList).some((cls) => selector.trim().endsWith(`.${cls}${suffix}`))
+    )
+    .map(([, selector, body]) => `${selector.trim()} {${body}}`);
+};
+
+describe('NavDesktop keyboard focus', () => {
+  it.each(['tabs', 'links'] as const)(
+    'a %s link shows a solid border.focus ring on :focus-visible',
+    (variant) => {
+      renderWithProviders(<NavDesktop items={items} variant={variant} />);
+      const link = linkFor('Upload') as HTMLElement;
+      const rules = rulesFor(link, ':focus-visible');
+      expect(rules).toHaveLength(1);
+      expect(rules[0]).toContain(`outline-color: ${lightTheme.color.border.focus}`);
+      const base = getComputedStyle(link);
+      expect(base.outlineStyle).toBe('solid');
+      expect(base.outlineWidth).toBe('2px');
+    }
+  );
+
+  it('insets the ring with mobile="scroll", so the scrolling row cannot clip it', () => {
+    renderWithProviders(<NavDesktop items={items} variant="links" mobile="scroll" />);
+    const link = linkFor('Upload') as HTMLElement;
+    const scrollRules = rulesFor(link, '').filter((rule) => rule.includes('outline-offset'));
+    expect(scrollRules).toHaveLength(1);
+    expect(scrollRules[0]).toMatch(/outline-offset: -2px/);
+  });
+});

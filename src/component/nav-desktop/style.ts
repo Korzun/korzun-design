@@ -5,6 +5,7 @@ import { applyTransparency } from '../../utils.js';
 // - '15px', '6px', '4px': the tabs variant's optical baseline tweaks (geometry).
 // - '0.80rem': the tabs' nav-specific size; not on the global fontSize scale.
 // - '2px': the tabs' active underline.
+// - '-2px': the focus ring's inset on a phone with `mobile="scroll"` (the ring's width).
 // - '1px': the links variant's bottom rule, and the sticky phone header's.
 // - '44px' (TAP_TARGET): the smallest touch target on a phone (WCAG 2.5.5,
 //   Apple's HIG); each link is at least this tall and wide with `mobile="scroll"`.
@@ -97,6 +98,9 @@ export const useStyle = createUseStyles((theme: Theme) => ({
         minWidth: TAP_TARGET,
         margin: 0,
         padding: `0 ${theme.space.xs}`,
+        // Inset: the link fills the 44px row, which scrolls and so clips
+        // anything drawn outside it.
+        outlineOffset: '-2px',
       },
     },
   },
@@ -156,7 +160,11 @@ export const useStyle = createUseStyles((theme: Theme) => ({
     flexWrap: 'wrap',
     gap: theme.space.lg,
   },
-  item: {},
+  // Keyboard focus, in both variants.
+  item: {
+    ...theme.recipe.focusRing,
+    '&:focus-visible': { outlineColor: theme.color.border.focus },
+  },
   tabsItem: {
     position: 'relative',
     display: 'inline-flex',
