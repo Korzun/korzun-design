@@ -3010,6 +3010,213 @@
       ]
     },
     {
+      "id": "control/tabs",
+      "slug": "tabs",
+      "entry": "@korzun/design/control",
+      "docPath": "docs/control/tabs.md",
+      "title": "Tabs",
+      "description": "An underlined row of tabs that switches a panel, or marks the current page of a set of routes.",
+      "category": "Navigation",
+      "values": [
+        "Tabs"
+      ],
+      "types": [
+        "TabItem",
+        "TabsProps"
+      ],
+      "importLine": "import { Tabs, type TabItem, type TabsProps } from '@korzun/design/control'",
+      "body": "`Tabs` draws a row of text tabs with a rule under it and a heavier underline on\nthe current one, the look of `NavDesktop`'s icon tabs without the icons. It runs\nin one of two modes, chosen by whether the items carry `content`.\n\nUse something else for: two or three short options that set a value\n(`SegmentedControl`), links between the pages of an app (`NavDesktop`), a choice\ninside a form (`RadioGroup`).\n\n## Usage\n\n### Content tabs and route tabs\n\n- With `content` on the items, `Tabs` renders the current item's panel under the\n  row (`role=\"tabpanel\"`, labelled by its tab) and only that panel. Tabs\n  activate as the arrow keys move focus.\n- Without `content`, no panel renders and the tabs only report the choice: use\n  them for routes, with the page below rendered by your router. Arrow keys move\n  focus only, and Enter or Space activates the focused tab.\n- Controlled: `value` is the current tab's `key`; without a change to it the\n  current tab does not move. `onChange` receives a `key`, never for a disabled\n  tab.\n\nFor route tabs, take `value` from the location and navigate in `onChange`:\n\n```tsx\nconst { pathname } = useLocation();\nconst navigate = useNavigate();\nreturn <Tabs ariaLabel=\"Browse\" items={ROUTES} value={pathname} onChange={navigate} />;\n```\n\nIt needs the app's router, so it is shown as code.\n\n### Keyboard\n\nTab enters the row at the current tab, and the next Tab leaves it for the panel\nor the page. ArrowRight and ArrowLeft move to the next and previous enabled tab,\nwrapping at the ends; Home and End go to the first and last enabled one. Other\nkeys are not handled, so Escape reaches a surrounding dialog.\n\n### Overflow\n\nThe row stays on one line and scrolls sideways when the tabs outgrow it, with no\nscrollbar. The focus ring is drawn inside each tab so the scrolling row never\nclips it. On a touch screen each tab is at least 44px tall.\n\n### Badges\n\nAn item's `badge` draws the shared red count after its label, `9+` above nine.\nThe tab's accessible name is its label plus \"N new\".\n\n### Styling\n\nThe root takes `className`.\n\n### Corners\n\nTabs have no corners, so they do not step with their surroundings. See\n[corners](../corners.md).",
+      "examples": [
+        {
+          "file": "src/control/tabs/examples/01-basic.tsx",
+          "slug": "basic",
+          "order": 1,
+          "title": "Basic",
+          "description": "Tabs that switch a panel. Give each item `content` and `Tabs` shows the current one's panel under the row. Arrow keys move focus and open the tab as they go; Home and End jump to the ends.",
+          "code": "import { Text } from '@korzun/design/component';\nimport { Tabs } from '@korzun/design/control';\nimport { useState } from 'react';\n\nconst ITEMS = [\n  { key: 'overview', label: 'Overview', content: <Text>A summary of the book.</Text> },\n  { key: 'chapters', label: 'Chapters', content: <Text>Twelve chapters, one per month.</Text> },\n  { key: 'notes', label: 'Notes', content: <Text>Your highlights and notes.</Text> },\n];\n\nexport default function Basic() {\n  const [tab, setTab] = useState('overview');\n  return <Tabs ariaLabel=\"Book sections\" items={ITEMS} value={tab} onChange={setTab} />;\n}\n"
+        },
+        {
+          "file": "src/control/tabs/examples/02-route-tabs.tsx",
+          "slug": "route-tabs",
+          "order": 2,
+          "title": "Route tabs",
+          "description": "Items without `content` mark the current page of a set of routes: the tabs are buttons, no panel is rendered and you show the page yourself. Arrow keys only move focus here; Enter or Space opens the tab. In an app, `onChange` calls `navigate(key)` and `value` comes from the location (see Usage); here a state stands in for the location.",
+          "code": "import { Space, Text } from '@korzun/design/component';\nimport { Tabs } from '@korzun/design/control';\nimport { useState } from 'react';\n\nconst ITEMS = [\n  { key: '/library', label: 'Library' },\n  { key: '/shelves', label: 'Shelves' },\n  { key: '/series', label: 'Series' },\n];\n\nexport default function RouteTabs() {\n  const [path, setPath] = useState('/library');\n  return (\n    <Space direction=\"vertical\" align=\"start\">\n      <Tabs ariaLabel=\"Browse\" items={ITEMS} value={path} onChange={setPath} />\n      <Text tone=\"muted\">Showing the page at {path}</Text>\n    </Space>\n  );\n}\n"
+        },
+        {
+          "file": "src/control/tabs/examples/03-disabled.tsx",
+          "slug": "disabled",
+          "order": 3,
+          "title": "Disabled",
+          "description": "An item's `disabled` fades and blocks that tab, and the arrow keys skip it.",
+          "code": "import { Text } from '@korzun/design/component';\nimport { Tabs } from '@korzun/design/control';\nimport { useState } from 'react';\n\nconst ITEMS = [\n  { key: 'general', label: 'General', content: <Text>General settings.</Text> },\n  { key: 'billing', label: 'Billing', content: <Text>Billing settings.</Text>, disabled: true },\n  { key: 'members', label: 'Members', content: <Text>Who has access.</Text> },\n];\n\nexport default function Disabled() {\n  const [tab, setTab] = useState('general');\n  return <Tabs ariaLabel=\"Settings\" items={ITEMS} value={tab} onChange={setTab} />;\n}\n"
+        },
+        {
+          "file": "src/control/tabs/examples/04-badges.tsx",
+          "slug": "badges",
+          "order": 4,
+          "title": "Badges",
+          "description": "An item's `badge` draws a count after its label, capped at `9+` and left out for 0. A screen reader hears the count with the label (\"Requests 3 new\"). Choosing a tab here clears its count.",
+          "code": "import { Space, Text } from '@korzun/design/component';\nimport { Tabs } from '@korzun/design/control';\nimport { useState } from 'react';\n\nexport default function Badges() {\n  const [tab, setTab] = useState('all');\n  const [unread, setUnread] = useState({ requests: 3, mentions: 12 });\n  const items = [\n    { key: 'all', label: 'All' },\n    { key: 'requests', label: 'Requests', badge: unread.requests },\n    { key: 'mentions', label: 'Mentions', badge: unread.mentions },\n  ];\n  return (\n    <Space direction=\"vertical\" align=\"start\">\n      <Tabs\n        ariaLabel=\"Inbox\"\n        items={items}\n        value={tab}\n        onChange={(key) => {\n          setTab(key);\n          if (key === 'requests' || key === 'mentions') setUnread((u) => ({ ...u, [key]: 0 }));\n        }}\n      />\n      <Text tone=\"muted\">Viewing {tab}</Text>\n    </Space>\n  );\n}\n"
+        }
+      ],
+      "preview": {
+        "file": "src/control/tabs/examples/preview.tsx",
+        "slug": "preview",
+        "order": 0,
+        "title": "Preview",
+        "description": "",
+        "code": "import { Tabs } from '@korzun/design/control';\nimport { useState } from 'react';\n\nconst ITEMS = [\n  { key: 'overview', label: 'Overview' },\n  { key: 'chapters', label: 'Chapters', badge: 3 },\n  { key: 'notes', label: 'Notes' },\n];\n\nexport default function Preview() {\n  const [tab, setTab] = useState('overview');\n  return <Tabs ariaLabel=\"Sections\" items={ITEMS} value={tab} onChange={setTab} />;\n}\n"
+      },
+      "tables": [
+        {
+          "name": "TabsProps",
+          "kind": "props",
+          "rows": [
+            {
+              "name": "ariaLabel",
+              "type": "string",
+              "required": true,
+              "description": "The tablist's accessible name (`aria-label`), e.g. what the tabs switch between. Not rendered visibly."
+            },
+            {
+              "name": "className",
+              "type": "string",
+              "required": false,
+              "description": "Extra class on the root, added last."
+            },
+            {
+              "name": "items",
+              "type": "TabItem[]",
+              "required": true,
+              "description": "The tabs, in order."
+            },
+            {
+              "name": "onChange",
+              "type": "(key: string) => void",
+              "required": true,
+              "description": "Receives the chosen tab's `key`. Not called for a disabled tab."
+            },
+            {
+              "name": "ref",
+              "type": "Ref<HTMLDivElement>",
+              "required": false,
+              "description": "Ref to the root element."
+            },
+            {
+              "name": "value",
+              "type": "string",
+              "required": true,
+              "description": "The `key` of the current tab."
+            }
+          ]
+        },
+        {
+          "name": "TabItem",
+          "kind": "object",
+          "rows": [
+            {
+              "name": "badge",
+              "type": "number",
+              "required": false,
+              "description": "A count drawn beside the label, capped at `9+`. Nothing is drawn for 0; a screen reader hears \"3 new\"."
+            },
+            {
+              "name": "content",
+              "type": "ReactNode",
+              "required": false,
+              "description": "The panel shown while this tab is current. If any item has it, `Tabs` renders the panel and activates on arrow keys; without it on every item, the tabs are route links you render the page for yourself."
+            },
+            {
+              "name": "disabled",
+              "type": "boolean",
+              "required": false,
+              "description": "Fades and blocks the tab, and the arrow keys skip it."
+            },
+            {
+              "name": "key",
+              "type": "string",
+              "required": true,
+              "description": "Identifies the tab: `value` holds it, and `onChange` receives it. Unique among the items."
+            },
+            {
+              "name": "label",
+              "type": "ReactNode",
+              "required": true,
+              "description": "The tab's visible text, and its accessible name together with a badge."
+            }
+          ],
+          "description": "One tab of a `Tabs`."
+        }
+      ],
+      "tokens": [
+        {
+          "path": "color.border.default",
+          "kind": "color",
+          "light": "#D9D9D9",
+          "dark": "#3A3B40"
+        },
+        {
+          "path": "color.border.focus",
+          "kind": "color",
+          "light": "#0758d9",
+          "dark": "#3696fe"
+        },
+        {
+          "path": "color.text.muted",
+          "kind": "color",
+          "light": "#6E6E6E",
+          "dark": "#9CA1AB"
+        },
+        {
+          "path": "color.text.primary",
+          "kind": "color",
+          "light": "#111",
+          "dark": "#F5F5F7"
+        },
+        {
+          "path": "recipe.focusRing",
+          "kind": "recipe",
+          "light": null,
+          "dark": null
+        },
+        {
+          "path": "space.md",
+          "kind": "value",
+          "light": "0.5rem",
+          "dark": "0.5rem"
+        },
+        {
+          "path": "space.xl",
+          "kind": "value",
+          "light": "0.75rem",
+          "dark": "0.75rem"
+        },
+        {
+          "path": "space.xs",
+          "kind": "value",
+          "light": "0.25rem",
+          "dark": "0.25rem"
+        },
+        {
+          "path": "transition.fast",
+          "kind": "value",
+          "light": "0.1s ease-in",
+          "dark": "0.1s ease-in"
+        }
+      ],
+      "changelog": [
+        {
+          "version": "0.8.0",
+          "date": "2026-11-28",
+          "tags": [
+            "Tabs"
+          ],
+          "text": "New `Tabs` (control): an underlined, sideways-scrolling tab row from `items` (`key`, `label`, optional `badge`, `disabled`, `content`), with `value`, `onChange` and `ariaLabel`. With `content` it renders the current panel and activates on arrow keys; without it (route tabs) arrows only move focus and Enter or Space activates. New `TabItem` type export."
+        }
+      ]
+    },
+    {
       "id": "component/code",
       "slug": "code",
       "entry": "@korzun/design/component",
@@ -12603,6 +12810,14 @@
           "version": "0.8.0",
           "date": "2026-11-28",
           "tags": [
+            "Tabs"
+          ],
+          "text": "New `Tabs` (control): an underlined, sideways-scrolling tab row from `items` (`key`, `label`, optional `badge`, `disabled`, `content`), with `value`, `onChange` and `ariaLabel`. With `content` it renders the current panel and activates on arrow keys; without it (route tabs) arrows only move focus and Enter or Space activates. New `TabItem` type export."
+        },
+        {
+          "version": "0.8.0",
+          "date": "2026-11-28",
+          "tags": [
             "Checkbox",
             "CheckboxGroup"
           ],
@@ -13851,6 +14066,8 @@
     "NavMobileProps": "nav-mobile",
     "NavIconItem": "nav-mobile",
     "NavPill": "nav-mobile",
+    "TabsProps": "tabs",
+    "TabItem": "tabs",
     "CodeProps": "code",
     "HeadingProps": "heading",
     "TextProps": "text",

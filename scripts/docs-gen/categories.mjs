@@ -22,7 +22,7 @@ export const SECTIONS = Object.freeze([
       'top-fade',
     ],
   },
-  { name: 'Navigation', modules: ['anchor', 'back-button', 'nav-desktop', 'nav-mobile'] },
+  { name: 'Navigation', modules: ['anchor', 'back-button', 'nav-desktop', 'nav-mobile', 'tabs'] },
   { name: 'Typography', modules: ['code', 'heading', 'text'] },
   {
     name: 'Inputs',

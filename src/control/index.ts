@@ -66,6 +66,7 @@ export {
   type SliderThumbState,
 } from './slider/index.js';
 export { Switch, type SwitchProps, type SwitchRadiusValue } from './switch/index.js';
+export { Tabs, type TabItem, type TabsProps } from './tabs/index.js';
 export { TextArea, type TextAreaProps } from './text-area/index.js';
 export { TextInput, type TextInputAction, type TextInputProps } from './text-input/index.js';
 export { useModal } from './use-modal/index.js';
