@@ -3,8 +3,8 @@ import { useCallback, useId, useState } from 'react';
 
 import { useDepthClassKey } from '../../component/surface/index.js';
 import { IconProps } from '../../icon/index.js';
-import { Button } from '../button/index.js';
 import { PREFIX_SIZE, useStyle } from '../../shared/field-style.js';
+import { Button } from '../button/index.js';
 
 /** Trailing icon button of a `TextInput`. */
 type Action = {

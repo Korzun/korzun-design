@@ -1,5 +1,5 @@
-import { createUseStyles, type Theme } from '../../theme/index.js';
 import { PAGE_MAX_WIDTH } from '../../shared/page-width.js';
+import { createUseStyles, type Theme } from '../../theme/index.js';
 
 // Literals, with reasons:
 // - 100%: translate by the root's own height, so the closed bar clears the viewport edge

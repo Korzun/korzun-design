@@ -10,9 +10,9 @@ import {
   useState,
 } from 'react';
 
-import { NavBadge, hasBadge } from '../../shared/nav-badge.js';
 import { Space } from '../../component/space/index.js';
 import { Text } from '../../component/text/index.js';
+import { NavBadge, hasBadge } from '../../shared/nav-badge.js';
 import { useStyle } from './style.js';
 
 // What Tab can land on inside a panel: the usual interactive elements, minus

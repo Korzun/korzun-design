@@ -3,8 +3,8 @@ import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 
 import { depthClass, useSurfaceDepth } from '../../component/surface/index.js';
 import { ChevronIcon, SpinnerIcon } from '../../icon/index.js';
-import { Popover } from '../popover/index.js';
 import { highlight, nextEnabled } from '../../shared/listbox.js';
+import { Popover } from '../popover/index.js';
 import { useStyle } from './style.js';
 
 /**
