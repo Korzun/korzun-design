@@ -164,6 +164,11 @@ export const useStyle = createUseStyles((theme: Theme) => ({
     '&:hover': { backgroundColor: theme.color.bg.hover },
     '&$highlighted': { backgroundColor: theme.color.brand.light },
     '&$selected': { fontWeight: theme.fontWeight.semibold },
+    '&$optionDisabled': {
+      color: theme.color.text.faint,
+      cursor: 'not-allowed',
+      '&:hover': { backgroundColor: 'transparent' },
+    },
     '&$emptyOption': {
       color: theme.color.text.faint,
       fontStyle: 'italic',
@@ -197,6 +202,7 @@ export const useStyle = createUseStyles((theme: Theme) => ({
   highlighted: {},
   selected: {},
   emptyOption: {},
+  optionDisabled: {},
   // Layout variant classes
   horizontal: {},
   vertical: {},

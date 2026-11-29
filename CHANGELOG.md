@@ -17,6 +17,7 @@
 - [NavDesktop] New `brand` and `end` slots (a logo or name before the links; a theme switch or account menu after them), `ariaLabel` (default "Main"; the `<nav>` was unnamed before) and `mobile`: `'hide'` (default) is the 0.7.0 behaviour, `'scroll'` keeps the bar on phones as a sticky header with the links on a second row that scrolls sideways. New `NAV_DESKTOP_MOBILE_HEIGHT` export, that header's height, for anchor offsets. The root now carries `data-testid="nav-desktop"`.
 - [NavDesktop] Links show the theme's focus ring (`border.focus`) on keyboard focus; before, they had only the browser's default outline. With `mobile="scroll"` the ring is inset so the scrolling row cannot clip it.
 - [Chip, ChipsInput] New `Chip` `onRemove` and `removeLabel`: a × button after the label, named `Remove <label>` for a text label (a development warning asks for `removeLabel` otherwise), with the theme focus ring and a larger touch target on touch screens. `ChipsInput` now draws its chips with it; they look and behave as before.
+- [Select] Options can be `disabled` (object form: `{ label, value, disabled: true }`): shown faint, `aria-disabled`, skipped by the arrow keys and by the opening highlight, and a click on one does nothing. Home and End jump to the first and last enabled option when `searchable={false}`. The "Add:" entry stays enabled.
 
 ## 0.7.0 — 2026-11-28
 

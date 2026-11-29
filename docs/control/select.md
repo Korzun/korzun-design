@@ -45,8 +45,14 @@ placeholder.
 ### Keyboard
 
 Closed: Enter, Space or ArrowDown open it. Open: ArrowUp/ArrowDown move (and
-wrap), Enter selects, Escape or Tab close. The highlight starts on the first
+wrap), Enter selects, Escape or Tab close. With `searchable={false}`, Home and
+End jump to the first and last option. The highlight starts on the first
 option, not the current value.
+
+An option with `disabled: true` is skipped by all of these, in the filtered list
+too, and a click on it does nothing; the highlight starts on the first enabled
+option, and if none is enabled nothing is highlighted. The "Add:" entry is never
+disabled.
 
 ### Inside a dialog
 
@@ -466,6 +472,35 @@ export default function InDialog() {
 }
 ```
 
+### Disabled options
+
+An option object takes `disabled`: it is drawn faint, the arrow keys skip it
+and a click does nothing. Use it for choices that exist but can't be picked
+right now. The "Add:" entry stays available.
+
+```tsx
+import { Space, Text } from '@korzun/design/component';
+import { Select } from '@korzun/design/control';
+import { useState } from 'react';
+
+const PLANS = [
+  { label: 'Free', value: 'free' },
+  { label: 'Plus', value: 'plus' },
+  { label: 'Team', value: 'team', description: 'Needs an organisation', disabled: true },
+  { label: 'Enterprise', value: 'enterprise', description: 'Contact sales', disabled: true },
+];
+
+export default function DisabledOptions() {
+  const [plan, setPlan] = useState<string | undefined>('free');
+  return (
+    <Space direction="vertical">
+      <Select name="plan" label="Plan" value={plan} options={PLANS} onChange={setPlan} />
+      <Text tone="muted">Value: {plan ?? 'nothing'}</Text>
+    </Space>
+  );
+}
+```
+
 <!-- /generated:examples -->
 
 <!-- generated:props -->
@@ -482,7 +517,7 @@ export default function InDialog() {
 | `loading` | `boolean` | `false` | Shows a spinner and "Loading…"; can't open. |
 | `name` (required) | `string` |  | Submits the selected `value` with a surrounding `<form>`, through a hidden input (an empty string when nothing is selected). Not submitted while `disabled`, like a native field. |
 | `onChange` | `(value: string \| undefined) => void` | `() => {}` | Receives the option's `value`, `undefined` from the clear button, or the trimmed typed text from "Add:". Not an event. |
-| `options` (required) | [SelectOption](#types)`[]` |  | Strings or `{ label, value, description? }` objects, mixed freely. |
+| `options` (required) | [SelectOption](#types)`[]` |  | Strings or `{ label, value, description?, disabled? }` objects, mixed freely. |
 | `placeholder` | `string` | `'Select…'` | Shown when nothing is selected. |
 | `searchable` | `boolean` | `true` | Opening swaps the trigger for a search box. `false` gives a plain list, arrow keys only. |
 | `surface` | `'card' \| 'page' \| 'inset'` |  | Unset, it follows the surface depth: `'page'` directly on a `Page`, `'card'` in a card, a dialog or outside any surface, `'inset'` two or more surfaces deep. Set, it overrides that and sets the corner radius and the elevation together; see [Choosing a surface](#choosing-a-surface). |
@@ -491,11 +526,12 @@ export default function InDialog() {
 ### Types
 
 ```ts
-/** A `Select` option: a plain string (label and value alike), or `{ label, value, description? }`. */
+/** A `Select` option: a plain string (label and value alike), or `{ label, value, description?, disabled? }`. A disabled option is shown faint, is skipped by the arrow keys and can't be chosen. */
 type SelectOption = string | {
     label: string;
     value: string;
     description?: string;
+    disabled?: boolean;
 };
 ```
 
@@ -546,6 +582,7 @@ type SelectOption = string | {
 
 ## Changelog
 
+- **0.8.0** (2026-11-28): Options can be `disabled` (object form: `{ label, value, disabled: true }`): shown faint, `aria-disabled`, skipped by the arrow keys and by the opening highlight, and a click on one does nothing. Home and End jump to the first and last enabled option when `searchable={false}`. The "Add:" entry stays enabled.
 - **0.7.0** (2026-11-28): Submits its value with a native form: a hidden input carries `value` under `name` (an empty string when nothing is selected, nothing while `disabled`). Before, `name` sat on the search box, so form data held the typed query while open and never the selection.
 - **0.7.0** (2026-11-28): The option list matches `Menu`: a 4px inset pad, 4px-rounded options with a 2px gap, 14px text (was 12.8px), the flat `cardStack` shadow (was `hoverLift`) and `bg.hover` on hover (was `bg.cardHeader`). The keyboard highlight is unchanged.
 - **0.7.0** (2026-11-28): Dark `color.border.light` is `#333439` (was `#2B2C30`, 1.10:1 on `bg.page` and 1.23:1 on `bg.card`, so hairline rules all but vanished); it is now 1.24:1 and 1.39:1, at or above light mode's step. A loading `Select`'s border in dark is a shade lighter. Light is unchanged.

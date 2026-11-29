@@ -5563,7 +5563,7 @@
         "SelectProps"
       ],
       "importLine": "import { Select, type SelectOption, type SelectProps } from '@korzun/design/control'",
-      "body": "A single-value dropdown with type-to-search (on by default), an optional \"Add:\n…\" entry for new values, a clear button, and a loading state. The dropdown is a\n`Popover`, so it escapes clipping cards. Its list is drawn like a `Menu`: a\n4px inset pad, `sm`-rounded 14px options, the `cardStack` shadow, `bg.hover` on\nhover and `brand.light` on the keyboard-highlighted option.\n\nUse something else for: 2–5 options that fit in one row (`SegmentedControl`),\nseveral values (`ChipsInput`), on/off (`Switch`).\n\n## Usage\n\n### Choosing a surface\n\nFollow [corners](../corners.md):\n\n- Usually omit it: the default follows where the select sits. Directly on a\n  `Page` it is `'page'`; in a card or dialog (and outside any surface) it is\n  `'card'`; two or more surfaces deep it is `'inset'`.\n- `'card'`: `radius.md`, no shadow.\n- `'page'`: `radius.lg` + `shadow.cardStack`, like a card.\n- `'inset'`: `radius.sm`, no shadow, for a select nested inside an inset box.\n- Pass `surface` only to override the depth.\n\n### Forms\n\nA hidden input carries `value` under `name`, so native `FormData` holds the\nselection (an empty string when nothing is selected, and nothing while\n`disabled`); the search text never goes with it. The `<label>` targets the search box, so it is not the closed\ntrigger's accessible name; the trigger announces the selected label or\nplaceholder.\n\n### Keyboard\n\nClosed: Enter, Space or ArrowDown open it. Open: ArrowUp/ArrowDown move (and\nwrap), Enter selects, Escape or Tab close. The highlight starts on the first\noption, not the current value.\n\n### Inside a dialog\n\nIt works inside a `Modal` or a modal `<dialog>`: the list opens inside the\nopen dialog (see [popover](popover.md)).\n\n### Styling\n\nNo `className`.\n\n## Do / don't\n\n- Do pass `clearable={false}` when an empty value is invalid.\n- Don't pass `surface=\"page\"` inside a card; let the depth decide.",
+      "body": "A single-value dropdown with type-to-search (on by default), an optional \"Add:\n…\" entry for new values, a clear button, and a loading state. The dropdown is a\n`Popover`, so it escapes clipping cards. Its list is drawn like a `Menu`: a\n4px inset pad, `sm`-rounded 14px options, the `cardStack` shadow, `bg.hover` on\nhover and `brand.light` on the keyboard-highlighted option.\n\nUse something else for: 2–5 options that fit in one row (`SegmentedControl`),\nseveral values (`ChipsInput`), on/off (`Switch`).\n\n## Usage\n\n### Choosing a surface\n\nFollow [corners](../corners.md):\n\n- Usually omit it: the default follows where the select sits. Directly on a\n  `Page` it is `'page'`; in a card or dialog (and outside any surface) it is\n  `'card'`; two or more surfaces deep it is `'inset'`.\n- `'card'`: `radius.md`, no shadow.\n- `'page'`: `radius.lg` + `shadow.cardStack`, like a card.\n- `'inset'`: `radius.sm`, no shadow, for a select nested inside an inset box.\n- Pass `surface` only to override the depth.\n\n### Forms\n\nA hidden input carries `value` under `name`, so native `FormData` holds the\nselection (an empty string when nothing is selected, and nothing while\n`disabled`); the search text never goes with it. The `<label>` targets the search box, so it is not the closed\ntrigger's accessible name; the trigger announces the selected label or\nplaceholder.\n\n### Keyboard\n\nClosed: Enter, Space or ArrowDown open it. Open: ArrowUp/ArrowDown move (and\nwrap), Enter selects, Escape or Tab close. With `searchable={false}`, Home and\nEnd jump to the first and last option. The highlight starts on the first\noption, not the current value.\n\nAn option with `disabled: true` is skipped by all of these, in the filtered list\ntoo, and a click on it does nothing; the highlight starts on the first enabled\noption, and if none is enabled nothing is highlighted. The \"Add:\" entry is never\ndisabled.\n\n### Inside a dialog\n\nIt works inside a `Modal` or a modal `<dialog>`: the list opens inside the\nopen dialog (see [popover](popover.md)).\n\n### Styling\n\nNo `className`.\n\n## Do / don't\n\n- Do pass `clearable={false}` when an empty value is invalid.\n- Don't pass `surface=\"page\"` inside a card; let the depth decide.",
       "examples": [
         {
           "file": "src/control/select/examples/01-basic.tsx",
@@ -5636,6 +5636,14 @@
           "title": "In a dialog",
           "description": "The list opens inside the open dialog, so a `Select` works in a modal. Escape\ncloses the list first and a second Escape closes the dialog.",
           "code": "import { Space, Text } from '@korzun/design/component';\nimport { Button, Modal, Select } from '@korzun/design/control';\nimport { useState } from 'react';\n\nconst SHELVES = ['To read', 'Reading', 'Finished'];\n\nexport default function InDialog() {\n  const [open, setOpen] = useState(false);\n  const [shelf, setShelf] = useState<string | undefined>('To read');\n  return (\n    <Space direction=\"vertical\" align=\"start\">\n      <Button onClick={() => setOpen(true)}>Move book</Button>\n      <Text tone=\"muted\">Shelf: {shelf ?? 'none'}</Text>\n      <Modal\n        open={open}\n        onClose={() => setOpen(false)}\n        title=\"Move to shelf\"\n        footer={\n          <Button type=\"primary\" onClick={() => setOpen(false)}>\n            Done\n          </Button>\n        }\n      >\n        <Select name=\"shelf\" label=\"Shelf\" value={shelf} options={SHELVES} onChange={setShelf} />\n      </Modal>\n    </Space>\n  );\n}\n"
+        },
+        {
+          "file": "src/control/select/examples/10-disabled-options.tsx",
+          "slug": "disabled-options",
+          "order": 10,
+          "title": "Disabled options",
+          "description": "An option object takes `disabled`: it is drawn faint, the arrow keys skip it\nand a click does nothing. Use it for choices that exist but can't be picked\nright now. The \"Add:\" entry stays available.",
+          "code": "import { Space, Text } from '@korzun/design/component';\nimport { Select } from '@korzun/design/control';\nimport { useState } from 'react';\n\nconst PLANS = [\n  { label: 'Free', value: 'free' },\n  { label: 'Plus', value: 'plus' },\n  { label: 'Team', value: 'team', description: 'Needs an organisation', disabled: true },\n  { label: 'Enterprise', value: 'enterprise', description: 'Contact sales', disabled: true },\n];\n\nexport default function DisabledOptions() {\n  const [plan, setPlan] = useState<string | undefined>('free');\n  return (\n    <Space direction=\"vertical\">\n      <Select name=\"plan\" label=\"Plan\" value={plan} options={PLANS} onChange={setPlan} />\n      <Text tone=\"muted\">Value: {plan ?? 'nothing'}</Text>\n    </Space>\n  );\n}\n"
         }
       ],
       "preview": {
@@ -5709,7 +5717,7 @@
               "name": "options",
               "type": "SelectOption[]",
               "required": true,
-              "description": "Strings or `{ label, value, description? }` objects, mixed freely."
+              "description": "Strings or `{ label, value, description?, disabled? }` objects, mixed freely."
             },
             {
               "name": "placeholder",
@@ -5743,8 +5751,8 @@
           "name": "SelectOption",
           "kind": "alias",
           "rows": [],
-          "text": "string | {\n    label: string;\n    value: string;\n    description?: string;\n}",
-          "description": "A `Select` option: a plain string (label and value alike), or `{ label, value, description? }`."
+          "text": "string | {\n    label: string;\n    value: string;\n    description?: string;\n    disabled?: boolean;\n}",
+          "description": "A `Select` option: a plain string (label and value alike), or `{ label, value, description?, disabled? }`. A disabled option is shown faint, is skipped by the arrow keys and can't be chosen."
         }
       ],
       "tokens": [
@@ -5942,6 +5950,14 @@
         }
       ],
       "changelog": [
+        {
+          "version": "0.8.0",
+          "date": "2026-11-28",
+          "tags": [
+            "Select"
+          ],
+          "text": "Options can be `disabled` (object form: `{ label, value, disabled: true }`): shown faint, `aria-disabled`, skipped by the arrow keys and by the opening highlight, and a click on one does nothing. Home and End jump to the first and last enabled option when `searchable={false}`. The \"Add:\" entry stays enabled."
+        },
         {
           "version": "0.7.0",
           "date": "2026-11-28",
@@ -12094,6 +12110,14 @@
             "ChipsInput"
           ],
           "text": "New `Chip` `onRemove` and `removeLabel`: a × button after the label, named `Remove <label>` for a text label (a development warning asks for `removeLabel` otherwise), with the theme focus ring and a larger touch target on touch screens. `ChipsInput` now draws its chips with it; they look and behave as before."
+        },
+        {
+          "version": "0.8.0",
+          "date": "2026-11-28",
+          "tags": [
+            "Select"
+          ],
+          "text": "Options can be `disabled` (object form: `{ label, value, disabled: true }`): shown faint, `aria-disabled`, skipped by the arrow keys and by the opening highlight, and a click on one does nothing. Home and End jump to the first and last enabled option when `searchable={false}`. The \"Add:\" entry stays enabled."
         }
       ]
     },
