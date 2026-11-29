@@ -1,86 +1,31 @@
-import { Space, Text } from '@korzun/design/component';
+import {
+  NAV_DESKTOP_MOBILE_HEIGHT,
+  NavDesktop,
+  Space,
+  Text,
+  type NavItem,
+} from '@korzun/design/component';
 import { SegmentedControl } from '@korzun/design/control';
 import { createUseStyles, useThemeSetting, type Theme } from '@korzun/design/theme';
-import cx from 'classnames';
 import { useEffect } from 'react';
 import { Link, useLocation } from 'react-router';
 
 import { siteData } from '../data.js';
 import { postToWindow } from '../messages.js';
-import { siteColumn } from './column.js';
 import { TAP_TARGET } from './tap-target.js';
 
 /**
- * The header's height on a phone, where it sticks: a 44px row for the name and
- * theme, a 44px row for the links, and the rule under them. Anchor targets
- * stop this far down so the header does not cover them.
+ * The header's height on a phone, where it sticks. Anchor targets stop this
+ * far down so the header does not cover them.
  */
-export const MOBILE_HEADER_HEIGHT = `calc(2 * ${TAP_TARGET} + 1px)`;
+export const MOBILE_HEADER_HEIGHT = NAV_DESKTOP_MOBILE_HEIGHT;
 
 const useStyle = createUseStyles((theme: Theme) => ({
-  root: {
-    padding: `${theme.space.lg} 0`,
-    borderBottom: `1px solid ${theme.color.border.default}`,
-    backgroundColor: theme.color.bg.card,
-    // On a phone pages run to thousands of pixels: the header stays in reach.
-    [theme.breakpoint.mobile]: {
-      position: 'sticky',
-      top: 0,
-      zIndex: theme.zIndex.header,
-      padding: 0,
-    },
-  },
-  // One row on a desktop, wrapping when narrow: name and links on the left,
-  // the theme on the right. On a phone, the name and theme share the first
-  // row and the links take a second that scrolls sideways.
-  inner: {
-    ...siteColumn(theme),
-    display: 'flex',
-    flexWrap: 'wrap',
-    alignItems: 'center',
-    gap: theme.space.xl,
-    [theme.breakpoint.mobile]: {
-      display: 'grid',
-      gridTemplateColumns: 'minmax(0, 1fr) auto',
-      gridTemplateAreas: '"brand theme" "nav nav"',
-      gap: `0 ${theme.space.md}`,
-    },
-  },
-  nav: {
-    marginRight: 'auto',
-    [theme.breakpoint.mobile]: {
-      gridArea: 'nav',
-      // Edge to edge, so the row scrolls under the column's gutters; the first
-      // label still lines up with the name above it.
-      margin: `0 -${theme.space.xxl}`,
-      padding: `0 calc(${theme.space.xxl} - ${theme.space.xs})`,
-      overflowX: 'auto',
-      scrollbarWidth: 'none',
-      // The links' own padding spaces them, so their hit areas touch.
-      '& > *': { flexWrap: 'nowrap', gap: 0 },
-    },
-  },
-  link: {
-    color: theme.color.text.secondary,
-    textDecoration: 'none',
-    whiteSpace: 'nowrap',
-    '&:hover': { color: theme.color.text.primary },
-    '&.active': { color: theme.color.brand.default },
-    [theme.breakpoint.mobile]: {
-      display: 'flex',
-      alignItems: 'center',
-      justifyContent: 'center',
-      minHeight: TAP_TARGET,
-      minWidth: TAP_TARGET,
-      padding: `0 ${theme.space.xs}`,
-    },
-  },
+  // The brand link keeps a 44px tap target on a phone.
   brand: {
     color: theme.color.text.primary,
     textDecoration: 'none',
     [theme.breakpoint.mobile]: {
-      gridArea: 'brand',
-      justifySelf: 'start',
       display: 'flex',
       alignItems: 'center',
       minHeight: TAP_TARGET,
@@ -90,7 +35,6 @@ const useStyle = createUseStyles((theme: Theme) => ({
   // hit area reaches 44px tall with an invisible `::after`.
   theme: {
     [theme.breakpoint.mobile]: {
-      gridArea: 'theme',
       '& [role="radio"]::after': {
         content: '""',
         position: 'absolute',
@@ -141,9 +85,20 @@ export const Header = () => {
         postToWindow(frame.contentWindow, { type: 'gallery:theme', theme: setting });
   }, [setting]);
 
+  const items: NavItem[] = NAV_LINKS.map(({ to, label, active }) => ({
+    to,
+    label,
+    // `true` (the page) on the section's own route, `'section'` on a page inside it.
+    active: active(pathname) ? (pathname === to ? true : 'section') : false,
+  }));
+
   return (
-    <header className={styles.root}>
-      <div className={styles.inner}>
+    <NavDesktop
+      variant="links"
+      mobile="scroll"
+      ariaLabel="Site"
+      items={items}
+      brand={
         <Link to="/" className={styles.brand}>
           <Space gap="sm" align="baseline">
             <Text weight="semibold">@korzun/design</Text>
@@ -152,28 +107,12 @@ export const Header = () => {
             </Text>
           </Space>
         </Link>
-        <nav aria-label="Site" className={styles.nav}>
-          <Space gap="lg" wrap>
-            {NAV_LINKS.map(({ to, label, active }) => {
-              const current = active(pathname);
-              return (
-                <Link
-                  key={to}
-                  to={to}
-                  className={cx(styles.link, current && 'active')}
-                  // `page` on the section's own route, `true` on a page inside the section.
-                  aria-current={current ? (pathname === to ? 'page' : 'true') : undefined}
-                >
-                  <Text size="md">{label}</Text>
-                </Link>
-              );
-            })}
-          </Space>
-        </nav>
+      }
+      end={
         <div className={styles.theme}>
           <SegmentedControl label="Theme" value={setting} options={THEMES} onChange={setSetting} />
         </div>
-      </div>
-    </header>
+      }
+    />
   );
 };

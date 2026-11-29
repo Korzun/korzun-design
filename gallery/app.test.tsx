@@ -49,6 +49,31 @@ describe('gallery routes', () => {
     expect(current).toEqual([section]);
   });
 
+  it('builds the header from the library NavDesktop, links variant', () => {
+    mount('/guides/corners');
+    const header = screen.getByTestId('nav-desktop');
+    expect(header.tagName).toBe('HEADER');
+    expect(within(header).getByRole('navigation', { name: 'Site' })).toBeInTheDocument();
+    expect(within(header).getByRole('link', { name: /@korzun\/design/ })).toHaveAttribute(
+      'href',
+      '/'
+    );
+    expect(within(header).getByRole('radiogroup', { name: 'Theme' })).toBeInTheDocument();
+    // The section's own route is the page; a page inside it is the section.
+    expect(within(header).getByRole('link', { name: 'Guides' })).toHaveAttribute(
+      'aria-current',
+      'true'
+    );
+    expect(within(header).getByRole('link', { name: 'Tokens' })).not.toHaveAttribute(
+      'aria-current'
+    );
+  });
+
+  it('marks the section link as the page on its own route', () => {
+    mount('/guides');
+    expect(screen.getByRole('link', { name: 'Guides' })).toHaveAttribute('aria-current', 'page');
+  });
+
   it('lists every guide on the guides page, each linking to its page', () => {
     const { container } = mount('/guides');
     expect(container.querySelector('h1')).toHaveTextContent('Guides');
