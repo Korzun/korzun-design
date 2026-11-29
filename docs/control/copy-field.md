@@ -158,7 +158,7 @@ export default function LongValue() {
 | `download` | `{ filename: string; type?: string; }` |  | Adds a Download button that saves `value` as a file named `filename`, of MIME `type` (plain text unless set). |
 | `label` | `string` |  | Visible label above the value. It names the field's group for assistive tech; without one there is no group. |
 | `multiline` | `boolean` | `false` | Keeps the line breaks of `value` in a `pre`, wrapping lines that are too long. |
-| `ref` | `Ref<HTMLElement>` |  | Ref to the root element. |
+| `ref` | `Ref<HTMLDivElement>` |  | Ref to the root `<div>`. |
 | `secret` | `boolean` | `false` | Shows a fixed row of dots instead of the value until the Show button is pressed. Copy and Download use the real value either way. |
 | `value` (required) | `string` |  | The text shown, copied and downloaded. |
 
