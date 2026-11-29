@@ -42,7 +42,8 @@ modal instead.
 
 Under a `Page` the bar reserves its height while open, so the last row can be
 scrolled clear of it and it never covers content; the room is given back when it
-closes. This needs no prop: `Page` provides it to any `StickyBar` inside it.
+closes, and the reserved space eases in and out with the slide (instant under
+reduced motion). This needs no prop: `Page` provides it to any `StickyBar` inside it.
 With `bottomNav` set on the `Page` the bar sits above the floating `NavMobile`
 on phones. The bar also follows the Page's `width`, so it lines up with the
 column. Render it as a child of `Page` (anywhere inside it) to get all of this.
@@ -71,9 +72,9 @@ tokens. The bottom inset includes `env(safe-area-inset-bottom)` on phones.
 ## Do / don't
 
 - Do open it from state that says there is something to act on, and close it when the action is done.
-- Do keep `status` short; say how much is pending, not how to use it.
+- Do keep `status` short, or leave it out for a bar of actions alone; say how much is pending, not how to use it.
 - Do put the primary action last, as in a `Modal` footer.
-- Don't render two open bars on one `Page`; the page reserves room for one.
+- Don't render two open bars on one `Page`: they would sit on top of each other, so stacking is not supported. The page reserves the largest open bar's height, so closing one never shrinks the room another needs.
 - Don't use it for actions that are always available; use `footerActions`.
 
 <!-- generated:examples -->
@@ -225,6 +226,6 @@ export default function Wide() {
 
 ## Changelog
 
-- **0.8.0** (2026-11-28): New `StickyBar` (component): a glass bar fixed to the bottom of the viewport, with `open` (slides in and out; none under reduced motion; closed, it is out of the accessibility tree and tab order), `status` on the leading side, `children` (usually Buttons, one corner step in) on the trailing side, and `ariaLabel` (default `Actions`). Opening it does not move focus. Inside a `Page` it reserves its height while open so it never covers the last row, sits above `NavMobile` when the page has `bottomNav`, and follows the page `width`; outside a `Page` it is pinned to the viewport without reserved space. Takes a `ref` to the bar.
+- **0.8.0** (2026-11-28): New `StickyBar` (component): a glass bar fixed to the bottom of the viewport, with `open` (slides in and out; none under reduced motion; closed, it is out of the accessibility tree and tab order), `status` on the leading side, `children` (usually Buttons, one corner step in) on the trailing side, and `ariaLabel` (default `Actions`). Opening it does not move focus. Inside a `Page` it reserves its height while open so it never covers the last row, sits above `NavMobile` when the page has `bottomNav`, and follows the page `width`; outside a `Page` it is pinned to the viewport without reserved space. With several bars open the page reserves the largest height, so closing one never drops another's room (stacking two open bars stays unsupported); the reserved padding eases with the slide (none under reduced motion). No empty status text renders when `status` is omitted. Takes a `ref` to the bar.
 
 <!-- /generated:changelog -->

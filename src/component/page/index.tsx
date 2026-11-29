@@ -1,5 +1,5 @@
 import cx from 'classnames';
-import { PropsWithChildren, useEffect, useMemo, useState } from 'react';
+import { PropsWithChildren, useCallback, useEffect, useMemo, useState } from 'react';
 import { Fragment } from 'react/jsx-runtime';
 
 import { BackButton } from '../../control/back-button/index.js';
@@ -86,11 +86,20 @@ export const Page = ({
   }, [title]);
 
   // The height an open `StickyBar` inside reports, or null with none open.
-  const [stickyBarHeight, setStickyBarHeight] = useState<number | null>(null);
-  const stickyBar = useMemo(
-    () => ({ width, bottomNav, reserve: setStickyBarHeight }),
-    [width, bottomNav]
-  );
+  const [stickyBarHeights, setStickyBarHeights] = useState<ReadonlyMap<string, number>>(new Map());
+  const reserve = useCallback((id: string, height: number | null) => {
+    setStickyBarHeights((previous) => {
+      if ((previous.get(id) ?? null) === height) return previous;
+      const next = new Map(previous);
+      if (height === null) next.delete(id);
+      else next.set(id, height);
+      return next;
+    });
+  }, []);
+  // The largest open bar, so closing one never drops another's reservation.
+  const stickyBarHeight =
+    stickyBarHeights.size === 0 ? null : Math.max(...stickyBarHeights.values());
+  const stickyBar = useMemo(() => ({ width, bottomNav, reserve }), [width, bottomNav, reserve]);
 
   const hasHeaderActions = headerActions !== undefined && headerActions.length > 0;
   const hasControls = back !== undefined || hasHeaderActions;
@@ -102,6 +111,7 @@ export const Page = ({
           [styles.wide]: type === PageType.default && width === 'wide',
           [styles.full]: type === PageType.default && width === 'full',
           [styles.bottomNav]: bottomNav,
+          [styles.stickyBarAware]: true,
           [styles.stickyBarOpen]: stickyBarHeight !== null,
         })}
         style={

@@ -57,6 +57,12 @@ export const useStyle = createUseStyles((theme: Theme) => ({
   // published as `--sticky-bar-height`) of room below it. Declared after `bottomNav`
   // so it wins on `<main>`. On desktop the margin below `<main>` already gives the
   // usual slack; on mobile there is none, so the page's own bottom space is added back.
+  // On every page, so the reserved padding eases in and out with the bar's slide (the same
+  // duration and easing); instant under reduced motion, as the bar's own slide is.
+  stickyBarAware: {
+    transition: `padding-bottom ${theme.transition.medium}`,
+    '@media (prefers-reduced-motion: reduce)': { transition: 'none' },
+  },
   stickyBarOpen: {
     paddingBottom: 'var(--sticky-bar-height)',
     [theme.breakpoint.mobile]: {

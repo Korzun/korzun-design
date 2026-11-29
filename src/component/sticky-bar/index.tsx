@@ -1,5 +1,5 @@
 import cx from 'classnames';
-import { useEffect, useImperativeHandle, useRef, type ReactNode, type Ref } from 'react';
+import { useEffect, useId, useImperativeHandle, useRef, type ReactNode, type Ref } from 'react';
 
 import { useStickyBarContext } from '../page/sticky-bar-context.js';
 import { Space } from '../space/index.js';
@@ -43,6 +43,7 @@ export const StickyBar = ({
   const page = useStickyBarContext();
   const depthKey = useDepthClassKey();
   const rootRef = useRef<HTMLDivElement>(null);
+  const barId = useId();
   const reserve = page?.reserve;
   useImperativeHandle(ref, () => rootRef.current!, []);
 
@@ -52,15 +53,15 @@ export const StickyBar = ({
   useEffect(() => {
     const root = rootRef.current;
     if (!open || !root || !reserve) return;
-    const report = () => reserve(root.offsetHeight);
+    const report = () => reserve(barId, root.offsetHeight);
     report();
     const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(report) : undefined;
     observer?.observe(root);
     return () => {
       observer?.disconnect();
-      reserve(null);
+      reserve(barId, null);
     };
-  }, [open, reserve]);
+  }, [open, reserve, barId]);
 
   return (
     <div
@@ -82,7 +83,9 @@ export const StickyBar = ({
       <div className={cx(styles.box, depthKey ? styles[depthKey] : styles.depth0)}>
         <Surface>
           <Space gap="md" justify="between" wrap>
-            <Text tone="secondary">{status}</Text>
+            {status != null && status !== false && status !== '' && (
+              <Text tone="secondary">{status}</Text>
+            )}
             <Space gap="sm">{children}</Space>
           </Space>
         </Surface>

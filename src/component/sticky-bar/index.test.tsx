@@ -1,6 +1,6 @@
 import { act, screen } from '@testing-library/react';
 import { createRef } from 'react';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { Button } from '../../control/button/index.js';
 import { renderWithProviders } from '../../test-utils.js';
@@ -102,6 +102,93 @@ describe('StickyBar', () => {
       renderWithProviders(<Page>{bar(true)}</Page>);
       expect(screen.getByRole('main').style.getPropertyValue('--sticky-bar-height')).toBe('0px');
     });
+  });
+
+  describe('measuring', () => {
+    // jsdom has no layout: give each bar the height its aria-label names (`h40`, `h80`).
+    const heights = () =>
+      vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockImplementation(function (
+        this: HTMLElement
+      ) {
+        return Number(/h(\d+)/.exec(this.getAttribute('aria-label') ?? '')?.[1] ?? 0);
+      });
+    const reserved = () => screen.getByRole('main').style.getPropertyValue('--sticky-bar-height');
+    const two = (small: boolean, large: boolean) => (
+      <Page>
+        {bar(small, { ariaLabel: 'h40' })}
+        {bar(large, { ariaLabel: 'h80' })}
+      </Page>
+    );
+
+    afterEach(() => {
+      vi.restoreAllMocks();
+      vi.unstubAllGlobals();
+    });
+
+    it('reserves the measured height of the bar', () => {
+      heights();
+      renderWithProviders(<Page>{bar(true, { ariaLabel: 'h56' })}</Page>);
+      expect(reserved()).toBe('56px');
+    });
+
+    it('reserves the largest height among open bars, and closing one never drops another', () => {
+      heights();
+      const { rerender } = renderWithProviders(two(true, true));
+      expect(reserved()).toBe('80px');
+      rerender(two(true, false));
+      expect(reserved()).toBe('40px');
+      rerender(two(true, true));
+      expect(reserved()).toBe('80px');
+      rerender(two(false, true));
+      expect(reserved()).toBe('80px');
+      rerender(two(false, false));
+      expect(reserved()).toBe('');
+    });
+
+    it('follows the bar when its content wraps (ResizeObserver)', () => {
+      let height = 40;
+      vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockImplementation(() => height);
+      const callbacks: Array<() => void> = [];
+      vi.stubGlobal(
+        'ResizeObserver',
+        class {
+          constructor(cb: () => void) {
+            callbacks.push(cb);
+          }
+          observe() {}
+          disconnect() {}
+        }
+      );
+      renderWithProviders(<Page>{bar(true)}</Page>);
+      expect(reserved()).toBe('40px');
+      height = 96;
+      act(() => callbacks.forEach((cb) => cb()));
+      expect(reserved()).toBe('96px');
+    });
+
+    it('transitions the reserved padding with the slide, and not under reduced motion', () => {
+      renderWithProviders(<Page>{bar(true)}</Page>);
+      const css = collectCss();
+      expect(css).toMatch(/padding-bottom 0\.2s ease-in/);
+      expect(css).toMatch(
+        /prefers-reduced-motion: reduce\)\s*\{\s*\.[^{]*stickyBarAware[^{]*\{[^}]*transition: none/
+      );
+    });
+
+    it('fades visibility with the slide so a closing bar stays drawn until it leaves', () => {
+      renderWithProviders(bar(true));
+      expect(collectCss()).toContain('visibility 0.2s ease-in');
+    });
+  });
+
+  it('renders no leading text when status is omitted', () => {
+    renderWithProviders(
+      <StickyBar open>
+        <Button>Save</Button>
+      </StickyBar>
+    );
+    const row = screen.getByRole('button', { name: 'Save' }).parentElement!.parentElement!;
+    expect(row.children).toHaveLength(1);
   });
 
   describe('radius follows surface depth', () => {

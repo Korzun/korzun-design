@@ -8,8 +8,8 @@ export type StickyBarContextValue = {
   width: PageWidthValue;
   /** Whether a floating `NavMobile` sits under the page, so the bar lifts above it. */
   bottomNav: boolean;
-  /** Reports the height the open bar occupies (its footprint above the viewport bottom), or `null` once it closes or unmounts. */
-  reserve: (height: number | null) => void;
+  /** Reports the height the open bar `id` occupies (its footprint above the viewport bottom), or `null` once it closes or unmounts. The page reserves the largest height among the bars that have reported. */
+  reserve: (id: string, height: number | null) => void;
 };
 
 const StickyBarContext = createContext<StickyBarContextValue | undefined>(undefined);

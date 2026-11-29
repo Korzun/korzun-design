@@ -406,6 +406,7 @@ type PageWidthValue = 'default' | 'wide' | 'full';
 | `theme.space.xxl` | `1rem` | `1rem` |
 | `theme.space.xxxxl` | `1.5rem` | `1.5rem` |
 | `theme.space.xxxxxl` | `2rem` | `2rem` |
+| `theme.transition.medium` | `0.2s ease-in` | `0.2s ease-in` |
 | `theme.zIndex.sticky` | `1000` | `1000` |
 
 <!-- /generated:tokens -->
