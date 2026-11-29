@@ -23,6 +23,11 @@ test('stops at computed access and keeps shared prefixes', () => {
   assert.deepEqual(collectTokenPaths(src), ['color', 'radius.lg', 'space', 'space.md']);
 });
 
+test('a literal index names its own entry, not the whole palette', () => {
+  const src = `const s = (theme) => ({ a: theme.color.gray[900], b: theme.color.gray['50'] });`;
+  assert.deepEqual(collectTokenPaths(src), ['color.gray.50', 'color.gray.900']);
+});
+
 test("a parameter typed Theme['group'] reads that group: the group passed whole is not listed", () => {
   const src = `import type { Theme } from '../../theme/theme.js';
 export const pick = (radius: Theme['radius'], depth: number): string =>
@@ -82,5 +87,21 @@ test(
       assert.match(r.path, /^color\.chip\.danger\./);
       assert.ok(r.light !== null || r.dark !== null);
     }
+  }
+);
+
+test(
+  'an indexed palette (gray[i]) is one `color.gray.*` row, not one per step',
+  { skip: !existsSync(themePath) && 'dist missing; run npm run build' },
+  async () => {
+    const { lightTheme, darkTheme } = await import(pathToFileURL(themePath).href);
+    const rows = resolveTokens(['color.gray', 'color.gray.900'], lightTheme, darkTheme);
+    assert.deepEqual(
+      rows.map((r) => r.path),
+      ['color.gray.*', 'color.gray.900']
+    );
+    assert.equal(rows[0].kind, 'value');
+    assert.match(rows[0].light, /\d+ steps/);
+    assert.equal(rows[1].kind, 'color');
   }
 );

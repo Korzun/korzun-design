@@ -272,15 +272,6 @@ export default function TallCaption() {
 
 | Token | Light | Dark |
 | --- | --- | --- |
-| `theme.color.gray.100` | `#EEEEEE` | `#EEEEEE` |
-| `theme.color.gray.150` | `#e5e7eb` | `#e5e7eb` |
-| `theme.color.gray.200` | `#DDDDDD` | `#DDDDDD` |
-| `theme.color.gray.300` | `#D9D9D9` | `#D9D9D9` |
-| `theme.color.gray.400` | `#D0D0D0` | `#D0D0D0` |
-| `theme.color.gray.50` | `#FCFCFC` | `#FCFCFC` |
-| `theme.color.gray.500` | `#9ca3af` | `#9ca3af` |
-| `theme.color.gray.600` | `#6E6E6E` | `#6E6E6E` |
-| `theme.color.gray.700` | `#5A6375` | `#5A6375` |
 | `theme.color.gray.900` | `#111` | `#111` |
 | `theme.color.overlay.backdrop` | `rgba(0, 0, 0, 0.7)` | `rgba(0, 0, 0, 0.7)` |
 | `theme.color.text.onPrimary` | `#FFFFFF` | `#FFFFFF` |

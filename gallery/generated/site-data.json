@@ -9777,60 +9777,6 @@
       ],
       "tokens": [
         {
-          "path": "color.gray.100",
-          "kind": "color",
-          "light": "#EEEEEE",
-          "dark": "#EEEEEE"
-        },
-        {
-          "path": "color.gray.150",
-          "kind": "color",
-          "light": "#e5e7eb",
-          "dark": "#e5e7eb"
-        },
-        {
-          "path": "color.gray.200",
-          "kind": "color",
-          "light": "#DDDDDD",
-          "dark": "#DDDDDD"
-        },
-        {
-          "path": "color.gray.300",
-          "kind": "color",
-          "light": "#D9D9D9",
-          "dark": "#D9D9D9"
-        },
-        {
-          "path": "color.gray.400",
-          "kind": "color",
-          "light": "#D0D0D0",
-          "dark": "#D0D0D0"
-        },
-        {
-          "path": "color.gray.50",
-          "kind": "color",
-          "light": "#FCFCFC",
-          "dark": "#FCFCFC"
-        },
-        {
-          "path": "color.gray.500",
-          "kind": "color",
-          "light": "#9ca3af",
-          "dark": "#9ca3af"
-        },
-        {
-          "path": "color.gray.600",
-          "kind": "color",
-          "light": "#6E6E6E",
-          "dark": "#6E6E6E"
-        },
-        {
-          "path": "color.gray.700",
-          "kind": "color",
-          "light": "#5A6375",
-          "dark": "#5A6375"
-        },
-        {
           "path": "color.gray.900",
           "kind": "color",
           "light": "#111",
