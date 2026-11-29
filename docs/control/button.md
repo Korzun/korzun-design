@@ -535,8 +535,8 @@ type ButtonTypeValue = 'default' | 'primary' | 'text' | 'link' | 'dashed';
 
 ## Changelog
 
-- **0.8.0** (2026-11-28): New `ariaPressed` for a toggle button: renders `aria-pressed` in every mode.
 - **0.8.0** (2026-11-28): New `to` (a react-router `Link`, needs a router) and `href` (a plain `<a>`, with `external` for a new tab): the button's look as a link. A link keeps native keyboard behaviour; `disabled` or `loading` drops its destination and sets `aria-disabled`. `ButtonProps` is now a union: `to`, `href` and `submit` are mutually exclusive.
+- **0.8.0** (2026-11-28): New `ariaPressed` for a toggle button: renders `aria-pressed` in every mode.
 - **0.7.0** (2026-11-28): **Breaking:** the `success` prop is removed. It only tinted a `default` button green (a `primary` one stayed blue), which read as a fourth kind of button. For a done state such as Copy turning into Copied!, change the label and add a `CheckIcon` prefix. The `color.bg.success` and `color.border.success` tokens stay. The Button examples now show every type, and `danger` on both `default` and `primary`.
 - **0.7.0** (2026-11-28): A `link` button's spinner and `prefix`/`suffix` icons sit 0.5em from the label and centred on the text, like the other types; before they touched the label and sat high on the baseline. An icon-only link gets no extra space.
 - **0.7.0** (2026-11-28): `text` and `link` buttons show a solid 2px `border.focus` ring on keyboard focus (`:focus-visible`); before they showed nothing. Mouse clicks still leave no ring.
