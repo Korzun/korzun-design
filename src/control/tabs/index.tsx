@@ -34,11 +34,21 @@ const FOCUSABLE = [
   .map((selector) => `${selector}:not([tabindex="-1"])`)
   .join(', ');
 
-/** Whether Tab can land on something inside `panel`: a match that is hidden, inert or disabled does not count. */
+/**
+ * Whether Tab can land on something inside `panel`. A match does not count when it is
+ * disabled, or when it or any ancestor up to and including the panel itself is `hidden`,
+ * `inert` or `display: none` (inline or from a stylesheet).
+ */
 const hasFocusable = (panel: HTMLElement): boolean =>
   Array.from(panel.querySelectorAll<HTMLElement>(FOCUSABLE)).some((element) => {
-    const blocked = element.closest('[hidden], [inert]');
-    return !(blocked && panel.contains(blocked)) && !element.matches(':disabled');
+    if (element.matches(':disabled')) return false;
+    for (let node: HTMLElement | null = element; node; node = node.parentElement) {
+      if (node.hidden || node.hasAttribute('inert') || getComputedStyle(node).display === 'none') {
+        return false;
+      }
+      if (node === panel) break;
+    }
+    return true;
   });
 
 /** One tab of a `Tabs`. */
@@ -149,6 +159,8 @@ export const Tabs = ({ items, value, onChange, ariaLabel, className, ref }: Tabs
         'disabled',
         'hidden',
         'inert',
+        'style',
+        'class',
         'tabindex',
         'href',
         'controls',

@@ -291,6 +291,39 @@ describe('Tabs', () => {
         expect(screen.getByRole('tabpanel')).toHaveAttribute('tabindex', '0');
       });
 
+      it('ignores a focusable under display:none, inline or from a class', async () => {
+        const Sheet = () => (
+          <>
+            <style>{'.gone { display: none; }'}</style>
+            <div data-testid="gone" className="gone">
+              <button>Via class</button>
+            </div>
+            <div style={{ display: 'none' }}>
+              <button>Inline</button>
+            </div>
+          </>
+        );
+        renderWithProviders(<Harness items={[{ key: 'a', label: 'Alpha', content: <Sheet /> }]} />);
+        const panel = screen.getByRole('tabpanel');
+        expect(panel).toHaveAttribute('tabindex', '0');
+        act(() => screen.getByTestId('gone').classList.remove('gone'));
+        await waitFor(() => expect(panel).not.toHaveAttribute('tabindex'));
+      });
+
+      it('a hidden or inert panel itself offers nothing focusable', async () => {
+        renderWithProviders(
+          <Harness items={[{ key: 'a', label: 'Alpha', content: <button>Go</button> }]} />
+        );
+        const panel = screen.getByRole('tabpanel');
+        expect(panel).not.toHaveAttribute('tabindex');
+        for (const attr of ['hidden', 'inert']) {
+          act(() => panel.setAttribute(attr, ''));
+          await waitFor(() => expect(panel).toHaveAttribute('tabindex', '0'));
+          act(() => panel.removeAttribute(attr));
+          await waitFor(() => expect(panel).not.toHaveAttribute('tabindex'));
+        }
+      });
+
       it('reacts when a wrapper is hidden, made inert or disabled after render', async () => {
         const content = (
           <div data-testid="wrap">
