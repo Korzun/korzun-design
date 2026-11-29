@@ -223,6 +223,21 @@ describe('ConfirmModal form mode', () => {
     expect(field()).toHaveFocus();
   });
 
+  it('focuses the phrase field, not an input the body brings itself', () => {
+    const { rerender } = renderWithProviders(
+      <ConfirmModal isOpen={false} confirmPhrase="DELETE">
+        <input aria-label="Reason" />
+      </ConfirmModal>
+    );
+    rerender(
+      <ConfirmModal isOpen confirmPhrase="DELETE">
+        <input aria-label="Reason" />
+      </ConfirmModal>
+    );
+    expect(screen.getByLabelText(/Type .DELETE. to confirm/)).toHaveFocus();
+    expect(screen.getByLabelText('Reason')).not.toHaveFocus();
+  });
+
   it('Enter in the phrase field does not cancel', async () => {
     const user = userEvent.setup();
     const onCancel = vi.fn();

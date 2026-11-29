@@ -75,11 +75,11 @@ export function ConfirmModal({
   }
 
   // The dialog's own focus step lands on the first focusable thing in the
-  // body, which may not be the phrase field; this effect runs after Modal's
+  // body, which may be a field the caller put there; this effect runs after Modal's
   // showModal() and moves focus to the field.
   useEffect(() => {
     if (isOpen && hasPhrase) {
-      bodyRef.current?.querySelector('input')?.focus();
+      bodyRef.current?.querySelector<HTMLInputElement>('input[name="confirm-phrase"]')?.focus();
     }
   }, [isOpen, hasPhrase]);
 
