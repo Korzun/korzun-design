@@ -111,7 +111,10 @@ function valueImports(file, source) {
  * @param {Set<string>} moduleDirs every module's `srcDir`; a folder outside it is internal
  */
 function styleTokenPaths(repo, srcDir, moduleDirs = new Set()) {
+  // Two sets: a shared file first read by `visitShared` (not following its
+  // component imports) must still be followed fully if a style file imports it.
   const seen = new Set();
+  const seenShared = new Set();
   const paths = new Set();
   const inTheme = srcDir.startsWith('src/theme');
   const resolveSpec = (rel, spec) => {
@@ -138,15 +141,15 @@ function styleTokenPaths(repo, srcDir, moduleDirs = new Set()) {
   // count, and so do the style and shared files it imports, but not the
   // components it renders, which list their own.
   const visitShared = (rel) => {
-    if (seen.has(rel)) return;
-    seen.add(rel);
+    if (seenShared.has(rel)) return;
+    seenShared.add(rel);
     const source = readIf(join(repo, rel));
     if (source === null) return;
     for (const p of collectTokenPaths(source, rel)) paths.add(p);
     for (const spec of valueImports(rel, source)) {
       const hit = resolveSpec(rel, spec);
       if (!hit) continue;
-      if (/(^|[-/])style\.tsx?$/.test(hit) || hit.startsWith('src/shared/')) visitShared(hit);
+      if (/(^|\/)style\.tsx?$/.test(hit) || hit.startsWith('src/shared/')) visitShared(hit);
     }
   };
   const seenDirs = new Set();
@@ -161,7 +164,7 @@ function styleTokenPaths(repo, srcDir, moduleDirs = new Set()) {
     for (const spec of valueImports(entry, entrySource)) {
       const hit = resolveSpec(entry, spec);
       if (!hit) continue;
-      if (/(^|[-/])style\.tsx?$/.test(hit)) visit(hit);
+      if (/(^|\/)style\.tsx?$/.test(hit)) visit(hit);
       else if (hit.startsWith('src/shared/')) visitShared(hit);
       const internal = /^(src\/(?:control|component)\/[^/]+)\/index\.tsx?$/.exec(hit);
       if (internal && !moduleDirs.has(internal[1])) visitModule(internal[1]);
