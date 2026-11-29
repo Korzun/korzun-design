@@ -5400,21 +5400,6 @@
           "version": "0.8.0",
           "date": "2026-11-28",
           "tags": [
-            "lightTheme",
-            "darkTheme",
-            "TextInput",
-            "TextArea",
-            "NumberInput",
-            "DateTimeInput",
-            "Select",
-            "ChipsInput"
-          ],
-          "text": "An invalid field's label (`recipe.label` with `$danger`) is `color.text.danger` instead of the paler `danger.default` (about 2.8:1 on the shaded row), so every field matches."
-        },
-        {
-          "version": "0.8.0",
-          "date": "2026-11-28",
-          "tags": [
             "Chip",
             "ChipsInput"
           ],
@@ -6293,21 +6278,6 @@
       ],
       "changelog": [
         {
-          "version": "0.8.0",
-          "date": "2026-11-28",
-          "tags": [
-            "lightTheme",
-            "darkTheme",
-            "TextInput",
-            "TextArea",
-            "NumberInput",
-            "DateTimeInput",
-            "Select",
-            "ChipsInput"
-          ],
-          "text": "An invalid field's label (`recipe.label` with `$danger`) is `color.text.danger` instead of the paler `danger.default` (about 2.8:1 on the shaded row), so every field matches."
-        },
-        {
           "version": "0.7.0",
           "date": "2026-11-28",
           "tags": [
@@ -6932,12 +6902,9 @@
             "darkTheme",
             "TextInput",
             "TextArea",
-            "NumberInput",
-            "DateTimeInput",
-            "Select",
-            "ChipsInput"
+            "NumberInput"
           ],
-          "text": "An invalid field's label (`recipe.label` with `$danger`) is `color.text.danger` instead of the paler `danger.default` (about 2.8:1 on the shaded row), so every field matches."
+          "text": "The `$danger` state of `recipe.label` (an invalid label, which `TextInput`, `TextArea` and `NumberInput` apply) is `color.text.danger` instead of the paler `danger.default` (about 2.8:1 on the shaded row), so the three match."
         },
         {
           "version": "0.7.0",
@@ -7877,21 +7844,6 @@
         }
       ],
       "changelog": [
-        {
-          "version": "0.8.0",
-          "date": "2026-11-28",
-          "tags": [
-            "lightTheme",
-            "darkTheme",
-            "TextInput",
-            "TextArea",
-            "NumberInput",
-            "DateTimeInput",
-            "Select",
-            "ChipsInput"
-          ],
-          "text": "An invalid field's label (`recipe.label` with `$danger`) is `color.text.danger` instead of the paler `danger.default` (about 2.8:1 on the shaded row), so every field matches."
-        },
         {
           "version": "0.8.0",
           "date": "2026-11-28",
@@ -8901,12 +8853,9 @@
             "darkTheme",
             "TextInput",
             "TextArea",
-            "NumberInput",
-            "DateTimeInput",
-            "Select",
-            "ChipsInput"
+            "NumberInput"
           ],
-          "text": "An invalid field's label (`recipe.label` with `$danger`) is `color.text.danger` instead of the paler `danger.default` (about 2.8:1 on the shaded row), so every field matches."
+          "text": "The `$danger` state of `recipe.label` (an invalid label, which `TextInput`, `TextArea` and `NumberInput` apply) is `color.text.danger` instead of the paler `danger.default` (about 2.8:1 on the shaded row), so the three match."
         },
         {
           "version": "0.7.0",
@@ -9405,12 +9354,9 @@
             "darkTheme",
             "TextInput",
             "TextArea",
-            "NumberInput",
-            "DateTimeInput",
-            "Select",
-            "ChipsInput"
+            "NumberInput"
           ],
-          "text": "An invalid field's label (`recipe.label` with `$danger`) is `color.text.danger` instead of the paler `danger.default` (about 2.8:1 on the shaded row), so every field matches."
+          "text": "The `$danger` state of `recipe.label` (an invalid label, which `TextInput`, `TextArea` and `NumberInput` apply) is `color.text.danger` instead of the paler `danger.default` (about 2.8:1 on the shaded row), so the three match."
         },
         {
           "version": "0.7.0",
@@ -14180,12 +14126,9 @@
             "darkTheme",
             "TextInput",
             "TextArea",
-            "NumberInput",
-            "DateTimeInput",
-            "Select",
-            "ChipsInput"
+            "NumberInput"
           ],
-          "text": "An invalid field's label (`recipe.label` with `$danger`) is `color.text.danger` instead of the paler `danger.default` (about 2.8:1 on the shaded row), so every field matches."
+          "text": "The `$danger` state of `recipe.label` (an invalid label, which `TextInput`, `TextArea` and `NumberInput` apply) is `color.text.danger` instead of the paler `danger.default` (about 2.8:1 on the shaded row), so the three match."
         },
         {
           "version": "0.7.0",
@@ -15011,12 +14954,9 @@
             "darkTheme",
             "TextInput",
             "TextArea",
-            "NumberInput",
-            "DateTimeInput",
-            "Select",
-            "ChipsInput"
+            "NumberInput"
           ],
-          "text": "An invalid field's label (`recipe.label` with `$danger`) is `color.text.danger` instead of the paler `danger.default` (about 2.8:1 on the shaded row), so every field matches."
+          "text": "The `$danger` state of `recipe.label` (an invalid label, which `TextInput`, `TextArea` and `NumberInput` apply) is `color.text.danger` instead of the paler `danger.default` (about 2.8:1 on the shaded row), so the three match."
         },
         {
           "version": "0.8.0",
