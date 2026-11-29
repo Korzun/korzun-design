@@ -1,7 +1,7 @@
 import { createUseStyles, type Theme } from '../../theme/index.js';
 
 // Literals, each with its reason:
-// - `1.25em` ring size, `1.5em` control height, `0.5em` dot: they track the
+// - `1.25em` ring size, `lineHeight.body` em control height, `0.5em` dot: they track the
 //   label's text size, and the control is one line tall so the ring centres on
 //   the label's first line;
 // - `2px` ring border and `2px` focus-ring offset: the border is the 3:1
@@ -27,7 +27,7 @@ export const useStyle = createUseStyles((theme: Theme) => ({
     display: 'inline-flex',
     alignItems: 'center',
     flexShrink: 0,
-    height: '1.5em',
+    height: `${theme.lineHeight.body}em`,
   },
   input: {
     position: 'absolute',

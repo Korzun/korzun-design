@@ -1,7 +1,7 @@
 import { createUseStyles, type Theme } from '../../theme/index.js';
 
 // Literals, each with its reason:
-// - `1.25em` box size and `1.5em` control height: the box tracks the label's
+// - `1.25em` box size and `lineHeight.body` em control height: the box tracks the label's
 //   text size, and the control is one line tall so the box centres on the
 //   label's first line;
 // - `2px` box border and `2px` focus-ring offset: the border is the 3:1
@@ -28,7 +28,7 @@ export const useStyle = createUseStyles((theme: Theme) => ({
     display: 'inline-flex',
     alignItems: 'center',
     flexShrink: 0,
-    height: '1.5em',
+    height: `${theme.lineHeight.body}em`,
   },
   input: {
     position: 'absolute',

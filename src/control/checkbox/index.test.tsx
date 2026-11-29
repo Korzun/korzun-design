@@ -262,3 +262,44 @@ describe('CheckboxGroup', () => {
     expect(screen.getByRole('checkbox', { name: 'Gamma' })).toHaveAccessibleDescription('Third');
   });
 });
+
+describe('Checkbox drawn state', () => {
+  const box = () => screen.getByRole('checkbox').nextElementSibling as HTMLElement;
+  const path = () => box().querySelector('path')?.getAttribute('d') ?? null;
+  const filled = () => {
+    const css = getComputedStyle(box());
+    return css.backgroundColor === css.borderColor;
+  };
+
+  it('unchecked: no glyph, box not filled', () => {
+    renderWithProviders(<Checkbox label="A" checked={false} onChange={() => {}} />);
+    expect(path()).toBeNull();
+    expect(filled()).toBe(false);
+  });
+
+  it('checked: filled with the tick', () => {
+    renderWithProviders(<Checkbox label="A" checked onChange={() => {}} />);
+    expect(filled()).toBe(true);
+    expect(path()).toContain('l3.5 3.5');
+  });
+
+  it('indeterminate: filled with a dash, not the tick', () => {
+    renderWithProviders(<Checkbox label="A" checked={false} indeterminate onChange={() => {}} />);
+    expect(filled()).toBe(true);
+    expect(path()).toBe('M5 10h10');
+  });
+
+  it('keeps the native indeterminate state after a click while the prop stays true', async () => {
+    renderWithProviders(<Checkbox label="A" checked={false} indeterminate onChange={() => {}} />);
+    await userEvent.click(screen.getByRole('checkbox'));
+    expect((screen.getByRole('checkbox') as HTMLInputElement).indeterminate).toBe(true);
+  });
+
+  it('aligns the box to the first line of the label, not the whole block', () => {
+    renderWithProviders(
+      <Checkbox label="A" description="More" checked={false} onChange={() => {}} />
+    );
+    const row = screen.getByRole('checkbox').closest('label')!.firstElementChild!;
+    expect(getComputedStyle(row).alignItems).toBe('flex-start');
+  });
+});

@@ -156,8 +156,14 @@ describe('RadioGroup', () => {
     expect(onKeyDown).toHaveBeenCalledWith(expect.objectContaining({ key: 'Escape' }));
   });
 
-  it('lays out horizontally', () => {
-    renderWithProviders(
+  it('lays options out in a column, or a wrapping row when horizontal', () => {
+    const dir = () =>
+      getComputedStyle(screen.getByRole('radiogroup').querySelector('legend + *')!).flexDirection;
+    const { rerender } = renderWithProviders(
+      <RadioGroup label="L" options={options} value="a" onChange={() => {}} />
+    );
+    expect(dir()).toBe('column');
+    rerender(
       <RadioGroup
         label="L"
         direction="horizontal"
@@ -166,6 +172,19 @@ describe('RadioGroup', () => {
         onChange={() => {}}
       />
     );
-    expect(screen.getByRole('radiogroup')).toBeInTheDocument();
+    expect(dir()).toBe('row');
+  });
+
+  it('draws the dot only on the selected radio, and aligns it to the first line', () => {
+    renderWithProviders(<Group initial="b" />);
+    const ring = (name: string) =>
+      screen.getByRole('radio', { name }).nextElementSibling as HTMLElement;
+    expect(ring('Beta').children).toHaveLength(1);
+    expect(ring('Alpha').children).toHaveLength(0);
+    expect(ring('Delta').children).toHaveLength(0);
+    const css = (n: string) => getComputedStyle(ring(n));
+    expect(css('Beta').borderColor).not.toBe(css('Alpha').borderColor);
+    const row = screen.getByRole('radio', { name: 'Delta' }).closest('label')!.firstElementChild!;
+    expect(getComputedStyle(row).alignItems).toBe('flex-start');
   });
 });

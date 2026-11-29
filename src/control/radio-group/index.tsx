@@ -65,7 +65,7 @@ export const RadioGroup = ({
               key={option.value}
               className={cx(style.option, isDisabled && style.disabled)}
             >
-              <Space as="span" gap="md" align="center">
+              <Space as="span" gap="md" align="start">
                 <span className={style.control}>
                   <input
                     type="radio"

@@ -74,14 +74,15 @@ export const Checkbox = ({
   const descriptionId = description ? `${id}-description` : undefined;
   const inputRef = useRef<HTMLInputElement>(null);
   useImperativeHandle(ref, () => inputRef.current!, []);
-  // `indeterminate` is a DOM property with no attribute.
+  // `indeterminate` is a DOM property with no attribute, and a click clears it
+  // natively, so it is re-applied after every render, not only when the prop changes.
   useEffect(() => {
     if (inputRef.current) inputRef.current.indeterminate = indeterminate;
-  }, [indeterminate]);
+  });
 
   return (
     <Text as="label" className={cx(style.root, disabled && style.disabled, className)}>
-      <Space as="span" gap="md" align="center">
+      <Space as="span" gap="md" align="start">
         <span className={style.control}>
           <input
             ref={inputRef}
@@ -94,7 +95,12 @@ export const Checkbox = ({
             aria-labelledby={labelId}
             aria-describedby={descriptionId}
             aria-checked={indeterminate ? 'mixed' : undefined}
-            onChange={(event) => onChange(event.target.checked)}
+            onChange={(event) => {
+              // The click cleared the native state; the prop decides it, and a
+              // parent that ignores the click gets no render to re-apply it.
+              event.target.indeterminate = indeterminate;
+              onChange(event.target.checked);
+            }}
           />
           <span className={cx(style.box, (checked || indeterminate) && style.filled)}>
             {(checked || indeterminate) && (

@@ -313,6 +313,7 @@ One option of a [CheckboxGroup](./checkbox.md) or a [RadioGroup](./radio-group.m
 | `theme.color.border.focus` | `#0758d9` | `#3696fe` |
 | `theme.color.brand.default` | `#1777FF` | `#3696fe` |
 | `theme.color.text.muted` | `#6E6E6E` | `#9CA1AB` |
+| `theme.lineHeight.body` | `1.3` | `1.3` |
 | `theme.radius.sm` | `4px` | `4px` |
 | `theme.recipe.focusRing` | [recipe](../tokens.md#recipe) | [recipe](../tokens.md#recipe) |
 | `theme.space.md` | `0.5rem` | `0.5rem` |
