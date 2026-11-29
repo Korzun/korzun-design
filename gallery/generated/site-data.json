@@ -2878,7 +2878,7 @@
             "NavDesktop",
             "NavMobile"
           ],
-          "text": "`NavItem.Icon` is optional: without one, NavDesktop shows the label alone and a NavMobile tab shows its label in the pill."
+          "text": "**Breaking** for TypeScript: `NavItem.Icon` is optional, so code that renders `<item.Icon />` from a `NavItem` no longer compiles without a check. Without one, NavDesktop shows the label alone and a NavMobile tab shows its label in the pill."
         },
         {
           "version": "0.8.0",
@@ -2887,7 +2887,7 @@
             "NavDesktop",
             "NavMobile"
           ],
-          "text": "`NavItem.active` also takes `'section'`, which sets `aria-current=\"true\"` (a page inside that section) and is drawn as current; `true` still sets `aria-current=\"page\"`."
+          "text": "**Breaking** for TypeScript: `NavItem.active` widens to `boolean | 'section'`, so code that reads it as a `boolean` needs a check. `'section'` sets `aria-current=\"true\"` (a page inside that section) and is drawn as current; `true` still sets `aria-current=\"page\"`."
         },
         {
           "version": "0.8.0",
@@ -3183,7 +3183,7 @@
             "NavDesktop",
             "NavMobile"
           ],
-          "text": "`NavItem.Icon` is optional: without one, NavDesktop shows the label alone and a NavMobile tab shows its label in the pill."
+          "text": "**Breaking** for TypeScript: `NavItem.Icon` is optional, so code that renders `<item.Icon />` from a `NavItem` no longer compiles without a check. Without one, NavDesktop shows the label alone and a NavMobile tab shows its label in the pill."
         },
         {
           "version": "0.8.0",
@@ -3192,7 +3192,7 @@
             "NavDesktop",
             "NavMobile"
           ],
-          "text": "`NavItem.active` also takes `'section'`, which sets `aria-current=\"true\"` (a page inside that section) and is drawn as current; `true` still sets `aria-current=\"page\"`."
+          "text": "**Breaking** for TypeScript: `NavItem.active` widens to `boolean | 'section'`, so code that reads it as a `boolean` needs a check. `'section'` sets `aria-current=\"true\"` (a page inside that section) and is drawn as current; `true` still sets `aria-current=\"page\"`."
         },
         {
           "version": "0.8.0",
@@ -4628,7 +4628,7 @@
           "tags": [
             "Button"
           ],
-          "text": "New `to` (a react-router `Link`, needs a router) and `href` (a plain `<a>`, with `external` for a new tab): the button's look as a link. A link keeps native keyboard behaviour; `disabled` or `loading` drops its destination and sets `aria-disabled`. `ButtonProps` is now a union: `to`, `href` and `submit` are mutually exclusive."
+          "text": "New `to` (a react-router `Link`, needs a router) and `href` (a plain `<a>`, with `external` for a new tab): the button's look as a link. A link keeps native keyboard behaviour; `disabled` or `loading` drops its destination and sets `aria-disabled`. **Breaking** for TypeScript: `ButtonProps` is now a union (`to`, `href` and `submit` are mutually exclusive), so `interface X extends ButtonProps` no longer compiles; use a type alias or `Omit` on a member."
         },
         {
           "version": "0.8.0",
@@ -5860,7 +5860,7 @@
         "CopyFieldProps"
       ],
       "importLine": "import { CopyField, type CopyFieldProps } from '@korzun/design/control'",
-      "body": "`CopyField` shows a value in a mono box with a Copy button under it: an API key,\na token, a list of recovery codes. A `secret` value starts as dots with a Show\nbutton, and `download` adds a button that saves the value as a file.\n\nUse something else for: a value the user edits (`TextInput`, `TextArea`), code\nwith highlighting (`CodeBlock`), a short name or expression inside a sentence\n(`Code`).\n\n## Usage\n\n### Copy\n\nCopy tries the clipboard API and falls back to the legacy copy command where the\nAPI is missing (a page on plain HTTP), the same as `CodeBlock`. The button reads\nCopied for two seconds, or Could not copy, and a status region announces the\nresult. `copyLabel` is the idle button's accessible name; give it a name that\nsays what is copied (\"Copy API key\") when a page holds several fields.\n\n### Secrets\n\n`secret` hides the value behind a fixed row of dots, so its length is not shown.\nThe Show button is a toggle (`aria-pressed`) that reads Hide while the value is\nvisible. Copy and Download use the real value in either state.\n\nThis is a display convenience, not protection: the value is still in the page's\nDOM and in the props while it is hidden, and anyone with the page open can read\nit. Never pass a server secret you would not show the user.\n\n### Multiline\n\nWith `multiline` the value sits in a `pre` that keeps its line breaks. A line\nthat is too long wraps inside the box, and a single-line value with no spaces\nbreaks anywhere, so a long token never widens the page.\n\n### Download\n\n`download` makes a Blob of the value, clicks a temporary anchor with the given\n`filename` and revokes the blob URL. The file type is plain text unless\n`download.type` says otherwise.\n\n### Forms\n\n`CopyField` shows a value; it is not a form field and submits nothing. Use an\ninput for a value the user edits.\n\n### Styling\n\n`className` lands on the root, which is a `group` named by `label`. The box uses\nthe `cardHeader` background with corners that follow surface depth\n([corners](../corners.md)), and a hairline ring in dark mode directly on a page,\nas `CodeBlock`. On a phone each action has a 44px hit area.\n\n## Do / don't\n\n- Do give each field on a page a `label` and a specific `copyLabel`.\n- Do use `multiline` for a list, one item per line, with `download` when the user\n  will want to keep it.\n- Don't rely on `secret` to protect a value that the page should not hold.",
+      "body": "`CopyField` shows a value in a mono box with a Copy button under it: an API key,\na token, a list of recovery codes. A `secret` value starts as dots with a Show\nbutton, and `download` adds a button that saves the value as a file.\n\nUse something else for: a value the user edits (`TextInput`, `TextArea`), code\nwith highlighting (`CodeBlock`), a short name or expression inside a sentence\n(`Code`).\n\n## Usage\n\n### Copy\n\nCopy tries the clipboard API and falls back to the legacy copy command where the\nAPI is missing (a page on plain HTTP), the same as `CodeBlock`. The button reads\nCopied for two seconds, or Could not copy, and a status region announces the\nresult. `copyLabel` is the idle button's accessible name; give it a name that\nsays what is copied (\"Copy API key\") when a page holds several fields.\n\n### Secrets\n\n`secret` hides the value behind a fixed row of dots, so its length is not shown.\nThe Show button is a toggle (`aria-pressed`) that reads Hide while the value is\nvisible. Copy and Download use the real value in either state.\n\nThis is a display convenience, not protection: the value is still in the page's\nmemory and in the props while it is hidden (not in the DOM until shown), and\nanyone with the page open can read it. Never pass a server secret you would not\nshow the user.\n\n### Multiline\n\nWith `multiline` the value sits in a `pre` that keeps its line breaks. A line\nthat is too long wraps inside the box, and a single-line value with no spaces\nbreaks anywhere, so a long token never widens the page.\n\n### Download\n\n`download` makes a Blob of the value, clicks a temporary anchor with the given\n`filename` and revokes the blob URL. The file type is plain text unless\n`download.type` says otherwise.\n\n### Forms\n\n`CopyField` shows a value; it is not a form field and submits nothing. Use an\ninput for a value the user edits.\n\n### Styling\n\n`className` lands on the root, which is a `group` named by `label`. The box uses\nthe `cardHeader` background with corners that follow surface depth\n([corners](../corners.md)), and a hairline ring in dark mode directly on a page,\nas `CodeBlock`. On a phone each action has a 44px hit area.\n\n## Do / don't\n\n- Do give each field on a page a `label` and a specific `copyLabel`.\n- Do use `multiline` for a list, one item per line, with `download` when the user\n  will want to keep it.\n- Don't rely on `secret` to protect a value that the page should not hold.",
       "examples": [
         {
           "file": "src/control/copy-field/examples/01-basic.tsx",
@@ -14611,7 +14611,7 @@
             "NavDesktop",
             "NavMobile"
           ],
-          "text": "`NavItem.Icon` is optional: without one, NavDesktop shows the label alone and a NavMobile tab shows its label in the pill."
+          "text": "**Breaking** for TypeScript: `NavItem.Icon` is optional, so code that renders `<item.Icon />` from a `NavItem` no longer compiles without a check. Without one, NavDesktop shows the label alone and a NavMobile tab shows its label in the pill."
         },
         {
           "version": "0.8.0",
@@ -14620,7 +14620,7 @@
             "NavDesktop",
             "NavMobile"
           ],
-          "text": "`NavItem.active` also takes `'section'`, which sets `aria-current=\"true\"` (a page inside that section) and is drawn as current; `true` still sets `aria-current=\"page\"`."
+          "text": "**Breaking** for TypeScript: `NavItem.active` widens to `boolean | 'section'`, so code that reads it as a `boolean` needs a check. `'section'` sets `aria-current=\"true\"` (a page inside that section) and is drawn as current; `true` still sets `aria-current=\"page\"`."
         },
         {
           "version": "0.8.0",
@@ -14751,7 +14751,7 @@
           "tags": [
             "Button"
           ],
-          "text": "New `to` (a react-router `Link`, needs a router) and `href` (a plain `<a>`, with `external` for a new tab): the button's look as a link. A link keeps native keyboard behaviour; `disabled` or `loading` drops its destination and sets `aria-disabled`. `ButtonProps` is now a union: `to`, `href` and `submit` are mutually exclusive."
+          "text": "New `to` (a react-router `Link`, needs a router) and `href` (a plain `<a>`, with `external` for a new tab): the button's look as a link. A link keeps native keyboard behaviour; `disabled` or `loading` drops its destination and sets `aria-disabled`. **Breaking** for TypeScript: `ButtonProps` is now a union (`to`, `href` and `submit` are mutually exclusive), so `interface X extends ButtonProps` no longer compiles; use a type alias or `Omit` on a member."
         },
         {
           "version": "0.8.0",

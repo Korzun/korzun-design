@@ -266,8 +266,8 @@ A single navigation destination, shared by the desktop and mobile layouts.
 
 ## Changelog
 
-- **0.8.0** (2026-11-28): `NavItem.Icon` is optional: without one, NavDesktop shows the label alone and a NavMobile tab shows its label in the pill.
-- **0.8.0** (2026-11-28): `NavItem.active` also takes `'section'`, which sets `aria-current="true"` (a page inside that section) and is drawn as current; `true` still sets `aria-current="page"`.
+- **0.8.0** (2026-11-28): **Breaking** for TypeScript: `NavItem.Icon` is optional, so code that renders `<item.Icon />` from a `NavItem` no longer compiles without a check. Without one, NavDesktop shows the label alone and a NavMobile tab shows its label in the pill.
+- **0.8.0** (2026-11-28): **Breaking** for TypeScript: `NavItem.active` widens to `boolean | 'section'`, so code that reads it as a `boolean` needs a check. `'section'` sets `aria-current="true"` (a page inside that section) and is drawn as current; `true` still sets `aria-current="page"`.
 - **0.8.0** (2026-11-28): A badge count above the new `badgeMax` (default 9) now shows as `9+`; before, every count was shown in full.
 - **0.8.0** (2026-11-28): Badges now have accessible text: the new `badgeLabel` (default "`n` new" for a count, "New" for a dot) is read after the label, and the link's name leaves out the visible count. Before, a screen reader heard the bare number run into the label. On an item with no icon the badge sits after the label.
 - **0.8.0** (2026-11-28): New `variant`: `'tabs'` (default) is the 0.7.0 look; `'links'` is a site header with left-aligned text links, the current one in brand colour with no underline, on `bg.card` with a bottom rule.
