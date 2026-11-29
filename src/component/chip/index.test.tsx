@@ -106,6 +106,34 @@ describe('Chip', () => {
       expect(onClick).not.toHaveBeenCalled();
     });
 
+    it('nests no interactive control inside another when clickable and removable', () => {
+      const { container } = renderWithProviders(
+        <Chip onClick={() => {}} onRemove={() => {}}>
+          Fantasy
+        </Chip>
+      );
+      expect(screen.getAllByRole('button')).toHaveLength(2);
+      expect(
+        container.querySelectorAll(
+          '[role="button"] button, [role="button"] [role="button"], button button'
+        )
+      ).toHaveLength(0);
+    });
+
+    it('lets Escape from the remove button reach ancestors', async () => {
+      const user = userEvent.setup();
+      const onKeyDown = vi.fn();
+      renderWithProviders(
+        // eslint-disable-next-line jsx-a11y/no-static-element-interactions
+        <div onKeyDown={onKeyDown}>
+          <Chip onRemove={() => {}}>Fantasy</Chip>
+        </div>
+      );
+      screen.getByRole('button', { name: 'Remove Fantasy' }).focus();
+      await user.keyboard('{Escape}');
+      expect(onKeyDown).toHaveBeenCalledTimes(1);
+    });
+
     it('has no button without onRemove', () => {
       renderWithProviders(<Chip>Fantasy</Chip>);
       expect(screen.queryByRole('button')).toBeNull();

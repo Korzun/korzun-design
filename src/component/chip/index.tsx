@@ -62,46 +62,43 @@ export const Chip = ({
   if (removable && removeName === undefined) {
     warnMissingRemoveLabel();
   }
-  return (
-    <span
-      className={cx(
-        style.root,
-        style[`tone-${tone}`],
-        size === 'sm' && style.sm,
-        onClick !== undefined && style.clickable,
-        removable && style.removable,
-        depthKey && style[depthKey]
-      )}
-      onClick={onClick}
-      role={onClick !== undefined ? 'button' : undefined}
-      tabIndex={onClick !== undefined ? 0 : undefined}
-      onKeyDown={
-        onClick !== undefined
-          ? (e) => {
-              if (e.key === 'Enter' || e.key === ' ') {
-                e.preventDefault();
-                onClick();
-              }
+  const buttonProps =
+    onClick !== undefined
+      ? {
+          role: 'button',
+          tabIndex: 0,
+          onClick,
+          onKeyDown: (e: React.KeyboardEvent) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              onClick();
             }
-          : undefined
-      }
-    >
-      {children}
-      {removable && (
-        <button
-          type="button"
-          className={style.remove}
-          aria-label={removeName}
-          onClick={(e) => {
-            // The chip may itself be a button: removing is not activating.
-            e.stopPropagation();
-            onRemove();
-          }}
-          onKeyDown={(e) => e.stopPropagation()}
-        >
-          <XIcon />
-        </button>
-      )}
+          },
+        }
+      : {};
+  const className = cx(
+    style.root,
+    style[`tone-${tone}`],
+    size === 'sm' && style.sm,
+    onClick !== undefined && style.clickable,
+    removable && style.removable,
+    depthKey && style[depthKey]
+  );
+  if (!removable) {
+    return (
+      <span className={className} {...buttonProps}>
+        {children}
+      </span>
+    );
+  }
+  // The chip is a plain wrapper; the label (a button when clickable) and the
+  // × are siblings, so no interactive control sits inside another.
+  return (
+    <span className={className}>
+      <span {...buttonProps}>{children}</span>
+      <button type="button" className={style.remove} aria-label={removeName} onClick={onRemove}>
+        <XIcon />
+      </button>
     </span>
   );
 };
