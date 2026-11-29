@@ -24,7 +24,10 @@ const FOCUSABLE = [
   'select:not([disabled])',
   'textarea:not([disabled])',
   'summary',
-  '[contenteditable="true"]',
+  'iframe',
+  'audio[controls]',
+  'video[controls]',
+  '[contenteditable]:not([contenteditable="false"])',
   '[tabindex]',
 ]
   .map((selector) => `${selector}:not([tabindex="-1"])`)
@@ -78,8 +81,12 @@ export const Tabs = ({ items, value, onChange, ariaLabel, className, ref }: Tabs
   // Roving tabindex: while focus is in the row its owner is the Tab stop, so
   // Shift+Tab from a tab reached by arrow leaves the row rather than landing
   // on the selected one; once focus leaves, the selected tab is the stop again.
-  const [focused, setFocused] = useState<number | null>(null);
-  const stop = focused ?? entry;
+  // Held by key, not index: the tab may be removed, moved or disabled while it
+  // has focus, and browsers fire no blur then. A key that no longer names an
+  // enabled tab counts as no focus.
+  const [focused, setFocused] = useState<string | null>(null);
+  const focusedIndex = items.findIndex((item) => item.key === focused && !item.disabled);
+  const stop = focusedIndex >= 0 ? focusedIndex : entry;
   const panelRef = useRef<HTMLDivElement>(null);
   // A panel is a Tab stop only when it has nothing focusable to offer, so a
   // keyboard user can still reach (and scroll) plain content. Known only after render.
@@ -104,7 +111,7 @@ export const Tabs = ({ items, value, onChange, ariaLabel, className, ref }: Tabs
 
   const onFocus = (event: FocusEvent<HTMLElement>) => {
     const index = items.findIndex((_, i) => tabId(i) === (event.target as HTMLElement).id);
-    if (index >= 0) setFocused(index);
+    if (index >= 0) setFocused(items[index].key);
   };
   const onBlur = (event: FocusEvent<HTMLElement>) => {
     if (!event.currentTarget.contains(event.relatedTarget)) setFocused(null);
@@ -112,11 +119,22 @@ export const Tabs = ({ items, value, onChange, ariaLabel, className, ref }: Tabs
 
   const active = current >= 0 ? items[current] : undefined;
   const showPanel = withContent && active?.content !== undefined;
-  // Content is usually a fresh element each render, so this re-checks whenever
-  // the parent re-renders `Tabs`.
+  // Checked after every render of `Tabs` (content is usually a fresh element
+  // each time) and whenever the panel's own DOM changes, so content that gains
+  // or loses a focusable element through its own state is caught too.
   useLayoutEffect(() => {
     const panel = panelRef.current;
-    setPanelStop(panel === null || panel.querySelector(FOCUSABLE) === null);
+    const check = () => setPanelStop(panel === null || panel.querySelector(FOCUSABLE) === null);
+    check();
+    if (panel === null || typeof MutationObserver === 'undefined') return;
+    const observer = new MutationObserver(check);
+    observer.observe(panel, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ['disabled', 'tabindex', 'href', 'controls', 'contenteditable'],
+    });
+    return () => observer.disconnect();
   }, [active?.content, showPanel]);
   return (
     <div ref={ref} className={cx(style.root, className)}>

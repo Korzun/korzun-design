@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react';
+import { act, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState, createRef } from 'react';
 import { describe, expect, it, vi } from 'vitest';
@@ -267,6 +267,52 @@ describe('Tabs', () => {
         expect(screen.getByRole('tabpanel')).toHaveAttribute('tabindex', '0');
       });
 
+      it('reacts when the content gains or loses a focusable element on its own', async () => {
+        const Toggle = () => {
+          const [open, setOpen] = useState(false);
+          return (
+            <>
+              <p onClick={() => setOpen(true)}>Open</p>
+              {open && <button onClick={() => setOpen(false)}>Close</button>}
+            </>
+          );
+        };
+        renderWithProviders(
+          <Harness items={[{ key: 'a', label: 'Alpha', content: <Toggle /> }]} />
+        );
+        expect(screen.getByRole('tabpanel')).toHaveAttribute('tabindex', '0');
+        await userEvent.click(screen.getByText('Open'));
+        await waitFor(() => expect(screen.getByRole('tabpanel')).not.toHaveAttribute('tabindex'));
+        await userEvent.click(screen.getByRole('button', { name: 'Close' }));
+        await waitFor(() => expect(screen.getByRole('tabpanel')).toHaveAttribute('tabindex', '0'));
+      });
+
+      it.each([
+        ['an iframe', <iframe key="i" title="f" />],
+        ['an audio with controls', <audio key="a" controls />],
+        ['a video with controls', <video key="v" controls />],
+        [
+          'a details summary',
+          <details key="d">
+            <summary>More</summary>x
+          </details>,
+        ],
+        [
+          'a contenteditable',
+          <div key="c" contentEditable suppressContentEditableWarning>
+            x
+          </div>,
+        ],
+      ])('counts %s as focusable', (_name, node) => {
+        renderWithProviders(<Harness items={[{ key: 'a', label: 'Alpha', content: node }]} />);
+        expect(screen.getByRole('tabpanel')).not.toHaveAttribute('tabindex');
+      });
+
+      it('does not count audio or video without controls', () => {
+        renderWithProviders(<Harness items={[{ key: 'a', label: 'Alpha', content: <audio /> }]} />);
+        expect(screen.getByRole('tabpanel')).toHaveAttribute('tabindex', '0');
+      });
+
       it('goes Tab from the tab to the focusable content, and from plain content to the panel', async () => {
         const user = userEvent.setup();
         const items: TabItem[] = [
@@ -419,6 +465,47 @@ describe('Tabs', () => {
       expect(screen.getByRole('tab', { name: 'Beta' })).toHaveAttribute('tabindex', '-1');
       await user.tab({ shift: true });
       expect(screen.getByRole('tab', { name: 'Alpha' })).toHaveFocus();
+    });
+
+    describe('when the focused tab changes under focus', () => {
+      // Browsers fire no blur when a focused element is removed or disabled, so
+      // the stored focus must not outlive the tab it names.
+      const focusBeta = async (items: TabItem[]) => {
+        const view = renderWithProviders(
+          <Tabs ariaLabel="S" items={items} value="a" onChange={() => {}} />
+        );
+        act(() => screen.getByRole('tab', { name: 'Beta' }).focus());
+        expect(screen.getByRole('tab', { name: 'Beta' })).toHaveAttribute('tabindex', '0');
+        return view;
+      };
+      const stops = () =>
+        screen.getAllByRole('tab').filter((tab) => tab.getAttribute('tabindex') === '0');
+      const rerender = (view: Awaited<ReturnType<typeof focusBeta>>, items: TabItem[]) =>
+        view.rerender(<Tabs ariaLabel="S" items={items} value="a" onChange={() => {}} />);
+
+      it('falls back to the selected tab when the focused tab is removed', async () => {
+        const view = await focusBeta(routes);
+        rerender(
+          view,
+          routes.filter((item) => item.key !== 'b')
+        );
+        expect(stops().map((tab) => tab.textContent)).toEqual(['Alpha']);
+      });
+
+      it('falls back to the selected tab when the focused tab becomes disabled', async () => {
+        const view = await focusBeta(routes);
+        rerender(
+          view,
+          routes.map((item) => (item.key === 'b' ? { ...item, disabled: true } : item))
+        );
+        expect(stops().map((tab) => tab.textContent)).toEqual(['Alpha']);
+      });
+
+      it('follows the focused tab when items are reordered', async () => {
+        const view = await focusBeta(routes);
+        rerender(view, [routes[1], routes[0], routes[3]]);
+        expect(stops().map((tab) => tab.textContent)).toEqual(['Beta']);
+      });
     });
 
     it('renders no tabpanel and sets no aria-controls', () => {

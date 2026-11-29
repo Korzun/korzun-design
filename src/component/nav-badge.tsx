@@ -71,10 +71,10 @@ export const badgeText = ({ badge, badgeLabel }: Pick<NavItem, 'badge' | 'badgeL
 /**
  * The red count or dot of a nav item, shared by `NavDesktop` and `NavMobile`.
  * A count above `badgeMax` (default 9; anything but a positive integer also
- * means 9) reads `9+`. With `labelId` it also
- * renders the badge's accessible text in a visually hidden span under that id,
- * which the item's link names itself with (`aria-labelledby`); the visible
- * count stays out of the name, so a reader hears "Inbox 12 new", not "9+".
+ * means 9) reads `9+`. With `labelId` it also renders the badge's accessible
+ * text in a visually hidden span under that id, which the item's link names
+ * itself with (`aria-labelledby`); the visible count stays out of the name, so
+ * a reader hears "Inbox 12 new", not "9+".
  */
 export const NavBadge = ({
   badge,
@@ -90,7 +90,8 @@ export const NavBadge = ({
 }) => {
   const styles = useStyle();
   if (!hasBadge(badge)) return null;
-  const max = Number.isInteger(badgeMax) && (badgeMax as number) > 0 ? (badgeMax as number) : 9;
+  const max =
+    typeof badgeMax === 'number' && Number.isInteger(badgeMax) && badgeMax > 0 ? badgeMax : 9;
   return (
     <>
       {badge === 'dot' ? (
