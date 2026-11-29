@@ -65,7 +65,7 @@ JSON
 
 cat >"$tmp/app/index.ts" <<'TS'
 import { applyTransparency } from '@korzun/design';
-import { Space, DocumentTitleProvider, Alert, Code, Page, Surface, Table, CodeBlock, MetaLine, Timeline, StickyBar, useSurfaceRadius, type AlertProps, type AlertTone, type CardProps, type CodeBlockProps, type CodeProps, type ErrorMessageProps, type HeadingProps, type Gap, type SpaceProps, type MetaLineItem, type MetaLinePair, type TimelineItem, type StickyBarProps, type TimelineProps, type SpinnerProps, type TableColumn, type TableProps, type ChipTone, type TextProps, type DocumentTitleProviderProps, type PageProps, NavDesktop, NAV_DESKTOP_MOBILE_HEIGHT, type NavDesktopProps, type NavIconItem, type NavItem } from '@korzun/design/component';
+import { Space, DocumentTitleProvider, Alert, Code, Page, Surface, Table, CodeBlock, MetaLine, Timeline, StickyBar, Lightbox, useSurfaceRadius, type LightboxProps, type AlertProps, type AlertTone, type CardProps, type CodeBlockProps, type CodeProps, type ErrorMessageProps, type HeadingProps, type Gap, type SpaceProps, type MetaLineItem, type MetaLinePair, type TimelineItem, type StickyBarProps, type TimelineProps, type SpinnerProps, type TableColumn, type TableProps, type ChipTone, type TextProps, type DocumentTitleProviderProps, type PageProps, NavDesktop, NAV_DESKTOP_MOBILE_HEIGHT, type NavDesktopProps, type NavIconItem, type NavItem } from '@korzun/design/component';
 import { Anchor, Button, Checkbox, CheckboxGroup, Combobox, CopyField, FileDrop, Menu, Modal, RadioGroup, Slider, Tabs, useModal, type AnchorItem, type AnchorProps, type ButtonProps, type CheckboxGroupProps, type ChoiceOption, type ComboboxProps, type CopyFieldProps, type FileDropProps, type ModalProps, type MenuItem, type MenuProps, type PopoverSide, type RadioGroupProps, type SliderDetent, type SliderProps, type TabItem, type TabsProps } from '@korzun/design/control';
 import { useIsStandalone, useToast as useToastFromHooks } from '@korzun/design/hooks';
 import { CheckIcon, CopyIcon, DownloadIcon, EyeIcon, EyeOffIcon } from '@korzun/design/icon';
@@ -79,6 +79,7 @@ export const tableProbe: [TableColumn<{ a: string }>['align'], TableProps<{ a: s
 export const metaLineProbe: [MetaLineItem, MetaLinePair['label'], typeof MetaLine] = [{ label: 'format', value: 'EPUB' }, 'format', MetaLine];
 export const timelineProbe: [TimelineItem['tone'], TimelineProps['className'], typeof Timeline] = ['success', 'x', Timeline];
 export const stickyBarProbe: [StickyBarProps['ariaLabel'], StickyBarProps['open'], typeof StickyBar] = ['Unsaved changes', true, StickyBar];
+export const lightboxProbe: [LightboxProps['alt'], LightboxProps['open'], typeof Lightbox] = ['Cover', false, Lightbox];
 export const codeBlockProbe: [CodeBlockProps['copyLabel']] = ['Copy import'];
 export const spaceProbe: [SpaceProps['direction'], Gap, typeof Space] = ['vertical', 'none', Space];
 export const layoutProbe: [SpaceProps['gap'], SpaceProps['justify'], TextProps['tone'], HeadingProps['level']] = ['none', 'between', 'muted', 2];
@@ -95,7 +96,7 @@ export const surfaceProbe: [AlertTone, AlertProps['title'], SpaceValue, Theme['s
 export const extendProbe: ThemeExtension = { color: { brand: { default: '#000' } } };
 export const pageProbe: [PageProps['width'], DocumentTitleProviderProps['appName']] = ['wide', 'Bookplate'];
 export const navProbe: [NavDesktopProps['variant'], NavDesktopProps['mobile'], NavItem['active'], NavIconItem['Icon'], string, typeof NavDesktop] = ['links', 'scroll', 'section', CheckIcon, NAV_DESKTOP_MOBILE_HEIGHT, NavDesktop];
-export const probe = [Alert, Code, CodeBlock, Surface, Table, Timeline, StickyBar, useSurfaceRadius, ThemeProvider, Anchor, Button, Checkbox, CheckboxGroup, Combobox, CopyField, FileDrop, Menu, Modal, RadioGroup, Slider, Tabs, useModal, Page, DocumentTitleProvider, CheckIcon, CopyIcon, DownloadIcon, EyeIcon, EyeOffIcon, useToast, useToastFromHooks, useIsStandalone, applyTransparency];
+export const probe = [Alert, Code, CodeBlock, Surface, Table, Timeline, StickyBar, Lightbox, useSurfaceRadius, ThemeProvider, Anchor, Button, Checkbox, CheckboxGroup, Combobox, CopyField, FileDrop, Menu, Modal, RadioGroup, Slider, Tabs, useModal, Page, DocumentTitleProvider, CheckIcon, CopyIcon, DownloadIcon, EyeIcon, EyeOffIcon, useToast, useToastFromHooks, useIsStandalone, applyTransparency];
 TS
 
 cd "$tmp/app"

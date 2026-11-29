@@ -9452,6 +9452,227 @@
       ]
     },
     {
+      "id": "component/lightbox",
+      "slug": "lightbox",
+      "entry": "@korzun/design/component",
+      "docPath": "docs/component/lightbox.md",
+      "title": "Lightbox",
+      "description": "A picture enlarged over a dark backdrop, scaled to fit the viewport, opened from a thumbnail and closed with Escape, a backdrop click or a Close button.",
+      "category": "Overlays",
+      "values": [
+        "Lightbox"
+      ],
+      "types": [
+        "LightboxProps"
+      ],
+      "importLine": "import { Lightbox, type LightboxProps } from '@korzun/design/component'",
+      "body": "A picture enlarged over a dark backdrop. It is a native modal `<dialog>` with no\ncard around the image: the picture scales to fit 90% of the viewport's width and\nheight, keeps its aspect ratio, and an optional `caption` sits below it. Use it\nfor a thumbnail that opens its full-size picture.\n\nUse something else for: content with a title, text and actions (`Modal`), a\ndecision that must be made first (`ConfirmModal`), a small anchored panel\n(`Popover`).\n\n## Usage\n\n### Open and close\n\n`open` is controlled and the Lightbox stays mounted. `onClose` runs for Escape, a\nclick on the backdrop and the Close button, and closes nothing by itself: set\n`open` to `false` there. A click on the picture or the caption does not close\nit. The picture is rendered, and so loaded, only while open.\n\nTo show several pictures from one Lightbox, keep the chosen one in state, as the\nfirst example does, and pass `open={chosen != null}`.\n\n### Focus\n\nOn open, focus moves to the Close button, which has a white focus ring on the\ndark backdrop. On close, focus returns to the element that had it before, the\nthumbnail that was activated. The page behind is inert while it is open.\n\n### Name\n\nThe dialog is named by `alt`, or by the text of `caption` when one is given, so a\nscreen reader announces what the picture is. `alt` stays on the image either way.\n\n### Layers\n\nThe Lightbox joins the layer stack like `Modal`. Open over a `Menu` or a\n`Popover`, Escape closes the Lightbox first and the menu stays open; a press\ninside the Lightbox does not close the layer beneath it.\n\n### Colours and corners\n\nThe backdrop is dark in both themes, so the Close button and the caption are\ndrawn light on it: the caption inherits white, so leave `tone` unset on text in\nit. The picture sits directly on the backdrop and takes the page corner radius\n(see [corners](../corners.md)).\n\n### Styling\n\n`className` goes on the `<dialog>`. Win specificity with `'&&'`, never\n`!important`.\n\n## Do / don't\n\n- Do give every picture a useful `alt`; it names the dialog when there is no `caption`.\n- Do open it from a thumbnail that is a real `button`, so focus has somewhere to return.\n- Don't put controls in `caption`; use a `Modal` for content that needs actions.\n- Don't set a text `tone` inside `caption`; the muted tones are dark and vanish on the backdrop.",
+      "examples": [
+        {
+          "file": "src/component/lightbox/examples/01-basic.tsx",
+          "slug": "basic",
+          "order": 1,
+          "title": "Basic",
+          "description": "A grid of thumbnails, each opening the same Lightbox with its own picture. `onClose` takes no arguments: it runs for Escape, a click on the backdrop and the Close button, and closes nothing by itself, so it clears the chosen picture. A click on the picture does not close it. Focus goes to Close on open and returns to the thumbnail on close.",
+          "code": "import { Lightbox } from '@korzun/design/component';\nimport { createUseStyles, type Theme } from '@korzun/design/theme';\nimport { useState } from 'react';\n\nconst useStyle = createUseStyles((theme: Theme) => ({\n  grid: { display: 'flex', gap: theme.space.xl, flexWrap: 'wrap' },\n  thumb: {\n    ...theme.recipe.focusRing,\n    padding: 0,\n    border: 'none',\n    background: 'none',\n    borderRadius: theme.radius.md,\n    cursor: 'zoom-in',\n    overflow: 'hidden',\n    '&:focus-visible': { outlineColor: theme.color.border.focus },\n  },\n  image: { display: 'block', width: 120, height: 90, objectFit: 'cover' },\n}));\n\nconst picture = (hue: number, label: string) =>\n  'data:image/svg+xml,' +\n  encodeURIComponent(\n    `<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"1200\" height=\"900\"><rect width=\"1200\" height=\"900\" fill=\"hsl(${hue} 55% 45%)\"/><circle cx=\"900\" cy=\"250\" r=\"140\" fill=\"hsl(${hue} 70% 80%)\"/><path d=\"M0 900 L420 420 L700 700 L860 560 L1200 900 Z\" fill=\"hsl(${hue} 45% 28%)\"/><text x=\"60\" y=\"110\" font-size=\"64\" fill=\"white\" font-family=\"sans-serif\">${label}</text></svg>`\n  );\n\nconst PICTURES = [\n  { src: picture(210, 'Harbour'), alt: 'Harbour at dusk' },\n  { src: picture(140, 'Forest'), alt: 'Forest in the morning' },\n  { src: picture(20, 'Desert'), alt: 'Desert at noon' },\n];\n\nexport default function Basic() {\n  const styles = useStyle();\n  const [current, setCurrent] = useState<(typeof PICTURES)[number] | null>(null);\n  return (\n    <>\n      <div className={styles.grid}>\n        {PICTURES.map((p) => (\n          <button\n            key={p.alt}\n            type=\"button\"\n            className={styles.thumb}\n            aria-label={`Enlarge: ${p.alt}`}\n            onClick={() => setCurrent(p)}\n          >\n            <img className={styles.image} src={p.src} alt=\"\" />\n          </button>\n        ))}\n      </div>\n      <Lightbox\n        open={current != null}\n        onClose={() => setCurrent(null)}\n        src={current?.src ?? ''}\n        alt={current?.alt ?? ''}\n      />\n    </>\n  );\n}\n"
+        },
+        {
+          "file": "src/component/lightbox/examples/02-caption.tsx",
+          "slug": "caption",
+          "order": 2,
+          "title": "Caption",
+          "description": "`caption` sits below the picture and, when given, names the dialog in place of `alt`. It takes a node, so it can hold a title and a credit. The text colour is inherited from the lightbox, so leave `tone` unset to keep it readable on the dark backdrop.",
+          "code": "import { Lightbox, Space, Text } from '@korzun/design/component';\nimport { Button } from '@korzun/design/control';\nimport { useState } from 'react';\n\nconst SRC =\n  'data:image/svg+xml,' +\n  encodeURIComponent(\n    '<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"900\" height=\"1200\"><rect width=\"900\" height=\"1200\" fill=\"#f1e4c8\"/><rect x=\"60\" y=\"60\" width=\"780\" height=\"1080\" fill=\"none\" stroke=\"#7a4b1c\" stroke-width=\"12\"/><text x=\"450\" y=\"560\" font-size=\"96\" text-anchor=\"middle\" fill=\"#7a4b1c\" font-family=\"serif\">Dune</text><text x=\"450\" y=\"660\" font-size=\"44\" text-anchor=\"middle\" fill=\"#7a4b1c\" font-family=\"serif\">Frank Herbert</text></svg>'\n  );\n\nexport default function Caption() {\n  const [open, setOpen] = useState(false);\n  return (\n    <>\n      <Space direction=\"vertical\" align=\"start\">\n        <Button onClick={() => setOpen(true)}>Show the cover</Button>\n      </Space>\n      <Lightbox\n        open={open}\n        onClose={() => setOpen(false)}\n        src={SRC}\n        alt=\"Cover of Dune: a cream page with a brown frame\"\n        caption={\n          <Space direction=\"vertical\" gap=\"xs\" align=\"center\">\n            <Text weight=\"semibold\">Dune, first edition</Text>\n            <Text size=\"sm\">Chilton Books, 1965</Text>\n          </Space>\n        }\n      />\n    </>\n  );\n}\n"
+        },
+        {
+          "file": "src/component/lightbox/examples/03-fit.tsx",
+          "slug": "fit",
+          "order": 3,
+          "title": "Fit",
+          "description": "The picture scales to fit inside 90% of the viewport's width and height and keeps its aspect ratio, so a wide panorama and a tall poster both show whole. Resize the window to see it follow.",
+          "code": "import { Lightbox, Space, Text } from '@korzun/design/component';\nimport { Button } from '@korzun/design/control';\nimport { useState } from 'react';\n\nconst svg = (width: number, height: number, label: string) =>\n  'data:image/svg+xml,' +\n  encodeURIComponent(\n    `<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"${width}\" height=\"${height}\"><rect width=\"${width}\" height=\"${height}\" fill=\"#274c77\"/><rect x=\"20\" y=\"20\" width=\"${width - 40}\" height=\"${height - 40}\" fill=\"none\" stroke=\"#a3cef1\" stroke-width=\"10\"/><text x=\"${width / 2}\" y=\"${height / 2}\" font-size=\"72\" text-anchor=\"middle\" fill=\"white\" font-family=\"sans-serif\">${label}</text></svg>`\n  );\n\nconst WIDE = { src: svg(2400, 600, '4:1 panorama'), alt: 'A four to one panorama' };\nconst TALL = { src: svg(600, 2400, '1:4 poster'), alt: 'A one to four poster' };\n\nexport default function Fit() {\n  const [current, setCurrent] = useState<typeof WIDE | null>(null);\n  return (\n    <>\n      <Space direction=\"vertical\" align=\"start\">\n        <Space>\n          <Button onClick={() => setCurrent(WIDE)}>Panorama</Button>\n          <Button onClick={() => setCurrent(TALL)}>Poster</Button>\n        </Space>\n        <Text tone=\"muted\">Showing: {current?.alt ?? 'nothing'}</Text>\n      </Space>\n      <Lightbox\n        open={current != null}\n        onClose={() => setCurrent(null)}\n        src={current?.src ?? ''}\n        alt={current?.alt ?? ''}\n      />\n    </>\n  );\n}\n"
+        }
+      ],
+      "preview": {
+        "file": "src/component/lightbox/examples/preview.tsx",
+        "slug": "preview",
+        "order": 0,
+        "title": "Preview",
+        "description": "",
+        "code": "import { createUseStyles, type Theme } from '@korzun/design/theme';\n\nconst useStyle = createUseStyles((theme: Theme) => ({\n  backdrop: {\n    position: 'relative',\n    width: 260,\n    height: 170,\n    display: 'flex',\n    alignItems: 'center',\n    justifyContent: 'center',\n    borderRadius: theme.radius.md,\n    backgroundColor: theme.color.overlay.backdrop,\n  },\n  picture: {\n    width: 150,\n    height: 112,\n    borderRadius: theme.radius.sm,\n    backgroundColor: theme.color.brand.default,\n    border: `2px solid ${theme.color.text.onPrimary}`,\n  },\n  close: {\n    position: 'absolute',\n    top: theme.space.md,\n    right: theme.space.md,\n    width: 18,\n    height: 18,\n    borderRadius: '50%',\n    border: `2px solid ${theme.color.text.onPrimary}`,\n  },\n}));\n\n// A picture centred on a dark backdrop, with the Close button in the corner.\nexport default function Preview() {\n  const styles = useStyle();\n  return (\n    <div className={styles.backdrop}>\n      <div className={styles.close} />\n      <div className={styles.picture} />\n    </div>\n  );\n}\n"
+      },
+      "tables": [
+        {
+          "name": "LightboxProps",
+          "kind": "props",
+          "rows": [
+            {
+              "name": "alt",
+              "type": "string",
+              "required": true,
+              "description": "What the picture shows, for screen readers. Also names the dialog when there is no `caption`."
+            },
+            {
+              "name": "caption",
+              "type": "ReactNode",
+              "required": false,
+              "description": "Text or a node below the picture. When given, it names the dialog instead of `alt`."
+            },
+            {
+              "name": "className",
+              "type": "string",
+              "required": false,
+              "description": "Extra class on the `<dialog>` element. Win specificity with `'&&'`, never `!important`."
+            },
+            {
+              "name": "onClose",
+              "type": "() => void",
+              "required": true,
+              "description": "Called on Escape, a backdrop click and the Close button; receives no event. Close the lightbox here."
+            },
+            {
+              "name": "open",
+              "type": "boolean",
+              "required": true,
+              "description": "Controls visibility. Keep the Lightbox mounted and toggle this; the picture loads on the first open."
+            },
+            {
+              "name": "src",
+              "type": "string",
+              "required": true,
+              "description": "URL of the picture to show at full size."
+            }
+          ]
+        }
+      ],
+      "tokens": [
+        {
+          "path": "color.gray.100",
+          "kind": "color",
+          "light": "#EEEEEE",
+          "dark": "#EEEEEE"
+        },
+        {
+          "path": "color.gray.150",
+          "kind": "color",
+          "light": "#e5e7eb",
+          "dark": "#e5e7eb"
+        },
+        {
+          "path": "color.gray.200",
+          "kind": "color",
+          "light": "#DDDDDD",
+          "dark": "#DDDDDD"
+        },
+        {
+          "path": "color.gray.300",
+          "kind": "color",
+          "light": "#D9D9D9",
+          "dark": "#D9D9D9"
+        },
+        {
+          "path": "color.gray.400",
+          "kind": "color",
+          "light": "#D0D0D0",
+          "dark": "#D0D0D0"
+        },
+        {
+          "path": "color.gray.50",
+          "kind": "color",
+          "light": "#FCFCFC",
+          "dark": "#FCFCFC"
+        },
+        {
+          "path": "color.gray.500",
+          "kind": "color",
+          "light": "#9ca3af",
+          "dark": "#9ca3af"
+        },
+        {
+          "path": "color.gray.600",
+          "kind": "color",
+          "light": "#6E6E6E",
+          "dark": "#6E6E6E"
+        },
+        {
+          "path": "color.gray.700",
+          "kind": "color",
+          "light": "#5A6375",
+          "dark": "#5A6375"
+        },
+        {
+          "path": "color.gray.900",
+          "kind": "color",
+          "light": "#111",
+          "dark": "#111"
+        },
+        {
+          "path": "color.overlay.backdrop",
+          "kind": "color",
+          "light": "rgba(0, 0, 0, 0.7)",
+          "dark": "rgba(0, 0, 0, 0.7)"
+        },
+        {
+          "path": "color.text.onPrimary",
+          "kind": "color",
+          "light": "#FFFFFF",
+          "dark": "#FFFFFF"
+        },
+        {
+          "path": "fontFamily.body",
+          "kind": "value",
+          "light": "system-ui, sans-serif",
+          "dark": "system-ui, sans-serif"
+        },
+        {
+          "path": "radius.lg",
+          "kind": "value",
+          "light": "16px",
+          "dark": "16px"
+        },
+        {
+          "path": "recipe.focusRing",
+          "kind": "recipe",
+          "light": null,
+          "dark": null
+        },
+        {
+          "path": "space.md",
+          "kind": "value",
+          "light": "0.5rem",
+          "dark": "0.5rem"
+        },
+        {
+          "path": "space.xl",
+          "kind": "value",
+          "light": "0.75rem",
+          "dark": "0.75rem"
+        },
+        {
+          "path": "space.xxl",
+          "kind": "value",
+          "light": "1rem",
+          "dark": "1rem"
+        },
+        {
+          "path": "transition.fast",
+          "kind": "value",
+          "light": "0.1s ease-in",
+          "dark": "0.1s ease-in"
+        }
+      ],
+      "changelog": [
+        {
+          "version": "0.8.0",
+          "date": "2026-11-28",
+          "tags": [
+            "Lightbox"
+          ],
+          "text": "New `Lightbox` (component): a picture enlarged on a native modal `<dialog>` over a dark backdrop (dark in both themes), for a thumbnail that opens its full-size image. Takes `open`, `onClose` (Escape, a backdrop click and the Close button; a click on the picture or caption does not close it), `src`, `alt` (names the dialog, unless `caption` is given) and an optional `caption`. The picture scales to fit 90vw by 90vh and keeps its aspect ratio; it loads on first open. Focus goes to Close on open and returns to the opener on close; it joins the layer stack, so Escape closes it before a Menu or Popover beneath."
+        }
+      ]
+    },
+    {
       "id": "control/menu",
       "slug": "menu",
       "entry": "@korzun/design/control",
@@ -14315,6 +14536,14 @@
           "version": "0.8.0",
           "date": "2026-11-28",
           "tags": [
+            "Lightbox"
+          ],
+          "text": "New `Lightbox` (component): a picture enlarged on a native modal `<dialog>` over a dark backdrop (dark in both themes), for a thumbnail that opens its full-size image. Takes `open`, `onClose` (Escape, a backdrop click and the Close button; a click on the picture or caption does not close it), `src`, `alt` (names the dialog, unless `caption` is given) and an optional `caption`. The picture scales to fit 90vw by 90vh and keeps its aspect ratio; it loads on first open. Focus goes to Close on open and returns to the opener on close; it joins the layer stack, so Escape closes it before a Menu or Popover beneath."
+        },
+        {
+          "version": "0.8.0",
+          "date": "2026-11-28",
+          "tags": [
             "StickyBar"
           ],
           "text": "New `StickyBar` (component): a glass bar fixed to the bottom of the viewport, with `open` (slides in and out; none under reduced motion; closed, it is out of the accessibility tree and tab order), `status` on the leading side, `children` (usually Buttons, one corner step in) on the trailing side, and `ariaLabel` (default `Actions`). Opening it does not move focus. Inside a `Page` it reserves its height while open so it never covers the last row, sits above `NavMobile` when the page has `bottomNav`, and follows the page `width`; outside a `Page` it is pinned to the viewport without reserved space."
@@ -15686,6 +15915,7 @@
     "TextInputProps": "text-input",
     "TextInputAction": "text-input",
     "ConfirmModalProps": "confirm-modal",
+    "LightboxProps": "lightbox",
     "MenuProps": "menu",
     "MenuIntentProps": "menu",
     "MenuTriggerProps": "menu",

@@ -10,6 +10,7 @@ export { DocumentTitleProvider, type DocumentTitleProviderProps } from './docume
 export { EmptyState, type EmptyStateProps } from './empty-state/index.js';
 export { ErrorMessage, type ErrorMessageProps } from './error-message/index.js';
 export { Heading, type HeadingProps } from './heading/index.js';
+export { Lightbox, type LightboxProps } from './lightbox/index.js';
 export {
   MetaLine,
   type MetaLineItem,
