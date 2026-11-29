@@ -54,7 +54,7 @@ type DeepPartial<T> = T extends readonly unknown[] | ((...args: never[]) => unkn
     ? { [K in keyof T]?: DeepPartial<T[K]> }
     : T;
 
-/** What `ThemeProvider`'s `extend` takes for one mode: any part of `Theme`, merged over the library's tokens. Add keys of your own by augmenting `Theme`. */
+/** What `ThemeProvider`'s `extend` takes for one mode: `Theme` with every key optional, recursively (that is what `DeepPartial<Theme>` means), merged over the library's tokens. Arrays and strings are replaced whole. Add keys of your own by augmenting `Theme`. */
 export type ThemeExtension = DeepPartial<Theme>;
 
 /** The token object that `useTheme` returns and `createUseStyles` passes to a style function. Every key is described in [tokens](tokens.md). */

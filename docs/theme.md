@@ -80,7 +80,8 @@ rebuilt only when an object you pass changes, so an inline literal rebuilds it
 on every render.
 
 ```tsx
-const extend = {
+// `app` type-checks once `Theme` is augmented, as shown below.
+const extend: { light: ThemeExtension; dark: ThemeExtension } = {
   light: { color: { brand: { default: '#7c3aed' } }, app: { accent: '#db2777' } },
   dark: { color: { brand: { default: '#a78bfa' } }, app: { accent: '#f472b6' } },
 };
@@ -88,7 +89,9 @@ const extend = {
 <ThemeProvider extend={extend}>{app}</ThemeProvider>
 ```
 
-An extension is merged deeply over the library's theme: a key you give replaces
+`ThemeExtension` is `Theme` with every key optional, recursively (it is
+`DeepPartial<Theme>`, a helper type that is not exported). An extension is
+merged deeply over the library's theme: a key you give replaces
 that token, every other token stays, and arrays and strings are replaced whole.
 Type the keys you add by augmenting `Theme`:
 
@@ -331,6 +334,9 @@ import {
 
 type AppTheme = Theme & { app: { accent: string } };
 
+// `app` is not a key of `Theme` until the app augments it, so the compiler
+// rejects it in a `ThemeExtension` literal; the cast says "I know" (a real app
+// would augment `Theme` and need no cast).
 const extend: { light: ThemeExtension; dark: ThemeExtension } = {
   light: { color: { brand: { default: '#7c3aed' } }, app: { accent: '#db2777' } } as ThemeExtension,
   dark: { color: { brand: { default: '#a78bfa' } }, app: { accent: '#f472b6' } } as ThemeExtension,
@@ -406,7 +412,7 @@ The token object that `useTheme` returns and `createUseStyles` passes to a style
 ```ts
 /** A rem length, so a space value can feed props that only accept rem (Popover `gap`). */
 type SpaceValue = `${number}rem`;
-/** What `ThemeProvider`'s `extend` takes for one mode: any part of `Theme`, merged over the library's tokens. Add keys of your own by augmenting `Theme`. */
+/** What `ThemeProvider`'s `extend` takes for one mode: `Theme` with every key optional, recursively (that is what `DeepPartial<Theme>` means), merged over the library's tokens. Arrays and strings are replaced whole. Add keys of your own by augmenting `Theme`. */
 type ThemeExtension = DeepPartial<Theme>;
 type ThemeMode = 'light' | 'dark';
 /** The user's appearance choice; `'auto'` follows the operating system. */

@@ -11,6 +11,9 @@ import {
 
 type AppTheme = Theme & { app: { accent: string } };
 
+// `app` is not a key of `Theme` until the app augments it, so the compiler
+// rejects it in a `ThemeExtension` literal; the cast says "I know" (a real app
+// would augment `Theme` and need no cast).
 const extend: { light: ThemeExtension; dark: ThemeExtension } = {
   light: { color: { brand: { default: '#7c3aed' } }, app: { accent: '#db2777' } } as ThemeExtension,
   dark: { color: { brand: { default: '#a78bfa' } }, app: { accent: '#f472b6' } } as ThemeExtension,
