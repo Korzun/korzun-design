@@ -667,14 +667,6 @@ describe('Select disabled options', () => {
       expect(onChange).toHaveBeenCalledWith('e');
     });
 
-    it.skipIf(!searchable)('skips disabled options in the filtered list too', async () => {
-      const { onChange, user } = setup({ searchable });
-      await user.click(screen.getByRole('button', { name: 'Pick…' }));
-      await user.keyboard('p'); // Alpha (disabled) and Epsilon match
-      await user.keyboard('{Enter}');
-      expect(onChange).toHaveBeenCalledWith('e');
-    });
-
     it('all options disabled: ArrowDown and ArrowUp terminate and Enter calls nothing', async () => {
       const { onChange, user } = setup({ searchable, options: allDisabled });
       await user.click(screen.getByRole('button', { name: 'Pick…' }));
@@ -682,6 +674,14 @@ describe('Select disabled options', () => {
       expect(onChange).not.toHaveBeenCalled();
       expect(screen.getByRole('listbox')).toBeInTheDocument();
     });
+  });
+
+  it('skips disabled options in the filtered list too (searchable)', async () => {
+    const { onChange, user } = setup({ searchable: true });
+    await user.click(screen.getByRole('button', { name: 'Pick…' }));
+    await user.keyboard('p'); // Alpha (disabled) and Epsilon match
+    await user.keyboard('{Enter}');
+    expect(onChange).toHaveBeenCalledWith('e');
   });
 
   it('Home and End land on the first and last enabled options (plain list)', async () => {
