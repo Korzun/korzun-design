@@ -19,10 +19,20 @@ const storageKey = (identity: string | null): string =>
 const isSetting = (value: string | null): value is ThemeSetting =>
   value === 'light' || value === 'dark' || value === 'auto';
 
+// Storage can throw (blocked cookies, private-mode quota); the choice then
+// simply isn't remembered.
+const read = (key: string): string | null => {
+  try {
+    return localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+};
+
 const readSetting = (identity: string | null): ThemeSetting => {
-  const own = localStorage.getItem(storageKey(identity));
+  const own = read(storageKey(identity));
   if (isSetting(own)) return own;
-  const device = localStorage.getItem(DEVICE_KEY);
+  const device = read(DEVICE_KEY);
   return isSetting(device) ? device : 'auto';
 };
 
@@ -59,7 +69,11 @@ export const ThemeProvider = ({ children, identity = null }: ThemeProviderProps)
 
   const setSetting = useCallback(
     (next: ThemeSetting) => {
-      localStorage.setItem(storageKey(identity), next);
+      try {
+        localStorage.setItem(storageKey(identity), next);
+      } catch {
+        // Not remembered, but the choice still applies for this session.
+      }
       setSettingState(next);
     },
     [identity]

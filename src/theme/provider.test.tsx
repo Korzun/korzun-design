@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { act } from 'react';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { Context } from './context.js';
 import { ThemeProvider } from './provider.js';
@@ -59,7 +59,10 @@ describe('ThemeProvider', () => {
     localStorage.clear();
     installMatchMedia();
   });
-  afterEach(() => localStorage.clear());
+  afterEach(() => {
+    vi.restoreAllMocks();
+    localStorage.clear();
+  });
 
   it('defaults to auto and follows the OS (light)', () => {
     render(tree());
@@ -169,5 +172,19 @@ describe('ThemeProvider', () => {
     expect(screen.getByTestId('mode')).toHaveTextContent('light');
     expect(localStorage.getItem('theme-setting:alice')).toBe('dark');
     expect(localStorage.length).toBe(1);
+  });
+
+  it('still works when storage throws', async () => {
+    const user = userEvent.setup();
+    vi.spyOn(localStorage, 'getItem').mockImplementation(() => {
+      throw new Error('SecurityError');
+    });
+    vi.spyOn(localStorage, 'setItem').mockImplementation(() => {
+      throw new Error('QuotaExceededError');
+    });
+    render(tree(null));
+    expect(screen.getByTestId('setting')).toHaveTextContent('auto');
+    await user.click(screen.getByText('go dark'));
+    expect(screen.getByTestId('mode')).toHaveTextContent('dark');
   });
 });

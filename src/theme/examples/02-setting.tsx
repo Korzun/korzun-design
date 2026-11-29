@@ -1,5 +1,5 @@
 /** Light, dark or auto
- * `useThemeSetting` returns the choice and its setter; `useTheme().colorScheme` is the mode it resolved to. Pass the app's root `ThemeProvider` an `identity` and the choice is saved for that user and restored when they return; with `null` nothing is saved. Switch the identity below and the choice follows it.
+ * `useThemeSetting` returns the choice and its setter; `useTheme().colorScheme` is the mode it resolved to. Pass the app's root `ThemeProvider` an `identity` and the choice is saved for that user and restored when they return; with `null` it is saved for the device, and a user with no saved choice starts from the device's. Switch the identity below and the choice follows it.
  */
 import { Space, Text } from '@korzun/design/component';
 import { Button } from '@korzun/design/control';
