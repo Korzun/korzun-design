@@ -10,7 +10,7 @@ import { useStyle } from './style.js';
 export type TimelineItem = {
   /** Identifies the item across renders; unique in the list. */
   key: string;
-  /** The item's first line, in medium weight. May hold a link. */
+  /** The item's first line, in semibold weight. May hold a link. */
   title: ReactNode;
   /** A smaller line under the title, such as a time or an author. May hold a link. */
   meta?: ReactNode;
@@ -78,7 +78,7 @@ export const Timeline = ({ items, className, ref }: TimelineProps) => {
               gap="xxs"
               className={cx(styles.content, last && styles.last)}
             >
-              <Text as="div" weight="medium">
+              <Text as="div" weight="semibold">
                 {title}
               </Text>
               {meta !== undefined && (

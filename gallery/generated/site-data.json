@@ -12288,7 +12288,7 @@
           "order": 4,
           "title": "With meta",
           "description": "`meta` is a small line under the title and `description` is longer text under that. Both take any node, so they can hold a link. A long description lets the line grow with the entry and still reach the next dot.",
-          "code": "import { Chip, Timeline } from '@korzun/design/component';\n\nexport default function WithMeta() {\n  return (\n    <Timeline\n      items={[\n        {\n          key: 'v3',\n          title: <a href=\"/releases/3\">Version 3.0 released</a>,\n          meta: (\n            <>\n              <time dateTime=\"2026-11-28\">28 Nov 2026</time> · Simon\n            </>\n          ),\n          description:\n            'Adds the Timeline, Combobox and FileDrop components, and moves the theme to a device-wide setting. Upgrading needs no code changes unless you override the nav tokens, in which case read the migration notes first.',\n          tone: 'success',\n        },\n        {\n          key: 'rc',\n          title: 'Release candidate',\n          meta: (\n            <Chip size=\"sm\" tone=\"warning\">\n              Pre-release\n            </Chip>\n          ),\n          tone: 'warning',\n        },\n        {\n          key: 'start',\n          title: 'Work started',\n          meta: '14 Oct 2026',\n          description: 'First commit.',\n        },\n      ]}\n    />\n  );\n}\n"
+          "code": "import { Chip, Timeline } from '@korzun/design/component';\nimport { createUseStyles, type Theme } from '@korzun/design/theme';\n\n// A link is plain content to a Timeline, so the example colours its own with theme tokens.\nconst useStyles = createUseStyles((theme: Theme) => ({\n  link: {\n    color: theme.color.brand.default,\n    '&:hover': { color: theme.color.brand.linkHover },\n  },\n}));\n\nexport default function WithMeta() {\n  const styles = useStyles();\n  return (\n    <Timeline\n      items={[\n        {\n          key: 'v3',\n          title: (\n            <a href=\"https://github.com/Korzun/korzun-design/releases\" className={styles.link}>\n              Version 3.0 released\n            </a>\n          ),\n          meta: (\n            <>\n              <time dateTime=\"2026-11-28\">28 Nov 2026</time> · Simon\n            </>\n          ),\n          description:\n            'Adds the Timeline, Combobox and FileDrop components, and moves the theme to a device-wide setting. Upgrading needs no code changes unless you override the nav tokens, in which case read the migration notes first.',\n          tone: 'success',\n        },\n        {\n          key: 'rc',\n          title: 'Release candidate',\n          meta: (\n            <Chip size=\"sm\" tone=\"warning\">\n              Pre-release\n            </Chip>\n          ),\n          tone: 'warning',\n        },\n        {\n          key: 'start',\n          title: 'Work started',\n          meta: '14 Oct 2026',\n          description: 'First commit.',\n        },\n      ]}\n    />\n  );\n}\n"
         },
         {
           "file": "src/component/timeline/examples/05-long-text.tsx",
@@ -12364,7 +12364,7 @@
               "name": "title",
               "type": "ReactNode",
               "required": true,
-              "description": "The item's first line, in medium weight. May hold a link."
+              "description": "The item's first line, in semibold weight. May hold a link."
             },
             {
               "name": "tone",
@@ -12648,7 +12648,7 @@
           "tags": [
             "Timeline"
           ],
-          "text": "New `Timeline` (component): a vertical list of events from `items` (`key`, `title`, optional `meta`, `description`, `icon` (an icon component, drawn in place of the dot) and `tone` (a `Chip` tone, neutral when unset)), each node joined to the next by a line. The node stays beside the title's first line however the entry wraps. Display only; content may hold links. New `TimelineItem` type export. Takes a `ref` to the list."
+          "text": "New `Timeline` (component): a vertical list of events from `items` (`key`, `title`, optional `meta`, `description`, `icon` (an icon component, drawn in place of the dot) and `tone` (a `Chip` tone, neutral when unset)), each node joined to the next by a line. The node stays beside the title's first line however the entry wraps. Display only; content may hold links. New `TimelineItem` type export. Titles are semibold. Takes a `ref` to the list."
         }
       ]
     },
@@ -14965,7 +14965,7 @@
           "tags": [
             "Timeline"
           ],
-          "text": "New `Timeline` (component): a vertical list of events from `items` (`key`, `title`, optional `meta`, `description`, `icon` (an icon component, drawn in place of the dot) and `tone` (a `Chip` tone, neutral when unset)), each node joined to the next by a line. The node stays beside the title's first line however the entry wraps. Display only; content may hold links. New `TimelineItem` type export. Takes a `ref` to the list."
+          "text": "New `Timeline` (component): a vertical list of events from `items` (`key`, `title`, optional `meta`, `description`, `icon` (an icon component, drawn in place of the dot) and `tone` (a `Chip` tone, neutral when unset)), each node joined to the next by a line. The node stays beside the title's first line however the entry wraps. Display only; content may hold links. New `TimelineItem` type export. Titles are semibold. Takes a `ref` to the list."
         },
         {
           "version": "0.8.0",

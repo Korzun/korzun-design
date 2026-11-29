@@ -155,14 +155,28 @@ export default function Icons() {
 
 ```tsx
 import { Chip, Timeline } from '@korzun/design/component';
+import { createUseStyles, type Theme } from '@korzun/design/theme';
+
+// A link is plain content to a Timeline, so the example colours its own with theme tokens.
+const useStyles = createUseStyles((theme: Theme) => ({
+  link: {
+    color: theme.color.brand.default,
+    '&:hover': { color: theme.color.brand.linkHover },
+  },
+}));
 
 export default function WithMeta() {
+  const styles = useStyles();
   return (
     <Timeline
       items={[
         {
           key: 'v3',
-          title: <a href="/releases/3">Version 3.0 released</a>,
+          title: (
+            <a href="https://github.com/Korzun/korzun-design/releases" className={styles.link}>
+              Version 3.0 released
+            </a>
+          ),
           meta: (
             <>
               <time dateTime="2026-11-28">28 Nov 2026</time> · Simon
@@ -243,7 +257,7 @@ export default function LongText() {
 | `icon` | `ComponentType<IconProps>` |  | An icon component (not an element) drawn in place of the dot. It is decorative: hidden from screen readers. |
 | `key` (required) | `string` |  | Identifies the item across renders; unique in the list. |
 | `meta` | `ReactNode` |  | A smaller line under the title, such as a time or an author. May hold a link. |
-| `title` (required) | `ReactNode` |  | The item's first line, in medium weight. May hold a link. |
+| `title` (required) | `ReactNode` |  | The item's first line, in semibold weight. May hold a link. |
 | `tone` | `'status' \| 'author' \| 'series' \| 'subject' \| 'book' \| 'entryType' \| 'user' \| 'rating' \| 'neutral' \| 'success' \| 'warning' \| 'danger' \| 'info'` |  | Colour of the dot or icon, from the theme's `color.chip` text colours. Unset is `neutral`. |
 
 <!-- /generated:props -->
@@ -305,6 +319,6 @@ export default function LongText() {
 
 ## Changelog
 
-- **0.8.0** (2026-11-28): New `Timeline` (component): a vertical list of events from `items` (`key`, `title`, optional `meta`, `description`, `icon` (an icon component, drawn in place of the dot) and `tone` (a `Chip` tone, neutral when unset)), each node joined to the next by a line. The node stays beside the title's first line however the entry wraps. Display only; content may hold links. New `TimelineItem` type export. Takes a `ref` to the list.
+- **0.8.0** (2026-11-28): New `Timeline` (component): a vertical list of events from `items` (`key`, `title`, optional `meta`, `description`, `icon` (an icon component, drawn in place of the dot) and `tone` (a `Chip` tone, neutral when unset)), each node joined to the next by a line. The node stays beside the title's first line however the entry wraps. Display only; content may hold links. New `TimelineItem` type export. Titles are semibold. Takes a `ref` to the list.
 
 <!-- /generated:changelog -->

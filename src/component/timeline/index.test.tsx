@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 
 import { CheckIcon } from '../../icon/index.js';
 import { renderWithProviders } from '../../test-utils.js';
-import { lightTheme } from '../../theme/theme.js';
+import { darkTheme, lightTheme } from '../../theme/theme.js';
 import { Timeline } from './index.js';
 
 // jsdom returns computed colours as rgb(); compare channel lists.
@@ -96,6 +96,48 @@ describe('Timeline', () => {
   it('puts className on the list', () => {
     renderWithProviders(<Timeline items={items} className="mine" />);
     expect(screen.getByRole('list').classList.contains('mine')).toBe(true);
+  });
+
+  it('hides the whole rail (dots, icons and connectors) from assistive technology', () => {
+    renderWithProviders(<Timeline items={items} />);
+    for (const node of screen.getAllByTestId('timeline-node')) {
+      expect(node.closest('[aria-hidden="true"]')).not.toBeNull();
+    }
+    for (const line of screen.getAllByTestId('timeline-connector')) {
+      expect(line.closest('[aria-hidden="true"]')).not.toBeNull();
+    }
+  });
+
+  it('sets the title in the semibold weight, one step above medium', () => {
+    renderWithProviders(<Timeline items={items} />);
+    const title = screen.getByText('Published');
+    expect(getComputedStyle(title).fontWeight).toBe(String(lightTheme.fontWeight.semibold));
+  });
+
+  describe('in dark mode', () => {
+    it('colours each node from the dark chip tones', () => {
+      localStorage.setItem('theme-setting:test', 'dark');
+      renderWithProviders(<Timeline items={items} />, { identity: 'test' });
+      const nodes = screen.getAllByTestId('timeline-node');
+      expect(channels(getComputedStyle(nodes[0]).color)).toEqual(
+        channels(darkTheme.color.chip.neutral.text)
+      );
+      expect(channels(getComputedStyle(nodes[1]).color)).toEqual(
+        channels(darkTheme.color.chip.success.text)
+      );
+      expect(channels(getComputedStyle(nodes[0]).color)).not.toEqual(
+        channels(lightTheme.color.chip.neutral.text)
+      );
+    });
+
+    it('draws the connector in the dark border colour', () => {
+      localStorage.setItem('theme-setting:test', 'dark');
+      renderWithProviders(<Timeline items={items} />, { identity: 'test' });
+      const [line] = screen.getAllByTestId('timeline-connector');
+      expect(channels(getComputedStyle(line).backgroundColor)).toEqual(
+        channels(darkTheme.color.border.default)
+      );
+    });
   });
 });
 

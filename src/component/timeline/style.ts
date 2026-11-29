@@ -14,6 +14,9 @@ import type { ChipTone } from '../chip/index.js';
 //   edge, so the line reaches the next node at any item height;
 // - `overflowWrap: anywhere` lets a long unbroken
 //   word (a hash, a URL) wrap instead of widening the page at phone width.
+// The connector is decorative: `border.default` is about 1.3:1 on the page, far below
+// the 3:1 a meaningful graphic needs. It carries no information (the order is the list's)
+// and the whole rail is `aria-hidden`; do not lean on it to say anything.
 // The dot is a circle (`radius.circle`): a glyph smaller than a line of text,
 // so it does not follow surface depth.
 
