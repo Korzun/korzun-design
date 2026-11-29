@@ -288,6 +288,20 @@ describe('chip.neutral text (4.5:1) on its own tint over every surface', () => {
   });
 });
 
+describe('text.danger (4.5:1) on every surface', () => {
+  it.each([
+    ['light', lightTheme],
+    ['dark', darkTheme],
+  ] as const)('%s mode', (_mode, theme) => {
+    for (const surface of ['page', 'card', 'cardHeader'] as const) {
+      expect(
+        contrast(theme.color.text.danger, theme.color.bg[surface]),
+        surface
+      ).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+});
+
 describe('border.light, the hairline divider', () => {
   it('in dark mode is a visible step on page and card, at least light mode’s', () => {
     const step = (theme: typeof lightTheme, surface: 'page' | 'card') =>

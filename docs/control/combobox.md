@@ -462,8 +462,8 @@ export default function InDialog() {
 | `theme.color.border.strong` | `#DDDDDD` | `#48494F` |
 | `theme.color.brand.default` | `#1777FF` | `#3696fe` |
 | `theme.color.brand.light` | `#EFF6FF` | `rgba(23, 119, 255, 0.2)` |
-| `theme.color.chip.danger.text` | `#D9373e` | `#FF8E8E` |
 | `theme.color.danger.default` | `#FF4D4F` | `#FF4D4F` |
+| `theme.color.text.danger` | `#B42318` | `#FF8E8E` |
 | `theme.color.text.faint` | `#9ca3af` | `#6E7480` |
 | `theme.color.text.muted` | `#6E6E6E` | `#9CA1AB` |
 | `theme.color.text.primary` | `#111` | `#F5F5F7` |

@@ -279,6 +279,7 @@ Also accepts: `HTMLAttributes`.
 | --- | --- | --- |
 | `theme.color.chip.danger.text` | `#D9373e` | `#FF8E8E` |
 | `theme.color.chip.success.text` | `#15803d` | `#86EFAC` |
+| `theme.color.text.danger` | `#B42318` | `#FF8E8E` |
 | `theme.color.text.description` | `#585863` | `#A8ADB6` |
 | `theme.color.text.faint` | `#9ca3af` | `#6E7480` |
 | `theme.color.text.muted` | `#6E6E6E` | `#9CA1AB` |

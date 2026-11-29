@@ -556,8 +556,8 @@ Trailing icon button of a `TextInput`.
 | Token | Light | Dark |
 | --- | --- | --- |
 | `theme.color.bg.cardHeader` | `#EEEEEE` | `#232427` |
-| `theme.color.chip.danger.text` | `#D9373e` | `#FF8E8E` |
 | `theme.color.danger.default` | `#FF4D4F` | `#FF4D4F` |
+| `theme.color.text.danger` | `#B42318` | `#FF8E8E` |
 | `theme.color.text.faint` | `#9ca3af` | `#6E7480` |
 | `theme.color.text.muted` | `#6E6E6E` | `#9CA1AB` |
 | `theme.color.text.secondary` | `#5A6375` | `#C8CBD2` |
@@ -586,6 +586,7 @@ Trailing icon button of a `TextInput`.
 ## Changelog
 
 - **0.8.0** (2026-11-28): New `disabled` (greys the field and blocks typing and the action button), `onBlur` (receives the event), `error` (a red message under the field; also turns label and border red and sets `aria-invalid`, as a failing `validate` does, which now sets `aria-invalid` too), `help` (a muted hint under the field; `error` replaces it) and `fullWidth` (the field fills its row in every layout; `inline` becomes block-level). The message is linked with `aria-describedby`.
+- **0.8.0** (2026-11-28): New token `color.text.danger` (light `#B42318`, dark `red[400]`): error text at 4.5:1 or more on `bg.page`, `bg.card` and `bg.cardHeader`. The `TextInput` `error` message uses it (`chip.danger.text` was 3.96:1 on the shaded row in light mode); `chip.danger.text` is unchanged.
 - **0.8.0** (2026-11-28): The field shrinks with its row (`min-width: 0`): at phone width a native input's own width (about 20 characters at the 16px phone font) overflowed a horizontal row, pushing it past the label once focused.
 - **0.7.0** (2026-11-28): New `prefix`: a decorative icon component drawn inside the field's left end (`prefix={SearchIcon}`) in `text.muted`, with the text moved clear of it. It is hidden from screen readers and lets clicks through. With a clearing `action` it makes a search box (new Search field example).
 - **0.7.0** (2026-11-28): Corners follow surface depth, like `Button` and `Select`: `lg` directly on a `Page`, `md` in a Card or Dialog (unchanged), `sm` two or more levels in (a nested Card, a `CardRow` or `Surface` in a Card, a Popover). A field's shaded row and the field in it take the same radius; `ChipsInput` chips and a horizontal `Switch`'s `inset` track are a step squarer than their box. With no surface above, each keeps its 0.6.0 look. **Visible changes:** fields and Tags placed directly on a Page get 16px corners, and Tags inside a `CardRow` in a Card get 4px. A text field, `ChipsInput` box or field label directly on a Page also moves its text 16px in from the edge (8px elsewhere), the inset `Button` keeps, so it clears the deeper corner.

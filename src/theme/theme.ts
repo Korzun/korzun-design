@@ -71,6 +71,8 @@ export interface Theme {
       faint: string;
       onPrimary: string;
       onDanger: string;
+      /** Error and danger text on a surface (not a fill): at least 4.5:1 on `bg.page`, `bg.card` and `bg.cardHeader`. */
+      danger: string;
       description: string;
     };
     bg: {
@@ -303,6 +305,7 @@ function buildTheme(mode: ThemeMode): Theme {
       faint: gray[500],
       onPrimary: '#FFFFFF',
       onDanger: '#FFFFFF',
+      danger: '#B42318',
       description: '#585863',
     },
     bg: {
@@ -418,6 +421,7 @@ function buildTheme(mode: ThemeMode): Theme {
       faint: '#6E7480',
       onPrimary: '#FFFFFF',
       onDanger: '#FFFFFF',
+      danger: red[400],
       description: '#A8ADB6',
     },
     bg: {

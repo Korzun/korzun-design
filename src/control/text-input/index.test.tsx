@@ -173,7 +173,7 @@ describe('error and help', () => {
       channels(lightTheme.color.danger.default)
     );
     expect(channels(getComputedStyle(described()!).color)).toEqual(
-      channels(lightTheme.color.chip.danger.text)
+      channels(lightTheme.color.text.danger)
     );
     expect(channels(getComputedStyle(screen.getByText('Name')).color)).toEqual(
       channels(lightTheme.color.danger.default)

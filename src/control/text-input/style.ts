@@ -77,8 +77,8 @@ export const useStyle = createUseStyles((theme: Theme) => ({
     overflowWrap: 'anywhere',
   },
   error: {
-    // Text-grade red: `danger.default` is ~2.8:1 on the shaded row at this size.
-    color: theme.color.chip.danger.text,
+    // Text-grade red (`text.danger`, 4.5:1 on every surface): `danger.default` is ~2.8:1 on the shaded row at this size.
+    color: theme.color.text.danger,
   },
   input: {
     ...theme.recipe.input,

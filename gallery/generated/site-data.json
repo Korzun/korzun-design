@@ -3679,6 +3679,12 @@
           "dark": "#86EFAC"
         },
         {
+          "path": "color.text.danger",
+          "kind": "color",
+          "light": "#B42318",
+          "dark": "#FF8E8E"
+        },
+        {
           "path": "color.text.description",
           "kind": "color",
           "light": "#585863",
@@ -3991,6 +3997,12 @@
           "kind": "color",
           "light": "#15803d",
           "dark": "#86EFAC"
+        },
+        {
+          "path": "color.text.danger",
+          "kind": "color",
+          "light": "#B42318",
+          "dark": "#FF8E8E"
         },
         {
           "path": "color.text.description",
@@ -5630,16 +5642,16 @@
           "dark": "rgba(23, 119, 255, 0.2)"
         },
         {
-          "path": "color.chip.danger.text",
-          "kind": "color",
-          "light": "#D9373e",
-          "dark": "#FF8E8E"
-        },
-        {
           "path": "color.danger.default",
           "kind": "color",
           "light": "#FF4D4F",
           "dark": "#FF4D4F"
+        },
+        {
+          "path": "color.text.danger",
+          "kind": "color",
+          "light": "#B42318",
+          "dark": "#FF8E8E"
         },
         {
           "path": "color.text.faint",
@@ -9057,16 +9069,16 @@
           "dark": "#232427"
         },
         {
-          "path": "color.chip.danger.text",
-          "kind": "color",
-          "light": "#D9373e",
-          "dark": "#FF8E8E"
-        },
-        {
           "path": "color.danger.default",
           "kind": "color",
           "light": "#FF4D4F",
           "dark": "#FF4D4F"
+        },
+        {
+          "path": "color.text.danger",
+          "kind": "color",
+          "light": "#B42318",
+          "dark": "#FF8E8E"
         },
         {
           "path": "color.text.faint",
@@ -9197,6 +9209,16 @@
             "TextInput"
           ],
           "text": "New `disabled` (greys the field and blocks typing and the action button), `onBlur` (receives the event), `error` (a red message under the field; also turns label and border red and sets `aria-invalid`, as a failing `validate` does, which now sets `aria-invalid` too), `help` (a muted hint under the field; `error` replaces it) and `fullWidth` (the field fills its row in every layout; `inline` becomes block-level). The message is linked with `aria-describedby`."
+        },
+        {
+          "version": "0.8.0",
+          "date": "2026-11-28",
+          "tags": [
+            "lightTheme",
+            "darkTheme",
+            "TextInput"
+          ],
+          "text": "New token `color.text.danger` (light `#B42318`, dark `red[400]`): error text at 4.5:1 or more on `bg.page`, `bg.card` and `bg.cardHeader`. The `TextInput` `error` message uses it (`chip.danger.text` was 3.96:1 on the shaded row in light mode); `chip.danger.text` is unchanged."
         },
         {
           "version": "0.8.0",
@@ -13973,6 +13995,16 @@
           "text": "New `extend` ({ light, dark }): the app's own tokens, merged deeply over the library's theme for each mode, to override a library token or add keys (type them by augmenting `Theme`). Define it at module level; the theme is rebuilt only when an object you pass changes. New `ThemeExtension` type export."
         },
         {
+          "version": "0.8.0",
+          "date": "2026-11-28",
+          "tags": [
+            "lightTheme",
+            "darkTheme",
+            "TextInput"
+          ],
+          "text": "New token `color.text.danger` (light `#B42318`, dark `red[400]`): error text at 4.5:1 or more on `bg.page`, `bg.card` and `bg.cardHeader`. The `TextInput` `error` message uses it (`chip.danger.text` was 3.96:1 on the shaded row in light mode); `chip.danger.text` is unchanged."
+        },
+        {
           "version": "0.7.0",
           "date": "2026-11-28",
           "tags": [
@@ -14736,6 +14768,16 @@
             "TextInput"
           ],
           "text": "New `disabled` (greys the field and blocks typing and the action button), `onBlur` (receives the event), `error` (a red message under the field; also turns label and border red and sets `aria-invalid`, as a failing `validate` does, which now sets `aria-invalid` too), `help` (a muted hint under the field; `error` replaces it) and `fullWidth` (the field fills its row in every layout; `inline` becomes block-level). The message is linked with `aria-describedby`."
+        },
+        {
+          "version": "0.8.0",
+          "date": "2026-11-28",
+          "tags": [
+            "lightTheme",
+            "darkTheme",
+            "TextInput"
+          ],
+          "text": "New token `color.text.danger` (light `#B42318`, dark `red[400]`): error text at 4.5:1 or more on `bg.page`, `bg.card` and `bg.cardHeader`. The `TextInput` `error` message uses it (`chip.danger.text` was 3.96:1 on the shaded row in light mode); `chip.danger.text` is unchanged."
         },
         {
           "version": "0.8.0",
