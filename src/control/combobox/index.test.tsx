@@ -290,6 +290,18 @@ describe('Combobox keys and selection', () => {
     expect(onSubmit).toHaveBeenCalledOnce();
   });
 
+  it('forgets the active option when loading starts, so it does not return with new options', async () => {
+    const user = userEvent.setup();
+    const { rerender } = renderWithProviders(<Harness />);
+    await user.type(box(), 'a');
+    await user.keyboard('{ArrowDown}');
+    expect(activeOption()).toHaveTextContent('Apple');
+    rerender(<Harness loading />);
+    rerender(<Harness />);
+    expect(screen.getAllByRole('option')).toHaveLength(FRUITS.length);
+    expect(box()).not.toHaveAttribute('aria-activedescendant');
+  });
+
   it('ignores the arrow keys while loading, so a stale option is not made active', async () => {
     const user = userEvent.setup();
     const { rerender } = renderWithProviders(<Harness />);

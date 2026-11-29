@@ -123,6 +123,12 @@ export const Combobox = ({
     close();
   };
 
+  // The options shown while loading are the last text's; the active one must not
+  // come back with the new options.
+  useEffect(() => {
+    if (loading) setActiveValue(null);
+  }, [loading]);
+
   // Keeps the active option in view as the arrows move through a long list.
   useEffect(() => {
     if (activeIndex < 0) return;
