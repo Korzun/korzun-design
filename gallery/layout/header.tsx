@@ -15,8 +15,9 @@ import { postToWindow } from '../messages.js';
 import { TAP_TARGET } from './tap-target.js';
 
 /**
- * The header's height on a phone, where it sticks. Anchor targets stop this
- * far down so the header does not cover them.
+ * The header's height on a phone, where it sticks: a 44px row for the name and
+ * theme, a 44px row for the links, and the rule under them. Anchor targets
+ * stop this far down so the header does not cover them.
  */
 export const MOBILE_HEADER_HEIGHT = NAV_DESKTOP_MOBILE_HEIGHT;
 
