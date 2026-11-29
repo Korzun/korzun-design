@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Page } from '../../component/page/index.js';
 import { Surface } from '../../component/surface/index.js';
 import { renderWithProviders } from '../../test-utils.js';
-import { lightTheme } from '../../theme/theme.js';
+import { darkTheme, lightTheme } from '../../theme/theme.js';
 import { CopyField } from './index.js';
 
 /** A colour's red, green and blue channels, from hex or rgb() alike. */
@@ -229,6 +229,19 @@ describe('CopyField', () => {
       const shadow = getComputedStyle(boxOf()).boxShadow;
       expect(shadow).toContain('inset');
       expect(channels(shadow)).toEqual(channels(lightTheme.color.border.default));
+    });
+
+    it('is the same ring in dark mode directly on a Page (border.default)', () => {
+      localStorage.setItem('theme-setting:test', 'dark');
+      renderWithProviders(
+        <Page>
+          <CopyField value="v" />
+        </Page>,
+        { identity: 'test' }
+      );
+      const shadow = getComputedStyle(boxOf()).boxShadow;
+      expect(shadow).toContain('inset');
+      expect(channels(shadow)).toEqual(channels(darkTheme.color.border.default));
     });
 
     it('is not added in light mode inside a Surface', () => {
