@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { Context } from './context.js';
 import { ThemeProvider } from './provider.js';
-import { lightTheme, type ThemeExtension } from './theme.js';
+import { darkTheme, lightTheme, type ThemeExtension } from './theme.js';
 import { useTheme } from './use-theme.js';
 
 // Controllable matchMedia: tests set `current.matches` and fire change listeners.
@@ -230,6 +230,36 @@ describe('ThemeProvider extend', () => {
     expect(screen.getByTestId('brand-light')).toHaveTextContent(lightTheme.color.brand.light);
     await user.click(screen.getByText('go dark'));
     expect(screen.getByTestId('brand')).toHaveTextContent('#00ff00');
+  });
+
+  it('an extension on one mode leaves the other mode on the library theme', () => {
+    render(
+      <ThemeProvider extend={{ light: { color: { brand: { default: '#ff0000' } } } }}>
+        <ThemeProbe />
+      </ThemeProvider>
+    );
+    expect(screen.getByTestId('brand')).toHaveTextContent('#ff0000');
+    setSystemDark(true);
+    expect(screen.getByTestId('brand')).toHaveTextContent(darkTheme.color.brand.default);
+    setSystemDark(false);
+    expect(screen.getByTestId('brand')).toHaveTextContent('#ff0000');
+  });
+
+  it('merging leaves the library themes untouched and copies only changed paths', () => {
+    const before = lightTheme.color.brand.default;
+    seen.length = 0;
+    render(
+      <ThemeProvider extend={{ light: { color: { brand: { default: '#ff0000' } } } }}>
+        <ThemeProbe />
+      </ThemeProvider>
+    );
+    const merged = seen[seen.length - 1] as typeof lightTheme;
+    expect(lightTheme.color.brand.default).toBe(before);
+    expect(merged.color.brand.default).toBe('#ff0000');
+    expect(Object.is(merged.color.brand, lightTheme.color.brand)).toBe(false);
+    expect(Object.is(merged.color, lightTheme.color)).toBe(false);
+    expect(Object.is(merged.color.gray, lightTheme.color.gray)).toBe(true);
+    expect(Object.is(merged.space, lightTheme.space)).toBe(true);
   });
 
   it('extend adds app tokens', () => {
