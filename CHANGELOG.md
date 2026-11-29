@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.7.0 — 2026-11-26
+## 0.7.0 — 2026-11-28
 
 - [NumberInput] The default check accepts plain decimal text only. Before, `0x10`, `0b1`, `0o7` and `Infinity` passed it and were reported as `0` (or `Infinity`).
 - [Select] Submits its value with a native form: a hidden input carries `value` under `name` (an empty string when nothing is selected, nothing while `disabled`). Before, `name` sat on the search box, so form data held the typed query while open and never the selection.

@@ -283,8 +283,8 @@ type ProgressCircleTone = 'brand' | 'success' | 'warning' | 'danger' | 'neutral'
 
 ## Changelog
 
-- **0.7.0** (2026-11-26): **Breaking:** `ProgressIndicator` is renamed `ProgressCircle` (`ProgressIndicatorProps` → `ProgressCircleProps`). It always draws the circle and writes a number, 0 and 1 included; "Not started" and "Completed" are gone from the component and live in the new Reading progress recipe. The whole mark, label included, is now one `progressbar` with `aria-valuetext`.
-- **0.7.0** (2026-11-26): New props: `tone` (`brand`, `success`, `warning`, `danger`, `neutral`; new `ProgressCircleTone` type; no `info`, which is the brand blue), `variant="outline"` for a border-only arc instead of the filled pie, `label` (`outside`, `inside`, `none`) for where the value is written, and `max` and `unit` for values that are not fractions (`value={3} max={12} unit=" of 12"` shows "3 of 12").
+- **0.7.0** (2026-11-28): **Breaking:** `ProgressIndicator` is renamed `ProgressCircle` (`ProgressIndicatorProps` → `ProgressCircleProps`). It always draws the circle and writes a number, 0 and 1 included; "Not started" and "Completed" are gone from the component and live in the new Reading progress recipe. The whole mark, label included, is now one `progressbar` with `aria-valuetext`.
+- **0.7.0** (2026-11-28): New props: `tone` (`brand`, `success`, `warning`, `danger`, `neutral`; new `ProgressCircleTone` type; no `info`, which is the brand blue), `variant="outline"` for a border-only arc instead of the filled pie, `label` (`outside`, `inside`, `none`) for where the value is written, and `max` and `unit` for values that are not fractions (`value={3} max={12} unit=" of 12"` shows "3 of 12").
 - **0.5.2** (2026-11-26): A `value` that is not a finite number (`NaN`, `undefined`, `Infinity`) shows "Not started" instead of "NaN%".
 
 <!-- /generated:changelog -->

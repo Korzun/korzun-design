@@ -550,6 +550,6 @@ One section of the page outline.
 
 ## Changelog
 
-- **0.7.0** (2026-11-26): New `Anchor` (control): a page outline from `items` (`{ id, title, level }`) that highlights the section in view and scrolls to one on click. `variant="list"` is an indented list of titles; `variant="minimap"` is a column of dashes that opens the list in a panel on hover or focus, as in Notion. `offset` allows for sticky chrome; it never changes the URL.
+- **0.7.0** (2026-11-28): New `Anchor` (control): a page outline from `items` (`{ id, title, level }`) that highlights the section in view and scrolls to one on click. `variant="list"` is an indented list of titles; `variant="minimap"` is a column of dashes that opens the list in a panel on hover or focus, as in Notion. `offset` allows for sticky chrome; it never changes the URL.
 
 <!-- /generated:changelog -->

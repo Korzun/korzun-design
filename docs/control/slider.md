@@ -388,6 +388,6 @@ What a custom `thumb` is drawn for.
 
 ## Changelog
 
-- **0.7.0** (2026-11-26): New `Slider` (control): one value between `min` and `max` on a draggable, keyboard-operable track. It snaps to `step`, or with `step={null}` only to `detents`, which can sit at any positions and draw ticks with optional labels (the label of the detent the value sits on turns brand, as do the start and end labels at `min` and `max`). `startLabel` and `endLabel` go under the ends, `thumb` draws a custom handle from its state (with `focusRing={false}` when it draws its own focus indicator), `onChange` reports each snapped value (and, on a cancelled drag, the starting value again) and `onChangeEnd` the final one, `ariaValueText` names the value, and `name` submits it with a form.
+- **0.7.0** (2026-11-28): New `Slider` (control): one value between `min` and `max` on a draggable, keyboard-operable track. It snaps to `step`, or with `step={null}` only to `detents`, which can sit at any positions and draw ticks with optional labels (the label of the detent the value sits on turns brand, as do the start and end labels at `min` and `max`). `startLabel` and `endLabel` go under the ends, `thumb` draws a custom handle from its state (with `focusRing={false}` when it draws its own focus indicator), `onChange` reports each snapped value (and, on a cancelled drag, the starting value again) and `onChangeEnd` the final one, `ariaValueText` names the value, and `name` submits it with a form.
 
 <!-- /generated:changelog -->
