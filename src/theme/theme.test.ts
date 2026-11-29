@@ -2,6 +2,13 @@ import { describe, expect, it } from 'vitest';
 
 import { defaultTheme, lightTheme, darkTheme } from './theme.js';
 
+describe('dark danger tokens', () => {
+  it('text.danger and chip.danger.text both reference the red[400] palette entry', () => {
+    expect(darkTheme.color.text.danger).toBe(darkTheme.color.red[400]);
+    expect(darkTheme.color.chip.danger.text).toBe(darkTheme.color.red[400]);
+  });
+});
+
 describe('defaultTheme glass tokens', () => {
   it('exposes a full-capsule pill radius', () => {
     expect(defaultTheme.radius.pill).toBe('999px');
