@@ -1,5 +1,5 @@
 import cx from 'classnames';
-import { useEffect } from 'react';
+import { isValidElement, useEffect } from 'react';
 
 import { XIcon } from '../../icon/index.js';
 import { useDepthClassKey } from '../surface/index.js';
@@ -18,14 +18,30 @@ const isProduction = () => {
   }
 };
 
-/** Development only: a remove button on a chip with non-text children has no name unless `removeLabel` gives it one. */
-const warnMissingRemoveLabel = () => {
+/** What the children are, for the warning: `<b>`, `<Icon>`, "a list of nodes" or their type. */
+const describeChildren = (children: React.ReactNode): string => {
+  if (isValidElement(children)) {
+    const type = children.type;
+    if (typeof type === 'string') return `<${type}>`;
+    return `<${(type as { displayName?: string; name?: string }).displayName ?? (type as { name?: string }).name ?? 'component'}>`;
+  }
+  return Array.isArray(children) ? 'a list of nodes' : typeof children;
+};
+
+const warned = new Set<string>();
+
+/** Internal, for tests: forget which warnings were already logged. */
+export const resetRemoveLabelWarnings = () => warned.clear();
+
+/** Development only: a remove button on a chip with non-text children has no name unless `removeLabel` gives it one. Logged once per kind of children per session, naming them. */
+const warnMissingRemoveLabel = (children: React.ReactNode) => {
   if (isProduction()) {
     return;
   }
-  console.warn(
-    'Chip: onRemove on a chip whose children are not a string needs removeLabel, or the remove button has no accessible name.'
-  );
+  const message = `Chip: onRemove on a chip whose children (${describeChildren(children)}) are not a string needs removeLabel, or the remove button has no accessible name.`;
+  if (warned.has(message)) return;
+  warned.add(message);
+  console.warn(message);
 };
 
 export interface ChipProps {
@@ -35,7 +51,7 @@ export interface ChipProps {
   onClick?: () => void;
   /** Adds a small × button after the label that calls this when pressed (click, Enter or Space). It does not trigger `onClick`. The button is named by `removeLabel`. Leave it off for a read-only chip, as `ChipsInput` does while disabled. */
   onRemove?: () => void;
-  /** The remove button's accessible name. Defaults to `Remove <label>` when the children are a string; set it for any other children, or in a language other than English. In development a missing one logs a console warning, once per chip. */
+  /** The remove button's accessible name. Defaults to `Remove <label>` when the children are a string; set it for any other children, or in a language other than English. In development a missing one logs a console warning naming the children, once per kind of children. */
   removeLabel?: string;
   /** `sm` is compact (tight line height) and fits inside a normal text line, so rows keep the same height with or without chips. */
   size?: 'sm' | 'md';
@@ -61,9 +77,9 @@ export const Chip = ({
   // In an effect, not during render, so a re-render or a discarded render never warns.
   useEffect(() => {
     if (missingName) {
-      warnMissingRemoveLabel();
+      warnMissingRemoveLabel(children);
     }
-  }, [missingName]);
+  }, [missingName, children]);
   // On a plain chip these go on the root; on a removable one on the label alone,
   // so the pointer, hover and focus ring never cover the ×.
   const buttonProps: React.HTMLAttributes<HTMLSpanElement> | undefined =

@@ -4,8 +4,8 @@ import { applyTransparency } from '../../utils.js';
 export type ChipTone = keyof Theme['color']['chip'];
 
 // Literals that stay in this file, each for its reason:
-//   '2rem'             — the remove button's touch target height on a coarse pointer, drawn
-//                        as an invisible overlay so the chip does not grow
+//   '1.5rem'           — the remove button's touch target on a coarse pointer (24px, the WCAG
+//                        2.5.8 minimum), drawn as an invisible overlay so the chip does not grow
 //   '(pointer: coarse)' — gates that overlay to touch devices
 //   '50%' / 'translateY(-50%)' — centres the overlay on the icon
 //   '0.5' / 1          — the remove icon's resting and hover opacity
@@ -24,7 +24,13 @@ const toneRules = (theme: Theme) =>
           background: chip.bg,
           color: chip.text,
           borderColor: chip.border,
-          '&$clickable:hover, &:has($label$clickable:hover)': {
+          '&$clickable:hover': {
+            background: applyTransparency(chip.text, 0.15),
+            borderColor: applyTransparency(chip.text, 0.4),
+          },
+          // A rule of its own: a browser without :has() drops the whole selector
+          // list, and the plain chip above must keep its hover.
+          '&:has($label$clickable:hover)': {
             background: applyTransparency(chip.text, 0.15),
             borderColor: applyTransparency(chip.text, 0.4),
           },
@@ -40,9 +46,6 @@ export const useStyle = createUseStyles((theme: Theme) => ({
     fontSize: theme.fontSize.sm,
     fontWeight: theme.fontWeight.medium,
     border: '1px solid transparent',
-    // Tight so the chip is as tall in a flex row (ChipsInput blockifies it) as in
-    // text, where an inline box this short never grows the line.
-    lineHeight: theme.lineHeight.tight,
   },
   // Compact variant: minimal vertical padding + tight line height so the chip
   // fits inside a normal text line, keeping fix rows the same height whether or
@@ -106,13 +109,12 @@ export const useStyle = createUseStyles((theme: Theme) => ({
       '&::after': {
         content: '""',
         position: 'absolute',
-        // Taller than the chip, but only as wide as the gap before the × and the
-        // chip's own right padding, so it never covers the label (a clickable
-        // label beside it) or the next chip.
+        // 24x24px (WCAG 2.5.8), starting at the × and growing only right, into the
+        // chip's padding and edge, so it never covers a clickable label beside it.
         top: '50%',
-        left: `-${theme.space.xxs}`,
-        right: `calc(-1 * (${theme.space.sm} + 1px))`,
-        height: '2rem',
+        left: 0,
+        width: '1.5rem',
+        height: '1.5rem',
         transform: 'translateY(-50%)',
       },
     },

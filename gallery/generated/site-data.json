@@ -5281,6 +5281,12 @@
           "dark": "2.0625rem"
         },
         {
+          "path": "lineHeight.tight",
+          "kind": "value",
+          "light": "1",
+          "dark": "1"
+        },
+        {
           "path": "radius.lg",
           "kind": "value",
           "light": "16px",
@@ -5349,7 +5355,7 @@
             "Chip",
             "ChipsInput"
           ],
-          "text": "New `Chip` `onRemove` and `removeLabel`: a × button after the label, named `Remove <label>` for a text label (a development warning asks for `removeLabel` otherwise), with the theme focus ring and a larger touch target on touch screens. A removable chip is the same height and sits on the same baseline as a plain one, and on a touch screen its × hit area is 32px tall and stops at the label, so it never covers a clickable label or the next chip. A chip with `onClick` shows the theme focus ring on keyboard focus; with `onRemove` too, the pointer, hover tint and ring belong to the label and stop at the ×. The development warning fires once per chip, from an effect. `ChipsInput` now draws its chips with it; they look and behave as before."
+          "text": "New `Chip` `onRemove` and `removeLabel`: a × button after the label, named `Remove <label>` for a text label (a development warning asks for `removeLabel` otherwise), with the theme focus ring and a larger touch target on touch screens. A removable chip is the same height and sits on the same baseline as a plain one, at both sizes and inside a line of text (a plain chip is unchanged), and on a touch screen its × has a 24x24px hit area that starts at the × and grows right into the chip's edge, so it never covers a clickable label. A chip with `onClick` shows the theme focus ring on keyboard focus; with `onRemove` too, the pointer, hover tint and ring belong to the label and stop at the ×. The development warning names the children (for example `<b>`) and is logged once per kind of children, from an effect. `ChipsInput` now draws its chips with it; they look and behave as before."
         },
         {
           "version": "0.7.0",
@@ -7658,6 +7664,12 @@
           "dark": "#F5F5F7"
         },
         {
+          "path": "color.text.secondary",
+          "kind": "color",
+          "light": "#5A6375",
+          "dark": "#C8CBD2"
+        },
+        {
           "path": "fontFamily.body",
           "kind": "value",
           "light": "system-ui, sans-serif",
@@ -7773,7 +7785,7 @@
           "tags": [
             "Select"
           ],
-          "text": "Options can be `disabled` (object form: `{ label, value, disabled: true }`): shown faint, `aria-disabled`, skipped by the arrow keys and by the opening highlight, and a click on one does nothing. Home and End jump to the first and last enabled option when `searchable={false}`. The \"Add:\" entry stays enabled."
+          "text": "Options can be `disabled` (object form: `{ label, value, disabled: true }`): shown faint (label and description; an enabled option's description is `text.secondary`, not `text.faint`, about 2.4:1 in light, and `Combobox` follows), `aria-disabled`, skipped by the arrow keys and by the opening highlight, and a click on one does nothing. Home and End jump to the first and last enabled option when `searchable={false}`. The \"Add:\" entry stays enabled."
         },
         {
           "version": "0.8.0",
@@ -10908,8 +10920,8 @@
           "slug": "clickable-removable",
           "order": 8,
           "title": "Clickable and removable",
-          "description": "A chip can have both: `onClick` acts on the label alone (the pointer, the hover tint and the focus ring stop at the ×), and the × removes. Beside a plain chip, a removable one is the same height and sits on the same baseline.",
-          "code": "import { Chip, Space, Text } from '@korzun/design/component';\nimport { useState } from 'react';\n\nconst initial = ['Fantasy', 'Science fiction', 'Mystery'];\n\nexport default function ClickableRemovable() {\n  const [genres, setGenres] = useState(initial);\n  const [picked, setPicked] = useState<string | undefined>(undefined);\n  return (\n    <Space direction=\"vertical\" gap=\"sm\" align=\"start\">\n      <Space wrap>\n        <Chip>Plain</Chip>\n        {genres.map((genre) => (\n          <Chip\n            key={genre}\n            onClick={() => setPicked(genre)}\n            onRemove={() => setGenres(genres.filter((g) => g !== genre))}\n          >\n            {genre}\n          </Chip>\n        ))}\n      </Space>\n      <Text tone=\"muted\">Picked: {picked ?? 'none'}</Text>\n    </Space>\n  );\n}\n"
+          "description": "A chip can have both: `onClick` acts on the label alone (the pointer, the hover tint and the focus ring stop at the ×), and the × removes. Beside a plain chip, a removable one is the same height and sits on the same baseline, at both sizes and inside a line of text.",
+          "code": "import { Chip, Space, Text } from '@korzun/design/component';\nimport { useState } from 'react';\n\nconst initial = ['Fantasy', 'Science fiction', 'Mystery'];\n\nexport default function ClickableRemovable() {\n  const [genres, setGenres] = useState(initial);\n  const [picked, setPicked] = useState<string | undefined>(undefined);\n  return (\n    <Space direction=\"vertical\" gap=\"sm\" align=\"start\">\n      <Space wrap>\n        <Chip>Plain</Chip>\n        {genres.map((genre) => (\n          <Chip\n            key={genre}\n            onClick={() => setPicked(genre)}\n            onRemove={() => setGenres(genres.filter((g) => g !== genre))}\n          >\n            {genre}\n          </Chip>\n        ))}\n      </Space>\n      <Text>\n        A line with <Chip size=\"sm\">plain</Chip> chips\n      </Text>\n      <Text>\n        A line with{' '}\n        <Chip size=\"sm\" onRemove={() => {}}>\n          removable\n        </Chip>{' '}\n        chips\n      </Text>\n      <Space wrap>\n        <Chip size=\"sm\">Plain sm</Chip>\n        <Chip size=\"sm\" onRemove={() => {}}>\n          Removable sm\n        </Chip>\n      </Space>\n      <Text tone=\"muted\">Picked: {picked ?? 'none'}</Text>\n    </Space>\n  );\n}\n"
         }
       ],
       "preview": {
@@ -10947,7 +10959,7 @@
               "name": "removeLabel",
               "type": "string",
               "required": false,
-              "description": "The remove button's accessible name. Defaults to `Remove <label>` when the children are a string; set it for any other children, or in a language other than English. In development a missing one logs a console warning, once per chip."
+              "description": "The remove button's accessible name. Defaults to `Remove <label>` when the children are a string; set it for any other children, or in a language other than English. In development a missing one logs a console warning naming the children, once per kind of children."
             },
             {
               "name": "size",
@@ -11306,7 +11318,7 @@
             "Chip",
             "ChipsInput"
           ],
-          "text": "New `Chip` `onRemove` and `removeLabel`: a × button after the label, named `Remove <label>` for a text label (a development warning asks for `removeLabel` otherwise), with the theme focus ring and a larger touch target on touch screens. A removable chip is the same height and sits on the same baseline as a plain one, and on a touch screen its × hit area is 32px tall and stops at the label, so it never covers a clickable label or the next chip. A chip with `onClick` shows the theme focus ring on keyboard focus; with `onRemove` too, the pointer, hover tint and ring belong to the label and stop at the ×. The development warning fires once per chip, from an effect. `ChipsInput` now draws its chips with it; they look and behave as before."
+          "text": "New `Chip` `onRemove` and `removeLabel`: a × button after the label, named `Remove <label>` for a text label (a development warning asks for `removeLabel` otherwise), with the theme focus ring and a larger touch target on touch screens. A removable chip is the same height and sits on the same baseline as a plain one, at both sizes and inside a line of text (a plain chip is unchanged), and on a touch screen its × has a 24x24px hit area that starts at the × and grows right into the chip's edge, so it never covers a clickable label. A chip with `onClick` shows the theme focus ring on keyboard focus; with `onRemove` too, the pointer, hover tint and ring belong to the label and stop at the ×. The development warning names the children (for example `<b>`) and is logged once per kind of children, from an effect. `ChipsInput` now draws its chips with it; they look and behave as before."
         },
         {
           "version": "0.7.0",
@@ -14823,7 +14835,7 @@
           "tags": [
             "Select"
           ],
-          "text": "Options can be `disabled` (object form: `{ label, value, disabled: true }`): shown faint, `aria-disabled`, skipped by the arrow keys and by the opening highlight, and a click on one does nothing. Home and End jump to the first and last enabled option when `searchable={false}`. The \"Add:\" entry stays enabled."
+          "text": "Options can be `disabled` (object form: `{ label, value, disabled: true }`): shown faint (label and description; an enabled option's description is `text.secondary`, not `text.faint`, about 2.4:1 in light, and `Combobox` follows), `aria-disabled`, skipped by the arrow keys and by the opening highlight, and a click on one does nothing. Home and End jump to the first and last enabled option when `searchable={false}`. The \"Add:\" entry stays enabled."
         },
         {
           "version": "0.8.0",
@@ -14848,7 +14860,7 @@
             "Chip",
             "ChipsInput"
           ],
-          "text": "New `Chip` `onRemove` and `removeLabel`: a × button after the label, named `Remove <label>` for a text label (a development warning asks for `removeLabel` otherwise), with the theme focus ring and a larger touch target on touch screens. A removable chip is the same height and sits on the same baseline as a plain one, and on a touch screen its × hit area is 32px tall and stops at the label, so it never covers a clickable label or the next chip. A chip with `onClick` shows the theme focus ring on keyboard focus; with `onRemove` too, the pointer, hover tint and ring belong to the label and stop at the ×. The development warning fires once per chip, from an effect. `ChipsInput` now draws its chips with it; they look and behave as before."
+          "text": "New `Chip` `onRemove` and `removeLabel`: a × button after the label, named `Remove <label>` for a text label (a development warning asks for `removeLabel` otherwise), with the theme focus ring and a larger touch target on touch screens. A removable chip is the same height and sits on the same baseline as a plain one, at both sizes and inside a line of text (a plain chip is unchanged), and on a touch screen its × has a 24x24px hit area that starts at the × and grows right into the chip's edge, so it never covers a clickable label. A chip with `onClick` shows the theme focus ring on keyboard focus; with `onRemove` too, the pointer, hover tint and ring belong to the label and stop at the ×. The development warning names the children (for example `<b>`) and is logged once per kind of children, from an effect. `ChipsInput` now draws its chips with it; they look and behave as before."
         },
         {
           "version": "0.8.0",

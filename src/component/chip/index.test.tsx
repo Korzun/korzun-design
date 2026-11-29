@@ -1,10 +1,10 @@
 import { fireEvent, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { renderWithProviders } from '../../test-utils.js';
 import { lightTheme } from '../../theme/theme.js';
-import { Chip } from './index.js';
+import { Chip, resetRemoveLabelWarnings } from './index.js';
 
 // jsdom normalises colours (`#8a5e00` → `rgb(138, 94, 0)`, spacing in rgba());
 // compare channel lists so a hex token and its computed rgb() form match.
@@ -99,6 +99,22 @@ describe('Chip', () => {
   );
 
   describe('clickable', () => {
+    it('keeps the plain hover tint in a rule of its own, so a browser without :has() still gets it', () => {
+      renderWithProviders(<Chip onClick={() => {}}>Filter</Chip>);
+      const chip = screen.getByRole('button', { name: 'Filter' });
+      const css = [...document.querySelectorAll('style')].map((el) => el.textContent).join('');
+      const [toneClass, clickableClass] = [
+        chip.className.match(/tone-subject-[\w-]+/)![0],
+        chip.className.match(/clickable-[\w-]+/)![0],
+      ];
+      expect(css).toMatch(
+        new RegExp(`\\.${toneClass}\\.${clickableClass}:hover\\s*\\{[^}]*background`)
+      );
+      // An unsupported :has() drops its whole selector list, so it must not share one.
+      expect(css).not.toMatch(/[^{}]*,[^{}]*:has\([^{}]*\{/);
+      expect(css).not.toMatch(/:has\([^{}]*\)[^{}]*,[^{}]*\{/);
+    });
+
     it('shows the theme focus ring on keyboard focus', () => {
       renderWithProviders(<Chip onClick={() => {}}>Filter</Chip>);
       const chip = screen.getByRole('button', { name: 'Filter' });
@@ -142,17 +158,22 @@ describe('Chip', () => {
 
   describe('onRemove', () => {
     afterEach(() => vi.restoreAllMocks());
+    beforeEach(() => resetRemoveLabelWarnings());
 
-    it('keeps the coarse-pointer touch overlay off the label and the next chip', () => {
+    it('gives the coarse-pointer overlay at least 24x24px, grown right from the × and never left into the label', () => {
       renderWithProviders(<Chip onRemove={() => {}}>Fantasy</Chip>);
       const css = [...document.querySelectorAll('style')].map((el) => el.textContent).join('');
       const coarse = css.slice(css.indexOf('(pointer: coarse)'));
       const after = coarse.match(/::after\s*\{([^}]*)\}/)?.[1] ?? '';
-      // Not a 44px square centred on the icon (it would cover 16px of the label
-      // either side): it starts at the gap before the × and ends in the chip's padding.
+      const px = (prop: string) => {
+        const value = after.match(new RegExp(`(?:^|[;\\s])${prop}:\\s*([\\d.]+)(rem|px)`))!;
+        return parseFloat(value[1]) * (value[2] === 'rem' ? 16 : 1);
+      };
+      expect(px('width')).toBeGreaterThanOrEqual(24);
+      expect(px('height')).toBeGreaterThanOrEqual(24);
+      // Starts at the × itself (left: 0): nothing reaches left into the label.
+      expect(after).toMatch(/(?:^|[;\s])left:\s*0(px)?\s*;/);
       expect(after).not.toMatch(/translate\(-50%, -50%\)/);
-      expect(after).toContain(`left: -${lightTheme.space.xxs}`);
-      expect(after).toContain(`calc(-1 * (${lightTheme.space.sm} + 1px))`);
     });
 
     it('lets the click reach document-level listeners (no stopPropagation) without firing onClick', async () => {
@@ -255,6 +276,26 @@ describe('Chip', () => {
       );
       expect(warn).toHaveBeenCalledTimes(1);
       expect(warn.mock.calls[0][0]).toMatch(/removeLabel/);
+    });
+
+    it('names the offending children in the warning, and warns once per kind of child', () => {
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+      renderWithProviders(
+        <>
+          <Chip onRemove={() => {}}>
+            <b>One</b>
+          </Chip>
+          <Chip onRemove={() => {}}>
+            <b>Two</b>
+          </Chip>
+          <Chip onRemove={() => {}}>
+            <i>Three</i>
+          </Chip>
+        </>
+      );
+      expect(warn).toHaveBeenCalledTimes(2);
+      expect(warn.mock.calls[0][0]).toContain('<b>');
+      expect(warn.mock.calls[1][0]).toContain('<i>');
     });
 
     it('warns once per chip, from an effect, not on every render', () => {

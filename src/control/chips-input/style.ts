@@ -53,6 +53,11 @@ export const useStyle = createUseStyles((theme: Theme) => ({
     border: `1px solid ${theme.color.border.default}`,
     borderRadius: theme.radius.md,
     cursor: 'text',
+    // The chips' own line box is tight (not the body line height), so a field of chips
+    // is no taller than its text; a chip with or without a × is the same height.
+    '& > span': {
+      lineHeight: theme.lineHeight.tight,
+    },
     // Dense pulls the first chip toward the field's left border so chips hug the
     // edge (tag-input style) while the empty input keeps its standard padding.
     '& > span:first-child': {
