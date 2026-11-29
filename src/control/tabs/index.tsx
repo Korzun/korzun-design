@@ -1,10 +1,34 @@
 import cx from 'classnames';
-import { type KeyboardEvent, type ReactNode, type Ref, useId } from 'react';
+import {
+  type FocusEvent,
+  type KeyboardEvent,
+  type ReactNode,
+  type Ref,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react';
 
 import { NavBadge, hasBadge } from '../../component/nav-badge.js';
 import { Space } from '../../component/space/index.js';
 import { Text } from '../../component/text/index.js';
 import { useStyle } from './style.js';
+
+// What Tab can land on inside a panel: the usual interactive elements, minus
+// those disabled or taken out of the tab order.
+const FOCUSABLE = [
+  'a[href]',
+  'button:not([disabled])',
+  'input:not([disabled]):not([type="hidden"])',
+  'select:not([disabled])',
+  'textarea:not([disabled])',
+  'summary',
+  '[contenteditable="true"]',
+  '[tabindex]',
+]
+  .map((selector) => `${selector}:not([tabindex="-1"])`)
+  .join(', ');
 
 /** One tab of a `Tabs`. */
 export type TabItem = {
@@ -14,7 +38,7 @@ export type TabItem = {
   label: ReactNode;
   /** A count drawn beside the label, capped at `9+`. Nothing is drawn for 0; a screen reader hears "3 new". */
   badge?: number;
-  /** Fades and blocks the tab, and the arrow keys skip it. */
+  /** Fades and blocks the tab, and the arrow keys skip it. A `value` that names it still shows its panel: disabled stops the user choosing it, not the app showing it. */
   disabled?: boolean;
   /** The panel shown while this tab is current. If any item has it, `Tabs` renders the panel and activates on arrow keys; without it on every item, the tabs are route links you render the page for yourself. */
   content?: ReactNode;
@@ -45,9 +69,21 @@ export const Tabs = ({ items, value, onChange, ariaLabel, className, ref }: Tabs
   const id = useId();
   const withContent = items.some((item) => item.content !== undefined);
   const tabId = (index: number) => `${id}-tab-${index}`;
-  const current = items.findIndex((item) => item.key === value && !item.disabled);
-  // One tab is always in the tab order, even if `value` names none.
-  const entry = current >= 0 ? current : items.findIndex((item) => !item.disabled);
+  // A `value` naming a disabled item is still the current one: it is shown and
+  // selected, it just cannot be focused or chosen.
+  const current = items.findIndex((item) => item.key === value);
+  // One enabled tab is always in the tab order, even if `value` names none or a disabled one.
+  const entry =
+    current >= 0 && !items[current].disabled ? current : items.findIndex((item) => !item.disabled);
+  // Roving tabindex: while focus is in the row its owner is the Tab stop, so
+  // Shift+Tab from a tab reached by arrow leaves the row rather than landing
+  // on the selected one; once focus leaves, the selected tab is the stop again.
+  const [focused, setFocused] = useState<number | null>(null);
+  const stop = focused ?? entry;
+  const panelRef = useRef<HTMLDivElement>(null);
+  // A panel is a Tab stop only when it has nothing focusable to offer, so a
+  // keyboard user can still reach (and scroll) plain content. Known only after render.
+  const [panelStop, setPanelStop] = useState(true);
 
   const onKeyDown = (event: KeyboardEvent<HTMLElement>) => {
     const from = items.findIndex((_, index) => tabId(index) === (event.target as HTMLElement).id);
@@ -66,8 +102,21 @@ export const Tabs = ({ items, value, onChange, ariaLabel, className, ref }: Tabs
     if (withContent) onChange(items[next].key);
   };
 
+  const onFocus = (event: FocusEvent<HTMLElement>) => {
+    const index = items.findIndex((_, i) => tabId(i) === (event.target as HTMLElement).id);
+    if (index >= 0) setFocused(index);
+  };
+  const onBlur = (event: FocusEvent<HTMLElement>) => {
+    if (!event.currentTarget.contains(event.relatedTarget)) setFocused(null);
+  };
+
   const active = current >= 0 ? items[current] : undefined;
   const showPanel = withContent && active?.content !== undefined;
+  // After every render: the content may change without `Tabs` knowing.
+  useLayoutEffect(() => {
+    const panel = panelRef.current;
+    setPanelStop(panel === null || panel.querySelector(FOCUSABLE) === null);
+  });
   return (
     <div ref={ref} className={cx(style.root, className)}>
       <Space
@@ -76,6 +125,8 @@ export const Tabs = ({ items, value, onChange, ariaLabel, className, ref }: Tabs
         gap="xxl"
         className={style.list}
         onKeyDown={onKeyDown}
+        onFocus={onFocus}
+        onBlur={onBlur}
       >
         {items.map((item, index) => {
           const selected = index === current;
@@ -92,7 +143,7 @@ export const Tabs = ({ items, value, onChange, ariaLabel, className, ref }: Tabs
               aria-selected={selected}
               aria-controls={selected && showPanel ? `${id}-panel` : undefined}
               aria-labelledby={badged ? `${labelId} ${badgeId}` : undefined}
-              tabIndex={index === entry ? 0 : -1}
+              tabIndex={index === stop ? 0 : -1}
               disabled={item.disabled}
               onClick={() => onChange(item.key)}
             >
@@ -109,9 +160,10 @@ export const Tabs = ({ items, value, onChange, ariaLabel, className, ref }: Tabs
       {showPanel && active && (
         <div
           role="tabpanel"
+          ref={panelRef}
           id={`${id}-panel`}
           aria-labelledby={tabId(current)}
-          tabIndex={0}
+          tabIndex={panelStop ? 0 : undefined}
           className={style.panel}
         >
           {active.content}

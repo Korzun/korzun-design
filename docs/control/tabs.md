@@ -31,7 +31,9 @@ inside a form (`RadioGroup`).
   focus only, and Enter or Space activates the focused tab.
 - Controlled: `value` is the current tab's `key`; without a change to it the
   current tab does not move. `onChange` receives a `key`, never for a disabled
-  tab.
+  tab. A `value` that names a disabled item is still shown (its panel renders and
+  its tab is `aria-selected`): disabled stops the user choosing a tab, not your
+  app showing one.
 
 For route tabs, take `value` from the location and navigate in `onChange`:
 
@@ -46,7 +48,11 @@ It needs the app's router, so it is shown as code.
 ### Keyboard
 
 Tab enters the row at the current tab, and the next Tab leaves it for the panel
-or the page. ArrowRight and ArrowLeft move to the next and previous enabled tab,
+or the page. While focus is in the row the focused tab is the Tab stop (a roving
+tabindex), so after moving by arrow in route tabs Shift+Tab leaves the row instead
+of landing on the selected tab; once focus is out, the selected tab is the stop
+again. The panel is a Tab stop (`tabindex="0"`) only when its content holds
+nothing focusable; otherwise Tab goes straight to the content. ArrowRight and ArrowLeft move to the next and previous enabled tab,
 wrapping at the ends; Home and End go to the first and last enabled one. Other
 keys are not handled, so Escape reaches a surrounding dialog.
 
@@ -54,7 +60,7 @@ keys are not handled, so Escape reaches a surrounding dialog.
 
 The row stays on one line and scrolls sideways when the tabs outgrow it, with no
 scrollbar. The focus ring is drawn inside each tab so the scrolling row never
-clips it. On a touch screen each tab is at least 44px tall.
+clips it, above the 2px underline rather than over it. On a touch screen each tab is at least 44px tall.
 
 ### Badges
 
@@ -199,7 +205,7 @@ One tab of a `Tabs`.
 | --- | --- | --- | --- |
 | `badge` | `number` |  | A count drawn beside the label, capped at `9+`. Nothing is drawn for 0; a screen reader hears "3 new". |
 | `content` | `ReactNode` |  | The panel shown while this tab is current. If any item has it, `Tabs` renders the panel and activates on arrow keys; without it on every item, the tabs are route links you render the page for yourself. |
-| `disabled` | `boolean` |  | Fades and blocks the tab, and the arrow keys skip it. |
+| `disabled` | `boolean` |  | Fades and blocks the tab, and the arrow keys skip it. A `value` that names it still shows its panel: disabled stops the user choosing it, not the app showing it. |
 | `key` (required) | `string` |  | Identifies the tab: `value` holds it, and `onChange` receives it. Unique among the items. |
 | `label` (required) | `ReactNode` |  | The tab's visible text, and its accessible name together with a badge. |
 
@@ -227,6 +233,6 @@ One tab of a `Tabs`.
 
 ## Changelog
 
-- **0.8.0** (2026-11-28): New `Tabs` (control): an underlined, sideways-scrolling tab row from `items` (`key`, `label`, optional `badge`, `disabled`, `content`), with `value`, `onChange` and `ariaLabel`. With `content` it renders the current panel and activates on arrow keys; without it (route tabs) arrows only move focus and Enter or Space activates. New `TabItem` type export.
+- **0.8.0** (2026-11-28): New `Tabs` (control): an underlined, sideways-scrolling tab row from `items` (`key`, `label`, optional `badge`, `disabled`, `content`), with `value`, `onChange` and `ariaLabel`. With `content` it renders the current panel and activates on arrow keys; without it (route tabs) arrows only move focus and Enter or Space activates, and the focused tab is the Tab stop while focus is in the row. A `value` naming a disabled item still shows its panel and marks it selected. The panel is a Tab stop only when its content holds nothing focusable. The focus ring sits above the 2px underline instead of covering it. New `TabItem` type export.
 
 <!-- /generated:changelog -->

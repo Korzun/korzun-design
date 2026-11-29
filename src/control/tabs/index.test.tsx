@@ -124,7 +124,6 @@ describe('Tabs', () => {
     renderWithProviders(<Harness items={withContent} />);
     const list = getComputedStyle(screen.getByRole('tablist'));
     expect(list.overflowX).toBe('auto');
-    expect(getComputedStyle(screen.getByRole('tab', { name: 'Alpha' })).outlineOffset).toBe('-2px');
   });
 
   it('draws the focus ring in the focus colour on :focus-visible, and not at rest', () => {
@@ -146,7 +145,144 @@ describe('Tabs', () => {
     );
   });
 
+  it('draws the focus ring inside the tab, clear of the 2px underline', () => {
+    // An offset of only -2px put the ring exactly where the underline is, and
+    // hid it. The ring must sit above the underline: inset by the ring's width
+    // plus the underline's, and inside the box so the scrolling list never clips it.
+    renderWithProviders(<Harness items={withContent} initial="b" />);
+    const beta = getComputedStyle(screen.getByRole('tab', { name: 'Beta' }));
+    const inset = -parseFloat(beta.outlineOffset);
+    expect(inset).toBeGreaterThanOrEqual(
+      parseFloat(beta.outlineWidth) + parseFloat(beta.borderBottomWidth)
+    );
+  });
+
+  it('with every item disabled, nothing is focusable and the keys do nothing', async () => {
+    const user = userEvent.setup();
+    const allOff = routes.map((item) => ({ ...item, disabled: true }));
+    renderWithProviders(
+      <>
+        <button>before</button>
+        <Harness items={allOff} initial="a" />
+        <button>after</button>
+      </>
+    );
+    for (const tab of screen.getAllByRole('tab')) {
+      expect(tab).toBeDisabled();
+      expect(tab).toHaveAttribute('tabindex', '-1');
+    }
+    await user.tab();
+    expect(screen.getByRole('button', { name: 'before' })).toHaveFocus();
+    await user.tab();
+    expect(screen.getByRole('button', { name: 'after' })).toHaveFocus();
+    await user.keyboard('{ArrowRight}{End}{Home}');
+    expect(screen.getByRole('button', { name: 'after' })).toHaveFocus();
+  });
+
+  it('gives two instances distinct ids, so each panel is labelled by its own tab', () => {
+    renderWithProviders(
+      <>
+        <Tabs ariaLabel="One" items={withContent} value="a" onChange={() => {}} />
+        <Tabs ariaLabel="Two" items={withContent} value="a" onChange={() => {}} />
+      </>
+    );
+    const ids = screen.getAllByRole('tab').map((tab) => tab.id);
+    expect(new Set(ids).size).toBe(ids.length);
+    const panels = screen.getAllByRole('tabpanel');
+    expect(panels[0].id).not.toBe(panels[1].id);
+    expect(screen.getAllByRole('tab', { name: 'Alpha' })[0]).toHaveAttribute(
+      'aria-controls',
+      panels[0].id
+    );
+    expect(screen.getAllByRole('tab', { name: 'Alpha' })[1]).toHaveAttribute(
+      'aria-controls',
+      panels[1].id
+    );
+  });
+
+  describe('a value naming a disabled tab', () => {
+    // Disabled blocks choosing a tab, not showing the one `value` already names.
+    it('still shows its panel and marks it selected', () => {
+      renderWithProviders(<Harness items={withContent} initial="c" />);
+      const gamma = screen.getByRole('tab', { name: 'Gamma' });
+      expect(gamma).toBeDisabled();
+      expect(gamma).toHaveAttribute('aria-selected', 'true');
+      expect(screen.getByRole('tabpanel')).toHaveTextContent('Gamma body');
+      expect(screen.getByRole('tabpanel')).toHaveAttribute('aria-labelledby', gamma.id);
+      expect(gamma).toHaveAttribute('aria-controls', screen.getByRole('tabpanel').id);
+    });
+
+    it('keeps one enabled tab in the tab order, and arrows still work from it', async () => {
+      const user = userEvent.setup();
+      renderWithProviders(<Harness items={withContent} initial="c" />);
+      expect(screen.getByRole('tab', { name: 'Alpha' })).toHaveAttribute('tabindex', '0');
+      expect(screen.getByRole('tab', { name: 'Gamma' })).toHaveAttribute('tabindex', '-1');
+      await user.tab();
+      await user.keyboard('{ArrowRight}');
+      expect(screen.getByRole('tab', { name: 'Beta' })).toHaveFocus();
+    });
+  });
+
   describe('with content', () => {
+    describe('panel focus', () => {
+      it('is a tab stop when its content has nothing focusable', () => {
+        renderWithProviders(<Harness items={withContent} />);
+        expect(screen.getByRole('tabpanel')).toHaveAttribute('tabindex', '0');
+      });
+
+      it('is not a tab stop when the content holds a focusable element', () => {
+        const items: TabItem[] = [
+          { key: 'a', label: 'Alpha', content: <button>Inside</button> },
+          { key: 'b', label: 'Beta', content: <p>Plain</p> },
+        ];
+        renderWithProviders(<Harness items={items} />);
+        expect(screen.getByRole('tabpanel')).not.toHaveAttribute('tabindex');
+      });
+
+      it('follows the content: on again when the new panel has nothing to focus', async () => {
+        const items: TabItem[] = [
+          { key: 'a', label: 'Alpha', content: <a href="/x">Link</a> },
+          { key: 'b', label: 'Beta', content: <p>Plain</p> },
+        ];
+        renderWithProviders(<Harness items={items} />);
+        expect(screen.getByRole('tabpanel')).not.toHaveAttribute('tabindex');
+        await userEvent.click(screen.getByRole('tab', { name: 'Beta' }));
+        expect(screen.getByRole('tabpanel')).toHaveAttribute('tabindex', '0');
+      });
+
+      it('ignores a descendant taken out of the tab order or disabled', () => {
+        const items: TabItem[] = [
+          {
+            key: 'a',
+            label: 'Alpha',
+            content: (
+              <>
+                <button tabIndex={-1}>Skipped</button>
+                <button disabled>Off</button>
+              </>
+            ),
+          },
+        ];
+        renderWithProviders(<Harness items={items} />);
+        expect(screen.getByRole('tabpanel')).toHaveAttribute('tabindex', '0');
+      });
+
+      it('goes Tab from the tab to the focusable content, and from plain content to the panel', async () => {
+        const user = userEvent.setup();
+        const items: TabItem[] = [
+          { key: 'a', label: 'Alpha', content: <button>Inside</button> },
+          { key: 'b', label: 'Beta', content: <p>Plain</p> },
+        ];
+        renderWithProviders(<Harness items={items} />);
+        await user.tab();
+        await user.tab();
+        expect(screen.getByRole('button', { name: 'Inside' })).toHaveFocus();
+        await user.click(screen.getByRole('tab', { name: 'Beta' }));
+        await user.tab();
+        expect(screen.getByRole('tabpanel')).toHaveFocus();
+      });
+    });
+
     it('ArrowRight moves focus and activates, skipping disabled and wrapping', async () => {
       const user = userEvent.setup();
       const onChange = vi.fn();
@@ -223,6 +359,66 @@ describe('Tabs', () => {
       expect(screen.getByRole('tab', { name: 'Delta' })).toHaveFocus();
       await user.keyboard(' ');
       expect(onChange).toHaveBeenLastCalledWith('d');
+    });
+
+    const around = (
+      <>
+        <button>before</button>
+        <Harness items={routes} />
+        <button>after</button>
+      </>
+    );
+
+    it('ArrowLeft wraps to the last enabled tab, Home and End go to the ends', async () => {
+      const user = userEvent.setup();
+      const onChange = vi.fn();
+      renderWithProviders(<Harness items={routes} onChange={onChange} />);
+      await user.tab();
+      await user.keyboard('{ArrowLeft}');
+      expect(screen.getByRole('tab', { name: 'Delta' })).toHaveFocus();
+      await user.keyboard('{ArrowLeft}');
+      expect(screen.getByRole('tab', { name: 'Beta' })).toHaveFocus();
+      await user.keyboard('{End}');
+      expect(screen.getByRole('tab', { name: 'Delta' })).toHaveFocus();
+      await user.keyboard('{Home}');
+      expect(screen.getByRole('tab', { name: 'Alpha' })).toHaveFocus();
+      // Moving focus chooses nothing.
+      expect(onChange).not.toHaveBeenCalled();
+      expect(screen.getByRole('tab', { name: 'Alpha' })).toHaveAttribute('aria-selected', 'true');
+    });
+
+    it('makes the focused tab the Tab stop while focus is in the row', async () => {
+      const user = userEvent.setup();
+      renderWithProviders(<Harness items={routes} />);
+      await user.tab();
+      await user.keyboard('{ArrowRight}');
+      expect(screen.getByRole('tab', { name: 'Beta' })).toHaveAttribute('tabindex', '0');
+      expect(screen.getByRole('tab', { name: 'Alpha' })).toHaveAttribute('tabindex', '-1');
+    });
+
+    it('Shift+Tab from a moved-to tab leaves the row instead of landing on the selected tab', async () => {
+      const user = userEvent.setup();
+      renderWithProviders(around);
+      await user.tab();
+      await user.tab();
+      await user.keyboard('{ArrowRight}');
+      expect(screen.getByRole('tab', { name: 'Beta' })).toHaveFocus();
+      await user.tab({ shift: true });
+      expect(screen.getByRole('button', { name: 'before' })).toHaveFocus();
+    });
+
+    it('returns the Tab stop to the selected tab once focus leaves the row', async () => {
+      const user = userEvent.setup();
+      renderWithProviders(around);
+      await user.tab();
+      await user.tab();
+      await user.keyboard('{ArrowRight}');
+      await user.tab();
+      expect(screen.getByRole('button', { name: 'after' })).toHaveFocus();
+      expect(screen.getByRole('tab', { name: 'Alpha' })).toHaveAttribute('tabindex', '0');
+      expect(screen.getByRole('tab', { name: 'Beta' })).toHaveAttribute('tabindex', '-1');
+      await user.tab({ shift: true });
+      expect(screen.getByRole('tab', { name: 'Alpha' })).toHaveFocus();
     });
 
     it('renders no tabpanel and sets no aria-controls', () => {
