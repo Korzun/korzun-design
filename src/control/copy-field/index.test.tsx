@@ -295,7 +295,7 @@ describe('CopyField', () => {
   });
 
   it('forwards ref to the root', () => {
-    const ref = createRef<HTMLElement>();
+    const ref = createRef<HTMLDivElement>();
     renderWithProviders(<CopyField ref={ref} label="Key" value="abc" className="mine" />);
     expect(ref.current).toBe(screen.getByRole('group', { name: 'Key' }));
   });

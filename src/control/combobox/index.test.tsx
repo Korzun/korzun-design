@@ -579,6 +579,15 @@ describe('Combobox prop parity', () => {
     expect(onBlur.mock.calls[0][0].type).toBe('blur');
   });
 
+  it('does not call onBlur when an option is clicked: the list never takes focus', async () => {
+    const onBlur = vi.fn();
+    renderWithProviders(<Harness onBlur={onBlur} />);
+    await userEvent.type(box(), 'a');
+    await userEvent.click(screen.getByRole('option', { name: 'Banana' }));
+    expect(onBlur).not.toHaveBeenCalled();
+    expect(box()).toHaveFocus();
+  });
+
   it('still closes the list on blur when onBlur is given', async () => {
     renderWithProviders(<Harness onBlur={() => {}} />);
     await userEvent.type(box(), 'a');

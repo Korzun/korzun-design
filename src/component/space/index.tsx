@@ -27,7 +27,7 @@ export interface SpaceProps extends Omit<HTMLAttributes<HTMLElement>, 'style'> {
   /** The children, laid out along `direction`. */
   children?: ReactNode;
   /** Ref to the root element. */
-  ref?: Ref<HTMLElement>;
+  ref?: Ref<HTMLElement> | Ref<HTMLDivElement> | Ref<HTMLOListElement> | Ref<HTMLUListElement>;
 }
 
 // Children.toArray keeps a Fragment as one child. Unwrap fragments (recursively)

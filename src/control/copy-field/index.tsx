@@ -24,8 +24,8 @@ export type CopyFieldProps = {
   copyLabel?: string;
   /** Extra class on the root, merged after the component's own. */
   className?: string;
-  /** Ref to the root element. */
-  ref?: Ref<HTMLElement>;
+  /** Ref to the root `<div>`. */
+  ref?: Ref<HTMLDivElement>;
 };
 
 const REVOKE_DELAY_MS = 1000;
