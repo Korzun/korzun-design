@@ -1,0 +1,439 @@
+import { screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { useState } from 'react';
+import { describe, expect, it, vi } from 'vitest';
+
+import { Page } from '../../component/page/index.js';
+import { Surface } from '../../component/surface/index.js';
+import { SearchIcon } from '../../icon/index.js';
+import { renderWithProviders } from '../../test-utils.js';
+import { lightTheme } from '../../theme/theme.js';
+import { Modal } from '../modal/index.js';
+import { Combobox, type ComboboxProps } from './index.js';
+
+const FRUITS = ['Apple', 'Banana', 'Cherry'];
+
+/** A colour's red, green and blue channels, from hex or rgb() alike. */
+const channels = (color: string): number[] => {
+  const hex = color.match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i);
+  if (hex) {
+    const full = hex[1].length === 3 ? [...hex[1]].map((c) => c + c).join('') : hex[1];
+    return [0, 2, 4].map((i) => parseInt(full.slice(i, i + 2), 16));
+  }
+  return (color.match(/[\d.]+/g) ?? []).map(Number).slice(0, 3);
+};
+
+type HarnessProps = Partial<ComboboxProps> & { initial?: string };
+
+/** A Combobox wired to state, as an app wires it. */
+function Harness({ initial = '', onChange, ...props }: HarnessProps) {
+  const [text, setText] = useState(initial);
+  return (
+    <Combobox
+      label="Fruit"
+      options={FRUITS}
+      onSelect={() => {}}
+      {...props}
+      value={text}
+      onChange={(next) => {
+        setText(next);
+        onChange?.(next);
+      }}
+    />
+  );
+}
+
+const box = () => screen.getByRole('combobox');
+/** The visible copy of a status text in the open list (the live region holds the other). */
+const popupRow = (text: string) =>
+  screen.getAllByText(text).find((el) => !el.closest('[role="status"]')) as HTMLElement;
+/** The field row: input, its control box, the input container, the root. */
+const root = () => box().parentElement!.parentElement!.parentElement!;
+const activeOption = () => {
+  const id = box().getAttribute('aria-activedescendant');
+  return id ? document.getElementById(id) : null;
+};
+
+describe('Combobox ARIA wiring', () => {
+  it('is a combobox named by its label, with list autocomplete', () => {
+    renderWithProviders(<Harness />);
+    const input = screen.getByRole('combobox', { name: 'Fruit' });
+    expect(input).toHaveAttribute('aria-autocomplete', 'list');
+    expect(input).toHaveAttribute('aria-expanded', 'false');
+  });
+
+  it('takes ariaLabel as its name without a label', () => {
+    renderWithProviders(<Harness label={undefined} ariaLabel="Search books" />);
+    expect(screen.getByRole('combobox', { name: 'Search books' })).toBeInTheDocument();
+  });
+
+  it('calls onChange with the text on every key and opens the list when there are options', async () => {
+    const user = userEvent.setup();
+    const onChange = vi.fn();
+    renderWithProviders(<Harness onChange={onChange} />);
+    expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+    await user.type(box(), 'ap');
+    expect(onChange.mock.calls).toEqual([['a'], ['ap']]);
+    const listbox = screen.getByRole('listbox', { name: 'Fruit' });
+    expect(box()).toHaveAttribute('aria-expanded', 'true');
+    expect(box()).toHaveAttribute('aria-controls', listbox.id);
+  });
+
+  it('does not open while typing when there are no options and no emptyText', async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<Harness options={[]} />);
+    await user.type(box(), 'ap');
+    expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+    expect(box()).toHaveAttribute('aria-expanded', 'false');
+  });
+
+  it('does not open on focus alone', async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<Harness />);
+    await user.click(box());
+    expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+  });
+
+  it('leaves no option active until an arrow key moves to one', async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<Harness />);
+    await user.type(box(), 'a');
+    expect(box()).not.toHaveAttribute('aria-activedescendant');
+  });
+});
+
+describe('Combobox keys and selection', () => {
+  const withDisabled = [
+    { label: 'Apple', value: 'apple' },
+    { label: 'Banana', value: 'banana', disabled: true },
+    { label: 'Cherry', value: 'cherry' },
+  ];
+
+  it('moves aria-activedescendant through the enabled options with ArrowDown and ArrowUp', async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<Harness options={withDisabled} />);
+    await user.type(box(), 'a');
+    await user.keyboard('{ArrowDown}');
+    expect(activeOption()).toHaveTextContent('Apple');
+    await user.keyboard('{ArrowDown}');
+    expect(activeOption()).toHaveTextContent('Cherry');
+    await user.keyboard('{ArrowDown}');
+    expect(activeOption()).toHaveTextContent('Apple');
+    await user.keyboard('{ArrowUp}');
+    expect(activeOption()).toHaveTextContent('Cherry');
+    expect(activeOption()).toHaveAttribute('role', 'option');
+    expect(activeOption()).toHaveAttribute('aria-selected', 'true');
+  });
+
+  it('draws the active option with the highlight background and no other', async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<Harness />);
+    await user.type(box(), 'a');
+    await user.keyboard('{ArrowDown}{ArrowDown}');
+    const [apple, banana] = screen.getAllByRole('option');
+    expect(channels(getComputedStyle(banana).backgroundColor)).toEqual(
+      channels(lightTheme.color.brand.light)
+    );
+    expect(getComputedStyle(apple).backgroundColor).not.toBe(
+      getComputedStyle(banana).backgroundColor
+    );
+  });
+
+  it('marks a disabled option aria-disabled and does not select it on click', async () => {
+    const user = userEvent.setup();
+    const onSelect = vi.fn();
+    renderWithProviders(<Harness options={withDisabled} onSelect={onSelect} />);
+    await user.type(box(), 'a');
+    const banana = screen.getByRole('option', { name: 'Banana' });
+    expect(banana).toHaveAttribute('aria-disabled', 'true');
+    await user.click(banana);
+    expect(onSelect).not.toHaveBeenCalled();
+  });
+
+  it('opens with ArrowDown on the first enabled option when closed', async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<Harness options={withDisabled} initial="a" />);
+    await user.click(box());
+    await user.keyboard('{ArrowDown}');
+    expect(screen.getByRole('listbox')).toBeInTheDocument();
+    expect(activeOption()).toHaveTextContent('Apple');
+  });
+
+  it('selects the active option with Enter, passing { value, label }, and closes', async () => {
+    const user = userEvent.setup();
+    const onSelect = vi.fn();
+    renderWithProviders(<Harness options={withDisabled} onSelect={onSelect} />);
+    await user.type(box(), 'a');
+    await user.keyboard('{ArrowDown}{ArrowDown}{Enter}');
+    expect(onSelect).toHaveBeenCalledExactlyOnceWith({ value: 'cherry', label: 'Cherry' });
+    expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+    expect(box()).toHaveAttribute('aria-expanded', 'false');
+  });
+
+  it('lets Enter through to the form when no option is active', async () => {
+    const user = userEvent.setup();
+    const onSelect = vi.fn();
+    const onSubmit = vi.fn((e: React.FormEvent) => e.preventDefault());
+    renderWithProviders(
+      <form onSubmit={onSubmit}>
+        <Harness onSelect={onSelect} />
+      </form>
+    );
+    await user.type(box(), 'a{Enter}');
+    expect(onSelect).not.toHaveBeenCalled();
+    expect(onSubmit).toHaveBeenCalledOnce();
+  });
+
+  it('selects an option on click without the input losing focus', async () => {
+    const user = userEvent.setup();
+    const onSelect = vi.fn();
+    const onBlur = vi.fn();
+    renderWithProviders(
+      <Harness onSelect={onSelect} options={[{ label: 'Banana', value: 'b' }]} />
+    );
+    box().addEventListener('blur', onBlur);
+    await user.type(box(), 'b');
+    await user.click(screen.getByRole('option', { name: 'Banana' }));
+    expect(onSelect).toHaveBeenCalledExactlyOnceWith({ value: 'b', label: 'Banana' });
+    expect(onBlur).not.toHaveBeenCalled();
+    expect(box()).toHaveFocus();
+    expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+  });
+
+  it('closes with Escape and keeps the text', async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<Harness />);
+    await user.type(box(), 'ch{Escape}');
+    expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+    expect(box()).toHaveValue('ch');
+  });
+
+  it('closes with Tab', async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<Harness />);
+    await user.type(box(), 'ch');
+    await user.tab();
+    expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+  });
+
+  it('keeps Home and End in the text box: they move the caret and clear the active option', async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<Harness />);
+    await user.type(box(), 'ch');
+    await user.keyboard('{ArrowDown}{Home}');
+    expect(box()).not.toHaveAttribute('aria-activedescendant');
+    expect((box() as HTMLInputElement).selectionStart).toBe(0);
+    expect(screen.getByRole('listbox')).toBeInTheDocument();
+  });
+
+  it('in a dialog, the first Escape closes the list and the second is left to the dialog', async () => {
+    // jsdom has no showModal: open the dialog as a browser would.
+    HTMLDialogElement.prototype.showModal = function (this: HTMLDialogElement) {
+      this.setAttribute('open', '');
+    };
+    const user = userEvent.setup();
+    const onClose = vi.fn();
+    renderWithProviders(
+      <Modal open onClose={onClose} title="Find">
+        <Harness />
+      </Modal>
+    );
+    await user.type(box(), 'a');
+    const prevented: boolean[] = [];
+    const record = (e: KeyboardEvent) => prevented.push(e.defaultPrevented);
+    window.addEventListener('keydown', record);
+    await user.keyboard('{Escape}');
+    expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+    await user.keyboard('{Escape}');
+    window.removeEventListener('keydown', record);
+    // jsdom never turns keydown into a native cancel: a prevented keydown is
+    // what stops a real browser's dialog cancel, so the second one must not be.
+    expect(prevented).toEqual([true, false]);
+    expect(onClose).not.toHaveBeenCalled();
+  });
+});
+
+describe('Combobox options', () => {
+  it('does not filter: every option shows whatever the text', async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<Harness options={['Apple', 'Banana']} />);
+    await user.type(box(), 'zzz');
+    expect(screen.getAllByRole('option').map((o) => o.textContent)).toEqual(['Apple', 'Banana']);
+  });
+
+  it('highlights the match in the label', async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<Harness options={['Apple', 'Banana']} />);
+    await user.type(box(), 'an');
+    const banana = screen.getByRole('option', { name: 'Banana' });
+    const mark = within(banana).getByText('an');
+    expect(mark.tagName).toBe('SPAN');
+    expect(mark.className).toMatch(/matchHighlight/);
+    expect(channels(getComputedStyle(mark).backgroundColor)).toEqual(
+      channels(lightTheme.color.bg.selected)
+    );
+    expect(within(screen.getByRole('option', { name: 'Apple' })).queryByText('an')).toBeNull();
+  });
+
+  it('shows an option description under its label', async () => {
+    const user = userEvent.setup();
+    renderWithProviders(
+      <Harness options={[{ label: 'Dune', value: 'dune', description: 'Frank Herbert' }]} />
+    );
+    await user.type(box(), 'd');
+    expect(screen.getByRole('option')).toHaveTextContent('DuneFrank Herbert');
+  });
+});
+
+describe('Combobox loading and empty text', () => {
+  const status = () => screen.getByRole('status');
+
+  it('keeps an empty live region rendered', () => {
+    renderWithProviders(<Harness />);
+    expect(status()).toHaveAttribute('aria-live', 'polite');
+    expect(status()).toBeEmptyDOMElement();
+  });
+
+  it('shows a spinner row while loading and announces it', async () => {
+    const user = userEvent.setup();
+    const { rerender } = renderWithProviders(<Harness options={[]} />);
+    await user.type(box(), 'du');
+    rerender(<Harness options={[]} loading initial="du" />);
+    expect(popupRow('Loading…')).toBeVisible();
+    expect(popupRow('Loading…').parentElement!.querySelector('svg')).not.toBeNull();
+    expect(screen.queryByRole('option')).not.toBeInTheDocument();
+    expect(status()).toHaveTextContent('Loading…');
+    expect(box()).toHaveAttribute('aria-expanded', 'true');
+    expect(box()).toHaveAttribute('aria-busy', 'true');
+  });
+
+  it('shows emptyText when there are no options and the text is not empty, and announces it', async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<Harness options={[]} emptyText="No books found" />);
+    await user.click(box());
+    expect(screen.queryByText('No books found')).not.toBeInTheDocument();
+    await user.type(box(), 'zz');
+    expect(popupRow('No books found')).toBeVisible();
+    expect(status()).toHaveTextContent('No books found');
+  });
+
+  it('shows no emptyText for empty text', async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<Harness options={[]} emptyText="No books found" />);
+    await user.type(box(), 'z{Backspace}');
+    expect(screen.queryByText('No books found')).not.toBeInTheDocument();
+    expect(status()).toBeEmptyDOMElement();
+  });
+});
+
+describe('Combobox field', () => {
+  it('submits the text under name', async () => {
+    const user = userEvent.setup();
+    renderWithProviders(
+      <form data-testid="form">
+        <Harness name="q" />
+      </form>
+    );
+    await user.type(box(), 'Che');
+    expect(new FormData(screen.getByTestId('form') as HTMLFormElement).get('q')).toBe('Che');
+  });
+
+  it('is controlled: the text shown is value, not what was typed', async () => {
+    const user = userEvent.setup();
+    const onChange = vi.fn();
+    renderWithProviders(
+      <Combobox label="Fruit" value="" onChange={onChange} options={FRUITS} onSelect={() => {}} />
+    );
+    await user.type(box(), 'x');
+    expect(onChange).toHaveBeenCalledWith('x');
+    expect(box()).toHaveValue('');
+  });
+
+  it('shows the placeholder', () => {
+    renderWithProviders(<Harness placeholder="Search fruit…" />);
+    expect(box()).toHaveAttribute('placeholder', 'Search fruit…');
+  });
+
+  it('draws the prefix icon, hidden from screen readers', () => {
+    const { container } = renderWithProviders(<Harness prefix={SearchIcon} />);
+    const icon = container.querySelector('svg')!;
+    expect(icon.closest('[aria-hidden="true"]')).not.toBeNull();
+  });
+
+  it('disabled: no typing, no list, out of the tab order and not submitted', async () => {
+    const user = userEvent.setup();
+    const onChange = vi.fn();
+    renderWithProviders(
+      <form data-testid="form">
+        <Harness name="q" disabled onChange={onChange} initial="a" />
+      </form>
+    );
+    await user.type(box(), 'b');
+    await user.keyboard('{ArrowDown}');
+    expect(onChange).not.toHaveBeenCalled();
+    expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+    expect(box()).toBeDisabled();
+    await user.tab();
+    expect(box()).not.toHaveFocus();
+    expect(new FormData(screen.getByTestId('form') as HTMLFormElement).get('q')).toBeNull();
+  });
+
+  it('puts className on the root', () => {
+    renderWithProviders(<Harness className="mine" />);
+    expect(root()).toHaveClass('mine');
+  });
+
+  it('is focusable with Tab', async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<Harness />);
+    await user.tab();
+    expect(box()).toHaveFocus();
+  });
+
+  it('matches the list width to the field', async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<Harness />);
+    await user.type(box(), 'a');
+    const wrapper = screen.getByRole('listbox').parentElement!.parentElement!;
+    expect(wrapper.style.width).toMatch(/px$/);
+  });
+});
+
+describe('Combobox corners follow surface depth', () => {
+  const radius = (el: Element) => getComputedStyle(el).borderRadius;
+
+  it('is 16px on a Page, row and field', () => {
+    renderWithProviders(
+      <Page>
+        <Harness />
+      </Page>
+    );
+    expect(radius(box())).toBe('16px');
+    expect(radius(root())).toBe('16px');
+  });
+
+  it('is 8px in Page > Surface', () => {
+    renderWithProviders(
+      <Page>
+        <Surface>
+          <Harness />
+        </Surface>
+      </Page>
+    );
+    expect(radius(box())).toBe('8px');
+  });
+
+  it('is 4px two surfaces deep', () => {
+    renderWithProviders(
+      <Page>
+        <Surface>
+          <Surface>
+            <Harness />
+          </Surface>
+        </Surface>
+      </Page>
+    );
+    expect(radius(box())).toBe('4px');
+    expect(radius(root())).toBe('4px');
+  });
+});
