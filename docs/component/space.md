@@ -211,7 +211,7 @@ export default function WrapAndJustify() {
 | `direction` | `'horizontal' \| 'vertical'` | `'horizontal'` | The axis children are laid along: `'horizontal'` is a row, `'vertical'` a column. |
 | `gap` | `'xxxs' \| 'xxs' \| 'xs' \| 'sm' \| 'md' \| 'lg' \| 'xl' \| 'xxl' \| 'xxxl' \| 'xxxxl' \| 'xxxxxl' \| 'none'` |  | Space between children, from the theme's `space` tokens, or `'none'`. The default is `'sm'` in a row and `'md'` in a column. |
 | `justify` | `'start' \| 'center' \| 'end' \| 'between'` | `'start'` | Main-axis distribution of children. `'between'` is `space-between`: it pushes the first and last child to opposite edges. |
-| `ref` | `Ref<any>` |  | Ref to the root element. |
+| `ref` | `Ref<HTMLElement>` |  | Ref to the root element. |
 | `split` | `ReactNode` |  | Drawn between each pair of children, never before the first or after the last. Fragments are unwrapped; `null`, `false`, `''` and empty fragments get none. Hidden from screen readers; inside a `ul`/`ol` it is an `li`. |
 | `wrap` | `boolean` | `false` | Lets children wrap onto further lines. Without it they stay on one line and may overflow or shrink. |
 

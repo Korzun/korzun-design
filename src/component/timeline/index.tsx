@@ -41,7 +41,8 @@ export const Timeline = ({ items, className, ref }: TimelineProps) => {
   return (
     <Space
       as="ol"
-      ref={ref}
+      // Space types its ref as HTMLElement for every `as`; this root is always an <ol>.
+      ref={ref as Ref<HTMLElement>}
       direction="vertical"
       gap="none"
       align="stretch"

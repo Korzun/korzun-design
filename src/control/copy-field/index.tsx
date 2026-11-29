@@ -82,7 +82,8 @@ export const CopyField = ({
 
   return (
     <Space
-      ref={ref}
+      // Space types its ref as HTMLElement for every `as`; this root is always a <div>.
+      ref={ref as Ref<HTMLElement>}
       direction="vertical"
       gap="sm"
       role={label ? 'group' : undefined}

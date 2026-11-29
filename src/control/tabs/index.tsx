@@ -4,7 +4,6 @@ import {
   type KeyboardEvent,
   type ReactNode,
   type Ref,
-  useEffect,
   useId,
   useLayoutEffect,
   useRef,
@@ -106,10 +105,9 @@ export const Tabs = ({ items, value, onChange, ariaLabel, className, ref }: Tabs
   const focusedIndex = items.findIndex((item) => item.key === focused && !item.disabled);
   const stop = focusedIndex >= 0 ? focusedIndex : entry;
   // A key that stopped naming an enabled tab is forgotten, so the tab coming back
-  // later (re-enabled, re-added) is not taken for the focused one.
-  useEffect(() => {
-    if (focused !== null && focusedIndex < 0) setFocused(null);
-  }, [focused, focusedIndex]);
+  // later (re-enabled, re-added) is not taken for the focused one. Adjusted during
+  // render, which React re-runs before committing.
+  if (focused !== null && focusedIndex < 0) setFocused(null);
   const panelRef = useRef<HTMLDivElement>(null);
   // A panel is a Tab stop only when it has nothing focusable to offer, so a
   // keyboard user can still reach (and scroll) plain content. Known only after render.

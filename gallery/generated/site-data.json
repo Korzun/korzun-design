@@ -1756,7 +1756,7 @@
             },
             {
               "name": "ref",
-              "type": "Ref<any>",
+              "type": "Ref<HTMLElement>",
               "required": false,
               "description": "Ref to the root element."
             },
