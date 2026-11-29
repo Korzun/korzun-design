@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.8.0 — 2026-11-28
+
+- [ThemeProvider] With no `identity` the light/dark/auto choice is now saved for the device (`theme-setting`); signed in, it is saved per user as before, a user with no saved choice starts from the device's, and signing out returns to the device's choice instead of `'auto'`.
+
 ## 0.7.0 — 2026-11-28
 
 - [NumberInput] The default check accepts plain decimal text only. Before, `0x10`, `0b1`, `0o7` and `Infinity` passed it and were reported as `0` (or `Infinity`).

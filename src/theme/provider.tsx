@@ -5,28 +5,32 @@ import { Context, type ThemeSetting } from './context.js';
 import { GlobalStyles } from './global-styles.js';
 import { darkTheme, lightTheme, type ThemeMode } from './theme.js';
 
-const STORAGE_PREFIX = 'theme-setting:';
+const DEVICE_KEY = 'theme-setting';
 const DARK_QUERY = '(prefers-color-scheme: dark)';
 
-// The appearance choice belongs to the user the consumer identifies via the
-// `identity` prop, not the device: it is stored under a per-identity key so
-// switching to `null` (signed out) drops back to 'auto' (the sign-in screen
-// never inherits a previous user's dark choice) and switching back restores
-// that user's own choice. A `null` identity has no key, so nothing is stored.
-const storageKey = (identity: string | null): string | null =>
-  identity === null ? null : `${STORAGE_PREFIX}${identity}`;
+// The choice is saved per device (`theme-setting`) while no `identity` is
+// given, and per user (`theme-setting:<identity>`) once there is one. A user
+// with no saved choice starts from the device's, without it being copied into
+// their key, so signing out returns to the device's choice and a sign-in
+// never inherits another user's.
+const storageKey = (identity: string | null): string =>
+  identity === null ? DEVICE_KEY : `${DEVICE_KEY}:${identity}`;
+
+const isSetting = (value: string | null): value is ThemeSetting =>
+  value === 'light' || value === 'dark' || value === 'auto';
 
 const readSetting = (identity: string | null): ThemeSetting => {
-  const key = storageKey(identity);
-  const stored = key === null ? null : localStorage.getItem(key);
-  return stored === 'light' || stored === 'dark' || stored === 'auto' ? stored : 'auto';
+  const own = localStorage.getItem(storageKey(identity));
+  if (isSetting(own)) return own;
+  const device = localStorage.getItem(DEVICE_KEY);
+  return isSetting(device) ? device : 'auto';
 };
 
 export type ThemeProviderProps = {
   /** The app. */
   children: ReactNode;
   /**
-   * Whose light, dark or auto choice this is, for example the signed-in user's id. The choice is saved per identity in `localStorage` under `theme-setting:<identity>` and restored when it comes back; with `null`, nothing is saved and the mode is `'auto'`.
+   * Whose light, dark or auto choice this is, for example the signed-in user's id. With `null` (the default) the choice is saved for the whole device in `localStorage` under `theme-setting`. With an identity it is saved per user under `theme-setting:<identity>` and restored when they return; a user with no saved choice starts from the device's.
    */
   identity?: string | null;
 };
@@ -39,7 +43,7 @@ export const ThemeProvider = ({ children, identity = null }: ThemeProviderProps)
 
   // Re-scope whenever the consumer's identity changes: on sign-in restore that
   // user's saved choice; on sign-out (identity becomes null) the setting falls
-  // back to 'auto'. Done during render rather than in an effect so no frame is
+  // back to the device's choice. Done during render rather than in an effect so no frame is
   // ever painted with the previous identity's setting.
   if (scope !== identity) {
     setScope(identity);
@@ -55,8 +59,7 @@ export const ThemeProvider = ({ children, identity = null }: ThemeProviderProps)
 
   const setSetting = useCallback(
     (next: ThemeSetting) => {
-      const key = storageKey(identity);
-      if (key !== null) localStorage.setItem(key, next);
+      localStorage.setItem(storageKey(identity), next);
       setSettingState(next);
     },
     [identity]

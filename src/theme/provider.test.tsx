@@ -96,17 +96,40 @@ describe('ThemeProvider', () => {
     expect(screen.getByTestId('mode')).toHaveTextContent('dark');
   });
 
-  it('returns to auto when the user logs out', async () => {
+  it('saves a signed-out choice for the device', async () => {
     const user = userEvent.setup();
-    const { rerender } = render(tree('alice'));
+    const { unmount } = render(tree(null));
     await user.click(screen.getByText('go dark'));
-    expect(screen.getByTestId('mode')).toHaveTextContent('dark');
+    expect(localStorage.getItem('theme-setting')).toBe('dark');
 
+    unmount();
+    render(tree());
+    expect(screen.getByTestId('setting')).toHaveTextContent('dark');
+  });
+
+  it('a signed-in change writes only the user’s key', async () => {
+    const user = userEvent.setup();
+    localStorage.setItem('theme-setting', 'light');
+    render(tree('u1'));
+    await user.click(screen.getByText('go dark'));
+    expect(localStorage.getItem('theme-setting:u1')).toBe('dark');
+    expect(localStorage.getItem('theme-setting')).toBe('light');
+  });
+
+  it('a user with no saved choice starts from the device choice, without copying it', () => {
+    localStorage.setItem('theme-setting', 'dark');
+    render(tree('u2'));
+    expect(screen.getByTestId('setting')).toHaveTextContent('dark');
+    expect(localStorage.getItem('theme-setting:u2')).toBeNull();
+  });
+
+  it('signing out falls back to the device choice', () => {
+    localStorage.setItem('theme-setting', 'light');
+    localStorage.setItem('theme-setting:u1', 'dark');
+    const { rerender } = render(tree('u1'));
+    expect(screen.getByTestId('setting')).toHaveTextContent('dark');
     rerender(tree(null));
-    expect(screen.getByTestId('setting')).toHaveTextContent('auto');
-    expect(screen.getByTestId('mode')).toHaveTextContent('light'); // follows OS again
-    expect(localStorage.getItem('theme-setting:alice')).toBe('dark');
-    expect(localStorage.length).toBe(1);
+    expect(screen.getByTestId('setting')).toHaveTextContent('light');
   });
 
   it('restores the user’s saved choice when they log back in', async () => {
@@ -146,14 +169,5 @@ describe('ThemeProvider', () => {
     expect(screen.getByTestId('mode')).toHaveTextContent('light');
     expect(localStorage.getItem('theme-setting:alice')).toBe('dark');
     expect(localStorage.length).toBe(1);
-  });
-
-  it('writes nothing to localStorage while signed out', async () => {
-    const user = userEvent.setup();
-    render(tree(null));
-    await user.click(screen.getByText('go dark'));
-    expect(screen.getByTestId('setting')).toHaveTextContent('dark');
-    expect(screen.getByTestId('mode')).toHaveTextContent('dark');
-    expect(localStorage.length).toBe(0);
   });
 });

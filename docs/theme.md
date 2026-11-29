@@ -3,6 +3,7 @@ title: Theme
 description: ThemeProvider, the light and dark themes, and createUseStyles for writing token-based styles.
 category: Foundations
 ---
+
 # Theme
 
 <!-- generated:import -->
@@ -74,9 +75,9 @@ Returns the current `Theme` object, for values needed outside a stylesheet.
 ### Writing styles
 
 ```ts
+import { applyTransparency } from '@korzun/design';
 // style.ts, next to the component
 import { createUseStyles, type Theme } from '@korzun/design/theme';
-import { applyTransparency } from '@korzun/design';
 
 export const useStyle = createUseStyles((theme: Theme) => ({
   root: {
@@ -101,45 +102,45 @@ The token groups (`color`, `space`, `radius`, `fontSize`, `shadow`, `zIndex`,
 semantic tokens, never the primitive `gray`, `blue` and `red` scales. Radii are
 chosen by nesting depth; see [corners](corners.md).
 
-| Group | Keys | Notes |
-|---|---|---|
-| `color.text` | `primary`, `secondary`, `muted`, `faint`, `description`, `onPrimary`, `onDanger` | `muted` for labels and meta, `faint` for placeholders |
-| `color.bg` | `page`, `card`, `cardHeader`, `track`, `switchOff`, `input`, `footer`, `glass`, `glassFallback`, `glassActive`, `selected`, `hover`, `success`, `placeholder` | `cardHeader` is also the shaded-row and inset-box fill; `hover` is a translucent scrim |
-| `color.border` | `default`, `strong`, `light`, `focus`, `hover`, `danger`, `glass`, `glassActive`, `faint`, `loading`, `success`, `section` | Cards and dividers use `strong`; inputs use `default`; `light` is a hairline rule inside a card |
-| `color.brand` | `default`, `hover`, `active`, `light`, `outline`, `loading*`, `linkHover` | The primary action colour |
-| `color.danger` | `default`, `hover`, `active`, `light`, `outline`, `loading*` | Destructive actions and errors |
-| `color.success` | (a string) | Solid green |
-| `color.warning` | (a string) | Solid amber |
-| `color.info` | (a string) | Solid blue, the mode's `brand.default` |
-| `color.chip.<tone>` | `{ text, bg, border }` for 13 tones. Status tones: `success`, `warning`, `danger`, `info`, `neutral`. Label tones: `status`, `author`, `series`, `subject`, `book`, `entryType`, `user`, `rating` | Used by `Chip`; `neutral` text holds 4.5:1 on its tint |
-| `color.overlay` | `backdrop` | Modal backdrop |
-| `color.gray` / `blue` / `red` | primitive scales | Don't use these in app code; use the semantic tokens above |
-| `space` | `xxxs` 0.1rem, `xxs` 0.125, `xs` 0.25, `sm` 0.375, `md` 0.5, `lg` 0.625, `xl` 0.75, `xxl` 1, `xxxl` 1.25, `xxxxl` 1.5, `xxxxxl` 2rem | `md` is the default gap between stacked fields |
-| `radius` | `sm` 4px, `md` 8px, `lg` 16px, `circle`, `pill` | Chosen by nesting depth; see [corners](corners.md) |
-| `fontSize` | `xxs` 0.6rem, `xs` 0.7, `sm` 0.75, `md` 0.875, `lg` 1, `xl` 1.25, `xxl` 1.75rem | Control text is `'0.80rem'`, the one sanctioned literal (already applied by `recipe.input` and Button) |
-| `fontWeight` | `regular` 400, `medium` 500, `semibold` 600, `bold` 700, `extrabold` 800 | |
-| `lineHeight` | `tight` 1, `body` 1.3 | |
-| `fontFamily` | `body`, `mono` | |
-| `shadow` | `card`, `cardStack`, `hoverLift`, `dangerStack`, `brandStack`, `glass`, `glassActive` | Floating layers use `hoverLift` |
-| `transition` | `fast`, `medium`, `slide`, `slow`, `spring` | Values like `'0.2s ease-in'` |
-| `zIndex` | `behind`, `base`, `stack.{lo,md,hi}`, `header`, `sticky`, `toast` | |
-| `breakpoint` | `mobile` (≤640px), `normal` | Media query strings |
-| `layout` | `navHeightMobile`, `modalWidth`, `controlHeight`, `floatingControlTopBase` | Measured chrome sizes to lay out around |
+| Group                         | Keys                                                                                                                                                                                              | Notes                                                                                                  |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| `color.text`                  | `primary`, `secondary`, `muted`, `faint`, `description`, `onPrimary`, `onDanger`                                                                                                                  | `muted` for labels and meta, `faint` for placeholders                                                  |
+| `color.bg`                    | `page`, `card`, `cardHeader`, `track`, `switchOff`, `input`, `footer`, `glass`, `glassFallback`, `glassActive`, `selected`, `hover`, `success`, `placeholder`                                     | `cardHeader` is also the shaded-row and inset-box fill; `hover` is a translucent scrim                 |
+| `color.border`                | `default`, `strong`, `light`, `focus`, `hover`, `danger`, `glass`, `glassActive`, `faint`, `loading`, `success`, `section`                                                                        | Cards and dividers use `strong`; inputs use `default`; `light` is a hairline rule inside a card        |
+| `color.brand`                 | `default`, `hover`, `active`, `light`, `outline`, `loading*`, `linkHover`                                                                                                                         | The primary action colour                                                                              |
+| `color.danger`                | `default`, `hover`, `active`, `light`, `outline`, `loading*`                                                                                                                                      | Destructive actions and errors                                                                         |
+| `color.success`               | (a string)                                                                                                                                                                                        | Solid green                                                                                            |
+| `color.warning`               | (a string)                                                                                                                                                                                        | Solid amber                                                                                            |
+| `color.info`                  | (a string)                                                                                                                                                                                        | Solid blue, the mode's `brand.default`                                                                 |
+| `color.chip.<tone>`           | `{ text, bg, border }` for 13 tones. Status tones: `success`, `warning`, `danger`, `info`, `neutral`. Label tones: `status`, `author`, `series`, `subject`, `book`, `entryType`, `user`, `rating` | Used by `Chip`; `neutral` text holds 4.5:1 on its tint                                                 |
+| `color.overlay`               | `backdrop`                                                                                                                                                                                        | Modal backdrop                                                                                         |
+| `color.gray` / `blue` / `red` | primitive scales                                                                                                                                                                                  | Don't use these in app code; use the semantic tokens above                                             |
+| `space`                       | `xxxs` 0.1rem, `xxs` 0.125, `xs` 0.25, `sm` 0.375, `md` 0.5, `lg` 0.625, `xl` 0.75, `xxl` 1, `xxxl` 1.25, `xxxxl` 1.5, `xxxxxl` 2rem                                                              | `md` is the default gap between stacked fields                                                         |
+| `radius`                      | `sm` 4px, `md` 8px, `lg` 16px, `circle`, `pill`                                                                                                                                                   | Chosen by nesting depth; see [corners](corners.md)                                                     |
+| `fontSize`                    | `xxs` 0.6rem, `xs` 0.7, `sm` 0.75, `md` 0.875, `lg` 1, `xl` 1.25, `xxl` 1.75rem                                                                                                                   | Control text is `'0.80rem'`, the one sanctioned literal (already applied by `recipe.input` and Button) |
+| `fontWeight`                  | `regular` 400, `medium` 500, `semibold` 600, `bold` 700, `extrabold` 800                                                                                                                          |                                                                                                        |
+| `lineHeight`                  | `tight` 1, `body` 1.3                                                                                                                                                                             |                                                                                                        |
+| `fontFamily`                  | `body`, `mono`                                                                                                                                                                                    |                                                                                                        |
+| `shadow`                      | `card`, `cardStack`, `hoverLift`, `dangerStack`, `brandStack`, `glass`, `glassActive`                                                                                                             | Floating layers use `hoverLift`                                                                        |
+| `transition`                  | `fast`, `medium`, `slide`, `slow`, `spring`                                                                                                                                                       | Values like `'0.2s ease-in'`                                                                           |
+| `zIndex`                      | `behind`, `base`, `stack.{lo,md,hi}`, `header`, `sticky`, `toast`                                                                                                                                 |                                                                                                        |
+| `breakpoint`                  | `mobile` (≤640px), `normal`                                                                                                                                                                       | Media query strings                                                                                    |
+| `layout`                      | `navHeightMobile`, `modalWidth`, `controlHeight`, `floatingControlTopBase`                                                                                                                        | Measured chrome sizes to lay out around                                                                |
 
 ### Recipes
 
 Recipes are style fragments that you spread into a rule: `{ ...theme.recipe.input }`.
 
-| Recipe | Gives you |
-|---|---|
-| `recipe.input` | Text-input chrome: font, `md` radius, border, hover and focus colours, iOS 16px floor; `&$danger` turns the border red if your sheet declares a `danger: {}` class |
-| `recipe.label` | Field label: semibold, `md`, muted; `&$danger` |
-| `recipe.focusRing` | Transparent 2px outline; set `outlineColor: theme.color.brand.outline` on `'&:focus'` |
-| `recipe.spinner` | 1em rotating box. `Spinner` is the normal way to show a spinner; use the recipe only for a custom rotating element |
-| `recipe.glass` / `glassHighlight` | Frosted translucent surface (floating chrome) and its active state |
-| `recipe.row` | The shaded field row a control sits in inside a card: `bg.cardHeader`, `md` corners, padding `md lg md sm`. Use it for custom rows next to form fields |
-| `recipe.card.shell` / `header` / `footer` | The Card surface (`lg`), its header bar, and its footer bar |
-| `recipe.modal.dialog` / `header` / `footer` | A `<dialog>` surface (`lg`, shared width, backdrop), its title, and its button bar |
+| Recipe                                      | Gives you                                                                                                                                                          |
+| ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `recipe.input`                              | Text-input chrome: font, `md` radius, border, hover and focus colours, iOS 16px floor; `&$danger` turns the border red if your sheet declares a `danger: {}` class |
+| `recipe.label`                              | Field label: semibold, `md`, muted; `&$danger`                                                                                                                     |
+| `recipe.focusRing`                          | Transparent 2px outline; set `outlineColor: theme.color.brand.outline` on `'&:focus'`                                                                              |
+| `recipe.spinner`                            | 1em rotating box. `Spinner` is the normal way to show a spinner; use the recipe only for a custom rotating element                                                 |
+| `recipe.glass` / `glassHighlight`           | Frosted translucent surface (floating chrome) and its active state                                                                                                 |
+| `recipe.row`                                | The shaded field row a control sits in inside a card: `bg.cardHeader`, `md` corners, padding `md lg md sm`. Use it for custom rows next to form fields             |
+| `recipe.card.shell` / `header` / `footer`   | The Card surface (`lg`), its header bar, and its footer bar                                                                                                        |
+| `recipe.modal.dialog` / `header` / `footer` | A `<dialog>` surface (`lg`, shared width, backdrop), its title, and its button bar                                                                                 |
 
 Recipes that use `$name` references need an empty class with that name in the
 same sheet (`danger: {}`).
@@ -292,7 +293,7 @@ export default function Values() {
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `children` (required) | `ReactNode` |  | The app. |
-| `identity` | `string \| null` | `null` | Whose light, dark or auto choice this is, for example the signed-in user's id. The choice is saved per identity in `localStorage` under `theme-setting:<identity>` and restored when it comes back; with `null`, nothing is saved and the mode is `'auto'`. |
+| `identity` | `string \| null` | `null` | Whose light, dark or auto choice this is, for example the signed-in user's id. With `null` (the default) the choice is saved for the whole device in `localStorage` under `theme-setting`. With an identity it is saved per user under `theme-setting:<identity>` and restored when they return; a user with no saved choice starts from the device's. |
 
 ### Theme
 
@@ -339,6 +340,7 @@ This module has no styles of its own.
 
 ## Changelog
 
+- **0.8.0** (2026-11-28): With no `identity` the light/dark/auto choice is now saved for the device (`theme-setting`); signed in, it is saved per user as before, a user with no saved choice starts from the device's, and signing out returns to the device's choice instead of `'auto'`.
 - **0.7.0** (2026-11-28): **Breaking:** `size.metadataValue` (and the `size` group) is removed; `MetadataList` was its only user.
 - **0.7.0** (2026-11-28): New `color.code` palette (foreground, keyword, string, function, parameter, constant, punctuation, comment, link) for syntax colours, and `recipe.codeBlock`, `recipe.inlineCode` and `recipe.codeColours` (the ten `--code-*` variables Shiki's css-variables theme reads, from `color.code`) for code rendered outside `CodeBlock` and `Code`.
 - **0.7.0** (2026-11-28): `GlobalStyles` (rendered by `ThemeProvider`) ships the reset the components are drawn against: every element is `box-sizing: border-box` with no default margin or padding, as in Bookplate's and Scribe's `index.html`. Without it a text field was 51px tall instead of `layout.controlHeight` (33px). An app that already carries this reset sees no change; one that relied on browser default margins (`p`, `h1`, `ul`) loses them.
