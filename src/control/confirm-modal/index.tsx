@@ -21,13 +21,13 @@ export type ConfirmModalProps = {
   children?: ReactNode;
   /** Disables only the Confirm button (e.g. until a checkbox is ticked). With `confirmPhrase`, Confirm also waits for the phrase. */
   confirmDisabled?: boolean;
-  /** Type-to-confirm: shows a field labelled `Type "<phrase>" to confirm` under the body and keeps Confirm disabled until it holds exactly this text (case-sensitive). The field is focused when the modal opens and cleared when it closes. Implies `form`. */
+  /** Type-to-confirm (an empty string counts as unset): shows a field labelled `Type "<phrase>" to confirm` under the body and keeps Confirm disabled until it holds exactly this text (case-sensitive). The field is focused when the modal opens and cleared when it closes. Implies `form`. */
   confirmPhrase?: string;
   /** Confirm button label. */
   confirmText?: string;
   /** Red Confirm button; also tints `icon` red. */
   danger?: boolean;
-  /** Wraps the body in a `<form>` and makes Confirm its submit button, so Enter in a field confirms (once, and not while Confirm is disabled or `loading`). Confirm is then a native disabled button, not `aria-disabled`. */
+  /** Wraps the body in a `<form>` and makes Confirm its submit button, so Enter in a field confirms (once, and not while Confirm is disabled or `loading`). Confirm stays `aria-disabled` and out of the tab order, as in plain mode. */
   form?: boolean;
   /** Icon component shown before the title (`icon={AlertOctagonIcon}`), not an element. */
   icon?: React.ComponentType<IconProps>;
@@ -66,7 +66,8 @@ export function ConfirmModal({
   const formId = useId();
   const bodyRef = useRef<HTMLDivElement>(null);
   const [phrase, setPhrase] = useState<string | undefined>(undefined);
-  const hasPhrase = confirmPhrase !== undefined;
+  // An empty phrase would show a field that cannot be wrong: treat it as unset.
+  const hasPhrase = confirmPhrase !== undefined && confirmPhrase !== '';
   const asForm = form || hasPhrase;
 
   // Start every opening from an empty field.
@@ -146,7 +147,9 @@ export function ConfirmModal({
                 layout="vertical"
                 fullWidth
                 autoComplete="off"
-                disabled={loading}
+                // Read-only, not disabled, so focus survives the Enter that started the
+                // request (a disabled field drops it).
+                readOnly={loading}
                 value={phrase}
                 onChange={setPhrase}
               />

@@ -4250,8 +4250,8 @@
           "slug": "links",
           "order": 9,
           "title": "Links",
-          "description": "`to` renders a router link and `href` a plain anchor, both drawn as a button.\n`external` opens an `href` in a new tab. A link keeps native keyboard\nbehaviour (Enter follows it); `disabled` or `loading` leaves it with no\ndestination and `aria-disabled`.",
-          "code": "import { Space } from '@korzun/design/component';\nimport { Button } from '@korzun/design/control';\n\nexport default function Links() {\n  return (\n    <Space wrap>\n      <Button to=\"/\" type=\"primary\">\n        Library\n      </Button>\n      <Button href=\"https://github.com/Korzun/korzun-design\" external>\n        Source\n      </Button>\n      <Button to=\"/\" disabled>\n        Disabled\n      </Button>\n      <Button to=\"/\" loading>\n        Loading\n      </Button>\n    </Space>\n  );\n}\n"
+          "description": "`to` renders a router link and `href` a plain anchor, both drawn as a button.\n`external` opens an `href` in a new tab. A link keeps native keyboard\nbehaviour (Enter follows it); `disabled` or `loading` leaves it with no\ndestination and `aria-disabled`. A Ctrl, Cmd, Shift or middle click is left to\nthe browser (a new tab), and `onClick` still runs. The gallery links point at\nthe page you are on, so they go nowhere.",
+          "code": "import { Space } from '@korzun/design/component';\nimport { Button } from '@korzun/design/control';\n\nexport default function Links() {\n  return (\n    <Space wrap>\n      <Button to=\"\" type=\"primary\">\n        Library\n      </Button>\n      <Button href=\"https://github.com/Korzun/korzun-design\" external>\n        Source\n      </Button>\n      <Button to=\"\" disabled>\n        Disabled\n      </Button>\n      <Button to=\"\" loading>\n        Loading\n      </Button>\n    </Space>\n  );\n}\n"
         }
       ],
       "preview": {
@@ -4320,7 +4320,7 @@
               "name": "disabled",
               "type": "boolean",
               "required": false,
-              "description": "Greys the button out and blocks clicks.",
+              "description": "Greys the button out and blocks activation. It stays `aria-disabled` and leaves the tab order (`tabIndex` `-1`) rather than natively disabled, so a focused button keeps focus; see the disabled guide.",
               "default": "false"
             },
             {
@@ -4332,9 +4332,9 @@
             },
             {
               "name": "form",
-              "type": "string",
+              "type": "never",
               "required": false,
-              "description": "Id of the `<form>` to submit, for a `submit` button outside its form (e.g. in a `Card` footer)."
+              "description": ""
             },
             {
               "name": "href",
@@ -4404,7 +4404,7 @@
               "name": "to",
               "type": "string",
               "required": false,
-              "description": "Render a react-router `<Link>` to this path, looking like a button. Needs a router above it. `onClick` still runs on click. While `disabled` or `loading` it renders an `<a>` with no `href` and `aria-disabled`."
+              "description": "Render a react-router `<Link>` to this path, looking like a button. Needs a router above it. `onClick` still runs on click, and also on a modified click (Ctrl, Cmd, Shift, Alt or a non-primary button), which is otherwise left entirely to the browser, as with react-router's `Link`. While `disabled` or `loading` it renders an `<a>` with no `href` and `aria-disabled`."
             },
             {
               "name": "type",
@@ -4649,6 +4649,24 @@
             "Button"
           ],
           "text": "New `to` (a react-router `Link`, needs a router) and `href` (a plain `<a>`, with `external` for a new tab): the button's look as a link. A link keeps native keyboard behaviour; `disabled` or `loading` drops its destination and sets `aria-disabled`. **Breaking** for TypeScript: `ButtonProps` is now a union (`to`, `href` and `submit` are mutually exclusive), so `interface X extends ButtonProps` no longer compiles; use a type alias or `Omit` on a member."
+        },
+        {
+          "version": "0.8.0",
+          "date": "2026-11-28",
+          "tags": [
+            "Button"
+          ],
+          "text": "A link `Button` left to the browser on a modified click: Ctrl, Cmd, Shift, Alt or a non-primary button neither calls `stopPropagation` nor `preventDefault` (`onClick` still runs), so open-in-new-tab works and document-level listeners see the click. Link variants also type `form?: never`."
+        },
+        {
+          "version": "0.8.0",
+          "date": "2026-11-28",
+          "tags": [
+            "Button",
+            "ConfirmModal",
+            "FileDrop"
+          ],
+          "text": "The disabled rule is now one rule (see the disabled guide): fields use native `disabled`; actions are `aria-disabled` with `tabIndex` `-1`, so a focused action keeps focus while it turns disabled or loading. A `submit` Button (so `ConfirmModal`'s Confirm in form mode) was a natively disabled `<button>`; it is now `aria-disabled`, off the tab order and blocks its own click, so Enter in a form field still never submits through it. A disabled `FileDrop` leaves the tab order."
         },
         {
           "version": "0.8.0",
@@ -6478,7 +6496,7 @@
           "slug": "disabled",
           "order": 4,
           "title": "Disabled",
-          "description": "A disabled zone fades, opens no picker and ignores drops. It is announced as disabled and stays in the tab order.",
+          "description": "A disabled zone fades, opens no picker and ignores drops. It is announced as disabled and leaves the tab order, and a focused zone keeps focus.",
           "code": "import { Space, Text } from '@korzun/design/component';\nimport { Button, FileDrop } from '@korzun/design/control';\nimport { useState } from 'react';\n\nexport default function Disabled() {\n  const [disabled, setDisabled] = useState(true);\n  return (\n    <Space direction=\"vertical\" align=\"stretch\">\n      <FileDrop\n        label=\"Drop a file here or click to browse\"\n        hint={disabled ? 'Uploads are paused' : 'Uploads are on'}\n        disabled={disabled}\n        onFiles={() => setDisabled(true)}\n      />\n      <Space>\n        <Button onClick={() => setDisabled((on) => !on)}>\n          {disabled ? 'Enable uploads' : 'Pause uploads'}\n        </Button>\n        <Text tone=\"muted\">{disabled ? 'Disabled' : 'Enabled: a drop pauses uploads again'}</Text>\n      </Space>\n    </Space>\n  );\n}\n"
         }
       ],
@@ -6517,7 +6535,7 @@
               "name": "disabled",
               "type": "boolean",
               "required": false,
-              "description": "Fades the zone and blocks the picker and drops. It stays in the tab order, announced as disabled.",
+              "description": "Fades the zone and blocks the picker and drops. It stays `aria-disabled` and leaves the tab order (`tabIndex` `-1`), so a focused zone keeps focus.",
               "default": "false"
             },
             {
@@ -6648,6 +6666,16 @@
             "FileDrop"
           ],
           "text": "New `FileDrop` (control): a dashed drop zone that is a button, opening the file picker on click, Enter or Space. Takes `onFiles`, `accept` (extensions, MIME types and `image/*`, checked on drops and picks, not only by the browser), `multiple`, `maxSize` and `disabled`, with `label`, `hint` and `children` inside the zone. `onReject(files, reason)` reports `'type'`, `'size'` or `'count'`; a mixed drop passes the valid files on and rejects the rest."
+        },
+        {
+          "version": "0.8.0",
+          "date": "2026-11-28",
+          "tags": [
+            "Button",
+            "ConfirmModal",
+            "FileDrop"
+          ],
+          "text": "The disabled rule is now one rule (see the disabled guide): fields use native `disabled`; actions are `aria-disabled` with `tabIndex` `-1`, so a focused action keeps focus while it turns disabled or loading. A `submit` Button (so `ConfirmModal`'s Confirm in form mode) was a natively disabled `<button>`; it is now `aria-disabled`, off the tab order and blocks its own click, so Enter in a form field still never submits through it. A disabled `FileDrop` leaves the tab order."
         }
       ]
     },
@@ -8552,8 +8580,8 @@
           "slug": "validation",
           "order": 6,
           "title": "Validation and placeholder",
-          "description": "`placeholder` shows while the field is empty. `validate` receives the raw text\non each keystroke; while it returns `false` the label turns red, `onChange` is\nnot called (the saved text stays at the last valid one) and `onValidChange`\nfires once when validity flips. The demo opens with two lines typed in, so it\nstarts invalid; remove the line break to fix it.",
-          "code": "import { Space, Text } from '@korzun/design/component';\nimport { TextArea } from '@korzun/design/control';\nimport { useEffect, useRef, useState } from 'react';\n\n// Types `text` into the field once on mount, as a user would, so the demo opens\n// in the state that text produces (the ref survives Strict Mode's second run).\nfunction useTypeOnMount(text: string) {\n  const box = useRef<HTMLDivElement>(null);\n  const typed = useRef(false);\n  useEffect(() => {\n    const field = box.current?.querySelector('textarea');\n    if (typed.current || !field) return;\n    typed.current = true;\n    Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value')?.set?.call(field, text);\n    field.dispatchEvent(new Event('input', { bubbles: true }));\n  }, [text]);\n  return box;\n}\n\nexport default function Validation() {\n  const [text, setText] = useState<string | undefined>(undefined);\n  const [valid, setValid] = useState(true);\n  const box = useTypeOnMount('Read on the train.\\nLend to Sam.');\n  return (\n    <Space direction=\"vertical\">\n      <div ref={box}>\n        <TextArea\n          name=\"one-line\"\n          layout=\"vertical\"\n          label=\"One line only\"\n          placeholder=\"No line breaks allowed\"\n          value={text}\n          onChange={setText}\n          validate={(v) => !v.includes('\\n')}\n          onValidChange={(_name, ok) => setValid(ok)}\n        />\n      </div>\n      <Text tone={valid ? 'success' : 'danger'}>{valid ? 'Valid' : 'Invalid'}</Text>\n      <Text tone=\"muted\">Saved text: {text === undefined ? 'nothing' : `“${text}”`}</Text>\n    </Space>\n  );\n}\n"
+          "description": "`placeholder` shows while the field is empty. `validate` receives the raw text\non each keystroke; while it returns `false` the label turns red, `onChange` is\nnot called (the saved text stays at the last valid one) and `onValidChange`\nfires once when validity flips. Press Enter to add a line break and see it fail.",
+          "code": "import { Space, Text } from '@korzun/design/component';\nimport { TextArea } from '@korzun/design/control';\nimport { useState } from 'react';\n\nexport default function Validation() {\n  const [text, setText] = useState<string | undefined>('Read on the train.');\n  const [valid, setValid] = useState(true);\n  return (\n    <Space direction=\"vertical\">\n      <TextArea\n        name=\"one-line\"\n        layout=\"vertical\"\n        label=\"One line only\"\n        placeholder=\"No line breaks allowed\"\n        value={text}\n        onChange={setText}\n        validate={(v) => !v.includes('\\n')}\n        onValidChange={(_name, ok) => setValid(ok)}\n      />\n      <Text tone={valid ? 'success' : 'danger'}>{valid ? 'Valid' : 'Invalid'}</Text>\n      <Text tone=\"muted\">Saved text: {text === undefined ? 'nothing' : `“${text}”`}</Text>\n    </Space>\n  );\n}\n"
         },
         {
           "file": "src/control/text-area/examples/07-form-in-card.tsx",
@@ -8838,8 +8866,8 @@
           "slug": "validation",
           "order": 3,
           "title": "Validation",
-          "description": "`validate` receives the raw text on each keystroke. While it returns `false`\nthe label and border turn red, `onChange` is not called (the saved value stays\nat the last valid text) and `onValidChange` fires once when validity flips.\nThe demo opens with an over-long title typed in, so it starts invalid; shorten it to\nten characters or fewer.",
-          "code": "import { Space, Text } from '@korzun/design/component';\nimport { TextInput } from '@korzun/design/control';\nimport { useEffect, useRef, useState } from 'react';\n\n// Types `text` into the field once on mount, as a user would, so the demo opens\n// in the state that text produces (the ref survives Strict Mode's second run).\nfunction useTypeOnMount(text: string) {\n  const box = useRef<HTMLDivElement>(null);\n  const typed = useRef(false);\n  useEffect(() => {\n    const field = box.current?.querySelector('input');\n    if (typed.current || !field) return;\n    typed.current = true;\n    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set?.call(field, text);\n    field.dispatchEvent(new Event('input', { bubbles: true }));\n  }, [text]);\n  return box;\n}\n\nexport default function Validation() {\n  const [title, setTitle] = useState<string | undefined>('Dune');\n  const [valid, setValid] = useState(true);\n  const box = useTypeOnMount('Dune Messiah');\n  return (\n    <Space direction=\"vertical\">\n      <div ref={box}>\n        <TextInput\n          name=\"title\"\n          layout=\"vertical\"\n          label=\"Title (up to 10)\"\n          value={title}\n          onChange={setTitle}\n          validate={(text) => text.length <= 10}\n          onValidChange={(_name, ok) => setValid(ok)}\n        />\n      </div>\n      <Text tone={valid ? 'success' : 'danger'}>{valid ? 'Valid' : 'Invalid'}</Text>\n      <Text tone=\"muted\">Saved value: {title === undefined ? 'undefined' : `“${title}”`}</Text>\n    </Space>\n  );\n}\n"
+          "description": "`validate` receives the raw text on each keystroke. While it returns `false`\nthe label and border turn red, `onChange` is not called (the saved value stays\nat the last valid text) and `onValidChange` fires once when validity flips.\nType past ten characters to see it fail. To show a message of your own, pass\n`error`: the second field derives it from its value.",
+          "code": "import { Space, Text } from '@korzun/design/component';\nimport { TextInput } from '@korzun/design/control';\nimport { useState } from 'react';\n\nexport default function Validation() {\n  const [title, setTitle] = useState<string | undefined>('Dune');\n  const [valid, setValid] = useState(true);\n  const [subtitle, setSubtitle] = useState<string | undefined>('Dune Messiah, book two');\n  return (\n    <Space direction=\"vertical\">\n      <TextInput\n        name=\"title\"\n        layout=\"vertical\"\n        label=\"Title (up to 10)\"\n        value={title}\n        onChange={setTitle}\n        validate={(text) => text.length <= 10}\n        onValidChange={(_name, ok) => setValid(ok)}\n      />\n      <Text tone={valid ? 'success' : 'danger'}>{valid ? 'Valid' : 'Invalid'}</Text>\n      <Text tone=\"muted\">Saved value: {title === undefined ? 'undefined' : `“${title}”`}</Text>\n      <TextInput\n        name=\"subtitle\"\n        layout=\"vertical\"\n        label=\"Subtitle (up to 15)\"\n        value={subtitle}\n        onChange={setSubtitle}\n        error={(subtitle ?? '').length > 15 ? 'Fifteen characters or fewer' : undefined}\n      />\n    </Space>\n  );\n}\n"
         },
         {
           "file": "src/control/text-input/examples/04-password.tsx",
@@ -9040,6 +9068,13 @@
               "description": "A decorative icon inside the field's left end (`prefix={SearchIcon}`), an icon component, not an element. It is hidden from screen readers and lets clicks through to the field, so name the field with `label` or `ariaLabel`."
             },
             {
+              "name": "readOnly",
+              "type": "boolean",
+              "required": false,
+              "description": "Blocks typing but, unlike `disabled`, keeps the field focusable and its focus: use it for a field that is busy and will be editable again. It still submits with a form.",
+              "default": "false"
+            },
+            {
               "name": "validate",
               "type": "(newValue: string) => boolean",
               "required": false,
@@ -9234,7 +9269,7 @@
           "tags": [
             "TextInput"
           ],
-          "text": "New `disabled` (greys the field and blocks typing and the action button), `onBlur` (receives the event), `error` (a red message under the field; also turns label and border red and sets `aria-invalid`, as a failing `validate` does, which now sets `aria-invalid` too), `help` (a muted hint under the field; `error` replaces it) and `fullWidth` (the field fills its row in every layout; `inline` becomes block-level). The message is linked with `aria-describedby`."
+          "text": "New `disabled` (greys the label and field, not the `error` or `help` message under it, and blocks typing and the action button), `onBlur` (receives the event), `error` (a red message under the field; also turns label (in `color.text.danger`, not the paler `danger.default`) and border red and sets `aria-invalid`, as a failing `validate` does, which now sets `aria-invalid` too), `help` (a muted hint under the field; `error` replaces it) `readOnly` (blocks typing but keeps focus, unlike `disabled`) and `fullWidth` (the field fills its row in every layout; `inline` becomes block-level). The message is linked with `aria-describedby`."
         },
         {
           "version": "0.8.0",
@@ -9312,7 +9347,7 @@
         "ConfirmModalProps"
       ],
       "importLine": "import { ConfirmModal, type ConfirmModalProps } from '@korzun/design/control'",
-      "body": "A ready-made yes/no modal built on [`Modal`](modal.md): a title, a body\n(`children`), and a footer with a text Cancel and a primary Confirm button. It\nis always mounted and fully controlled by `isOpen`.\n\nUse something else for: a modal with more than two actions, or a form that is\nmore than a field or two (use [`Modal`](modal.md) for anything that is not yes/no), or a non-blocking\nnotice (toast).\n\n## Usage\n\n### Behaviour to know\n\n- Footer buttons already get `md` corners from `Modal`'s depth; the dialog uses\n  `recipe.modal.dialog` (`radius.lg`, it sits on the page). See\n  [corners](../corners.md).\n- `form` wraps the body in a `<form>` and makes Confirm its submit button, so Enter\n  in a field confirms. It cannot double-confirm, and does nothing while Confirm is\n  disabled or `loading`. Confirm is then a native disabled button, not `aria-disabled`.\n- `confirmPhrase` implies `form`: it adds the `Type \"<phrase>\" to confirm` field\n  (focused on open, cleared on close) and keeps Confirm disabled until the text\n  matches exactly, case included. Use it for destructive, hard-to-undo actions.\n- `onCancel` is the single dismissal path, so whatever you do there runs for\n  Escape and backdrop clicks too.\n\n### Styling\n\nNo `className`.\n\n## Do / don't\n\n- Do pass `loading` while the request runs, so the user can't dismiss mid-flight.\n- Do close the modal in both `onCancel` and (after success) `onConfirm`.\n- Don't render it conditionally (`{open && <ConfirmModal …/>}`); toggle `isOpen`.\n- Don't pass `icon={<AlertOctagonIcon />}`; pass the component.",
+      "body": "A ready-made yes/no modal built on [`Modal`](modal.md): a title, a body\n(`children`), and a footer with a text Cancel and a primary Confirm button. It\nis always mounted and fully controlled by `isOpen`.\n\nUse something else for: a modal with more than two actions, or a form that is\nmore than a field or two (use [`Modal`](modal.md) for anything that is not yes/no), or a non-blocking\nnotice (toast).\n\n## Usage\n\n### Behaviour to know\n\n- Footer buttons already get `md` corners from `Modal`'s depth; the dialog uses\n  `recipe.modal.dialog` (`radius.lg`, it sits on the page). See\n  [corners](../corners.md).\n- `form` wraps the body in a `<form>` and makes Confirm its submit button, so Enter\n  in a field confirms. It cannot double-confirm, and does nothing while Confirm is\n  disabled or `loading`. Confirm stays `aria-disabled` and out of the tab order, as\n  in plain mode, so focus is not lost when it turns `loading`; see the\n  [disabled guide](../disabled.md). While `loading`, the phrase field is read-only\n  rather than disabled, so it keeps focus.\n- `confirmPhrase` implies `form`: it adds the `Type \"<phrase>\" to confirm` field\n  (focused on open, cleared on close) and keeps Confirm disabled until the text\n  matches exactly, case included. Use it for destructive, hard-to-undo actions.\n- `onCancel` is the single dismissal path, so whatever you do there runs for\n  Escape and backdrop clicks too.\n\n### Styling\n\nNo `className`.\n\n## Do / don't\n\n- Do pass `loading` while the request runs, so the user can't dismiss mid-flight.\n- Do close the modal in both `onCancel` and (after success) `onConfirm`.\n- Don't render it conditionally (`{open && <ConfirmModal …/>}`); toggle `isOpen`.\n- Don't pass `icon={<AlertOctagonIcon />}`; pass the component.",
       "examples": [
         {
           "file": "src/control/confirm-modal/examples/01-basic.tsx",
@@ -9392,7 +9427,7 @@
               "name": "confirmPhrase",
               "type": "string",
               "required": false,
-              "description": "Type-to-confirm: shows a field labelled `Type \"<phrase>\" to confirm` under the body and keeps Confirm disabled until it holds exactly this text (case-sensitive). The field is focused when the modal opens and cleared when it closes. Implies `form`."
+              "description": "Type-to-confirm (an empty string counts as unset): shows a field labelled `Type \"<phrase>\" to confirm` under the body and keeps Confirm disabled until it holds exactly this text (case-sensitive). The field is focused when the modal opens and cleared when it closes. Implies `form`."
             },
             {
               "name": "confirmText",
@@ -9412,7 +9447,7 @@
               "name": "form",
               "type": "boolean",
               "required": false,
-              "description": "Wraps the body in a `<form>` and makes Confirm its submit button, so Enter in a field confirms (once, and not while Confirm is disabled or `loading`). Confirm is then a native disabled button, not `aria-disabled`.",
+              "description": "Wraps the body in a `<form>` and makes Confirm its submit button, so Enter in a field confirms (once, and not while Confirm is disabled or `loading`). Confirm stays `aria-disabled` and out of the tab order, as in plain mode.",
               "default": "false"
             },
             {
@@ -9484,9 +9519,19 @@
           "version": "0.8.0",
           "date": "2026-11-28",
           "tags": [
+            "Button",
+            "ConfirmModal",
+            "FileDrop"
+          ],
+          "text": "The disabled rule is now one rule (see the disabled guide): fields use native `disabled`; actions are `aria-disabled` with `tabIndex` `-1`, so a focused action keeps focus while it turns disabled or loading. A `submit` Button (so `ConfirmModal`'s Confirm in form mode) was a natively disabled `<button>`; it is now `aria-disabled`, off the tab order and blocks its own click, so Enter in a form field still never submits through it. A disabled `FileDrop` leaves the tab order."
+        },
+        {
+          "version": "0.8.0",
+          "date": "2026-11-28",
+          "tags": [
             "ConfirmModal"
           ],
-          "text": "New `form`: the body sits in a `<form>` and Confirm is its submit button, so Enter in a field confirms once, and never while Confirm is disabled or `loading`. In this mode Confirm is a native disabled button rather than `aria-disabled`. New `confirmPhrase` (implies `form`): a field labelled `Type \"<phrase>\" to confirm`, focused on open and cleared on close, keeps Confirm disabled until it holds exactly the phrase."
+          "text": "New `form`: the body sits in a `<form>` and Confirm is its submit button, so Enter in a field confirms once, and never while Confirm is disabled or `loading`. Confirm is `aria-disabled` and out of the tab order while blocked, as in plain mode, and the submit handler ignores a blocked submit. New `confirmPhrase` (implies `form`): a field labelled `Type \"<phrase>\" to confirm`, focused on open and cleared on close, keeps Confirm disabled until it holds exactly the phrase; an empty `confirmPhrase` counts as unset (no field). While `loading` the phrase field is read-only rather than disabled, so it keeps focus."
         },
         {
           "version": "0.3.0",
@@ -14518,6 +14563,13 @@
       "body": "Corner radius tracks **depth**, not size. Surfaces on the page background have\nthe roundest corners. Each surface nested inside another gets a squarer,\nconcentric corner, so the inner curve follows the outer one.\n\n## Tokens\n\n| Token | Value | Use |\n|---|---|---|\n| `theme.radius.lg` | 16px | Surfaces on the page background |\n| `theme.radius.md` | 8px | One level in: inside a card or modal; also floating layers |\n| `theme.radius.sm` | 4px | Two levels in: inside an input, inset box, row, or menu |\n| `theme.radius.pill` | 999px | Capsules: nav bar, a Switch with no nearby corner |\n| `theme.radius.circle` | 50% | Round glass buttons |\n\n## The rule\n\nFind where the element sits, then read its radius from this table:\n\n| Where the element sits | Radius | Examples |\n|---|---|---|\n| On the page background | `lg` | `Card`, modal dialog (`recipe.modal.dialog`), and any control directly on a `Page`: `Button`, `Select`, `CardRow`, text fields, `Chip` (automatic) |\n| Inside a card or modal | `md` | inputs and their shaded rows, Buttons, Selects, Tags and SegmentedControls in a Card or Modal (automatic), shaded rows (`recipe.row`), inset boxes |\n| Inside one of those | `sm` | a chip inside an input, controls in a nested Card, CardRow, inset box (`Surface`) or Popover (automatic), a menu item, a Switch track in a shaded row |\n| Flush with its parent (zero inset, edges touch) | the parent's radius | an unlabelled Select's trigger, an input filling its row |\n| Inset 4px or less from its parent | `calc(parent − inset)` | a Switch thumb 2px inside a 4px track is 2px |\n| A small control with no nearby corner | `pill` / `circle` | a Switch in a full-width card header |\n| A floating layer (popover, menu, dropdown, toast) | `md`, plus `shadow.hoverLift` or `recipe.glass` | its items are `sm` |\n\n**Step down one token per level** (`lg` → `md` → `sm`). Do not subtract the\npadding: a Card has 13px of inset, but the inputs inside it are `md` (8px), not\n16 − 13 = 3px. Exact subtraction applies only to tight insets of 4px or less.\n\n## It's automatic\n\nComponents read their corners from the **surface depth** they sit at, so you\npass no radius prop:\n\n| Depth | Radius | Where |\n|---|---|---|\n| 0 | `lg` (16px) | On the page background, inside a `Page` |\n| 1 | `md` (8px) | Inside a `Card`, `CardRow`, `Alert` or `Modal` on the page |\n| 2+ | `sm` (4px) | One more level in; deeper levels stay `sm` |\n| none | each component's old default | No `Page`, `Modal`, `Card`, `CardRow`, `Alert` or `Surface` above it (tests, a component rendered on its own) |\n\nWho provides depth:\n\n- `Page` provides 0, to its header, content and footer actions.\n- `Modal` provides 1 to its header, body and footer.\n- `Card`, `CardRow` and `Alert` each provide one level deeper than where\n  they sit, so a Card in a Card steps down.\n- `Popover` (and so `Menu` and the `Select` list) provides a fixed 2: a\n  floating layer is `md` and its items `sm`, whatever opened it.\n\nWhat follows depth with no prop: `Button`, `Select`, `Card`, `CardRow`,\n`Alert`, `TextInput`, `TextArea`, `NumberInput`, `DateTimeInput`,\n`ChipsInput` (its chips a step further in), `SegmentedControl`, `Chip`, and a\n`Switch` row (`layout=\"horizontal\"`, its `inset` track a step further in). A\nfield's shaded row and the field in it are flush, so both take the depth\nradius. For a hand-made box that holds Buttons or Selects, wrap its contents\nin `<Surface>` and read its own radius with `useSurfaceRadius()`; see\n[surface](component/surface.md).\n\nHand-drawn boxes (your own `recipe.card.shell` or `recipe.row` styles, a `useModal` modal) are invisible to depth: wrap their contents in `Surface`.\n\nAn explicit prop (`Button radius`, `Select surface`) is an **override** and\nalways wins over depth. It pins that radius even where depth would step down,\nwhich breaks concentricity, so set it only when the surface really is different\n(`radius=\"background\"` on a Button that must stay round inside a Card).\n\n`Switch` still takes `radius` (`inset` or `pill`) by hand for its track;\n`inset` follows the row as above, `pill` stays a capsule. `type=\"link\"`\nbuttons have no padding or background, so radius doesn't apply. Floating\nlayers (`Toast`, a `Popover` surface, the `ChipsInput` suggestion list) stay\n`md` wherever they open.\n\n## In your own styles\n\n```ts\nconst useStyles = createUseStyles((theme: Theme) => ({\n  panel: { ...theme.recipe.card.shell },  // already lg\n  inset: {\n    backgroundColor: theme.color.bg.cardHeader,\n    borderRadius: theme.radius.md,        // one level in\n    padding: theme.space.md,\n  },\n  chip: { borderRadius: theme.radius.sm }, // two levels in\n  knob: { borderRadius: `calc(${theme.radius.sm} - 2px)` }, // 2px inset\n}));\n```\n\n- Never write a literal `borderRadius` (`'12px'`, `'50%'`). The only\n  non-token form allowed is `calc(theme.radius.X ± Npx)` for tight insets.\n- A 1px inset works the other way too: `Card size=\"small\"` is\n  `calc(radius.md + 1px)` so its flush `md` children stay concentric."
     },
     {
+      "slug": "disabled",
+      "docPath": "docs/disabled.md",
+      "title": "Disabled",
+      "description": "How disabled works: native fields leave the tab order, actions stay focusable with aria-disabled.",
+      "body": "Disabled means two different things in this library, and the split is by what\nthe control is. Pick the rule by the control, not by taste.\n\n## The rule\n\n| Kind | Controls | How it is disabled | Tab order |\n|---|---|---|---|\n| Native field | `TextInput`, `TextArea`, `Select`, the `Combobox` input, `Checkbox`, `Radio`, `Tabs` | the native `disabled` attribute | leaves it |\n| Action | `Button` in every mode (action, `submit`, `to`, `href`), `ConfirmModal`'s Confirm, `FileDrop` | `aria-disabled=\"true\"` and `tabIndex={-1}` | leaves it (not a Tab stop), but can keep focus |\n\n**Fields** are native: a disabled `<input>` is skipped by Tab, is not submitted\nwith its form, and ignores typing without any code from us.\n\n**Actions** cannot be native, because a native `disabled` control drops focus\nthe moment it turns disabled. That is exactly when it happens most: you press a\nSave button, it turns `loading`, and focus jumps to the page. An action stays\n`aria-disabled` with `tabIndex={-1}` instead, so it is announced as disabled\nand is not a Tab stop, but a focused one keeps its focus. Activation is blocked\nin the handler (click, Enter, Space), never by the browser.\n\n## What to do\n\n- Use the component's `disabled` (or `loading`) prop. Don't set `disabled` or\n  `tabIndex` on these controls yourself.\n- A `submit` Button inside a form is blocked in its own click, which also\n  covers Enter pressed in a field (the browser routes that through the default\n  submit button). Guard your submit handler as well if it can run another way.\n- While something is busy and its field should keep focus, use `readOnly`\n  (`TextInput`) rather than `disabled`. `ConfirmModal`'s phrase field does this\n  while `loading`.\n- Disabled text such as an `error` or `help` message stays at full strength: fade\n  the label and the field, never the explanation.\n\n## Why not `aria-disabled` everywhere\n\nA field that is only `aria-disabled` still accepts typing and still submits,\nso every field would need its own blocking code. The native attribute does all\nof it. Actions have no native equivalent to lose, so they take the\nfocus-preserving form."
+    },
+    {
       "slug": "patterns",
       "docPath": "docs/patterns.md",
       "title": "Patterns",
@@ -14801,6 +14853,24 @@
           "tags": [
             "Button"
           ],
+          "text": "A link `Button` left to the browser on a modified click: Ctrl, Cmd, Shift, Alt or a non-primary button neither calls `stopPropagation` nor `preventDefault` (`onClick` still runs), so open-in-new-tab works and document-level listeners see the click. Link variants also type `form?: never`."
+        },
+        {
+          "version": "0.8.0",
+          "date": "2026-11-28",
+          "tags": [
+            "Button",
+            "ConfirmModal",
+            "FileDrop"
+          ],
+          "text": "The disabled rule is now one rule (see the disabled guide): fields use native `disabled`; actions are `aria-disabled` with `tabIndex` `-1`, so a focused action keeps focus while it turns disabled or loading. A `submit` Button (so `ConfirmModal`'s Confirm in form mode) was a natively disabled `<button>`; it is now `aria-disabled`, off the tab order and blocks its own click, so Enter in a form field still never submits through it. A disabled `FileDrop` leaves the tab order."
+        },
+        {
+          "version": "0.8.0",
+          "date": "2026-11-28",
+          "tags": [
+            "Button"
+          ],
           "text": "New `ariaPressed` for a toggle button: renders `aria-pressed` in every mode."
         },
         {
@@ -14809,7 +14879,7 @@
           "tags": [
             "TextInput"
           ],
-          "text": "New `disabled` (greys the field and blocks typing and the action button), `onBlur` (receives the event), `error` (a red message under the field; also turns label and border red and sets `aria-invalid`, as a failing `validate` does, which now sets `aria-invalid` too), `help` (a muted hint under the field; `error` replaces it) and `fullWidth` (the field fills its row in every layout; `inline` becomes block-level). The message is linked with `aria-describedby`."
+          "text": "New `disabled` (greys the label and field, not the `error` or `help` message under it, and blocks typing and the action button), `onBlur` (receives the event), `error` (a red message under the field; also turns label (in `color.text.danger`, not the paler `danger.default`) and border red and sets `aria-invalid`, as a failing `validate` does, which now sets `aria-invalid` too), `help` (a muted hint under the field; `error` replaces it) `readOnly` (blocks typing but keeps focus, unlike `disabled`) and `fullWidth` (the field fills its row in every layout; `inline` becomes block-level). The message is linked with `aria-describedby`."
         },
         {
           "version": "0.8.0",
@@ -14851,7 +14921,7 @@
           "tags": [
             "ConfirmModal"
           ],
-          "text": "New `form`: the body sits in a `<form>` and Confirm is its submit button, so Enter in a field confirms once, and never while Confirm is disabled or `loading`. In this mode Confirm is a native disabled button rather than `aria-disabled`. New `confirmPhrase` (implies `form`): a field labelled `Type \"<phrase>\" to confirm`, focused on open and cleared on close, keeps Confirm disabled until it holds exactly the phrase."
+          "text": "New `form`: the body sits in a `<form>` and Confirm is its submit button, so Enter in a field confirms once, and never while Confirm is disabled or `loading`. Confirm is `aria-disabled` and out of the tab order while blocked, as in plain mode, and the submit handler ignores a blocked submit. New `confirmPhrase` (implies `form`): a field labelled `Type \"<phrase>\" to confirm`, focused on open and cleared on close, keeps Confirm disabled until it holds exactly the phrase; an empty `confirmPhrase` counts as unset (no field). While `loading` the phrase field is read-only rather than disabled, so it keeps focus."
         },
         {
           "version": "0.8.0",

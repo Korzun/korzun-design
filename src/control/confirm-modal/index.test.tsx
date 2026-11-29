@@ -151,6 +151,105 @@ describe('ConfirmModal form mode', () => {
     expect(onConfirm).not.toHaveBeenCalled();
   });
 
+  it.each([['confirmDisabled'], ['loading']])(
+    'Confirm is aria-disabled, off the tab order and not natively disabled with %s',
+    (prop) => {
+      renderWithProviders(
+        <ConfirmModal isOpen form {...{ [prop]: true }}>
+          <TextInput name="reason" label="Reason" value={undefined} />
+        </ConfirmModal>
+      );
+      const button = confirmButton();
+      expect(button).toHaveAttribute('aria-disabled', 'true');
+      expect(button).toHaveAttribute('tabindex', '-1');
+      expect(button).not.toHaveAttribute('disabled');
+    }
+  );
+
+  it('a focused Confirm keeps focus when it turns loading', () => {
+    const { rerender } = renderWithProviders(
+      <ConfirmModal isOpen form>
+        <TextInput name="reason" label="Reason" value={undefined} />
+      </ConfirmModal>
+    );
+    confirmButton().focus();
+    rerender(
+      <ConfirmModal isOpen form loading>
+        <TextInput name="reason" label="Reason" value={undefined} />
+      </ConfirmModal>
+    );
+    expect(confirmButton()).toHaveFocus();
+  });
+
+  it('the submit handler alone does nothing while Confirm is blocked', () => {
+    const onConfirm = vi.fn();
+    const { container } = renderWithProviders(
+      <ConfirmModal isOpen form confirmDisabled onConfirm={onConfirm}>
+        <TextInput name="reason" label="Reason" value={undefined} />
+      </ConfirmModal>
+    );
+    // Bypasses the button: a submit that arrives some other way still must not confirm.
+    const event = new Event('submit', { bubbles: true, cancelable: true });
+    container.querySelector('form')!.dispatchEvent(event);
+    expect(onConfirm).not.toHaveBeenCalled();
+    expect(event.defaultPrevented).toBe(true);
+  });
+
+  it('gives each modal its own form id, and Confirm names its form', () => {
+    const { container } = renderWithProviders(
+      <>
+        <ConfirmModal isOpen form confirmText="First">
+          <TextInput name="a" label="A" value={undefined} />
+        </ConfirmModal>
+        <ConfirmModal isOpen form confirmText="Second">
+          <TextInput name="b" label="B" value={undefined} />
+        </ConfirmModal>
+      </>
+    );
+    const [one, two] = Array.from(container.querySelectorAll('form'));
+    expect(one.id).not.toBe('');
+    expect(one.id).not.toBe(two.id);
+    expect(confirmButton('First')).toHaveAttribute('form', one.id);
+    expect(confirmButton('Second')).toHaveAttribute('form', two.id);
+  });
+
+  it('a plain (non-form) Confirm has no form attribute', () => {
+    renderWithProviders(<ConfirmModal isOpen />);
+    expect(confirmButton()).not.toHaveAttribute('form');
+  });
+
+  it('treats an empty confirmPhrase as unset: no field, not form mode', () => {
+    const { container } = renderWithProviders(<ConfirmModal isOpen confirmPhrase="" />);
+    expect(screen.queryByRole('textbox', { hidden: true })).toBeNull();
+    expect(container.querySelector('form')).toBeNull();
+    expect(confirmButton()).not.toHaveAttribute('aria-disabled');
+  });
+
+  it('keeps focus in the phrase field when it turns read-only while loading', () => {
+    const { rerender } = renderWithProviders(<ConfirmModal isOpen confirmPhrase="DELETE" />);
+    field().focus();
+    rerender(<ConfirmModal isOpen loading confirmPhrase="DELETE" />);
+    expect(field()).toHaveFocus();
+    expect(field()).toHaveAttribute('readonly');
+    expect(field()).not.toBeDisabled();
+  });
+
+  it('does not pull focus back to the phrase field on a rerender', () => {
+    const { rerender } = renderWithProviders(
+      <ConfirmModal isOpen confirmPhrase="DELETE">
+        <input aria-label="Reason" />
+      </ConfirmModal>
+    );
+    expect(screen.getByLabelText(/Type .DELETE. to confirm/)).toHaveFocus();
+    screen.getByLabelText('Reason').focus();
+    rerender(
+      <ConfirmModal isOpen confirmPhrase="DELETE" danger>
+        <input aria-label="Reason" />
+      </ConfirmModal>
+    );
+    expect(screen.getByLabelText('Reason')).toHaveFocus();
+  });
+
   it('does not submit the page form natively', () => {
     const { container } = renderWithProviders(
       <ConfirmModal isOpen form>
@@ -168,12 +267,12 @@ describe('ConfirmModal form mode', () => {
     const onConfirm = vi.fn();
     renderWithProviders(<ConfirmModal isOpen confirmPhrase="DELETE" onConfirm={onConfirm} />);
     const input = screen.getByLabelText('Type "DELETE" to confirm', { selector: 'input' });
-    expect(confirmButton()).toBeDisabled();
+    expect(confirmButton()).toHaveAttribute('aria-disabled', 'true');
     await user.type(input, 'delete');
-    expect(confirmButton()).toBeDisabled();
+    expect(confirmButton()).toHaveAttribute('aria-disabled', 'true');
     await user.clear(input);
     await user.type(input, 'DELETE');
-    expect(confirmButton()).toBeEnabled();
+    expect(confirmButton()).not.toHaveAttribute('aria-disabled');
     await user.click(confirmButton());
     expect(onConfirm).toHaveBeenCalledOnce();
   });
@@ -202,11 +301,11 @@ describe('ConfirmModal form mode', () => {
     const user = userEvent.setup();
     const { rerender } = renderWithProviders(<ConfirmModal isOpen confirmPhrase="DELETE" />);
     await user.type(field(), 'DELETE');
-    expect(confirmButton()).toBeEnabled();
+    expect(confirmButton()).not.toHaveAttribute('aria-disabled');
     rerender(<ConfirmModal isOpen={false} confirmPhrase="DELETE" />);
     rerender(<ConfirmModal isOpen confirmPhrase="DELETE" />);
     expect(field()).toHaveValue('');
-    expect(confirmButton()).toBeDisabled();
+    expect(confirmButton()).toHaveAttribute('aria-disabled', 'true');
   });
 
   it('focuses the phrase field when the modal opens', () => {
