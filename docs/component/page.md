@@ -53,6 +53,7 @@ lower than every other page.
   top that rides up with the page and then pins (at
   `theme.layout.floatingControlTopBase`); it also renders on `minimal` pages
   if you pass `back` or `headerActions`.
+- While a [StickyBar](./sticky-bar.md) inside the page is open, the page reserves its height under the content (and `bottomNav` lifts the bar above `NavMobile`), so the bar never covers the last row.
 - `footerActions` is a plain `PageFooterActions` row after the children. It is
   not sticky.
 - The column gap is `theme.fontSize.md` (0.875rem), a historical value, not a
@@ -411,6 +412,7 @@ type PageWidthValue = 'default' | 'wide' | 'full';
 
 ## Changelog
 
+- **0.8.0** (2026-11-28): Reserves room under the content while a `StickyBar` inside it is open (an internal context; no new prop).
 - **0.8.0** (2026-11-28): New `width` (`'default'` 800px, `'wide'` 1400px, `'full'` no limit); new `PageWidthValue` type export. Under a `DocumentTitleProvider`, `documentTitle` is the page part of the app's title; without one it still sets the tab to exactly that text.
 - **0.5.0** (2026-11-24): Surface depth: corners are concentric site-wide with no radius props. `Page` provides depth 0, `Dialog` 1, and `Card`, `CardRow` and `Alert` each provide one level deeper than where they sit; `Popover` (so `Menu` and the `Select` list) provides a fixed 2. Depth 0 is `radius.lg`, 1 is `md`, 2 and deeper is `sm`. `Button`, `Select`, `Card`, `CardRow` and `Alert` follow it; an explicit `Button radius` or `Select surface` still wins. With no `Page`, `Dialog`, `Card`, `CardRow`, `Alert` or `Surface` above it, a component keeps its 0.4.0 look; a bare `Card` (no `Page`) still counts as depth 0 and gives its contents depth 1, so its Buttons and nested Cards change as below.
 - **0.5.0** (2026-11-24): **Visible changes:**

@@ -18,6 +18,7 @@ export const SECTIONS = Object.freeze([
       'document-title',
       ['page', ['page-actions-bar', 'page-actions-menu', 'page-footer-actions']],
       'space',
+      'sticky-bar',
       'surface',
       'top-fade',
     ],

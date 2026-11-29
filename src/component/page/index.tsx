@@ -1,5 +1,5 @@
 import cx from 'classnames';
-import { PropsWithChildren, useEffect } from 'react';
+import { PropsWithChildren, useEffect, useMemo, useState } from 'react';
 import { Fragment } from 'react/jsx-runtime';
 
 import { BackButton } from '../../control/back-button/index.js';
@@ -8,6 +8,7 @@ import { PageActionsMenu, type PageActionItem } from '../../control/page-actions
 import { PageFooterActions, type FooterAction } from '../../control/page-footer-actions/index.js';
 import { useDocumentTitle } from '../document-title/index.js';
 import { SurfaceDepthProvider } from '../surface/index.js';
+import { StickyBarProvider } from './sticky-bar-context.js';
 import { useStyle, PageType, PageTypeValue, PageWidthValue } from './style.js';
 
 export type { PageTypeValue, PageWidthValue };
@@ -84,6 +85,13 @@ export const Page = ({
     if (title !== undefined) document.title = title;
   }, [title]);
 
+  // The height an open `StickyBar` inside reports, or null with none open.
+  const [stickyBarHeight, setStickyBarHeight] = useState<number | null>(null);
+  const stickyBar = useMemo(
+    () => ({ width, bottomNav, reserve: setStickyBarHeight }),
+    [width, bottomNav]
+  );
+
   const hasHeaderActions = headerActions !== undefined && headerActions.length > 0;
   const hasControls = back !== undefined || hasHeaderActions;
 
@@ -94,33 +102,41 @@ export const Page = ({
           [styles.wide]: type === PageType.default && width === 'wide',
           [styles.full]: type === PageType.default && width === 'full',
           [styles.bottomNav]: bottomNav,
+          [styles.stickyBarOpen]: stickyBarHeight !== null,
         })}
+        style={
+          stickyBarHeight === null
+            ? undefined
+            : ({ '--sticky-bar-height': `${stickyBarHeight}px` } as React.CSSProperties)
+        }
       >
-        <SurfaceDepthProvider depth={0}>
-          {hasControls && (
-            <div className={styles.controlsRow}>
-              {back !== undefined && <BackButton to={back} />}
-              {hasHeaderActions && <PageActionsMenu items={headerActions} />}
-            </div>
-          )}
-          {/* Rendered for every default page, EMPTY INCLUDED — holding the row
+        <StickyBarProvider value={stickyBar}>
+          <SurfaceDepthProvider depth={0}>
+            {hasControls && (
+              <div className={styles.controlsRow}>
+                {back !== undefined && <BackButton to={back} />}
+                {hasHeaderActions && <PageActionsMenu items={headerActions} />}
+              </div>
+            )}
+            {/* Rendered for every default page, EMPTY INCLUDED — holding the row
               open is what keeps pages with and without actions starting their
               content at the same height. A minimal page (login, loading, the
               forced password change) has no nav, no actions and nothing to line
               up with, so it gets no row. */}
-          {type === PageType.default && (
-            <header className={styles.headerRow}>
-              {header}
-              {hasHeaderActions && (
-                <PageActionsBar items={headerActions} actionsLabel={actionsLabel} />
-              )}
-            </header>
-          )}
-          {children}
-          {footerActions !== undefined && footerActions.length > 0 && (
-            <PageFooterActions items={footerActions} />
-          )}
-        </SurfaceDepthProvider>
+            {type === PageType.default && (
+              <header className={styles.headerRow}>
+                {header}
+                {hasHeaderActions && (
+                  <PageActionsBar items={headerActions} actionsLabel={actionsLabel} />
+                )}
+              </header>
+            )}
+            {children}
+            {footerActions !== undefined && footerActions.length > 0 && (
+              <PageFooterActions items={footerActions} />
+            )}
+          </SurfaceDepthProvider>
+        </StickyBarProvider>
       </main>
     </Fragment>
   );
