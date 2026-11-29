@@ -2,6 +2,7 @@
 
 ## 0.8.0 — 2026-11-28
 
+- [TextInput] New `disabled` (greys the field and blocks typing and the action button), `onBlur` (receives the event), `error` (a red message under the field; also turns label and border red and sets `aria-invalid`, as a failing `validate` does, which now sets `aria-invalid` too), `help` (a muted hint under the field; `error` replaces it) and `fullWidth` (the field fills its row in every layout; `inline` becomes block-level). The message is linked with `aria-describedby`.
 - [useToast] Also exported from `@korzun/design/hooks`, next to the other hooks; it is the same function as the one from `@korzun/design/toast`.
 - [CopyIcon, DownloadIcon, EyeIcon, EyeOffIcon] New `CopyIcon`, `DownloadIcon`, `EyeIcon` and `EyeOffIcon` (Tabler outline icons).
 - [ThemeProvider] With no `identity` the light/dark/auto choice is now saved for the device (`theme-setting`); signed in, it is saved per user as before, a user with no saved choice starts from the device's, and signing out returns to the device's choice instead of `'auto'`.

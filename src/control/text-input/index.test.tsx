@@ -1,7 +1,19 @@
 import { screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 
 import { renderWithProviders } from '../../test-utils.js';
+import { lightTheme } from '../../theme/theme.js';
 import { TextInput } from './index.js';
+
+/** A colour's red, green and blue channels, from hex or rgb() alike. */
+const channels = (color: string): number[] => {
+  const hex = color.match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i);
+  if (hex) {
+    const full = hex[1].length === 3 ? [...hex[1]].map((c) => c + c).join('') : hex[1];
+    return [0, 2, 4].map((i) => parseInt(full.slice(i, i + 2), 16));
+  }
+  return (color.match(/[\d.]+/g) ?? []).map(Number).slice(0, 3);
+};
 
 const counter = /^\d+\/\d+$/;
 
@@ -54,7 +66,6 @@ it('gives two inputs with the same label distinct names', () => {
 });
 
 it('calls the action when its icon button is clicked', async () => {
-  const { default: userEvent } = await import('@testing-library/user-event');
   const action = vi.fn();
   const Icon = () => <svg />;
   renderWithProviders(
@@ -95,7 +106,6 @@ describe('prefix', () => {
   });
 
   it('works alongside an action', async () => {
-    const { default: userEvent } = await import('@testing-library/user-event');
     const action = vi.fn();
     renderWithProviders(
       <TextInput
@@ -109,5 +119,129 @@ describe('prefix', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Clear search' }));
     expect(action).toHaveBeenCalledTimes(1);
     expect(screen.getAllByTestId('prefix-icon')).toHaveLength(2);
+  });
+});
+
+describe('disabled', () => {
+  it('disables the input and the action, and typing changes nothing', async () => {
+    const onChange = vi.fn();
+    const action = vi.fn();
+    const Icon = () => <svg />;
+    renderWithProviders(
+      <TextInput
+        name="q"
+        label="Title"
+        value="Dune"
+        disabled
+        onChange={onChange}
+        action={{ icon: Icon, action, ariaLabel: 'Clear' }}
+      />
+    );
+    const input = screen.getByRole('textbox', { name: 'Title' });
+    expect(input).toBeDisabled();
+    await userEvent.type(input, 'xyz');
+    expect(input).toHaveValue('Dune');
+    expect(onChange).not.toHaveBeenCalled();
+    const button = screen.getByRole('button', { name: 'Clear' });
+    expect(button).toHaveAttribute('aria-disabled', 'true');
+    await userEvent.click(button);
+    expect(action).not.toHaveBeenCalled();
+  });
+});
+
+describe('onBlur', () => {
+  it('is called once, with the event, on tab-out', async () => {
+    const onBlur = vi.fn();
+    renderWithProviders(<TextInput name="q" ariaLabel="Search" value="" onBlur={onBlur} />);
+    await userEvent.click(screen.getByRole('textbox'));
+    expect(onBlur).not.toHaveBeenCalled();
+    await userEvent.tab();
+    expect(onBlur).toHaveBeenCalledTimes(1);
+    expect(onBlur.mock.calls[0]![0].target).toBe(screen.getByRole('textbox'));
+  });
+});
+
+describe('error and help', () => {
+  const input = () => screen.getByRole('textbox');
+  const described = () => document.getElementById(input().getAttribute('aria-describedby')!);
+
+  it('error marks the input invalid, describes it and turns the border red', () => {
+    renderWithProviders(<TextInput name="n" label="Name" value="" error="Required" />);
+    expect(input()).toHaveAttribute('aria-invalid', 'true');
+    expect(described()).toHaveTextContent('Required');
+    expect(channels(getComputedStyle(input()).borderColor)).toEqual(
+      channels(lightTheme.color.danger.default)
+    );
+    expect(channels(getComputedStyle(described()!).color)).toEqual(
+      channels(lightTheme.color.danger.default)
+    );
+    expect(channels(getComputedStyle(screen.getByText('Name')).color)).toEqual(
+      channels(lightTheme.color.danger.default)
+    );
+  });
+
+  it('help describes the input in muted text and does not mark it invalid', () => {
+    renderWithProviders(<TextInput name="n" label="Email" value="" help="We never share it" />);
+    expect(described()).toHaveTextContent('We never share it');
+    expect(channels(getComputedStyle(described()!).color)).toEqual(
+      channels(lightTheme.color.text.muted)
+    );
+    expect(input()).not.toHaveAttribute('aria-invalid');
+  });
+
+  it('with both, shows and describes only the error', () => {
+    renderWithProviders(
+      <TextInput name="n" label="Email" value="" help="We never share it" error="Required" />
+    );
+    expect(screen.queryByText('We never share it')).not.toBeInTheDocument();
+    expect(described()).toHaveTextContent('Required');
+  });
+
+  it('describes nothing without a message', () => {
+    renderWithProviders(<TextInput name="n" label="Email" value="" />);
+    expect(input()).not.toHaveAttribute('aria-describedby');
+    expect(input()).not.toHaveAttribute('aria-invalid');
+  });
+
+  it('a failing validate also sets aria-invalid, with no message of its own', async () => {
+    renderWithProviders(
+      <TextInput name="n" label="Email" value="" validate={(t) => t.length < 3} />
+    );
+    await userEvent.type(input(), 'abcd');
+    expect(input()).toHaveAttribute('aria-invalid', 'true');
+    expect(input()).not.toHaveAttribute('aria-describedby');
+  });
+
+  it('shows the message in every layout', () => {
+    renderWithProviders(
+      <>
+        <TextInput name="a" layout="horizontal" ariaLabel="A" value="" error="Bad A" />
+        <TextInput name="b" layout="vertical" ariaLabel="B" value="" error="Bad B" />
+        <TextInput name="c" layout="inline" ariaLabel="C" value="" error="Bad C" />
+      </>
+    );
+    expect(screen.getByRole('textbox', { name: 'A' })).toHaveAccessibleDescription('Bad A');
+    expect(screen.getByRole('textbox', { name: 'B' })).toHaveAccessibleDescription('Bad B');
+    expect(screen.getByRole('textbox', { name: 'C' })).toHaveAccessibleDescription('Bad C');
+  });
+});
+
+describe('fullWidth', () => {
+  it.each(['horizontal', 'vertical', 'inline'] as const)('fills its row in %s', (layout) => {
+    const { container } = renderWithProviders(
+      <TextInput name="n" layout={layout} label="Name" value="" fullWidth />
+    );
+    const root = container.firstElementChild!;
+    expect(getComputedStyle(root).width).toBe('100%');
+    expect(getComputedStyle(root).display).toBe('flex');
+    expect(getComputedStyle(root.querySelector('input')!.parentElement!).flexGrow).toBe('1');
+    expect(getComputedStyle(root.querySelector('input')!).flexGrow).toBe('1');
+  });
+
+  it('leaves the inline layout shrink-to-fit by default', () => {
+    const { container } = renderWithProviders(
+      <TextInput name="n" layout="inline" label="Name" value="" />
+    );
+    expect(getComputedStyle(container.firstElementChild!).display).toBe('inline-flex');
   });
 });

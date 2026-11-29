@@ -7,6 +7,10 @@ export const PREFIX_SIZE = 20;
 const clearPrefix = (theme: Theme, inset: string) =>
   `calc(${inset} + ${PREFIX_SIZE}px + ${theme.space.sm})`;
 
+// Literals: message `width: 0` with `minWidth: 100%` makes it as wide as the field
+// without adding its text to an inline field's shrink-to-fit width; `opacity: 0.5`
+// greys a disabled field, as Select does; `width: 100%` is fullWidth.
+
 export const useStyle = createUseStyles((theme: Theme) => ({
   root: {
     overflow: 'hidden',
@@ -50,7 +54,23 @@ export const useStyle = createUseStyles((theme: Theme) => ({
     flexDirection: 'row',
     flexGrow: 1,
     alignItems: 'center',
+    // The message wraps onto its own line under the field.
+    flexWrap: 'wrap',
     position: 'relative',
+  },
+  message: {
+    flexBasis: '100%',
+    width: 0,
+    minWidth: '100%',
+    boxSizing: 'border-box',
+    padding: `${theme.space.xs} ${theme.space.md}`,
+    fontSize: theme.fontSize.xs,
+    lineHeight: theme.lineHeight.body,
+    color: theme.color.text.muted,
+    overflowWrap: 'anywhere',
+  },
+  error: {
+    color: theme.color.danger.default,
   },
   input: {
     ...theme.recipe.input,
@@ -93,6 +113,15 @@ export const useStyle = createUseStyles((theme: Theme) => ({
     color: theme.color.danger.default,
   },
   danger: {},
+  fullWidth: {
+    width: '100%',
+    // Block-level, so the row spans its container.
+    '&$inline': { display: 'flex' },
+  },
+  disabled: {
+    opacity: 0.5,
+    '& $input': { cursor: 'not-allowed' },
+  },
   horizontal: {},
   vertical: {},
   inline: {},
@@ -110,6 +139,7 @@ export const useStyle = createUseStyles((theme: Theme) => ({
     '& $prefix': { left: theme.space.xl },
     '&& $label': { marginLeft: theme.space.xxl },
     '& $action': { right: theme.space.xl },
+    '& $message': { paddingLeft: theme.space.xxl, paddingRight: theme.space.xxl },
   },
   depth1: {},
   depth2: { '&, & $input': { borderRadius: theme.radius.sm } },

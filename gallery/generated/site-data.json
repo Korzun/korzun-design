@@ -7014,7 +7014,7 @@
         "TextInputProps"
       ],
       "importLine": "import { TextInput, type TextInputAction, type TextInputProps } from '@korzun/design/control'",
-      "body": "A single-line text (or password) field with an optional label, optional\nvalidation, and a character counter that appears near `maxLength`. The default\n`horizontal` layout puts the label and field on one shaded row, which is how\nform fields look inside a `Card`.\n\nUse something else for: multi-line text (`TextArea`), numbers (`NumberInput`),\npicking from a list (`Select`), a list of tags (`ChipsInput`), dates\n(`DateTimeInput`).\n\n## Usage\n\n### Controlled-ish\n\nThe field keeps its own text. It re-syncs from `value` only when the `value`\nprop changes. While `validate` fails, the field shows the invalid text but\n`onChange` is not called, so your state keeps the last valid value. Track\n`onValidChange` to block submit.\n\n### Icons inside the field\n\n`prefix` draws a decorative icon at the field's left end (`prefix={SearchIcon}`),\nin `text.muted`; the text moves clear of it. It is hidden from screen readers\nand lets clicks through to the field. `action` puts an icon button at the right\nend. Together they make a search box: a search icon, and a clear button shown\nonly while there is text.\n\n### What it has no prop for\n\nNo `className`, no `disabled`, no `id`.\n\n## Do / don't\n\n- Do keep the default `horizontal` layout for fields in a `Card` body; use\n  `vertical` when the label is long or the field is wide.\n- Do coalesce `undefined` (`v ?? ''`) if your state is a plain string.\n- Do give an `action` an `ariaLabel`; the icon alone has no name.\n- Do name a field with a `prefix` by `label` or `ariaLabel`; the icon says nothing to a screen reader.\n- Don't use `prefix` for something clickable; use `action`.\n- Do set `ariaLabel` on a field with no visible `label`.",
+      "body": "A single-line text (or password) field with an optional label, optional\nvalidation (with `error` and `help` messages), and a character counter that appears near `maxLength`. The default\n`horizontal` layout puts the label and field on one shaded row, which is how\nform fields look inside a `Card`.\n\nUse something else for: multi-line text (`TextArea`), numbers (`NumberInput`),\npicking from a list (`Select`), a list of tags (`ChipsInput`), dates\n(`DateTimeInput`).\n\n## Usage\n\n### Controlled-ish\n\nThe field keeps its own text. It re-syncs from `value` only when the `value`\nprop changes. While `validate` fails, the field shows the invalid text but\n`onChange` is not called, so your state keeps the last valid value. Track\n`onValidChange` to block submit.\n\n### Icons inside the field\n\n`prefix` draws a decorative icon at the field's left end (`prefix={SearchIcon}`),\nin `text.muted`; the text moves clear of it. It is hidden from screen readers\nand lets clicks through to the field. `action` puts an icon button at the right\nend. Together they make a search box: a search icon, and a clear button shown\nonly while there is text.\n\n### Error, help and disabled\n\n`error` shows a red message under the field and turns the label and border red;\n`help` shows a muted hint in the same place, and with both only the error shows.\nThe input points at the message with `aria-describedby` and `error` sets\n`aria-invalid`. A failing `validate` styles the field the same way and now sets\n`aria-invalid` too, but has no text of its own; pass `error` as well when you\nwant one. `error` does not block `onChange`: it is your message, not a rule.\n`onBlur` receives the event on leaving the field, a good moment to set `error`.\n`disabled` greys the field out and disables its `action` button.\n\n### Full width\n\n`fullWidth` makes the field fill its row in every layout; `inline` becomes\nblock-level while it is set. Use it instead of styling the input.\n\n### What it has no prop for\n\nNo `className`, no `id`.\n\n## Do / don't\n\n- Do keep the default `horizontal` layout for fields in a `Card` body; use\n  `vertical` when the label is long or the field is wide.\n- Do coalesce `undefined` (`v ?? ''`) if your state is a plain string.\n- Do give an `action` an `ariaLabel`; the icon alone has no name.\n- Do name a field with a `prefix` by `label` or `ariaLabel`; the icon says nothing to a screen reader.\n- Don't use `prefix` for something clickable; use `action`.\n- Do set `ariaLabel` on a field with no visible `label`.\n- Don't style the input to make it wide; use `fullWidth`.",
       "examples": [
         {
           "file": "src/control/text-input/examples/01-basic.tsx",
@@ -7095,6 +7095,14 @@
           "title": "Search field",
           "description": "`prefix` puts a decorative icon inside the field's left end; the text moves clear of it. The icon is hidden from screen readers, so name the field with `ariaLabel`. Paired with an `action` that clears, shown only while there is text, it makes a search box.",
           "code": "import { Space, Text } from '@korzun/design/component';\nimport { TextInput } from '@korzun/design/control';\nimport { CircleXIcon, SearchIcon } from '@korzun/design/icon';\nimport { useState } from 'react';\n\nexport default function SearchField() {\n  const [query, setQuery] = useState<string | undefined>(undefined);\n  return (\n    <Space direction=\"vertical\">\n      <TextInput\n        name=\"search\"\n        ariaLabel=\"Search books\"\n        placeholder=\"Search by title or author\"\n        prefix={SearchIcon}\n        value={query}\n        onChange={setQuery}\n        action={\n          query === undefined\n            ? undefined\n            : { icon: CircleXIcon, ariaLabel: 'Clear search', action: () => setQuery(undefined) }\n        }\n      />\n      <Text tone=\"muted\">Query: {query === undefined ? 'none' : `“${query}”`}</Text>\n    </Space>\n  );\n}\n"
+        },
+        {
+          "file": "src/control/text-input/examples/11-error-help-disabled.tsx",
+          "slug": "error-help-disabled",
+          "order": 11,
+          "title": "Error, help, disabled and full width",
+          "description": "`error` is a red message under the field that also turns the label and border\nred and sets `aria-invalid`; `help` is a muted hint in the same place (with both,\nonly the error shows). Both are linked to the input with `aria-describedby`, in\nevery layout. `disabled` greys the field and its action out, `onBlur` is the place\nto validate on leaving the field, and `fullWidth` stretches the field across its\nrow without styling the input.",
+          "code": "import { Space } from '@korzun/design/component';\nimport { TextInput } from '@korzun/design/control';\nimport { useState } from 'react';\n\nexport default function ErrorHelpDisabled() {\n  const [email, setEmail] = useState<string | undefined>('ada');\n  const [touched, setTouched] = useState(true);\n  const error = touched && !email?.includes('@') ? 'Enter an email address' : undefined;\n  return (\n    <Space direction=\"vertical\" gap=\"lg\">\n      <TextInput\n        name=\"email\"\n        layout=\"horizontal\"\n        label=\"Email\"\n        value={email}\n        onChange={setEmail}\n        onBlur={() => setTouched(true)}\n        error={error}\n        help=\"We never share it\"\n        fullWidth\n      />\n      <TextInput\n        name=\"vertical\"\n        layout=\"vertical\"\n        label=\"Display name\"\n        value=\"Ada\"\n        help=\"Shown on your reviews\"\n        fullWidth\n      />\n      <TextInput\n        name=\"inline\"\n        layout=\"inline\"\n        label=\"Code\"\n        value=\"\"\n        error=\"Required\"\n        help=\"Six digits\"\n      />\n      <TextInput name=\"locked\" label=\"Library\" value=\"Main\" disabled fullWidth />\n    </Space>\n  );\n}\n"
         }
       ],
       "preview": {
@@ -7135,6 +7143,32 @@
               "description": "Passed through to the input."
             },
             {
+              "name": "disabled",
+              "type": "boolean",
+              "required": false,
+              "description": "Greys the field out and blocks typing and the `action` button.",
+              "default": "false"
+            },
+            {
+              "name": "error",
+              "type": "string",
+              "required": false,
+              "description": "Red message under the field, linked to the input with `aria-describedby`. It also turns label and border red and sets `aria-invalid`, like a failing `validate`; it does not stop `onChange`. With a `help` too, only the error is shown."
+            },
+            {
+              "name": "fullWidth",
+              "type": "boolean",
+              "required": false,
+              "description": "Stretches the field to the full width of its row in every layout (the `inline` layout becomes block-level), so apps need not style the input.",
+              "default": "false"
+            },
+            {
+              "name": "help",
+              "type": "ReactNode",
+              "required": false,
+              "description": "Muted hint under the field, linked to the input with `aria-describedby`. Replaced by `error` while there is one."
+            },
+            {
               "name": "label",
               "type": "string",
               "required": false,
@@ -7158,6 +7192,12 @@
               "type": "string",
               "required": true,
               "description": "The input's `name` (form data) and the key passed to `onValidChange`."
+            },
+            {
+              "name": "onBlur",
+              "type": "(event: FocusEvent<HTMLInputElement>) => void",
+              "required": false,
+              "description": "Passed through; receives the event, like `onKeyDown`. Fires when the field loses focus, valid or not."
             },
             {
               "name": "onChange",
@@ -7272,6 +7312,12 @@
           "dark": "#9CA1AB"
         },
         {
+          "path": "fontSize.xs",
+          "kind": "value",
+          "light": "0.7rem",
+          "dark": "0.7rem"
+        },
+        {
           "path": "fontSize.xxs",
           "kind": "value",
           "light": "0.6rem",
@@ -7282,6 +7328,12 @@
           "kind": "value",
           "light": "2.0625rem",
           "dark": "2.0625rem"
+        },
+        {
+          "path": "lineHeight.body",
+          "kind": "value",
+          "light": "1.3",
+          "dark": "1.3"
         },
         {
           "path": "lineHeight.tight",
@@ -7363,6 +7415,14 @@
         }
       ],
       "changelog": [
+        {
+          "version": "0.8.0",
+          "date": "2026-11-28",
+          "tags": [
+            "TextInput"
+          ],
+          "text": "New `disabled` (greys the field and blocks typing and the action button), `onBlur` (receives the event), `error` (a red message under the field; also turns label and border red and sets `aria-invalid`, as a failing `validate` does, which now sets `aria-invalid` too), `help` (a muted hint under the field; `error` replaces it) and `fullWidth` (the field fills its row in every layout; `inline` becomes block-level). The message is linked with `aria-describedby`."
+        },
         {
           "version": "0.7.0",
           "date": "2026-11-28",
@@ -12019,6 +12079,14 @@
       "version": "0.8.0",
       "date": "2026-11-28",
       "entries": [
+        {
+          "version": "0.8.0",
+          "date": "2026-11-28",
+          "tags": [
+            "TextInput"
+          ],
+          "text": "New `disabled` (greys the field and blocks typing and the action button), `onBlur` (receives the event), `error` (a red message under the field; also turns label and border red and sets `aria-invalid`, as a failing `validate` does, which now sets `aria-invalid` too), `help` (a muted hint under the field; `error` replaces it) and `fullWidth` (the field fills its row in every layout; `inline` becomes block-level). The message is linked with `aria-describedby`."
+        },
         {
           "version": "0.8.0",
           "date": "2026-11-28",

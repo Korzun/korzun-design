@@ -29,6 +29,14 @@ export type TextInputProps = {
   autoCapitalize?: 'none' | 'sentences' | 'words' | 'characters';
   /** Passed through to the input. */
   autoComplete?: React.HTMLInputAutoCompleteAttribute | undefined;
+  /** Greys the field out and blocks typing and the `action` button. */
+  disabled?: boolean;
+  /** Red message under the field, linked to the input with `aria-describedby`. It also turns label and border red and sets `aria-invalid`, like a failing `validate`; it does not stop `onChange`. With a `help` too, only the error is shown. */
+  error?: string;
+  /** Stretches the field to the full width of its row in every layout (the `inline` layout becomes block-level), so apps need not style the input. */
+  fullWidth?: boolean;
+  /** Muted hint under the field, linked to the input with `aria-describedby`. Replaced by `error` while there is one. */
+  help?: React.ReactNode;
   /** Visible label, linked to the input so it names it. */
   label?: string;
   /** `horizontal` and `vertical` paint a shaded card-header row with corners that follow surface depth ([corners](../corners.md)); `inline` paints nothing. */
@@ -37,6 +45,8 @@ export type TextInputProps = {
   maxLength?: number;
   /** The input's `name` (form data) and the key passed to `onValidChange`. */
   name: string;
+  /** Passed through; receives the event, like `onKeyDown`. Fires when the field loses focus, valid or not. */
+  onBlur?: (event: React.FocusEvent<HTMLInputElement>) => void;
   /** Receives the string, or `undefined` when emptied; not an event. Not called while `validate` fails. */
   onChange?: (newValue: string | undefined) => void;
   /** Passed through; unlike `onChange`, this one receives the event. */
@@ -64,10 +74,15 @@ export const TextInput = ({
   autoComplete,
   action,
   ariaLabel,
+  disabled = false,
+  error,
+  fullWidth = false,
+  help,
   label,
   layout = 'horizontal',
   maxLength,
   name,
+  onBlur,
   onChange = () => {},
   onKeyDown,
   onValidChange = () => {},
@@ -80,6 +95,7 @@ export const TextInput = ({
   const style = useStyle();
   const depthKey = useDepthClassKey();
   const id = useId();
+  const messageId = useId();
 
   const [isValid, setIsValid] = useState<boolean>(true);
   const [internalValue, setInternalValue] = useState<string | undefined>(value);
@@ -118,10 +134,25 @@ export const TextInput = ({
   const showCounter =
     remaining !== undefined && remaining <= Math.max(Math.floor((maxLength ?? 0) * 0.1), 10);
 
+  // `error` and a failing `validate` look and read the same; only `error` has text.
+  const errorText = error || undefined;
+  const isInvalid = !isValid || errorText !== undefined;
+  const message = errorText ?? help;
+  const hasMessage =
+    message !== undefined && message !== null && message !== false && message !== '';
+
   return (
-    <div className={cx(style.root, style[layout], depthKey && style[depthKey])}>
+    <div
+      className={cx(
+        style.root,
+        style[layout],
+        depthKey && style[depthKey],
+        fullWidth && style.fullWidth,
+        disabled && style.disabled
+      )}
+    >
       {label && (
-        <label htmlFor={id} className={cx(style.label, { [style.danger]: !isValid })}>
+        <label htmlFor={id} className={cx(style.label, { [style.danger]: isInvalid })}>
           {label}
         </label>
       )}
@@ -130,14 +161,18 @@ export const TextInput = ({
           autoCapitalize={autoCapitalize}
           aria-label={label ? undefined : ariaLabel}
           autoComplete={autoComplete}
+          aria-describedby={hasMessage ? messageId : undefined}
+          aria-invalid={isInvalid ? true : undefined}
           className={cx(style.input, {
-            [style.danger]: !isValid,
+            [style.danger]: isInvalid,
             [style.isAction]: action !== undefined,
             [style.isPrefix]: Prefix !== undefined,
           })}
+          disabled={disabled}
           id={id}
           maxLength={maxLength}
           name={name}
+          onBlur={onBlur}
           onChange={handleValueChange}
           onKeyDown={onKeyDown}
           placeholder={placeholder}
@@ -154,6 +189,7 @@ export const TextInput = ({
             <Button
               type="link"
               danger={action.danger}
+              disabled={disabled}
               ariaLabel={action.ariaLabel}
               onClick={action.action}
             >
@@ -170,6 +206,11 @@ export const TextInput = ({
           >
             {currentLength}/{maxLength}
           </span>
+        )}
+        {hasMessage && (
+          <div id={messageId} className={cx(style.message, errorText !== undefined && style.error)}>
+            {message}
+          </div>
         )}
       </div>
     </div>
