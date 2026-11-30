@@ -165,6 +165,9 @@ export interface Theme {
       link: string;
     };
     chip: {
+      /** Label tone for where an item is in a workflow the user moves it through (to read, reading, read). */
+      stage: { text: string; bg: string; border: string };
+      /** @deprecated Use `stage`: the same object. Removed in 1.0. */
       status: { text: string; bg: string; border: string };
       author: { text: string; bg: string; border: string };
       series: { text: string; bg: string; border: string };
@@ -296,6 +299,17 @@ export interface Theme {
 }
 
 // ─── Build defaults ───
+const lightStage = {
+  text: '#6d3fc0',
+  bg: 'rgba(109,63,192,0.08)',
+  border: 'rgba(109,63,192,0.22)',
+};
+const darkStage = {
+  text: '#C9B0F2',
+  bg: 'rgba(167,139,250,0.16)',
+  border: 'rgba(167,139,250,0.30)',
+};
+
 function buildTheme(mode: ThemeMode): Theme {
   const lightColor: Omit<Theme['color'], 'code'> = {
     gray,
@@ -374,7 +388,8 @@ function buildTheme(mode: ThemeMode): Theme {
     },
     overlay: { backdrop: applyTransparency('#000', 0.7) },
     chip: {
-      status: { text: '#6d3fc0', bg: 'rgba(109,63,192,0.08)', border: 'rgba(109,63,192,0.22)' },
+      stage: lightStage,
+      status: lightStage,
       author: { text: '#1a7a52', bg: 'rgba(26,122,82,0.08)', border: 'rgba(26,122,82,0.22)' },
       series: { text: '#1a5fa8', bg: 'rgba(26,95,168,0.08)', border: 'rgba(26,95,168,0.22)' },
       subject: { text: '#8a5e00', bg: 'rgba(138,94,0,0.08)', border: 'rgba(138,94,0,0.22)' },
@@ -491,7 +506,8 @@ function buildTheme(mode: ThemeMode): Theme {
     },
     overlay: { backdrop: applyTransparency('#000', 0.7) },
     chip: {
-      status: { text: '#C9B0F2', bg: 'rgba(167,139,250,0.16)', border: 'rgba(167,139,250,0.30)' },
+      stage: darkStage,
+      status: darkStage,
       author: { text: '#7EE6B4', bg: 'rgba(52,211,153,0.16)', border: 'rgba(52,211,153,0.30)' },
       series: { text: '#8EC3F5', bg: 'rgba(96,165,250,0.16)', border: 'rgba(96,165,250,0.30)' },
       subject: { text: '#E8C879', bg: 'rgba(217,168,67,0.16)', border: 'rgba(217,168,67,0.30)' },
@@ -536,7 +552,7 @@ function buildTheme(mode: ThemeMode): Theme {
     ...baseColor,
     code: {
       foreground: text.primary,
-      keyword: chip.status.text,
+      keyword: chip.stage.text,
       string: chip.author.text,
       function: chip.series.text,
       parameter: chip.subject.text,

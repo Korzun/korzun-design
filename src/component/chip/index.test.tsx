@@ -35,6 +35,38 @@ describe('Chip', () => {
     expect(screen.getByText('Compact').className).toMatch(/sm/);
   });
 
+  it('puts data-* and aria-* attributes on the root', () => {
+    renderWithProviders(
+      <Chip data-blocking="true" aria-describedby="why">
+        Blocking
+      </Chip>
+    );
+    const chip = screen.getByText('Blocking');
+    expect(chip).toHaveAttribute('data-blocking', 'true');
+    expect(chip).toHaveAttribute('aria-describedby', 'why');
+  });
+
+  it('puts data-* and aria-* attributes on the root of a removable chip', () => {
+    renderWithProviders(
+      <Chip data-kind="x" aria-label="Tag" onRemove={() => {}}>
+        Tag
+      </Chip>
+    );
+    expect(screen.getByText('Tag').closest('[data-kind]')).toHaveAttribute('aria-label', 'Tag');
+  });
+
+  it('tone="stage" and the deprecated tone="status" share colours', () => {
+    expect(lightTheme.color.chip.stage).toBe(lightTheme.color.chip.status);
+    renderWithProviders(
+      <>
+        <Chip tone="stage">Stage</Chip>
+        <Chip tone="status">Status</Chip>
+      </>
+    );
+    expectTone(screen.getByText('Stage'), lightTheme.color.chip.stage);
+    expectTone(screen.getByText('Status'), lightTheme.color.chip.stage);
+  });
+
   it('defaults to the subject tone', () => {
     renderWithProviders(<Chip>Default</Chip>);
     expectTone(screen.getByText('Default'), lightTheme.color.chip.subject);

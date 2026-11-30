@@ -44,7 +44,7 @@ Label tones name a kind of thing:
 
 | Tone | Use for |
 |---|---|
-| `status` | Legacy; kept for Bookplate's existing chips. Don't pick it for new state tags. |
+| `stage` | Where an item is in a workflow the user moves it through (to read, reading, read; draft, review). Not a health state. `status` is its deprecated alias, same colours, removed in 1.0. |
 | `author` | A person who wrote something. |
 | `series` | A series name. |
 | `subject` | A subject / genre / keyword. The default. |
@@ -53,14 +53,14 @@ Label tones name a kind of thing:
 | `user` | An app user / account. |
 | `rating` | A rating value. |
 
-Note the name clash: `status` is a legacy label tone despite its name; for a state use `success`/`warning`/`danger`/`info`, or `neutral` when it carries no meaning.
+Note the old name clash: `status` (now `stage`) is a label tone, not a health state; for a health state use `success`/`warning`/`danger`/`info`, or `neutral` when it carries no meaning.
 
 Each tone has its own `text`, `bg`, and `border` in both light and dark themes.
 A consumer's theme can't add tones; the list is fixed by the `Theme` type.
 
 ### Styling
 
-No `className`, no `ariaLabel`.
+No `className`, no `ariaLabel`. `data-*` and `aria-*` attributes are passed to the root `<span>`.
 
 ### Corners
 
@@ -78,7 +78,7 @@ see [corners](../corners.md).
 - Don't use `subject` or `author` to mean warning or success.
 - Don't use `info` to look like a link (it shares a hue with links; use
   `Button type="link"` for actions).
-- Don't use `status` for a new state tag; it is a legacy label tone.
+- Don't use `status` (deprecated, use `stage`); and don't use `stage` for health: use a status tone.
 - Don't nest a clickable Chip inside another clickable element (Button, a
   clickable Card); both would fire.
 
@@ -150,7 +150,7 @@ export default function StatusTones() {
 
 ### Label tones
 
-Label tones name a kind of thing, so the same kind of thing is the same colour everywhere. `status` is a legacy label tone despite its name: it is listed for completeness, and a new state tag uses a status tone. Each tag is labelled with its tone.
+Label tones name a kind of thing, so the same kind of thing is the same colour everywhere. `stage` is for where an item is in a workflow the user moves it through; for health use a status tone. Each tag is labelled with its tone.
 
 ```tsx
 import { Chip, Text } from '@korzun/design/component';
@@ -175,7 +175,7 @@ const TONES = [
   { tone: 'entryType', label: 'Essay', note: 'the kind of an entry or record' },
   { tone: 'user', label: 'simon', note: 'an app user or account' },
   { tone: 'rating', label: '4.5', note: 'a rating value' },
-  { tone: 'status', label: 'Legacy', note: 'legacy label tone' },
+  { tone: 'stage', label: 'Reading', note: 'where an item is in a workflow' },
 ] as const;
 
 export default function LabelTones() {
@@ -372,12 +372,14 @@ export default function ClickableRemovable() {
 | `onRemove` | `() => void` |  | Adds a small × button after the label that calls this when pressed (click, Enter or Space). It does not trigger `onClick`. The button is named by `removeLabel`. Leave it off for a read-only chip, as `ChipsInput` does while disabled. |
 | `removeLabel` | `string` |  | The remove button's accessible name. Defaults to `Remove <label>` when the children are a string; set it for any other children, or in a language other than English. In development a missing one logs a console warning naming the children, once per kind of children. |
 | `size` | `'sm' \| 'md'` | `'md'` | `sm` is compact (tight line height) and fits inside a normal text line, so rows keep the same height with or without chips. |
-| `tone` | `'status' \| 'author' \| 'series' \| 'subject' \| 'book' \| 'entryType' \| 'user' \| 'rating' \| 'neutral' \| 'success' \| 'warning' \| 'danger' \| 'info'` | `'subject'` | Colour, from the theme's `color.chip` tokens. Status tones report a state; label tones name a kind of thing, and `status` is a legacy label tone despite its name. See [Choosing a tone](#choosing-a-tone). |
+| `tone` | `'stage' \| 'status' \| 'author' \| 'series' \| 'subject' \| 'book' \| 'entryType' \| 'user' \| 'rating' \| 'neutral' \| 'success' \| 'warning' \| 'danger' \| 'info'` | `'subject'` | Colour, from the theme's `color.chip` tokens. Status tones report a state; label tones name a kind of thing. `stage` is the label tone for where an item is in a workflow the user moves it through (to read, reading, read); `status` is its deprecated alias, same colours, removed in 1.0. See [Choosing a tone](#choosing-a-tone). |
+
+Also accepts: `AriaAttributes`.
 
 ### Types
 
 ```ts
-type ChipTone = 'status' | 'author' | 'series' | 'subject' | 'book' | 'entryType' | 'user' | 'rating' | 'neutral' | 'success' | 'warning' | 'danger' | 'info';
+type ChipTone = 'stage' | 'status' | 'author' | 'series' | 'subject' | 'book' | 'entryType' | 'user' | 'rating' | 'neutral' | 'success' | 'warning' | 'danger' | 'info';
 ```
 
 <!-- /generated:props -->
@@ -413,6 +415,9 @@ type ChipTone = 'status' | 'author' | 'series' | 'subject' | 'book' | 'entryType
 | `theme.color.chip.series.bg` | `rgba(26,95,168,0.08)` | `rgba(96,165,250,0.16)` |
 | `theme.color.chip.series.border` | `rgba(26,95,168,0.22)` | `rgba(96,165,250,0.30)` |
 | `theme.color.chip.series.text` | `#1a5fa8` | `#8EC3F5` |
+| `theme.color.chip.stage.bg` | `rgba(109,63,192,0.08)` | `rgba(167,139,250,0.16)` |
+| `theme.color.chip.stage.border` | `rgba(109,63,192,0.22)` | `rgba(167,139,250,0.30)` |
+| `theme.color.chip.stage.text` | `#6d3fc0` | `#C9B0F2` |
 | `theme.color.chip.status.bg` | `rgba(109,63,192,0.08)` | `rgba(167,139,250,0.16)` |
 | `theme.color.chip.status.border` | `rgba(109,63,192,0.22)` | `rgba(167,139,250,0.30)` |
 | `theme.color.chip.status.text` | `#6d3fc0` | `#C9B0F2` |
@@ -449,6 +454,7 @@ type ChipTone = 'status' | 'author' | 'series' | 'subject' | 'book' | 'entryType
 
 ## Changelog
 
+- **0.9.0** (2026-11-30): Passes `data-*` and `aria-*` attributes to its root element. New tone `stage` (where an item is in a workflow the user moves it through: to read, reading, read), the same colours as `status`; `status` still works but is deprecated and goes in 1.0. New token `color.chip.stage`; `color.chip.status` is the same object.
 - **0.8.0** (2026-11-28): New `Chip` `onRemove` and `removeLabel`: a × button after the label, named `Remove <label>` for a text label (a development warning asks for `removeLabel` otherwise), with the theme focus ring and a larger touch target on touch screens. A removable chip is the same height and sits on the same baseline as a plain one, at both sizes and inside a line of text (a plain chip is unchanged), and on a touch screen its × has a 24x24px hit area that starts at the × and grows right into the chip's edge, so it never covers a clickable label. A chip with `onClick` shows the theme focus ring on keyboard focus; with `onRemove` too, the pointer, hover tint and ring belong to the label and stop at the ×. The development warning names the children (for example `<b>`) and is logged once per kind of children, from an effect. `ChipsInput` now draws its chips with it; they look and behave as before.
 - **0.7.0** (2026-11-28): **Breaking:** `Tag` is renamed `Chip` (`TagProps` → `ChipProps`, `TagTone` → `ChipTone`), so it shares a name with `ChipsInput` and the `color.chip` tokens it draws from. Props and look are unchanged.
 - **0.7.0** (2026-11-28): **Breaking:** `chipColor` is renamed `tone` and takes a `ChipTone`, as `Chip` does; the `ChipColor` type is removed (use `ChipTone` from `@korzun/design/component`).

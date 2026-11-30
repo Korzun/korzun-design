@@ -5395,7 +5395,7 @@
             },
             {
               "name": "tone",
-              "type": "'status' | 'author' | 'series' | 'subject' | 'book' | 'entryType' | 'user' | 'rating' | 'neutral' | 'success' | 'warning' | 'danger' | 'info'",
+              "type": "'stage' | 'status' | 'author' | 'series' | 'subject' | 'book' | 'entryType' | 'user' | 'rating' | 'neutral' | 'success' | 'warning' | 'danger' | 'info'",
               "required": false,
               "description": "The chips' colour, a `ChipTone` (as on `Chip`). Pick the one that tags the same values elsewhere.",
               "default": "'subject'"
@@ -11085,7 +11085,7 @@
         "ChipTone"
       ],
       "importLine": "import { Chip, type ChipProps, type ChipTone } from '@korzun/design/component'",
-      "body": "A small coloured chip (an inline `<span>`) for a category, status, or value:\nan author, a subject, \"Read only\". Optionally clickable, in which case it\nbecomes `role=\"button\"` with `tabIndex=0` and Enter/Space. `onRemove` adds a\nsmall × button after the label (named `Remove <label>`; set `removeLabel` for\nnon-text children), and pressing it does not fire the chip's `onClick`. On a chip that has both, the pointer, hover tint and focus ring belong to the label alone and stop at the ×; the × click is a normal click event that bubbles (it only does not call `onClick`).\n\nUse something else for: an editable list of chips (`ChipsInput` in\n`@korzun/design/control`, which builds on `onRemove`), an action (`Button`), a count on a nav tab\n(`NavItem.badge`).\n\n## Usage\n\n### Choosing a tone\n\n`ChipTone` is `keyof Theme['color']['chip']`. There are two groups: label tones\nare **domain names** (what kind of thing the tag names) and status tones are\n**meanings** (what state it reports). Neither group is a set of colour names:\nnever pick a tone for its colour. Pick by what the tag *is*:\n\nStatus tones report a state:\n\n| Tone | Use for |\n|---|---|\n| `success` | Something went well (Published, Paid). |\n| `warning` | Needs attention soon (Overdue, Expiring). |\n| `danger` | Something failed or is blocked (Failed, Rejected). |\n| `info` | Neutral news (Scheduled, New). |\n| `neutral` | A state with no category (\"no change\"): quiet grey. |\n\nLabel tones name a kind of thing:\n\n| Tone | Use for |\n|---|---|\n| `status` | Legacy; kept for Bookplate's existing chips. Don't pick it for new state tags. |\n| `author` | A person who wrote something. |\n| `series` | A series name. |\n| `subject` | A subject / genre / keyword. The default. |\n| `book` | A book or title. |\n| `entryType` | The kind of an entry or record. |\n| `user` | An app user / account. |\n| `rating` | A rating value. |\n\nNote the name clash: `status` is a legacy label tone despite its name; for a state use `success`/`warning`/`danger`/`info`, or `neutral` when it carries no meaning.\n\nEach tone has its own `text`, `bg`, and `border` in both light and dark themes.\nA consumer's theme can't add tones; the list is fixed by the `Theme` type.\n\n### Styling\n\nNo `className`, no `ariaLabel`.\n\n### Corners\n\nAt both sizes the corners follow surface depth: `md` in a Card or modal, `lg`\ndirectly on a `Page`, `sm` one more level in (a `CardRow` in a Card, a Popover);\nsee [corners](../corners.md).\n\n## Do / don't\n\n- Do choose `tone` by meaning, so the same kind of thing is the same colour\n  everywhere.\n- Do use `tone=\"warning\"` for \"Overdue\".\n- Do use `size=\"sm\"` inside text rows and lists.\n- Don't use `neutral` just to make a tag grey when it has a category.\n- Don't use `subject` or `author` to mean warning or success.\n- Don't use `info` to look like a link (it shares a hue with links; use\n  `Button type=\"link\"` for actions).\n- Don't use `status` for a new state tag; it is a legacy label tone.\n- Don't nest a clickable Chip inside another clickable element (Button, a\n  clickable Card); both would fire.",
+      "body": "A small coloured chip (an inline `<span>`) for a category, status, or value:\nan author, a subject, \"Read only\". Optionally clickable, in which case it\nbecomes `role=\"button\"` with `tabIndex=0` and Enter/Space. `onRemove` adds a\nsmall × button after the label (named `Remove <label>`; set `removeLabel` for\nnon-text children), and pressing it does not fire the chip's `onClick`. On a chip that has both, the pointer, hover tint and focus ring belong to the label alone and stop at the ×; the × click is a normal click event that bubbles (it only does not call `onClick`).\n\nUse something else for: an editable list of chips (`ChipsInput` in\n`@korzun/design/control`, which builds on `onRemove`), an action (`Button`), a count on a nav tab\n(`NavItem.badge`).\n\n## Usage\n\n### Choosing a tone\n\n`ChipTone` is `keyof Theme['color']['chip']`. There are two groups: label tones\nare **domain names** (what kind of thing the tag names) and status tones are\n**meanings** (what state it reports). Neither group is a set of colour names:\nnever pick a tone for its colour. Pick by what the tag *is*:\n\nStatus tones report a state:\n\n| Tone | Use for |\n|---|---|\n| `success` | Something went well (Published, Paid). |\n| `warning` | Needs attention soon (Overdue, Expiring). |\n| `danger` | Something failed or is blocked (Failed, Rejected). |\n| `info` | Neutral news (Scheduled, New). |\n| `neutral` | A state with no category (\"no change\"): quiet grey. |\n\nLabel tones name a kind of thing:\n\n| Tone | Use for |\n|---|---|\n| `stage` | Where an item is in a workflow the user moves it through (to read, reading, read; draft, review). Not a health state. `status` is its deprecated alias, same colours, removed in 1.0. |\n| `author` | A person who wrote something. |\n| `series` | A series name. |\n| `subject` | A subject / genre / keyword. The default. |\n| `book` | A book or title. |\n| `entryType` | The kind of an entry or record. |\n| `user` | An app user / account. |\n| `rating` | A rating value. |\n\nNote the old name clash: `status` (now `stage`) is a label tone, not a health state; for a health state use `success`/`warning`/`danger`/`info`, or `neutral` when it carries no meaning.\n\nEach tone has its own `text`, `bg`, and `border` in both light and dark themes.\nA consumer's theme can't add tones; the list is fixed by the `Theme` type.\n\n### Styling\n\nNo `className`, no `ariaLabel`. `data-*` and `aria-*` attributes are passed to the root `<span>`.\n\n### Corners\n\nAt both sizes the corners follow surface depth: `md` in a Card or modal, `lg`\ndirectly on a `Page`, `sm` one more level in (a `CardRow` in a Card, a Popover);\nsee [corners](../corners.md).\n\n## Do / don't\n\n- Do choose `tone` by meaning, so the same kind of thing is the same colour\n  everywhere.\n- Do use `tone=\"warning\"` for \"Overdue\".\n- Do use `size=\"sm\"` inside text rows and lists.\n- Don't use `neutral` just to make a tag grey when it has a category.\n- Don't use `subject` or `author` to mean warning or success.\n- Don't use `info` to look like a link (it shares a hue with links; use\n  `Button type=\"link\"` for actions).\n- Don't use `status` (deprecated, use `stage`); and don't use `stage` for health: use a status tone.\n- Don't nest a clickable Chip inside another clickable element (Button, a\n  clickable Card); both would fire.",
       "examples": [
         {
           "file": "src/component/chip/examples/01-basic.tsx",
@@ -11108,8 +11108,8 @@
           "slug": "label-tones",
           "order": 3,
           "title": "Label tones",
-          "description": "Label tones name a kind of thing, so the same kind of thing is the same colour everywhere. `status` is a legacy label tone despite its name: it is listed for completeness, and a new state tag uses a status tone. Each tag is labelled with its tone.",
-          "code": "import { Chip, Text } from '@korzun/design/component';\nimport { createUseStyles, type Theme } from '@korzun/design/theme';\nimport { Fragment } from 'react';\n\n// Two columns, so every caption starts at the same x whatever its tag's width.\nconst useStyles = createUseStyles((theme: Theme) => ({\n  grid: {\n    display: 'grid',\n    gridTemplateColumns: 'max-content 1fr',\n    alignItems: 'center',\n    gap: `${theme.space.sm} ${theme.space.lg}`,\n  },\n}));\n\nconst TONES = [\n  { tone: 'author', label: 'George Eliot', note: 'a person who wrote something' },\n  { tone: 'series', label: 'Discworld', note: 'a series name' },\n  { tone: 'subject', label: 'Fiction', note: 'a subject, genre or keyword' },\n  { tone: 'book', label: 'Middlemarch', note: 'a book or title' },\n  { tone: 'entryType', label: 'Essay', note: 'the kind of an entry or record' },\n  { tone: 'user', label: 'simon', note: 'an app user or account' },\n  { tone: 'rating', label: '4.5', note: 'a rating value' },\n  { tone: 'status', label: 'Legacy', note: 'legacy label tone' },\n] as const;\n\nexport default function LabelTones() {\n  const styles = useStyles();\n  return (\n    <div className={styles.grid}>\n      {TONES.map(({ tone, label, note }) => (\n        <Fragment key={tone}>\n          <Chip tone={tone}>{label}</Chip>\n          <Text tone=\"muted\">\n            {tone}: {note}\n          </Text>\n        </Fragment>\n      ))}\n    </div>\n  );\n}\n"
+          "description": "Label tones name a kind of thing, so the same kind of thing is the same colour everywhere. `stage` is for where an item is in a workflow the user moves it through; for health use a status tone. Each tag is labelled with its tone.",
+          "code": "import { Chip, Text } from '@korzun/design/component';\nimport { createUseStyles, type Theme } from '@korzun/design/theme';\nimport { Fragment } from 'react';\n\n// Two columns, so every caption starts at the same x whatever its tag's width.\nconst useStyles = createUseStyles((theme: Theme) => ({\n  grid: {\n    display: 'grid',\n    gridTemplateColumns: 'max-content 1fr',\n    alignItems: 'center',\n    gap: `${theme.space.sm} ${theme.space.lg}`,\n  },\n}));\n\nconst TONES = [\n  { tone: 'author', label: 'George Eliot', note: 'a person who wrote something' },\n  { tone: 'series', label: 'Discworld', note: 'a series name' },\n  { tone: 'subject', label: 'Fiction', note: 'a subject, genre or keyword' },\n  { tone: 'book', label: 'Middlemarch', note: 'a book or title' },\n  { tone: 'entryType', label: 'Essay', note: 'the kind of an entry or record' },\n  { tone: 'user', label: 'simon', note: 'an app user or account' },\n  { tone: 'rating', label: '4.5', note: 'a rating value' },\n  { tone: 'stage', label: 'Reading', note: 'where an item is in a workflow' },\n] as const;\n\nexport default function LabelTones() {\n  const styles = useStyles();\n  return (\n    <div className={styles.grid}>\n      {TONES.map(({ tone, label, note }) => (\n        <Fragment key={tone}>\n          <Chip tone={tone}>{label}</Chip>\n          <Text tone=\"muted\">\n            {tone}: {note}\n          </Text>\n        </Fragment>\n      ))}\n    </div>\n  );\n}\n"
         },
         {
           "file": "src/component/chip/examples/04-sizes.tsx",
@@ -11198,18 +11198,21 @@
             },
             {
               "name": "tone",
-              "type": "'status' | 'author' | 'series' | 'subject' | 'book' | 'entryType' | 'user' | 'rating' | 'neutral' | 'success' | 'warning' | 'danger' | 'info'",
+              "type": "'stage' | 'status' | 'author' | 'series' | 'subject' | 'book' | 'entryType' | 'user' | 'rating' | 'neutral' | 'success' | 'warning' | 'danger' | 'info'",
               "required": false,
-              "description": "Colour, from the theme's `color.chip` tokens. Status tones report a state; label tones name a kind of thing, and `status` is a legacy label tone despite its name. See [Choosing a tone](#choosing-a-tone).",
+              "description": "Colour, from the theme's `color.chip` tokens. Status tones report a state; label tones name a kind of thing. `stage` is the label tone for where an item is in a workflow the user moves it through (to read, reading, read); `status` is its deprecated alias, same colours, removed in 1.0. See [Choosing a tone](#choosing-a-tone).",
               "default": "'subject'"
             }
+          ],
+          "extends": [
+            "AriaAttributes"
           ]
         },
         {
           "name": "ChipTone",
           "kind": "alias",
           "rows": [],
-          "text": "'status' | 'author' | 'series' | 'subject' | 'book' | 'entryType' | 'user' | 'rating' | 'neutral' | 'success' | 'warning' | 'danger' | 'info'"
+          "text": "'stage' | 'status' | 'author' | 'series' | 'subject' | 'book' | 'entryType' | 'user' | 'rating' | 'neutral' | 'success' | 'warning' | 'danger' | 'info'"
         }
       ],
       "tokens": [
@@ -11362,6 +11365,24 @@
           "kind": "color",
           "light": "#1a5fa8",
           "dark": "#8EC3F5"
+        },
+        {
+          "path": "color.chip.stage.bg",
+          "kind": "color",
+          "light": "rgba(109,63,192,0.08)",
+          "dark": "rgba(167,139,250,0.16)"
+        },
+        {
+          "path": "color.chip.stage.border",
+          "kind": "color",
+          "light": "rgba(109,63,192,0.22)",
+          "dark": "rgba(167,139,250,0.30)"
+        },
+        {
+          "path": "color.chip.stage.text",
+          "kind": "color",
+          "light": "#6d3fc0",
+          "dark": "#C9B0F2"
         },
         {
           "path": "color.chip.status.bg",
@@ -11539,6 +11560,14 @@
         }
       ],
       "changelog": [
+        {
+          "version": "0.9.0",
+          "date": "2026-11-30",
+          "tags": [
+            "Chip"
+          ],
+          "text": "Passes `data-*` and `aria-*` attributes to its root element. New tone `stage` (where an item is in a workflow the user moves it through: to read, reading, read), the same colours as `status`; `status` still works but is deprecated and goes in 1.0. New token `color.chip.stage`; `color.chip.status` is the same object."
+        },
         {
           "version": "0.8.0",
           "date": "2026-11-28",
@@ -12428,7 +12457,7 @@
             },
             {
               "name": "tone",
-              "type": "'status' | 'author' | 'series' | 'subject' | 'book' | 'entryType' | 'user' | 'rating' | 'neutral' | 'success' | 'warning' | 'danger' | 'info'",
+              "type": "'stage' | 'status' | 'author' | 'series' | 'subject' | 'book' | 'entryType' | 'user' | 'rating' | 'neutral' | 'success' | 'warning' | 'danger' | 'info'",
               "required": false,
               "description": "Colour of the dot or icon, from the theme's `color.chip` text colours. Unset is `neutral`."
             }
@@ -12585,6 +12614,24 @@
           "kind": "color",
           "light": "#1a5fa8",
           "dark": "#8EC3F5"
+        },
+        {
+          "path": "color.chip.stage.bg",
+          "kind": "color",
+          "light": "rgba(109,63,192,0.08)",
+          "dark": "rgba(167,139,250,0.16)"
+        },
+        {
+          "path": "color.chip.stage.border",
+          "kind": "color",
+          "light": "rgba(109,63,192,0.22)",
+          "dark": "rgba(167,139,250,0.30)"
+        },
+        {
+          "path": "color.chip.stage.text",
+          "kind": "color",
+          "light": "#6d3fc0",
+          "dark": "#C9B0F2"
         },
         {
           "path": "color.chip.status.bg",
@@ -14884,6 +14931,14 @@
             "Heading"
           ],
           "text": "New `align` (`'start' | 'center' | 'end'`), `breakWords` (`overflow-wrap: anywhere`), `uppercase` and `mono` (`fontFamily.mono`) props, and `tone=\"brand\"` (the `brand.active` step, which keeps 4.5:1 on `bg.card` and `bg.page` in both modes)."
+        },
+        {
+          "version": "0.9.0",
+          "date": "2026-11-30",
+          "tags": [
+            "Chip"
+          ],
+          "text": "Passes `data-*` and `aria-*` attributes to its root element. New tone `stage` (where an item is in a workflow the user moves it through: to read, reading, read), the same colours as `status`; `status` still works but is deprecated and goes in 1.0. New token `color.chip.stage`; `color.chip.status` is the same object."
         },
         {
           "version": "0.9.0",
