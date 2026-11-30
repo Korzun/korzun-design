@@ -1,3 +1,4 @@
+import { fireEvent } from '@testing-library/react';
 import { createRef } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -17,6 +18,36 @@ describe('Space', () => {
     expect(c.gap).toBe(lightTheme.space.sm);
     expect(c.flexWrap).toBe('nowrap');
     expect(c.minWidth).toBe('0px');
+  });
+
+  it('shrink={false} sets flex-shrink 0; the default adds no rule', () => {
+    const { getByTestId } = renderWithProviders(
+      <>
+        <Space data-testid="a" shrink={false} />
+        <Space data-testid="b" />
+      </>
+    );
+    expect(getComputedStyle(getByTestId('a')).flexShrink).toBe('0');
+    expect(getComputedStyle(getByTestId('b')).flexShrink).not.toBe('0');
+  });
+
+  it('as="form" renders a form whose action function receives the FormData', async () => {
+    const action = vi.fn();
+    const onSubmit = vi.fn();
+    const { getByTestId } = renderWithProviders(
+      <Space as="form" data-testid="f" id="f1" noValidate action={action} onSubmit={onSubmit}>
+        <input name="title" defaultValue="Emma" />
+      </Space>
+    );
+    const form = getByTestId('f');
+    expect(form.tagName).toBe('FORM');
+    expect(form).toHaveAttribute('id', 'f1');
+    expect(form).toHaveAttribute('novalidate');
+    fireEvent.submit(form);
+    await vi.waitFor(() => expect(action).toHaveBeenCalledTimes(1));
+    expect(action.mock.calls[0][0]).toBeInstanceOf(FormData);
+    expect((action.mock.calls[0][0] as FormData).get('title')).toBe('Emma');
+    expect(onSubmit).toHaveBeenCalled();
   });
 
   it('direction="vertical" is a column', () => {

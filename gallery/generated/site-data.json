@@ -1682,7 +1682,7 @@
         "SpaceProps"
       ],
       "importLine": "import { Space, type Gap, type SpaceProps } from '@korzun/design/component'",
-      "body": "A flex row or column with a themed gap between children. Use it to space\nthings on a screen instead of writing a style file: a button group, a form's\nfields, a header with an action on the right, a line of items split by dots.\n\nUse something else for: a bordered surface (`Card`), a divider line between\nitems (`Divider`), text styling (`Text`, `Heading`).\n\n## Usage\n\n### Direction and defaults\n\n`direction` is `'horizontal'` (a row, the default) or `'vertical'` (a column).\nEach direction has its own defaults:\n\n| | `gap` | `align` |\n| --- | --- | --- |\n| `horizontal` | `sm` | `center` |\n| `vertical` | `md` | `stretch` |\n\n### Choosing a gap\n\nPick `gap` from the theme's `space` scale so spacing is the same everywhere:\n`xs` for tight groups such as chips, `sm` for most rows, `md` for most\ncolumns, `xxl` between sections. `gap=\"none\"` emits `gap: 0`, for children\nthat supply their own spacing.\n\n### Split\n\n`split` draws a separator between each pair of children, never before the\nfirst or after the last. Children that render nothing (`null`, `false`, `''`, an\nempty fragment) get no separator, and a fragment's children count as separate\nitems. The separator is hidden from screen readers. Inside `as=\"ul\"` or\n`as=\"ol\"` it is an `li` with `role=\"presentation\"`, so the list stays valid.\n\n### Wrap and justify\n\n- `wrap` lets children flow onto further lines. Without it they stay on one\n  line and may overflow or shrink.\n- `justify=\"between\"` pushes the first and last child to opposite edges: a\n  title with an action on the right.\n\n### Behaviour\n\n- `as=\"ul\"` and `as=\"ol\"` also reset the list's margin, padding and bullets.\n  Children should be `li`.\n- `align` is the cross axis: vertical placement in a row, horizontal in a\n  column. `start` keeps buttons and tags at their own width in a column.\n- Every other HTML attribute (`id`, `aria-*`, `data-*`, event handlers) passes\n  through. There is no `style` prop: spacing comes from tokens only.\n- Override with `className` at `'&&'` specificity, never `!important`.\n- `as=\"form\"` is not offered. Put a `<form>` around the Space instead.\n\n### Coming from Stack or Inline\n\n`<Stack …>` is `<Space direction=\"vertical\" …>`, and `<Inline …>` is\n`<Space …>`. Every other prop and default is the same.\n\n## Do / don't\n\n- Do use `direction=\"vertical\"` for a form's fields or a page's sections.\n- Do use `justify=\"between\"` for a title-and-action row.\n- Do add `wrap` for rows of chips or buttons that may not fit on a phone.\n- Do use `split` for separators instead of inserting your own between items.\n- Don't add margins to children to space them; use `gap`.\n- Don't nest a row just to push one child right; use `justify=\"between\"`.",
+      "body": "A flex row or column with a themed gap between children. Use it to space\nthings on a screen instead of writing a style file: a button group, a form's\nfields, a header with an action on the right, a line of items split by dots.\n\nUse something else for: a bordered surface (`Card`), a divider line between\nitems (`Divider`), text styling (`Text`, `Heading`).\n\n## Usage\n\n### Direction and defaults\n\n`direction` is `'horizontal'` (a row, the default) or `'vertical'` (a column).\nEach direction has its own defaults:\n\n| | `gap` | `align` |\n| --- | --- | --- |\n| `horizontal` | `sm` | `center` |\n| `vertical` | `md` | `stretch` |\n\n### Choosing a gap\n\nPick `gap` from the theme's `space` scale so spacing is the same everywhere:\n`xs` for tight groups such as chips, `sm` for most rows, `md` for most\ncolumns, `xxl` between sections. `gap=\"none\"` emits `gap: 0`, for children\nthat supply their own spacing.\n\n### Split\n\n`split` draws a separator between each pair of children, never before the\nfirst or after the last. Children that render nothing (`null`, `false`, `''`, an\nempty fragment) get no separator, and a fragment's children count as separate\nitems. The separator is hidden from screen readers. Inside `as=\"ul\"` or\n`as=\"ol\"` it is an `li` with `role=\"presentation\"`, so the list stays valid.\n\n### Wrap and justify\n\n- `wrap` lets children flow onto further lines. Without it they stay on one\n  line and may overflow or shrink.\n- `justify=\"between\"` pushes the first and last child to opposite edges: a\n  title with an action on the right.\n\n### Behaviour\n\n- `as=\"ul\"` and `as=\"ol\"` also reset the list's margin, padding and bullets.\n  Children should be `li`.\n- `align` is the cross axis: vertical placement in a row, horizontal in a\n  column. `start` keeps buttons and tags at their own width in a column.\n- Every other HTML attribute (`id`, `aria-*`, `data-*`, event handlers) passes\n  through. There is no `style` prop: spacing comes from tokens only.\n- Override with `className` at `'&&'` specificity, never `!important`.\n- `as=\"form\"` makes the Space the form, so its fields keep the Space's gap (a form inside a vertical Space otherwise needs `display: contents` to keep the page's gap). `action` (a URL, or a function that receives the `FormData`), `onSubmit`, `noValidate`, `method` and `id` are typed for it. The props are widened for every `as` rather than split by element, so they type-check on a `div` but only do something on a `form`.\n- `shrink={false}` sets `flex-shrink: 0` on the Space itself, so a row of actions keeps its width in a squeezed flex parent. The default (`true`) emits no rule.\n\n### Coming from Stack or Inline\n\n`<Stack …>` is `<Space direction=\"vertical\" …>`, and `<Inline …>` is\n`<Space …>`. Every other prop and default is the same.\n\n## Do / don't\n\n- Do use `direction=\"vertical\"` for a form's fields or a page's sections.\n- Do use `justify=\"between\"` for a title-and-action row.\n- Do add `wrap` for rows of chips or buttons that may not fit on a phone.\n- Do use `split` for separators instead of inserting your own between items.\n- Don't add margins to children to space them; use `gap`.\n- Don't nest a row just to push one child right; use `justify=\"between\"`.",
       "examples": [
         {
           "file": "src/component/space/examples/01-basic.tsx",
@@ -1715,6 +1715,14 @@
           "title": "Wrap and justify",
           "description": "`justify=\"between\"` pushes the first and last child to opposite edges, as in\na title with an action. `wrap` lets a row of chips flow onto further lines\ninstead of overflowing.",
           "code": "import { Heading, Space, Chip } from '@korzun/design/component';\nimport { Button } from '@korzun/design/control';\nimport { useState } from 'react';\n\nexport default function WrapAndJustify() {\n  const [all, setAll] = useState(false);\n  return (\n    <Space direction=\"vertical\" gap=\"sm\">\n      <Space justify=\"between\">\n        <Heading level={3}>Currently reading</Heading>\n        <Button type=\"link\" onClick={() => setAll((value) => !value)}>\n          {all ? 'Show less' : 'See all'}\n        </Button>\n      </Space>\n      <Space wrap gap=\"xs\">\n        <Chip>Fiction</Chip>\n        <Chip tone=\"author\">George Eliot</Chip>\n        {all && <Chip>Classic</Chip>}\n        {all && <Chip>1871</Chip>}\n      </Space>\n    </Space>\n  );\n}\n"
+        },
+        {
+          "file": "src/component/space/examples/05-form.tsx",
+          "slug": "form",
+          "order": 5,
+          "title": "As a form",
+          "description": "`as=\"form\"` makes the Space the form itself, so its fields keep the gap and the form needs no wrapper. `action` takes a function that receives the `FormData`; `onSubmit`, `noValidate` and `id` pass through.",
+          "code": "import { Space, Text } from '@korzun/design/component';\nimport { Button } from '@korzun/design/control';\nimport { useState } from 'react';\n\nexport default function AsAForm() {\n  const [saved, setSaved] = useState('');\n  return (\n    <Space\n      as=\"form\"\n      direction=\"vertical\"\n      action={(formData) => setSaved(String(formData.get('title') ?? ''))}\n    >\n      <input name=\"title\" aria-label=\"Title\" defaultValue=\"Middlemarch\" />\n      <Space shrink={false} justify=\"end\">\n        <Button type=\"primary\" submit>\n          Save\n        </Button>\n      </Space>\n      <Text tone=\"muted\">Saved: {saved || 'nothing yet'}</Text>\n    </Space>\n  );\n}\n"
         }
       ],
       "preview": {
@@ -1737,6 +1745,12 @@
               "description": "The children, laid out along `direction`."
             },
             {
+              "name": "action",
+              "type": "string | ((formData: FormData) => void | Promise<void>)",
+              "required": false,
+              "description": "With `as=\"form\"`: where the form submits. A function receives the `FormData` on submit (React's form actions); a string is a URL. Ignored by other elements."
+            },
+            {
               "name": "align",
               "type": "'start' | 'center' | 'end' | 'baseline' | 'stretch'",
               "required": false,
@@ -1744,7 +1758,7 @@
             },
             {
               "name": "as",
-              "type": "'div' | 'section' | 'span' | 'nav' | 'ul' | 'ol' | 'li'",
+              "type": "'div' | 'section' | 'span' | 'nav' | 'ul' | 'ol' | 'li' | 'form'",
               "required": false,
               "description": "The element to render. `ul`/`ol` also reset list margin, padding and bullets.",
               "default": "'div'"
@@ -1776,10 +1790,29 @@
               "default": "'start'"
             },
             {
+              "name": "method",
+              "type": "'get' | 'post' | 'dialog'",
+              "required": false,
+              "description": "With `as=\"form\"`: the HTTP method of a URL `action`."
+            },
+            {
+              "name": "noValidate",
+              "type": "boolean",
+              "required": false,
+              "description": "With `as=\"form\"`: skip the browser's own validation on submit."
+            },
+            {
               "name": "ref",
               "type": "Ref<HTMLElement>",
               "required": false,
               "description": "Ref to the root element."
+            },
+            {
+              "name": "shrink",
+              "type": "boolean",
+              "required": false,
+              "description": "Keeps the default `true`: the Space may shrink in a flex parent. `false` sets `flex-shrink: 0` on the Space itself, so a row of actions keeps its width.",
+              "default": "true"
             },
             {
               "name": "split",
@@ -1875,6 +1908,14 @@
         }
       ],
       "changelog": [
+        {
+          "version": "0.9.0",
+          "date": "2026-11-30",
+          "tags": [
+            "Space"
+          ],
+          "text": "New `as=\"form\"`, with `action` (a URL or a function receiving the `FormData`), `noValidate` and `method` typed (`onSubmit` and `id` already passed through), so a form keeps the Page's gap. The form props are typed on every `as` (a widening, not a union). New `shrink` (default `true`; `false` sets `flex-shrink: 0` on the Space)."
+        },
         {
           "version": "0.7.0",
           "date": "2026-11-28",
@@ -14969,6 +15010,14 @@
             "Surface"
           ],
           "text": "New `depth` (number): an absolute depth for the contents instead of one level deeper than the surface around, so `<Surface depth={0}>` gives page-level corners with no `Page`."
+        },
+        {
+          "version": "0.9.0",
+          "date": "2026-11-30",
+          "tags": [
+            "Space"
+          ],
+          "text": "New `as=\"form\"`, with `action` (a URL or a function receiving the `FormData`), `noValidate` and `method` typed (`onSubmit` and `id` already passed through), so a form keeps the Page's gap. The form props are typed on every `as` (a widening, not a union). New `shrink` (default `true`; `false` sets `flex-shrink: 0` on the Space)."
         },
         {
           "version": "0.9.0",

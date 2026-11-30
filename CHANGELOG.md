@@ -7,6 +7,7 @@
 - [Text, Heading] New `align` (`'start' | 'center' | 'end'`), `breakWords` (`overflow-wrap: anywhere`), `uppercase` and `mono` (`fontFamily.mono`) props, and `tone="brand"` (the `brand.active` step, which keeps 4.5:1 on `bg.card` and `bg.page` in both modes).
 - [Chip] Passes `data-*` and `aria-*` attributes to its root element. New tone `stage` (where an item is in a workflow the user moves it through: to read, reading, read), the same colours as `status`; `status` still works but is deprecated and goes in 1.0. New token `color.chip.stage`; `color.chip.status` is the same object.
 - [Surface] New `depth` (number): an absolute depth for the contents instead of one level deeper than the surface around, so `<Surface depth={0}>` gives page-level corners with no `Page`.
+- [Space] New `as="form"`, with `action` (a URL or a function receiving the `FormData`), `noValidate` and `method` typed (`onSubmit` and `id` already passed through), so a form keeps the Page's gap. The form props are typed on every `as` (a widening, not a union). New `shrink` (default `true`; `false` sets `flex-shrink: 0` on the Space).
 - [Text] `as` gains `'del'`, `'s'` and `'ins'`, for struck-out and inserted content. Icons inside a toned Text take its colour through `currentColor` (documented).
 
 ## 0.8.0 — 2026-11-28

@@ -21,7 +21,15 @@ export interface SpaceProps extends Omit<HTMLAttributes<HTMLElement>, 'style'> {
   /** Drawn between each pair of children, never before the first or after the last. Fragments are unwrapped; `null`, `false`, `''` and empty fragments get none. Hidden from screen readers; inside a `ul`/`ol` it is an `li`. */
   split?: ReactNode;
   /** The element to render. `ul`/`ol` also reset list margin, padding and bullets. */
-  as?: 'div' | 'section' | 'span' | 'nav' | 'ul' | 'ol' | 'li';
+  as?: 'div' | 'section' | 'span' | 'nav' | 'ul' | 'ol' | 'li' | 'form';
+  /** With `as="form"`: where the form submits. A function receives the `FormData` on submit (React's form actions); a string is a URL. Ignored by other elements. */
+  action?: string | ((formData: FormData) => void | Promise<void>);
+  /** With `as="form"`: skip the browser's own validation on submit. */
+  noValidate?: boolean;
+  /** With `as="form"`: the HTTP method of a URL `action`. */
+  method?: 'get' | 'post' | 'dialog';
+  /** Keeps the default `true`: the Space may shrink in a flex parent. `false` sets `flex-shrink: 0` on the Space itself, so a row of actions keeps its width. */
+  shrink?: boolean;
   /** Extra class, added last on the root. Override with `'&&'` specificity, never `!important`. */
   className?: string;
   /** The children, laid out along `direction`. */
@@ -53,6 +61,7 @@ export const Space = ({
   wrap = false,
   split,
   as = 'div',
+  shrink = true,
   className,
   children,
   ref,
@@ -97,6 +106,7 @@ export const Space = ({
         style[`align-${resolvedAlign}`],
         style[`justify-${justify}`],
         wrap && style.wrap,
+        !shrink && style.noShrink,
         isList && style.list,
         className
       ),
