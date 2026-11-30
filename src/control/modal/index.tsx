@@ -2,6 +2,7 @@ import cx from 'classnames';
 import { type ReactNode, useCallback, useId } from 'react';
 
 import { DividerBodyProvider } from '../../component/divider/index.js';
+import { FooterSlotProvider } from '../../component/space/footer-slot-context.js';
 import { SurfaceDepthProvider } from '../../component/surface/index.js';
 import { useTheme } from '../../theme/index.js';
 import { useModal } from '../use-modal/index.js';
@@ -16,7 +17,7 @@ export type ModalProps = {
   title: ReactNode;
   /** Body content, in secondary text colour. */
   children?: ReactNode;
-  /** Action row. No footer bar is drawn when omitted. */
+  /** Action row. No footer bar is drawn when omitted. A `Space` placed directly in it grows to the bar's width. */
   footer?: ReactNode;
   /** When `false`, Escape and backdrop clicks are ignored; pass `!loading` while a request runs. */
   canDismiss?: boolean;
@@ -64,7 +65,7 @@ export function Modal({
           </div>
           {footer != null && footer !== false && footer !== '' && (
             <div className={styles.footer} data-modal-footer="">
-              {footer}
+              <FooterSlotProvider value={true}>{footer}</FooterSlotProvider>
             </div>
           )}
         </SurfaceDepthProvider>

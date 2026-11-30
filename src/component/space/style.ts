@@ -6,6 +6,7 @@ export const useStyle = createUseStyles((theme: Theme) => ({
   horizontal: { flexDirection: 'row' },
   vertical: { flexDirection: 'column' },
   list: { margin: 0, padding: 0, listStyle: 'none' },
+  grow: { flex: '1 1 auto' },
   noShrink: { flexShrink: 0 },
   wrap: { flexWrap: 'wrap' },
   'align-start': { alignItems: 'flex-start' },

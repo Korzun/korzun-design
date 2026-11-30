@@ -239,7 +239,7 @@ export default function Form() {
 | `children` | `ReactNode` |  | Body content, in secondary text colour. |
 | `canDismiss` | `boolean` | `true` | When `false`, Escape and backdrop clicks are ignored; pass `!loading` while a request runs. |
 | `className` | `string` |  | Extra class on the `<dialog>` element. Win specificity with `'&&'`, never `!important`. |
-| `footer` | `ReactNode` |  | Action row. No footer bar is drawn when omitted. |
+| `footer` | `ReactNode` |  | Action row. No footer bar is drawn when omitted. A `Space` placed directly in it grows to the bar's width. |
 | `onClose` (required) | `() => void` |  | Called on Escape and a backdrop click (unless `canDismiss` is false); receives no event. Close the dialog here. |
 | `open` (required) | `boolean` |  | Controls visibility. Keep the Modal mounted and toggle this. |
 | `title` (required) | `ReactNode` |  | Header content; also the dialog's accessible name. |
@@ -266,6 +266,7 @@ export default function Form() {
 
 ## Changelog
 
+- **0.9.0** (2026-11-30): A `Space` placed directly in a Card or Modal `footer` now grows to the footer's width (`flex: 1 1 auto`), so `<Space justify="between">` spreads its children; a Space nested inside it, and a Button directly in the footer, are unchanged. Internal footer-slot context; a Space resets it for its children.
 - **0.7.0** (2026-11-28): `CardDivider` is now `Divider` and works anywhere: directly in a Card or Dialog body it reaches the edges as before (cancelling `space.xl` in a large Card, 1px in a small one, `space.xxl` in a Dialog, where it used to overhang everything but a large Card), and on the page, in a `CardRow`, `Alert`, `Surface` or nested Card it spans its container. The new `bleed` prop overrides that. **Breaking:** the old names `CardDivider`, `CardDividerProps` and `CardDividerAlign` are removed; import `Divider`, `DividerProps` and `DividerAlign`.
 - **0.7.0** (2026-11-28): **Breaking:** `Dialog` is renamed `Modal` and `useModalDialog` is renamed `useModal`, matching `ConfirmModal`; behaviour is unchanged. The old names `Dialog`, `DialogProps` and `useModalDialog` are removed. The footer marker attribute is now `data-modal-footer`.
 - **0.5.0** (2026-11-24): Surface depth: corners are concentric site-wide with no radius props. `Page` provides depth 0, `Dialog` 1, and `Card`, `CardRow` and `Alert` each provide one level deeper than where they sit; `Popover` (so `Menu` and the `Select` list) provides a fixed 2. Depth 0 is `radius.lg`, 1 is `md`, 2 and deeper is `sm`. `Button`, `Select`, `Card`, `CardRow` and `Alert` follow it; an explicit `Button radius` or `Select surface` still wins. With no `Page`, `Dialog`, `Card`, `CardRow`, `Alert` or `Surface` above it, a component keeps its 0.4.0 look; a bare `Card` (no `Page`) still counts as depth 0 and gives its contents depth 1, so its Buttons and nested Cards change as below.

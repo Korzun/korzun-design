@@ -303,3 +303,24 @@ describe('Modal', () => {
     });
   });
 });
+
+describe('Modal footer slot', () => {
+  it('a Space directly in the footer grows; a nested Space does not', () => {
+    renderWithProviders(
+      <Modal
+        open
+        onClose={() => {}}
+        title="T"
+        footer={
+          <Space data-testid="outer" justify="between">
+            <Space data-testid="inner" />
+          </Space>
+        }
+      >
+        Body
+      </Modal>
+    );
+    expect(getComputedStyle(screen.getByTestId('outer')).flexGrow).toBe('1');
+    expect(getComputedStyle(screen.getByTestId('inner')).flexGrow).toBe('0');
+  });
+});

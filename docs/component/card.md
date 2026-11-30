@@ -35,6 +35,8 @@ The header renders only if one of `title`, `subTitle`, `headerAction`,
   together with `onClick` fires both.
 - Collapsed content is unmounted, not hidden: child state resets on reopen.
 
+### Footer
+Children in `footer` sit at the end of the bar. A `Space` placed directly in the footer grows to the footer's width, so `<Space justify="between">` pushes a Cancel to the start and Save to the end; a Button directly in the footer stays at the end. A Space nested inside that Space does not grow. `Modal`'s footer behaves the same.
 ### Corners
 
 The corner follows depth: `radius.lg` on the page, `md` for a Card inside a
@@ -249,7 +251,7 @@ export default function Nested() {
 | `children` | `ReactNode` |  | Body. A collapsible card unmounts it while collapsed, so child state resets on reopen. |
 | `className` | `string` |  | On the outer element. Override with `'&&'` specificity, never `!important`. |
 | `defaultCollapsed` | `boolean` | `true` | Starts a collapsible card collapsed; pass `false` to start it open. Uncontrolled: there is no `open` prop. |
-| `footer` | `ReactNode` |  | Grey footer bar, children right-aligned. Clicks don't bubble to `onClick`. Hidden while a collapsible card is collapsed. |
+| `footer` | `ReactNode` |  | Grey footer bar, children right-aligned; a `Space` placed directly in it grows to the bar's width. Clicks don't bubble to `onClick`. Hidden while a collapsible card is collapsed. |
 | `headerAction` | `ReactNode \| ReactElement[]` |  | Right side of the header. Clicks and keys here don't bubble to `onClick` or the collapse toggle. |
 | `isCollapsible` | `boolean` | `false` | Header becomes a `role="button"` toggle (Enter/Space) with a rotating chevron before the title. A header click still bubbles to `onClick`, so both fire. |
 | `onClick` | `() => void` |  | Whole-card click; adds a pointer cursor. The card is not focusable: Enter/Space bubbling from any focused child fires it, so keep form fields out of a clickable card. |
@@ -289,6 +291,7 @@ export default function Nested() {
 ## Changelog
 
 - **0.9.0** (2026-11-30): A `Switch` in a Card's `headerAction` now defaults to `radius="pill"` (it was `inset` there, as anywhere); an explicit `radius` still wins. Card provides an internal header-slot context for it.
+- **0.9.0** (2026-11-30): A `Space` placed directly in a Card or Modal `footer` now grows to the footer's width (`flex: 1 1 auto`), so `<Space justify="between">` spreads its children; a Space nested inside it, and a Button directly in the footer, are unchanged. Internal footer-slot context; a Space resets it for its children.
 - **0.7.0** (2026-11-28): `CardDivider` is now `Divider` and works anywhere: directly in a Card or Dialog body it reaches the edges as before (cancelling `space.xl` in a large Card, 1px in a small one, `space.xxl` in a Dialog, where it used to overhang everything but a large Card), and on the page, in a `CardRow`, `Alert`, `Surface` or nested Card it spans its container. The new `bleed` prop overrides that. **Breaking:** the old names `CardDivider`, `CardDividerProps` and `CardDividerAlign` are removed; import `Divider`, `DividerProps` and `DividerAlign`.
 - **0.5.0** (2026-11-24): Surface depth: corners are concentric site-wide with no radius props. `Page` provides depth 0, `Dialog` 1, and `Card`, `CardRow` and `Alert` each provide one level deeper than where they sit; `Popover` (so `Menu` and the `Select` list) provides a fixed 2. Depth 0 is `radius.lg`, 1 is `md`, 2 and deeper is `sm`. `Button`, `Select`, `Card`, `CardRow` and `Alert` follow it; an explicit `Button radius` or `Select surface` still wins. With no `Page`, `Dialog`, `Card`, `CardRow`, `Alert` or `Surface` above it, a component keeps its 0.4.0 look; a bare `Card` (no `Page`) still counts as depth 0 and gives its contents depth 1, so its Buttons and nested Cards change as below.
 - **0.5.0** (2026-11-24): **Visible changes:**

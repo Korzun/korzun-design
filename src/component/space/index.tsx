@@ -2,6 +2,7 @@ import cx from 'classnames';
 import type { HTMLAttributes, ReactNode, Ref } from 'react';
 import { Children, cloneElement, createElement, Fragment, isValidElement } from 'react';
 
+import { FooterSlotProvider, useInFooterSlot } from './footer-slot-context.js';
 import type { Gap } from './gap.js';
 import { useStyle } from './style.js';
 
@@ -68,6 +69,7 @@ export const Space = ({
   ...rest
 }: SpaceProps) => {
   const style = useStyle();
+  const inFooter = useInFooterSlot();
   const vertical = direction === 'vertical';
   const isList = as === 'ul' || as === 'ol';
   const resolvedGap = gap ?? (vertical ? 'md' : 'sm');
@@ -107,10 +109,11 @@ export const Space = ({
         style[`justify-${justify}`],
         wrap && style.wrap,
         !shrink && style.noShrink,
+        inFooter && style.grow,
         isList && style.list,
         className
       ),
     },
-    content
+    inFooter ? <FooterSlotProvider value={false}>{content}</FooterSlotProvider> : content
   );
 };
