@@ -86,6 +86,7 @@ export const Space = ({
 
   return createElement(
     as,
+    // oxlint-disable-next-line react/refs -- passing the ref to createElement attaches it; nothing reads .current during render
     {
       ...rest,
       ref,

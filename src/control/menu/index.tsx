@@ -174,6 +174,7 @@ export function Menu({
 
   return (
     <>
+      {/* oxlint-disable-next-line react/refs -- setTriggerNode is a callback ref for the render prop to attach; nothing reads .current during render */}
       {trigger({
         ref: setTriggerNode,
         onClick: toggle,
