@@ -139,37 +139,39 @@ describe('Space', () => {
     expect(getByTestId('s').textContent).toBe('x·y');
   });
 
+  // Each case writes its children as JSX siblings, so none carries a key and
+  // Space must make every key itself.
   it.each([
     [
       'sibling fragments',
-      [
-        <>
-          <b>a</b>
-        </>,
-        <>
-          <i>b</i>
-        </>,
-      ],
+      () => (
+        <Space data-testid="s" split="·">
+          <>
+            <b>a</b>
+          </>
+          <>
+            <i>b</i>
+          </>
+        </Space>
+      ),
       'a·b',
     ],
     [
       'a child beside a fragment',
-      [
-        <b>a</b>,
-        <>
-          <i>b</i>
-          <u>c</u>
-        </>,
-      ],
+      () => (
+        <Space data-testid="s" split="·">
+          <b>a</b>
+          <>
+            <i>b</i>
+            <u>c</u>
+          </>
+        </Space>
+      ),
       'a·b·c',
     ],
-  ])('split gives unique keys for %s', (_name, items, text) => {
+  ])('split gives unique keys for %s', (_name, space, text) => {
     const error = vi.spyOn(console, 'error').mockImplementation(() => {});
-    const { getByTestId } = renderWithProviders(
-      <Space data-testid="s" split="·">
-        {...items}
-      </Space>
-    );
+    const { getByTestId } = renderWithProviders(space());
     expect(getByTestId('s').textContent).toBe(text);
     expect(error).not.toHaveBeenCalled();
     error.mockRestore();
