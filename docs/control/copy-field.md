@@ -154,7 +154,7 @@ import { Space } from '@korzun/design/component';
 import { CopyField } from '@korzun/design/control';
 import { createUseStyles, type Theme } from '@korzun/design/theme';
 
-// `brand.active` and `chip.rating.text` keep 4.5:1 on `bg.cardHeader` in both modes.
+// Theme tokens, so both modes get a readable colour: `brand.active` for digits, `chip.rating.text` for symbols.
 const useStyles = createUseStyles((theme: Theme) => ({
   digit: { color: theme.color.brand.active },
   symbol: { color: theme.color.chip.rating.text },
