@@ -47,6 +47,8 @@ it one level deeper. With no `Page`, `Modal`, `Card`, `CardRow`, `Alert` or
 | 2+    | `radius.sm`                  | inside a surface inside a Card or Modal |
 | none  | each component's own default | no Page, Modal, Card, CardRow, Alert or Surface above it |
 
+`<Surface depth={0}>` sets an absolute depth instead of one level deeper, for a box that sits at page level whatever is above it (its controls then get the page radius, even with no `Page`).
+
 Depth never goes below `sm`; deeper nesting stays at `sm`. Hand-drawn boxes are invisible to depth, so wrap their contents in `Surface`.
 
 ### Styling
@@ -161,6 +163,36 @@ export default function Nesting() {
 }
 ```
 
+### Absolute depth
+
+A box that sits on the page whatever is above it takes `depth={0}`: its controls get page-level corners even when it is drawn inside a Card. Without `depth`, the contents sit one level deeper than the surface around.
+
+```tsx
+import { Card, Space, Surface, Text } from '@korzun/design/component';
+import { Button } from '@korzun/design/control';
+
+export default function AbsoluteDepth() {
+  return (
+    <Card title="Card">
+      <Space direction="vertical" gap="sm">
+        <Space>
+          <Surface>
+            <Button>One level deeper</Button>
+          </Surface>
+          <Text tone="muted">Default: card level plus one</Text>
+        </Space>
+        <Space>
+          <Surface depth={0}>
+            <Button>Page level</Button>
+          </Surface>
+          <Text tone="muted">depth=0: the page radius</Text>
+        </Space>
+      </Space>
+    </Card>
+  );
+}
+```
+
 <!-- /generated:examples -->
 
 <!-- generated:props -->
@@ -170,6 +202,7 @@ export default function Nesting() {
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `children` | `ReactNode` |  | The hand-made box's contents, not the box itself. They sit one level deeper than the surface around it, so a Button or Select inside takes the next corner radius down. |
+| `depth` | `number` |  | An absolute depth for the contents instead of one level deeper than the surface around: `0` is page level (corners `lg`), `1` a card, `2` and more a row in a card. Use it for a box that sits on the page whatever is above it, such as a popover-like panel in a nav bar. Unset keeps one level deeper. |
 
 <!-- /generated:props -->
 
@@ -189,6 +222,7 @@ export default function Nesting() {
 
 ## Changelog
 
+- **0.9.0** (2026-11-30): New `depth` (number): an absolute depth for the contents instead of one level deeper than the surface around, so `<Surface depth={0}>` gives page-level corners with no `Page`.
 - **0.5.0** (2026-11-24): Surface depth: corners are concentric site-wide with no radius props. `Page` provides depth 0, `Dialog` 1, and `Card`, `CardRow` and `Alert` each provide one level deeper than where they sit; `Popover` (so `Menu` and the `Select` list) provides a fixed 2. Depth 0 is `radius.lg`, 1 is `md`, 2 and deeper is `sm`. `Button`, `Select`, `Card`, `CardRow` and `Alert` follow it; an explicit `Button radius` or `Select surface` still wins. With no `Page`, `Dialog`, `Card`, `CardRow`, `Alert` or `Surface` above it, a component keeps its 0.4.0 look; a bare `Card` (no `Page`) still counts as depth 0 and gives its contents depth 1, so its Buttons and nested Cards change as below.
 - **0.5.0** (2026-11-24): New `Surface` and `useSurfaceRadius` (component) for hand-made boxes that hold library controls: `Surface` marks its children one level deeper, and `useSurfaceRadius()` returns the radius token for the current depth.
 
