@@ -1,7 +1,7 @@
 /** In a Card
  * A setting row in the body takes the default `inset` track. A switch in the
- * header, with no nearby corner, takes `radius="pill"`; with no visible label it
- * needs an `ariaLabel`.
+ * header, with no nearby corner, is a `pill` by default (no `radius` needed);
+ * with no visible label it needs an `ariaLabel`.
  */
 import { Card, Space, Text } from '@korzun/design/component';
 import { Switch } from '@korzun/design/control';
@@ -17,7 +17,6 @@ export default function InACard() {
         <Switch
           name="isSeries"
           ariaLabel="Part of a series"
-          radius="pill"
           checked={isSeries}
           onChange={setIsSeries}
         />

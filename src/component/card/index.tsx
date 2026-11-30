@@ -5,6 +5,7 @@ import { ChevronCircleIcon } from '../../icon/index.js';
 import { useTheme } from '../../theme/index.js';
 import { DividerBodyProvider } from '../divider/index.js';
 import { depthClass, SurfaceDepthProvider, useSurfaceDepth } from '../surface/index.js';
+import { CardHeaderActionProvider } from './header-action-context.js';
 import { useStyle } from './style.js';
 
 export type CardProps = {
@@ -123,7 +124,7 @@ export const Card = ({
                 onClick={(e) => e.stopPropagation()}
                 onKeyDown={(e) => e.stopPropagation()}
               >
-                {headerAction}
+                <CardHeaderActionProvider value={true}>{headerAction}</CardHeaderActionProvider>
               </div>
             )}
           </div>

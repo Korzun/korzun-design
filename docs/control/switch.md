@@ -33,8 +33,8 @@ See [corners](../corners.md).
 - In a shaded row (`layout="horizontal"`, or inside any field row): omit it
   (`inset`, a track one radius step squarer than the row: 4px in a Card's 8px
   row, 8px in a Page's 16px row).
-- In a `Card` header (`headerAction`), or anywhere with no nearby corner to
-  echo: `radius="pill"`.
+- In a `Card` header (`headerAction`) a switch is already `pill` (the default there); elsewhere with no nearby corner to
+  echo, pass `radius="pill"`. An explicit `radius` always wins.
 
 ## Do / don't
 
@@ -160,8 +160,8 @@ export default function Radius() {
 ### In a Card
 
 A setting row in the body takes the default `inset` track. A switch in the
-header, with no nearby corner, takes `radius="pill"`; with no visible label it
-needs an `ariaLabel`.
+header, with no nearby corner, is a `pill` by default (no `radius` needed);
+with no visible label it needs an `ariaLabel`.
 
 ```tsx
 import { Card, Space, Text } from '@korzun/design/component';
@@ -178,7 +178,6 @@ export default function InACard() {
         <Switch
           name="isSeries"
           ariaLabel="Part of a series"
-          radius="pill"
           checked={isSeries}
           onChange={setIsSeries}
         />
@@ -273,7 +272,7 @@ export default function LoadingAndDisabled() {
 | `loading` | `boolean` | `false` | A save driven by this switch is in flight. Clicks are ignored at once and `aria-busy` is set; the thumb becomes a spinner only after 150ms, so fast saves do not flash. The switch keeps its colour and shows the position it is saving. |
 | `name` (required) | `string` |  | Not a form field (no hidden input); only the last-resort accessible name. |
 | `onChange` (required) | `(checked: boolean) => void` |  | Receives the new value, not an event. Not called while `disabled` or `loading`. |
-| `radius` | `'inset' \| 'pill'` | `'inset'` | The corner shape of the track. Leave it for a switch in a shaded row (`layout="horizontal"` or a field row), where the track is concentric with the row; `'pill'` suits a Card header or any spot with no nearby corner. See [Choosing a radius](#choosing-a-radius). |
+| `radius` | `'inset' \| 'pill'` | `'inset'` | The corner shape of the track. Leave it for a switch in a shaded row (`layout="horizontal"` or a field row), where the track is concentric with the row; `'pill'` suits a Card header or any spot with no nearby corner. See [Choosing a radius](#choosing-a-radius). Defaults to `'pill'` inside a Card's `headerAction`, `'inset'` anywhere else; an explicit value wins. |
 
 ### Types
 
@@ -314,6 +313,7 @@ type SwitchRadiusValue = 'inset' | 'pill';
 
 ## Changelog
 
+- **0.9.0** (2026-11-30): A `Switch` in a Card's `headerAction` now defaults to `radius="pill"` (it was `inset` there, as anywhere); an explicit `radius` still wins. Card provides an internal header-slot context for it.
 - **0.7.0** (2026-11-28): While loading, an `inset` (squared) switch shows a rounded-square ring with an arc travelling around it in the thumb's place, instead of the round spinner, which clashed with its square corners. A `pill` switch keeps the round spinner.
 - **0.7.0** (2026-11-28): Corners follow surface depth, like `Button` and `Select`: `lg` directly on a `Page`, `md` in a Card or Dialog (unchanged), `sm` two or more levels in (a nested Card, a `CardRow` or `Surface` in a Card, a Popover). A field's shaded row and the field in it take the same radius; `ChipsInput` chips and a horizontal `Switch`'s `inset` track are a step squarer than their box. With no surface above, each keeps its 0.6.0 look. **Visible changes:** fields and Tags placed directly on a Page get 16px corners, and Tags inside a `CardRow` in a Card get 4px. A text field, `ChipsInput` box or field label directly on a Page also moves its text 16px in from the edge (8px elsewhere), the inset `Button` keeps, so it clears the deeper corner.
 - **0.7.0** (2026-11-28): The unchecked track is the new `color.bg.switchOff` token (`#868686` light, `#6E7480` dark), about 3:1 on `bg.page`, `bg.card` and `bg.cardHeader`; it was `border.default` (1.16:1 on a shaded row). The loading spinner on an unchecked track is now the thumb colour.

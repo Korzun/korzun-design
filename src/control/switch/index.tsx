@@ -1,6 +1,7 @@
 import cx from 'classnames';
 import { ReactNode, useCallback, useEffect, useId, useState } from 'react';
 
+import { useInCardHeaderAction } from '../../component/card/header-action-context.js';
 import { useDepthClassKey } from '../../component/surface/index.js';
 import { SpinnerIcon } from '../../icon/index.js';
 import { SwitchRadius, SwitchRadiusValue, useStyle } from './style.js';
@@ -84,6 +85,8 @@ export type SwitchProps = {
    * the row; `'pill'` suits a Card header or any spot with no nearby corner.
    * See [Choosing a radius](#choosing-a-radius).
    *
+   * Defaults to `'pill'` inside a Card's `headerAction`, `'inset'` anywhere else; an explicit value wins.
+   *
    * @default 'inset'
    */
   radius?: SwitchRadiusValue;
@@ -103,8 +106,11 @@ export const Switch = ({
   loading = false,
   name,
   onChange,
-  radius = SwitchRadius.Inset as SwitchRadiusValue,
+  radius: radiusProp,
 }: SwitchProps) => {
+  const inCardHeader = useInCardHeaderAction();
+  const radius: SwitchRadiusValue =
+    radiusProp ?? (inCardHeader ? SwitchRadius.Pill : SwitchRadius.Inset);
   const style = useStyle();
   const depthKey = useDepthClassKey();
   const showSpinner = useDelayedFlag(loading, SPINNER_DELAY_MS);

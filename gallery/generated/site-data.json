@@ -238,6 +238,15 @@
       ],
       "changelog": [
         {
+          "version": "0.9.0",
+          "date": "2026-11-30",
+          "tags": [
+            "Switch",
+            "Card"
+          ],
+          "text": "A `Switch` in a Card's `headerAction` now defaults to `radius=\"pill\"` (it was `inset` there, as anywhere); an explicit `radius` still wins. Card provides an internal header-slot context for it."
+        },
+        {
           "version": "0.7.0",
           "date": "2026-11-28",
           "tags": [
@@ -8500,7 +8509,7 @@
         "SwitchRadiusValue"
       ],
       "importLine": "import { Switch, type SwitchProps, type SwitchRadiusValue } from '@korzun/design/control'",
-      "body": "An on/off toggle (`role=\"switch\"`) with an optional label and description, a\nfull-row `horizontal` layout for forms, and a `loading` state for saves in\nflight. Controlled: you own `checked`. The unchecked track is `bg.switchOff`, a\nmid-grey that holds 3:1 on the page, a card and a shaded row in both themes.\n\nUse something else for: one of several options (`SegmentedControl`, `Select`),\nan action that happens on click (`Button`).\n\n## Usage\n\n### Behaviour\n\nNo `className`. Keyboard: Enter and Space toggle. Clicks and those keys stop\npropagation, so a switch inside a clickable card row won't trigger the row.\n\n### Choosing a radius\n\nSee [corners](../corners.md).\n\n- In a shaded row (`layout=\"horizontal\"`, or inside any field row): omit it\n  (`inset`, a track one radius step squarer than the row: 4px in a Card's 8px\n  row, 8px in a Page's 16px row).\n- In a `Card` header (`headerAction`), or anywhere with no nearby corner to\n  echo: `radius=\"pill\"`.\n\n## Do / don't\n\n- Do pass `loading` while the save runs instead of `disabled`; `disabled` means\n  \"you may not change this\".\n- Do give a label-less switch an `ariaLabel`; `name` is a machine key.\n- Don't expect a switch to submit with a `<form>`; send `checked` from state.\n- Don't put an interactive element in `description` of a `horizontal` switch:\n  clicking it toggles the switch.",
+      "body": "An on/off toggle (`role=\"switch\"`) with an optional label and description, a\nfull-row `horizontal` layout for forms, and a `loading` state for saves in\nflight. Controlled: you own `checked`. The unchecked track is `bg.switchOff`, a\nmid-grey that holds 3:1 on the page, a card and a shaded row in both themes.\n\nUse something else for: one of several options (`SegmentedControl`, `Select`),\nan action that happens on click (`Button`).\n\n## Usage\n\n### Behaviour\n\nNo `className`. Keyboard: Enter and Space toggle. Clicks and those keys stop\npropagation, so a switch inside a clickable card row won't trigger the row.\n\n### Choosing a radius\n\nSee [corners](../corners.md).\n\n- In a shaded row (`layout=\"horizontal\"`, or inside any field row): omit it\n  (`inset`, a track one radius step squarer than the row: 4px in a Card's 8px\n  row, 8px in a Page's 16px row).\n- In a `Card` header (`headerAction`) a switch is already `pill` (the default there); elsewhere with no nearby corner to\n  echo, pass `radius=\"pill\"`. An explicit `radius` always wins.\n\n## Do / don't\n\n- Do pass `loading` while the save runs instead of `disabled`; `disabled` means\n  \"you may not change this\".\n- Do give a label-less switch an `ariaLabel`; `name` is a machine key.\n- Don't expect a switch to submit with a `<form>`; send `checked` from state.\n- Don't put an interactive element in `description` of a `horizontal` switch:\n  clicking it toggles the switch.",
       "examples": [
         {
           "file": "src/control/switch/examples/01-basic.tsx",
@@ -8531,8 +8540,8 @@
           "slug": "in-a-card",
           "order": 4,
           "title": "In a Card",
-          "description": "A setting row in the body takes the default `inset` track. A switch in the\nheader, with no nearby corner, takes `radius=\"pill\"`; with no visible label it\nneeds an `ariaLabel`.",
-          "code": "import { Card, Space, Text } from '@korzun/design/component';\nimport { Switch } from '@korzun/design/control';\nimport { useState } from 'react';\n\nexport default function InACard() {\n  const [isSeries, setIsSeries] = useState(false);\n  const [bwCover, setBwCover] = useState(true);\n  return (\n    <Card\n      title=\"Series\"\n      headerAction={\n        <Switch\n          name=\"isSeries\"\n          ariaLabel=\"Part of a series\"\n          radius=\"pill\"\n          checked={isSeries}\n          onChange={setIsSeries}\n        />\n      }\n    >\n      <Space direction=\"vertical\">\n        <Switch\n          name=\"bwCover\"\n          label=\"Grayscale\"\n          layout=\"horizontal\"\n          description=\"Convert the cover to grayscale for monochrome screens.\"\n          checked={bwCover}\n          onChange={setBwCover}\n        />\n        <Text tone=\"muted\">Part of a series: {isSeries ? 'yes' : 'no'}</Text>\n      </Space>\n    </Card>\n  );\n}\n"
+          "description": "A setting row in the body takes the default `inset` track. A switch in the\nheader, with no nearby corner, is a `pill` by default (no `radius` needed);\nwith no visible label it needs an `ariaLabel`.",
+          "code": "import { Card, Space, Text } from '@korzun/design/component';\nimport { Switch } from '@korzun/design/control';\nimport { useState } from 'react';\n\nexport default function InACard() {\n  const [isSeries, setIsSeries] = useState(false);\n  const [bwCover, setBwCover] = useState(true);\n  return (\n    <Card\n      title=\"Series\"\n      headerAction={\n        <Switch\n          name=\"isSeries\"\n          ariaLabel=\"Part of a series\"\n          checked={isSeries}\n          onChange={setIsSeries}\n        />\n      }\n    >\n      <Space direction=\"vertical\">\n        <Switch\n          name=\"bwCover\"\n          label=\"Grayscale\"\n          layout=\"horizontal\"\n          description=\"Convert the cover to grayscale for monochrome screens.\"\n          checked={bwCover}\n          onChange={setBwCover}\n        />\n        <Text tone=\"muted\">Part of a series: {isSeries ? 'yes' : 'no'}</Text>\n      </Space>\n    </Card>\n  );\n}\n"
         },
         {
           "file": "src/control/switch/examples/05-loading-and-disabled.tsx",
@@ -8617,7 +8626,7 @@
               "name": "radius",
               "type": "'inset' | 'pill'",
               "required": false,
-              "description": "The corner shape of the track. Leave it for a switch in a shaded row (`layout=\"horizontal\"` or a field row), where the track is concentric with the row; `'pill'` suits a Card header or any spot with no nearby corner. See [Choosing a radius](#choosing-a-radius).",
+              "description": "The corner shape of the track. Leave it for a switch in a shaded row (`layout=\"horizontal\"` or a field row), where the track is concentric with the row; `'pill'` suits a Card header or any spot with no nearby corner. See [Choosing a radius](#choosing-a-radius). Defaults to `'pill'` inside a Card's `headerAction`, `'inset'` anywhere else; an explicit value wins.",
               "default": "'inset'"
             }
           ]
@@ -8735,6 +8744,15 @@
         }
       ],
       "changelog": [
+        {
+          "version": "0.9.0",
+          "date": "2026-11-30",
+          "tags": [
+            "Switch",
+            "Card"
+          ],
+          "text": "A `Switch` in a Card's `headerAction` now defaults to `radius=\"pill\"` (it was `inset` there, as anywhere); an explicit `radius` still wins. Card provides an internal header-slot context for it."
+        },
         {
           "version": "0.7.0",
           "date": "2026-11-28",
@@ -15018,6 +15036,15 @@
             "Space"
           ],
           "text": "New `as=\"form\"`, with `action` (a URL or a function receiving the `FormData`), `noValidate` and `method` typed (`onSubmit` and `id` already passed through), so a form keeps the Page's gap. The form props are typed on every `as` (a widening, not a union). New `shrink` (default `true`; `false` sets `flex-shrink: 0` on the Space)."
+        },
+        {
+          "version": "0.9.0",
+          "date": "2026-11-30",
+          "tags": [
+            "Switch",
+            "Card"
+          ],
+          "text": "A `Switch` in a Card's `headerAction` now defaults to `radius=\"pill\"` (it was `inset` there, as anywhere); an explicit `radius` still wins. Card provides an internal header-slot context for it."
         },
         {
           "version": "0.9.0",
