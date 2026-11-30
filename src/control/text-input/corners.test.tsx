@@ -21,7 +21,7 @@ const radius = (el: Element) => getComputedStyle(el).borderRadius;
 describe('TextInput corners follow surface depth', () => {
   it.each(cases)('%s: the row and the field', (_, depth, px) => {
     const { container } = atDepth(depth, <TextInput name="n" label="Name" value="" />);
-    expect(radius(container.querySelector('input')!.closest('div')!.parentElement!)).toBe(px);
+    expect(radius(container.firstElementChild!)).toBe(px);
     expect(radius(container.querySelector('input')!)).toBe(px);
   });
 });

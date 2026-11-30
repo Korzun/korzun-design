@@ -34,7 +34,8 @@ describe('ChipsInput corners follow surface depth', () => {
       />
     );
     expect(radius(container.firstElementChild!)).toBe(px);
-    const chip = getByText('Fiction');
+    // The text sits in the chip's label span; its parent is the chip.
+    const chip = getByText('Fiction').parentElement!;
     expect(radius(chip.parentElement!)).toBe(px);
     expect(radius(chip)).toBe(chipPx[px]);
   });
@@ -51,6 +52,8 @@ describe('ChipsInput insets its chips from the corner on a page', () => {
       depth,
       <ChipsInput name="s" value={['Fiction']} onChange={() => {}} suggestions={[]} />
     );
-    expect(getComputedStyle(getByText('Fiction').parentElement!).paddingLeft).toBe(inset);
+    expect(getComputedStyle(getByText('Fiction').parentElement!.parentElement!).paddingLeft).toBe(
+      inset
+    );
   });
 });

@@ -65,11 +65,11 @@ JSON
 
 cat >"$tmp/app/index.ts" <<'TS'
 import { applyTransparency } from '@korzun/design';
-import { Space, Alert, Code, Page, Surface, Table, CodeBlock, MetaLine, useSurfaceRadius, type AlertProps, type AlertTone, type CardProps, type CodeBlockProps, type CodeProps, type ErrorMessageProps, type HeadingProps, type Gap, type SpaceProps, type MetaLineItem, type MetaLinePair, type SpinnerProps, type TableColumn, type TableProps, type ChipTone, type TextProps } from '@korzun/design/component';
-import { Anchor, Button, Menu, Modal, Slider, useModal, type AnchorItem, type AnchorProps, type ButtonProps, type ModalProps, type MenuItem, type MenuProps, type PopoverSide, type SliderDetent, type SliderProps } from '@korzun/design/control';
-import { useIsStandalone } from '@korzun/design/hooks';
-import { CheckIcon } from '@korzun/design/icon';
-import { ThemeProvider, type SpaceValue, type Theme } from '@korzun/design/theme';
+import { Space, DocumentTitleProvider, Alert, Code, Page, Surface, Table, CodeBlock, MetaLine, Timeline, StickyBar, Lightbox, useSurfaceRadius, type LightboxProps, type AlertProps, type AlertTone, type CardProps, type CodeBlockProps, type CodeProps, type ErrorMessageProps, type HeadingProps, type Gap, type SpaceProps, type MetaLineItem, type MetaLinePair, type TimelineItem, type StickyBarProps, type TimelineProps, type SpinnerProps, type TableColumn, type TableProps, type ChipTone, type TextProps, type DocumentTitleProviderProps, type PageProps, NavDesktop, NAV_DESKTOP_MOBILE_HEIGHT, type NavDesktopProps, type NavIconItem, type NavItem } from '@korzun/design/component';
+import { Anchor, Button, Checkbox, CheckboxGroup, Combobox, CopyField, FileDrop, Menu, Modal, RadioGroup, Slider, Tabs, useModal, type AnchorItem, type AnchorProps, type ButtonProps, type CheckboxGroupProps, type CheckboxProps, type ChoiceOption, type ComboboxProps, type CopyFieldProps, type FileDropProps, type ModalProps, type MenuItem, type MenuProps, type PopoverSide, type RadioGroupProps, type SliderDetent, type SliderProps, type TabItem, type TabsProps } from '@korzun/design/control';
+import { useIsStandalone, useToast as useToastFromHooks } from '@korzun/design/hooks';
+import { CheckIcon, CopyIcon, DownloadIcon, EyeIcon, EyeOffIcon } from '@korzun/design/icon';
+import { ThemeProvider, type SpaceValue, type Theme, type ThemeExtension } from '@korzun/design/theme';
 import { useToast } from '@korzun/design/toast';
 
 export const typeProbe: [ButtonProps['radius'], CardProps['size']] = ['card', 'small'];
@@ -77,15 +77,26 @@ export const toneProbe: [ChipTone, PopoverSide] = ['warning', 'top'];
 export const codeProbe: [CodeProps['className']] = ['x'];
 export const tableProbe: [TableColumn<{ a: string }>['align'], TableProps<{ a: string }>['minWidth']] = ['end', '40rem'];
 export const metaLineProbe: [MetaLineItem, MetaLinePair['label'], typeof MetaLine] = [{ label: 'format', value: 'EPUB' }, 'format', MetaLine];
+export const timelineProbe: [TimelineItem['tone'], TimelineProps['className'], typeof Timeline] = ['success', 'x', Timeline];
+export const stickyBarProbe: [StickyBarProps['ariaLabel'], StickyBarProps['open'], typeof StickyBar] = ['Unsaved changes', true, StickyBar];
+export const lightboxProbe: [LightboxProps['alt'], LightboxProps['open'], typeof Lightbox] = ['Cover', false, Lightbox];
 export const codeBlockProbe: [CodeBlockProps['copyLabel']] = ['Copy import'];
 export const spaceProbe: [SpaceProps['direction'], Gap, typeof Space] = ['vertical', 'none', Space];
 export const layoutProbe: [SpaceProps['gap'], SpaceProps['justify'], TextProps['tone'], HeadingProps['level']] = ['none', 'between', 'muted', 2];
 export const feedbackProbe: [ModalProps['canDismiss'], ErrorMessageProps['as'], SpinnerProps['size']] = [false, 'div', 'xl'];
 export const sliderProbe: [SliderProps['step'], SliderDetent] = [null, { value: 50, label: 'Half' }];
+export const choiceProbe: [ChoiceOption['value'], CheckboxGroupProps['direction'], RadioGroupProps['value'], CheckboxProps['indeterminate']] = ['a', 'horizontal', undefined, true];
+export const copyFieldProbe: [CopyFieldProps['multiline'], CopyFieldProps['download'], typeof CopyField] = [true, { filename: 'a.txt' }, CopyField];
+export const tabsProbe: [TabItem['key'], TabsProps['ariaLabel'], typeof Tabs] = ['a', 'Sections', Tabs];
+export const fileDropProbe: [FileDropProps['accept'], FileDropProps['maxSize'], typeof FileDrop] = ['.epub', 1024, FileDrop];
+export const comboboxProbe: [ComboboxProps['emptyText'], ComboboxProps['loading'], typeof Combobox] = ['No results', true, Combobox];
 export const menuProbe: [MenuItem, MenuProps['surface']] = [{ label: 'Open', to: '/x' }, 'glass'];
 export const anchorProbe: [AnchorProps['variant'], AnchorItem['level'], typeof Anchor] = ['minimap', 2, Anchor];
 export const surfaceProbe: [AlertTone, AlertProps['title'], SpaceValue, Theme['space']['sm']] = ['warning', 'Overdue', '1rem', '0.5rem'];
-export const probe = [Alert, Code, CodeBlock, Surface, Table, useSurfaceRadius, ThemeProvider, Anchor, Button, Menu, Modal, Slider, useModal, Page, CheckIcon, useToast, useIsStandalone, applyTransparency];
+export const extendProbe: ThemeExtension = { color: { brand: { default: '#000' } } };
+export const pageProbe: [PageProps['width'], DocumentTitleProviderProps['appName']] = ['wide', 'Bookplate'];
+export const navProbe: [NavDesktopProps['variant'], NavDesktopProps['mobile'], NavItem['active'], NavIconItem['Icon'], string, typeof NavDesktop] = ['links', 'scroll', 'section', CheckIcon, NAV_DESKTOP_MOBILE_HEIGHT, NavDesktop];
+export const probe = [Alert, Code, CodeBlock, Surface, Table, Timeline, StickyBar, Lightbox, useSurfaceRadius, ThemeProvider, Anchor, Button, Checkbox, CheckboxGroup, Combobox, CopyField, FileDrop, Menu, Modal, RadioGroup, Slider, Tabs, useModal, Page, DocumentTitleProvider, CheckIcon, CopyIcon, DownloadIcon, EyeIcon, EyeOffIcon, useToast, useToastFromHooks, useIsStandalone, applyTransparency];
 TS
 
 cd "$tmp/app"

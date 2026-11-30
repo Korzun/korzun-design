@@ -1,7 +1,8 @@
 /** Badges
  * A tab's `badge` shows on its icon, and the `collapsed` item's `badge` shows
- * only while its side is a circle. An empty `items` makes a side a circle for
- * good.
+ * only while its side is a circle. Above `badgeMax` (9 unless set) a count
+ * reads `9+`, and screen readers hear `badgeLabel` ("3 new" unless set) after
+ * the label. An empty `items` makes a side a circle for good.
  * @viewport mobile
  */
 import { Card, Space, NavMobile, Page, Text, type NavItem } from '@korzun/design/component';
@@ -23,6 +24,7 @@ export default function Badges() {
           <Space direction="vertical">
             <Space>
               <Button onClick={() => setPending((n) => n + 1)}>Add a fix</Button>
+              <Button onClick={() => setPending((n) => n + 5)}>Add five</Button>
               <Button onClick={() => setPending(0)}>Clear fixes</Button>
             </Space>
             <Text tone="muted">Pending fixes: {pending}</Text>

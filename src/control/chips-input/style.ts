@@ -1,7 +1,6 @@
-import type { ChipTone } from '../../component/chip/index.js';
 import { createUseStyles, Theme } from '../../theme/index.js';
 
-type StyleProps = { tone: ChipTone; dense: boolean; onPage: boolean };
+type StyleProps = { dense: boolean; onPage: boolean };
 
 export const useStyle = createUseStyles((theme: Theme) => ({
   root: {
@@ -54,6 +53,16 @@ export const useStyle = createUseStyles((theme: Theme) => ({
     border: `1px solid ${theme.color.border.default}`,
     borderRadius: theme.radius.md,
     cursor: 'text',
+    // The chips' own line box is tight (not the body line height), so a field of chips
+    // is no taller than its text; a chip with or without a × is the same height.
+    '& > span': {
+      lineHeight: theme.lineHeight.tight,
+    },
+    // Dense pulls the first chip toward the field's left border so chips hug the
+    // edge (tag-input style) while the empty input keeps its standard padding.
+    '& > span:first-child': {
+      marginLeft: ({ dense }: StyleProps) => (dense ? `-${theme.space.xs}` : 0),
+    },
     // Dense floors the row at a standard input's height (tuned to recipe.input);
     // the default keeps the roomier 2.25rem for the Subjects card.
     minHeight: ({ dense }: StyleProps) => (dense ? theme.layout.controlHeight : '2.25rem'),
@@ -73,45 +82,6 @@ export const useStyle = createUseStyles((theme: Theme) => ({
       '&:focus-within': {
         borderColor: theme.color.border.default,
       },
-    },
-  },
-  chip: {
-    display: 'inline-flex',
-    alignItems: 'center',
-    gap: theme.space.xxs,
-    padding: `${theme.space.xs} ${theme.space.md}`,
-    borderRadius: theme.radius.sm,
-    fontSize: theme.fontSize.sm,
-    fontWeight: theme.fontWeight.medium,
-    lineHeight: theme.lineHeight.tight,
-    borderStyle: 'solid',
-    borderWidth: '1px',
-    background: ({ tone }: StyleProps) => theme.color.chip[tone].bg,
-    color: ({ tone }: StyleProps) => theme.color.chip[tone].text,
-    borderColor: ({ tone }: StyleProps) => theme.color.chip[tone].border,
-    // Dense pulls the first chip toward the field's left border so chips hug the
-    // edge (tag-input style) while the empty input keeps its standard padding.
-    '&:first-child': {
-      marginLeft: ({ dense }: StyleProps) => (dense ? `-${theme.space.xs}` : 0),
-    },
-  },
-  chipRemove: {
-    display: 'flex',
-    alignItems: 'center',
-    background: 'none',
-    border: 'none',
-    padding: 0,
-    cursor: 'pointer',
-    color: 'inherit',
-    opacity: 0.5,
-    lineHeight: 1,
-    '&:hover': {
-      opacity: 1,
-      color: theme.color.danger.default,
-    },
-    '& > svg': {
-      height: theme.fontSize.sm,
-      width: theme.fontSize.sm,
     },
   },
   input: {
@@ -165,7 +135,6 @@ export const useStyle = createUseStyles((theme: Theme) => ({
   // inside the box take one step down.
   depth0: {
     '&$root, & $chipsContainer': { borderRadius: theme.radius.lg },
-    '& $chip': { borderRadius: theme.radius.md },
     '&& $label': { marginLeft: theme.space.xxl },
   },
   depth1: {},

@@ -229,47 +229,28 @@ export default function CharacterCounter() {
 `placeholder` shows while the field is empty. `validate` receives the raw text
 on each keystroke; while it returns `false` the label turns red, `onChange` is
 not called (the saved text stays at the last valid one) and `onValidChange`
-fires once when validity flips. The demo opens with two lines typed in, so it
-starts invalid; remove the line break to fix it.
+fires once when validity flips. Press Enter to add a line break and see it fail.
 
 ```tsx
 import { Space, Text } from '@korzun/design/component';
 import { TextArea } from '@korzun/design/control';
-import { useEffect, useRef, useState } from 'react';
-
-// Types `text` into the field once on mount, as a user would, so the demo opens
-// in the state that text produces (the ref survives Strict Mode's second run).
-function useTypeOnMount(text: string) {
-  const box = useRef<HTMLDivElement>(null);
-  const typed = useRef(false);
-  useEffect(() => {
-    const field = box.current?.querySelector('textarea');
-    if (typed.current || !field) return;
-    typed.current = true;
-    Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value')?.set?.call(field, text);
-    field.dispatchEvent(new Event('input', { bubbles: true }));
-  }, [text]);
-  return box;
-}
+import { useState } from 'react';
 
 export default function Validation() {
-  const [text, setText] = useState<string | undefined>(undefined);
+  const [text, setText] = useState<string | undefined>('Read on the train.');
   const [valid, setValid] = useState(true);
-  const box = useTypeOnMount('Read on the train.\nLend to Sam.');
   return (
     <Space direction="vertical">
-      <div ref={box}>
-        <TextArea
-          name="one-line"
-          layout="vertical"
-          label="One line only"
-          placeholder="No line breaks allowed"
-          value={text}
-          onChange={setText}
-          validate={(v) => !v.includes('\n')}
-          onValidChange={(_name, ok) => setValid(ok)}
-        />
-      </div>
+      <TextArea
+        name="one-line"
+        layout="vertical"
+        label="One line only"
+        placeholder="No line breaks allowed"
+        value={text}
+        onChange={setText}
+        validate={(v) => !v.includes('\n')}
+        onValidChange={(_name, ok) => setValid(ok)}
+      />
       <Text tone={valid ? 'success' : 'danger'}>{valid ? 'Valid' : 'Invalid'}</Text>
       <Text tone="muted">Saved text: {text === undefined ? 'nothing' : `“${text}”`}</Text>
     </Space>
@@ -402,6 +383,7 @@ export default function WithoutLabel() {
 
 ## Changelog
 
+- **0.8.0** (2026-11-28): The `$danger` state of `recipe.label` (an invalid label, which `TextInput`, `TextArea` and `NumberInput` apply) is `color.text.danger` instead of the paler `danger.default` (about 2.8:1 on the shaded row), so the three match.
 - **0.7.0** (2026-11-28): Corners follow surface depth, like `Button` and `Select`: `lg` directly on a `Page`, `md` in a Card or Dialog (unchanged), `sm` two or more levels in (a nested Card, a `CardRow` or `Surface` in a Card, a Popover). A field's shaded row and the field in it take the same radius; `ChipsInput` chips and a horizontal `Switch`'s `inset` track are a step squarer than their box. With no surface above, each keeps its 0.6.0 look. **Visible changes:** fields and Tags placed directly on a Page get 16px corners, and Tags inside a `CardRow` in a Card get 4px. A text field, `ChipsInput` box or field label directly on a Page also moves its text 16px in from the edge (8px elsewhere), the inset `Button` keeps, so it clears the deeper corner.
 - **0.5.2** (2026-11-26): The visible `label` is linked to its field (`htmlFor` and a generated `id`), so it names the field and clicking it focuses the field. A new `ariaLabel` prop names a field that has no visible `label`; with a `label` it is ignored.
 

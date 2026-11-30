@@ -3,6 +3,14 @@ import { applyTransparency } from '../../utils.js';
 
 export type ChipTone = keyof Theme['color']['chip'];
 
+// Literals that stay in this file, each for its reason:
+//   '1.5rem'           — the remove button's touch target on a coarse pointer (24px, the WCAG
+//                        2.5.8 minimum), drawn as an invisible overlay so the chip does not grow
+//   '(pointer: coarse)' — gates that overlay to touch devices
+//   '50%' / 'translateY(-50%)' — centres the overlay on the icon
+//   '0.5' / 1          — the remove icon's resting and hover opacity
+//   '""'               — the overlay's empty content
+
 // One static rule per chip token, so a tone is a class swap rather than a
 // dynamic (per-instance) style sheet. Hover deepens the tone's own colour: for
 // `subject` in light mode this reproduces the old hard-coded amber exactly.
@@ -17,6 +25,12 @@ const toneRules = (theme: Theme) =>
           color: chip.text,
           borderColor: chip.border,
           '&$clickable:hover': {
+            background: applyTransparency(chip.text, 0.15),
+            borderColor: applyTransparency(chip.text, 0.4),
+          },
+          // A rule of its own: a browser without :has() drops the whole selector
+          // list, and the plain chip above must keep its hover.
+          '&:has($label$clickable:hover)': {
             background: applyTransparency(chip.text, 0.15),
             borderColor: applyTransparency(chip.text, 0.4),
           },
@@ -41,8 +55,69 @@ export const useStyle = createUseStyles((theme: Theme) => ({
     fontSize: theme.fontSize.xs,
     lineHeight: theme.lineHeight.tight,
   },
+  // On a plain chip the root; on a removable one only the label, so the pointer,
+  // hover highlight and focus ring never cover the ×. (The root still deepens
+  // its tone while the label is hovered: see `toneRules`.)
   clickable: {
     cursor: 'pointer',
+    ...theme.recipe.focusRing,
+    '&:focus-visible': {
+      outlineColor: theme.color.border.focus,
+    },
+  },
+  // The label of a removable chip: an inline span, so the chip stays inline like
+  // a plain one and has the same height and baseline.
+  // Padding and an equal negative margin give the focus ring room around the text
+  // without moving the label.
+  label: {
+    borderRadius: theme.radius.sm,
+    padding: `0 ${theme.space.xxs}`,
+    margin: `0 -${theme.space.xxs}`,
+  },
+  remove: {
+    position: 'relative',
+    display: 'inline-flex',
+    verticalAlign: 'middle',
+    alignItems: 'center',
+    // Negative block margins: the × is centred on the label without ever making the
+    // line box taller than a plain chip's.
+    margin: `-1em 0 -1em ${theme.space.xxs}`,
+    background: 'none',
+    border: 'none',
+    padding: 0,
+    cursor: 'pointer',
+    color: 'inherit',
+    opacity: 0.5,
+    lineHeight: 1,
+    touchAction: 'manipulation',
+    ...theme.recipe.focusRing,
+    '&:hover': {
+      opacity: 1,
+      color: theme.color.danger.default,
+    },
+    '&:focus-visible': {
+      opacity: 1,
+      outlineColor: theme.color.border.focus,
+    },
+    '& > svg': {
+      height: theme.fontSize.sm,
+      width: theme.fontSize.sm,
+    },
+    // A touch hit area: the icon is ~14px, so on a coarse pointer an invisible
+    // overlay grows the tappable area without growing the chip.
+    '@media (pointer: coarse)': {
+      '&::after': {
+        content: '""',
+        position: 'absolute',
+        // 24x24px (WCAG 2.5.8), starting at the × and growing only right, into the
+        // chip's padding and edge, so it never covers a clickable label beside it.
+        top: '50%',
+        left: 0,
+        width: '1.5rem',
+        height: '1.5rem',
+        transform: 'translateY(-50%)',
+      },
+    },
   },
   ...toneRules(theme),
   // Corners follow surface depth: md (the default) in a card, a step rounder

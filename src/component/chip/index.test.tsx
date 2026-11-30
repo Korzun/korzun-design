@@ -1,9 +1,10 @@
 import { fireEvent, screen } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import userEvent from '@testing-library/user-event';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { renderWithProviders } from '../../test-utils.js';
 import { lightTheme } from '../../theme/theme.js';
-import { Chip } from './index.js';
+import { Chip, resetRemoveLabelWarnings } from './index.js';
 
 // jsdom normalises colours (`#8a5e00` → `rgb(138, 94, 0)`, spacing in rgba());
 // compare channel lists so a hex token and its computed rgb() form match.
@@ -70,5 +71,279 @@ describe('Chip', () => {
     fireEvent.click(chip);
     fireEvent.keyDown(chip, { key: 'Enter' });
     expect(onClick).toHaveBeenCalledTimes(2);
+  });
+
+  it.each(['md', 'sm'] as const)(
+    'gives a removable %s chip the same box model as a plain one, so height and baseline match',
+    (size) => {
+      renderWithProviders(
+        <>
+          <Chip size={size}>Plain</Chip>
+          <Chip size={size} onRemove={() => {}}>
+            Removable
+          </Chip>
+        </>
+      );
+      const plain = getComputedStyle(screen.getByText('Plain'));
+      const removable = getComputedStyle(screen.getByText('Removable').parentElement!);
+      for (const prop of [
+        'display',
+        'lineHeight',
+        'paddingTop',
+        'paddingBottom',
+        'verticalAlign',
+      ] as const) {
+        expect(removable[prop], prop).toBe(plain[prop]);
+      }
+    }
+  );
+
+  describe('clickable', () => {
+    it('keeps the plain hover tint in a rule of its own, so a browser without :has() still gets it', () => {
+      renderWithProviders(<Chip onClick={() => {}}>Filter</Chip>);
+      const chip = screen.getByRole('button', { name: 'Filter' });
+      const css = [...document.querySelectorAll('style')].map((el) => el.textContent).join('');
+      const [toneClass, clickableClass] = [
+        chip.className.match(/tone-subject-[\w-]+/)![0],
+        chip.className.match(/clickable-[\w-]+/)![0],
+      ];
+      expect(css).toMatch(
+        new RegExp(`\\.${toneClass}\\.${clickableClass}:hover\\s*\\{[^}]*background`)
+      );
+      // An unsupported :has() drops its whole selector list, so it must not share one.
+      expect(css).not.toMatch(/[^{}]*,[^{}]*:has\([^{}]*\{/);
+      expect(css).not.toMatch(/:has\([^{}]*\)[^{}]*,[^{}]*\{/);
+    });
+
+    it('shows the theme focus ring on keyboard focus', () => {
+      renderWithProviders(<Chip onClick={() => {}}>Filter</Chip>);
+      const chip = screen.getByRole('button', { name: 'Filter' });
+      expect(getComputedStyle(chip).outlineStyle).toBe('solid');
+      expect(getComputedStyle(chip).outlineWidth).toBe('2px');
+      // The ring colour is set on :focus-visible (jsdom cannot match that state).
+      const css = [...document.querySelectorAll('style')].map((el) => el.textContent).join('');
+      expect(css).toMatch(
+        new RegExp(`focus-visible[^}]*outline-color:\\s*${lightTheme.color.border.focus}`, 'i')
+      );
+    });
+
+    it('puts the focus ring on the label, not the whole chip, when also removable', () => {
+      renderWithProviders(
+        <Chip onClick={() => {}} onRemove={() => {}}>
+          Filter
+        </Chip>
+      );
+      const label = screen.getByRole('button', { name: 'Filter' });
+      expect(getComputedStyle(label).outlineStyle).toBe('solid');
+      expect(getComputedStyle(label.parentElement!).outlineStyle).not.toBe('solid');
+    });
+
+    it('scopes the pointer cursor to the label when also removable', () => {
+      renderWithProviders(
+        <>
+          <Chip onClick={() => {}}>Plain</Chip>
+          <Chip onClick={() => {}} onRemove={() => {}}>
+            Both
+          </Chip>
+        </>
+      );
+      expect(getComputedStyle(screen.getByRole('button', { name: 'Plain' })).cursor).toBe(
+        'pointer'
+      );
+      const label = screen.getByRole('button', { name: 'Both' });
+      expect(getComputedStyle(label).cursor).toBe('pointer');
+      expect(getComputedStyle(label.parentElement!).cursor).not.toBe('pointer');
+    });
+  });
+
+  describe('onRemove', () => {
+    afterEach(() => vi.restoreAllMocks());
+    beforeEach(() => resetRemoveLabelWarnings());
+
+    it('gives the coarse-pointer overlay at least 24x24px, grown right from the × and never left into the label', () => {
+      renderWithProviders(<Chip onRemove={() => {}}>Fantasy</Chip>);
+      const css = [...document.querySelectorAll('style')].map((el) => el.textContent).join('');
+      const coarse = css.slice(css.indexOf('(pointer: coarse)'));
+      const after = coarse.match(/::after\s*\{([^}]*)\}/)?.[1] ?? '';
+      const px = (prop: string) => {
+        const value = after.match(new RegExp(`(?:^|[;\\s])${prop}:\\s*([\\d.]+)(rem|px)`))!;
+        return parseFloat(value[1]) * (value[2] === 'rem' ? 16 : 1);
+      };
+      expect(px('width')).toBeGreaterThanOrEqual(24);
+      expect(px('height')).toBeGreaterThanOrEqual(24);
+      // Starts at the × itself (left: 0): nothing reaches left into the label.
+      expect(after).toMatch(/(?:^|[;\s])left:\s*0(px)?\s*;/);
+      expect(after).not.toMatch(/translate\(-50%, -50%\)/);
+    });
+
+    it('lets the click reach document-level listeners (no stopPropagation) without firing onClick', async () => {
+      const user = userEvent.setup();
+      const onClick = vi.fn();
+      const onDocClick = vi.fn();
+      document.addEventListener('click', onDocClick);
+      try {
+        renderWithProviders(
+          <Chip onClick={onClick} onRemove={() => {}}>
+            Fantasy
+          </Chip>
+        );
+        await user.click(screen.getByRole('button', { name: 'Remove Fantasy' }));
+        expect(onDocClick).toHaveBeenCalledTimes(1);
+        expect(onClick).not.toHaveBeenCalled();
+      } finally {
+        document.removeEventListener('click', onDocClick);
+      }
+    });
+
+    it('renders a Remove button that calls onRemove once on click and on Enter', async () => {
+      const user = userEvent.setup();
+      const onRemove = vi.fn();
+      renderWithProviders(<Chip onRemove={onRemove}>Fantasy</Chip>);
+      const button = screen.getByRole('button', { name: 'Remove Fantasy' });
+      await user.click(button);
+      expect(onRemove).toHaveBeenCalledTimes(1);
+      button.focus();
+      await user.keyboard('{Enter}');
+      expect(onRemove).toHaveBeenCalledTimes(2);
+    });
+
+    it('does not trigger the chip onClick', async () => {
+      const user = userEvent.setup();
+      const onClick = vi.fn();
+      const onRemove = vi.fn();
+      renderWithProviders(
+        <Chip onClick={onClick} onRemove={onRemove}>
+          Fantasy
+        </Chip>
+      );
+      const button = screen.getByRole('button', { name: 'Remove Fantasy' });
+      await user.click(button);
+      button.focus();
+      await user.keyboard('{Enter}');
+      await user.keyboard(' ');
+      expect(onRemove).toHaveBeenCalledTimes(3);
+      expect(onClick).not.toHaveBeenCalled();
+    });
+
+    it('nests no interactive control inside another when clickable and removable', () => {
+      const { container } = renderWithProviders(
+        <Chip onClick={() => {}} onRemove={() => {}}>
+          Fantasy
+        </Chip>
+      );
+      expect(screen.getAllByRole('button')).toHaveLength(2);
+      expect(
+        container.querySelectorAll(
+          '[role="button"] button, [role="button"] [role="button"], button button'
+        )
+      ).toHaveLength(0);
+    });
+
+    it('lets Escape from the remove button reach ancestors', async () => {
+      const user = userEvent.setup();
+      const onKeyDown = vi.fn();
+      renderWithProviders(
+        // eslint-disable-next-line jsx-a11y/no-static-element-interactions
+        <div onKeyDown={onKeyDown}>
+          <Chip onRemove={() => {}}>Fantasy</Chip>
+        </div>
+      );
+      screen.getByRole('button', { name: 'Remove Fantasy' }).focus();
+      await user.keyboard('{Escape}');
+      expect(onKeyDown).toHaveBeenCalledTimes(1);
+    });
+
+    it('has no button without onRemove', () => {
+      renderWithProviders(<Chip>Fantasy</Chip>);
+      expect(screen.queryByRole('button')).toBeNull();
+    });
+
+    it('removeLabel overrides the default name', () => {
+      renderWithProviders(
+        <Chip onRemove={() => {}} removeLabel="Drop genre">
+          Fantasy
+        </Chip>
+      );
+      expect(screen.getByRole('button', { name: 'Drop genre' })).toBeTruthy();
+    });
+
+    it('warns in development when the children are not a string and there is no removeLabel', () => {
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+      renderWithProviders(
+        <Chip onRemove={() => {}}>
+          <b>Fantasy</b>
+        </Chip>
+      );
+      expect(warn).toHaveBeenCalledTimes(1);
+      expect(warn.mock.calls[0][0]).toMatch(/removeLabel/);
+    });
+
+    it('names the offending children in the warning, and warns once per kind of child', () => {
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+      renderWithProviders(
+        <>
+          <Chip onRemove={() => {}}>
+            <b>One</b>
+          </Chip>
+          <Chip onRemove={() => {}}>
+            <b>Two</b>
+          </Chip>
+          <Chip onRemove={() => {}}>
+            <i>Three</i>
+          </Chip>
+        </>
+      );
+      expect(warn).toHaveBeenCalledTimes(2);
+      expect(warn.mock.calls[0][0]).toContain('<b>');
+      expect(warn.mock.calls[1][0]).toContain('<i>');
+    });
+
+    it('warns once per chip, from an effect, not on every render', () => {
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+      const { rerender } = renderWithProviders(
+        <Chip onRemove={() => {}}>
+          <b>Fantasy</b>
+        </Chip>
+      );
+      rerender(
+        <Chip onRemove={() => {}}>
+          <b>Fantasy again</b>
+        </Chip>
+      );
+      expect(warn).toHaveBeenCalledTimes(1);
+    });
+
+    it('runs the warning effect once across re-renders, not once per fresh children element', () => {
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+      const { rerender } = renderWithProviders(
+        <Chip onRemove={() => {}}>
+          <b>Fantasy</b>
+        </Chip>
+      );
+      expect(warn).toHaveBeenCalledTimes(1);
+      // The dedupe set would hide a second run, so clear it: a re-run would warn again.
+      resetRemoveLabelWarnings();
+      for (const text of ['One', 'Two', 'Three']) {
+        rerender(
+          <Chip onRemove={() => {}}>
+            <b>{text}</b>
+          </Chip>
+        );
+      }
+      expect(warn).toHaveBeenCalledTimes(1);
+    });
+
+    it('does not warn for string children or when removeLabel is set', () => {
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+      renderWithProviders(
+        <>
+          <Chip onRemove={() => {}}>Fantasy</Chip>
+          <Chip onRemove={() => {}} removeLabel="Remove it">
+            <b>Fantasy</b>
+          </Chip>
+        </>
+      );
+      expect(warn).not.toHaveBeenCalled();
+    });
   });
 });

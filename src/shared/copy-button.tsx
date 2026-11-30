@@ -1,57 +1,26 @@
-import { useEffect, useRef, useState } from 'react';
+// Internal, not exported from any barrel. Shared by CodeBlock and CopyField.
+import { useEffect, useRef, useState, type ComponentType } from 'react';
 
-import { Button } from '../../control/button/index.js';
-import { CheckIcon } from '../../icon/index.js';
-import { useStyle } from './style.js';
+import { Button } from '../control/button/index.js';
+import { CheckIcon, type IconProps } from '../icon/index.js';
+import { writeClipboard } from './clipboard.js';
+import { useStyle } from './copy-button-style.js';
 
 type State = 'idle' | 'done' | 'failed';
 
 const RESET_MS = 2000;
-
-/**
- * The clipboard API needs a secure context, so it is missing on plain HTTP
- * (an app on a LAN address, inside Home Assistant). There, copy through a
- * selected, off-screen textarea and the legacy copy command, then give focus
- * back to whatever had it. Returns whether the command reported success.
- */
-const legacyCopy = (text: string): boolean => {
-  const previous = document.activeElement as HTMLElement | null;
-  const area = document.createElement('textarea');
-  area.value = text;
-  area.setAttribute('readonly', '');
-  area.setAttribute('aria-hidden', 'true');
-  Object.assign(area.style, { position: 'fixed', top: '0', left: '-9999px', opacity: '0' });
-  document.body.appendChild(area);
-  area.focus();
-  area.select();
-  try {
-    return document.execCommand('copy');
-  } catch {
-    return false;
-  } finally {
-    area.remove();
-    previous?.focus();
-  }
-};
-
-/** The clipboard API, or the legacy command where that is missing or refuses. */
-const writeClipboard = async (text: string): Promise<void> => {
-  try {
-    await navigator.clipboard.writeText(text);
-  } catch (error) {
-    if (!legacyCopy(text)) throw error;
-  }
-};
 
 export type CopyCodeButtonProps = {
   /** The exact text put on the clipboard. */
   text: string;
   /** The idle button's accessible name; it reads "Copy". */
   label: string;
+  /** An icon shown before the idle label; Copied shows a check either way. */
+  icon?: ComponentType<IconProps>;
 };
 
 /** Copies `text`, shows the result for two seconds and announces it. */
-export const CopyCodeButton = ({ text, label }: CopyCodeButtonProps) => {
+export const CopyCodeButton = ({ text, label, icon }: CopyCodeButtonProps) => {
   const styles = useStyle();
   const [state, setState] = useState<State>('idle');
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -88,7 +57,7 @@ export const CopyCodeButton = ({ text, label }: CopyCodeButtonProps) => {
       <Button
         type="text"
         ariaLabel={state === 'idle' ? label : undefined}
-        prefix={state === 'done' ? CheckIcon : undefined}
+        prefix={state === 'done' ? CheckIcon : state === 'idle' ? icon : undefined}
         className={styles.copy}
         onClick={copy}
       >

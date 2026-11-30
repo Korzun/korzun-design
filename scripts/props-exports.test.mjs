@@ -44,12 +44,26 @@ for (const area of ENTRIES) {
   }
 }
 
+// Exports that start upper-case but are not components, so take no props type.
+const NOT_COMPONENTS = new Set(['NAV_DESKTOP_MOBILE_HEIGHT']);
+
+test('every NOT_COMPONENTS entry is still an upper-case barrel export', () => {
+  const exported = new Set();
+  for (const area of ['control', 'component']) {
+    const { values } = barrelExports(readFileSync(join(repo, 'src', area, 'index.ts'), 'utf8'));
+    for (const name of values) exported.add(name);
+  }
+  for (const name of NOT_COMPONENTS)
+    assert.ok(exported.has(name), `NOT_COMPONENTS lists ${name}, which no barrel exports any more`);
+});
+
 for (const area of ['control', 'component']) {
   const { values, types } = barrelExports(
     readFileSync(join(repo, 'src', area, 'index.ts'), 'utf8')
   );
   for (const name of values) {
     if (!/^[A-Z]/.test(name)) continue; // hooks and helpers take arguments, not props
+    if (NOT_COMPONENTS.has(name)) continue;
     test(`${area} barrel exports ${name}Props`, () => {
       assert.ok(
         types.has(`${name}Props`),

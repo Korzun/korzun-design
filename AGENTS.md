@@ -26,15 +26,15 @@ To load this guide in a consuming app, add this line to its `CLAUDE.md` or
 
 ## Imports
 
-| Import                     | Contents                                                                                                                                                                                               |
-| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `@korzun/design/theme`     | `ThemeProvider`, `useTheme`, `useThemeSetting`, `createUseStyles`, `Theme`, `lightTheme`, `darkTheme`                                                                                                  |
-| `@korzun/design/control`   | buttons, inputs, select, switch, segmented control, popover, `ConfirmModal`, `Modal`, `useModal`, page actions, `Anchor`, `Slider`                                                                     |
-| `@korzun/design/component` | `Page`, `Alert`, `Card` family, `Space`, `Text`, `Heading`, `Code`, `CodeBlock`, `EmptyState`, `ErrorMessage`, `Spinner`, `Table`, `Chip`, metadata, navs, `ThemeSetting`, `TopFade`                   |
-| `@korzun/design/icon`      | `*Icon` components, `IconProps`                                                                                                                                                                        |
-| `@korzun/design/toast`     | `ToastProvider`, `useToast`                                                                                                                                                                            |
-| `@korzun/design/hooks`     | `useMinimizeOnScroll`, `usePullToRefresh`, `useIsStandalone`                                                                                                                                           |
-| `@korzun/design`           | everything above, flat, plus `applyTransparency`; the `ThemeSetting` type is renamed `ThemeSettingValue` here                                                                                          |
+| Import                     | Contents                                                                                                                                                                                                                                           |
+| -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `@korzun/design/theme`     | `ThemeProvider`, `useTheme`, `useThemeSetting`, `createUseStyles`, `Theme`, `lightTheme`, `darkTheme`                                                                                                                                              |
+| `@korzun/design/control`   | buttons, inputs, select, switch, `Checkbox`, `CheckboxGroup`, `RadioGroup`, `Tabs`, `CopyField`, `FileDrop`, `Combobox`, segmented control, popover, `ConfirmModal`, `Modal`, `useModal`, page actions, `Anchor`, `Slider`                         |
+| `@korzun/design/component` | `Page`, `DocumentTitleProvider`, `Alert`, `Card` family, `Space`, `Text`, `Heading`, `Code`, `CodeBlock`, `EmptyState`, `ErrorMessage`, `Spinner`, `Table`, `Chip`, `Timeline`, `StickyBar`, `Lightbox`, metadata, navs, `ThemeSetting`, `TopFade` |
+| `@korzun/design/icon`      | `*Icon` components, `IconProps`                                                                                                                                                                                                                    |
+| `@korzun/design/toast`     | `ToastProvider`, `useToast`                                                                                                                                                                                                                        |
+| `@korzun/design/hooks`     | `useMinimizeOnScroll`, `usePullToRefresh`, `useIsStandalone`, `useToast`                                                                                                                                                                           |
+| `@korzun/design`           | everything above, flat, plus `applyTransparency`; the `ThemeSetting` type is renamed `ThemeSettingValue` here                                                                                                                                      |
 
 Import only from these entry points, never from `dist/…` or `src/…` paths.
 Every component exports its props type as `<Name>Props` (`ButtonProps`,
@@ -83,14 +83,16 @@ Every component exports its props type as `<Name>Props` (`ButtonProps`,
    `role="menu"` or a dropdown of buttons.
 9. **Accessibility:** give repeated row actions an `ariaLabel` ("Remove
    Kindle"). Don't wrap library controls in `<button>` or `<a>`; they are
-   already interactive.
+   already interactive. Disable with the `disabled` or `loading` prop, never
+   by hand: fields are natively disabled, actions are `aria-disabled` and keep
+   focus; see [disabled](docs/disabled.md).
 10. **Overrides:** pass `className` where the module doc says it is accepted,
     and win specificity with `'&&'`. Never use `!important`, and never target
     internal class names.
 11. **Feedback and missing pieces:** show error lines with `ErrorMessage`,
     boxed status messages with `Alert`, and loading with `Spinner`. There is no
-    `Tabs`, `Tooltip`, or `Checkbox` yet. Build them in app code from tokens
-    following these rules, and don't pull in another UI library.
+    `Tooltip` yet. Build it in app code from tokens following these rules,
+    and don't pull in another UI library.
 
 ## Recipes
 
@@ -99,8 +101,8 @@ Before building a whole screen or a common group of parts (sign-in, …), check
 
 ## Docs index
 
-[docs]|theme.md: ThemeProvider, the light and dark themes, and createUseStyles for writing token-based styles.|corners.md: Corner radius by nesting depth, one radius step per level.|patterns.md: How screens are built: forms in cards, confirmations, menus, modals, toasts and style overrides.|tokens.md: Every theme token key in detail, group by group.|philosophy.md: The design rules the code enforces, and why.|icon.md: Inline SVG icon components that take the surrounding text colour, with the shared IconProps.|toast.md: Short, transient confirmations and errors that slide in from a corner and leave on their own.
-[docs/control]|{anchor,back-button,button,chips-input,confirm-modal,date-time-input,field-list,menu,modal,number-input,page-actions-bar,page-actions-menu,page-footer-actions,popover,segmented-control,select,slider,switch,text-area,text-input,use-modal}.md
-[docs/component]|{alert,card,card-row,chip,code,code-block,collapsible-section,divider,empty-state,error-message,heading,meta-line,nav-desktop,nav-mobile,page,progress-circle,space,spinner,surface,table,text,theme-setting,top-fade}.md
+[docs]|theme.md: ThemeProvider, the light and dark themes, and createUseStyles for writing token-based styles.|corners.md: Corner radius by nesting depth, one radius step per level.|patterns.md: How screens are built: forms in cards, confirmations, menus, modals, toasts and style overrides.|tokens.md: Every theme token key in detail, group by group.|philosophy.md: The design rules the code enforces, and why.|icon.md: Inline SVG icon components that take the surrounding text colour, with the shared IconProps.|toast.md: Short, transient confirmations and errors that slide in from a corner and leave on their own.|disabled.md: How disabled works: native fields leave the tab order, actions stay focusable with aria-disabled.
+[docs/control]|{anchor,back-button,button,checkbox,chips-input,combobox,confirm-modal,copy-field,date-time-input,field-list,file-drop,menu,modal,number-input,page-actions-bar,page-actions-menu,page-footer-actions,popover,radio-group,segmented-control,select,slider,switch,tabs,text-area,text-input,use-modal}.md
+[docs/component]|{alert,card,card-row,chip,code,code-block,collapsible-section,divider,document-title,empty-state,error-message,heading,lightbox,meta-line,nav-desktop,nav-mobile,page,progress-circle,space,spinner,sticky-bar,surface,table,text,theme-setting,timeline,top-fade}.md
 [docs/hooks]|{use-is-standalone,use-minimize-on-scroll,use-pull-to-refresh}.md
 [docs/recipes]|{copy-button,login,reading-progress}.md

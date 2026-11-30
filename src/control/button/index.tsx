@@ -1,12 +1,13 @@
 import cx from 'classnames';
 import { ComponentType, ReactNode, Ref, useCallback } from 'react';
 import { useFormStatus } from 'react-dom';
+import { Link } from 'react-router';
 
 import { depthClass, useSurfaceDepth } from '../../component/surface/index.js';
 import { IconProps, SpinnerIcon } from '../../icon/index.js';
 import { ButtonType, ButtonTypeValue, ButtonRadius, ButtonRadiusValue, useStyle } from './style.js';
 
-export type ButtonProps = React.PropsWithChildren<{
+type ButtonBaseProps = React.PropsWithChildren<{
   /** The label. */
   children?: ReactNode;
   /**
@@ -19,13 +20,15 @@ export type ButtonProps = React.PropsWithChildren<{
   ariaExpanded?: boolean;
   /** For a disclosure button: the id of the element it controls. */
   ariaControls?: string;
+  /** For a toggle button: whether it is on. Unset, the button is not a toggle and exposes no pressed state. */
+  ariaPressed?: boolean;
   /** Announces that the button opens a popup of this kind (`'menu'` for a menu trigger). Rendered in both modes. */
   ariaHasPopup?: 'menu' | 'listbox' | 'dialog' | boolean;
   /** Extra class; win specificity with `'&&'` in your sheet, never `!important`. */
   className?: string;
   /** Red treatment for destructive actions, on `default` or `primary`. */
   danger?: boolean;
-  /** Greys the button out and blocks clicks. */
+  /** Greys the button out and blocks activation. It stays `aria-disabled` and leaves the tab order (`tabIndex` `-1`) rather than natively disabled, so a focused button keeps focus; see the disabled guide. */
   disabled?: boolean;
   /** Id of the `<form>` to submit, for a `submit` button outside its form (e.g. in a `Card` footer). */
   form?: string;
@@ -45,19 +48,15 @@ export type ButtonProps = React.PropsWithChildren<{
    * override; see [corners](../corners.md).
    */
   radius?: ButtonRadiusValue;
-  /** Ref to the root element (the `<div role="button">`, or the `<button>` in submit mode), e.g. to `.focus()` it. A plain prop; no `forwardRef`. */
+  /** Ref to the root element (the `<div role="button">`, the `<button>` in submit mode, or the `<a>` of a link), e.g. to `.focus()` it. A plain prop; no `forwardRef`. */
   ref?: Ref<HTMLElement>;
-  /**
-   * Render a native `<button type="submit">`. Also shows the spinner while the
-   * enclosing form action is pending (`useFormStatus`). `onClick` is then ignored.
-   */
-  submit?: boolean;
   /** Icon component shown after the label (`suffix={ChevronIcon}`), not an element. */
   suffix?: ComponentType<IconProps>;
   /**
    * In div mode the button is keyboard-focusable by default; an explicit value
    * wins, except it is forced to `-1` while `disabled` or `loading`. Submit
-   * mode passes it through to the native `<button>`, which is focusable anyway.
+   * and link modes pass it through to the native element, which is focusable
+   * anyway (a disabled or loading link gets `-1`).
    * @default 0
    */
   tabIndex?: number;
@@ -70,6 +69,49 @@ export type ButtonProps = React.PropsWithChildren<{
   type?: ButtonTypeValue;
 }>;
 
+/**
+ * Three forms: an action (the default, or `submit`), a router link (`to`) or
+ * a plain anchor (`href`, with `external`). `to`, `href` and `submit` exclude
+ * each other.
+ */
+export type ButtonProps = ButtonBaseProps &
+  (
+    | {
+        /**
+         * Render a native `<button type="submit">`. Also shows the spinner while the
+         * enclosing form action is pending (`useFormStatus`). `onClick` is then ignored.
+         */
+        submit?: boolean;
+        to?: never;
+        href?: never;
+        external?: never;
+      }
+    | {
+        /**
+         * Render a react-router `<Link>` to this path, looking like a button. Needs a
+         * router above it. `onClick` still runs on click, and also on a modified click (Ctrl, Cmd, Shift, Alt or a non-primary button), which is otherwise left entirely to the browser, as with react-router's `Link`. While `disabled` or
+         * `loading` it renders an `<a>` with no `href` and `aria-disabled`.
+         */
+        to: string;
+        href?: never;
+        submit?: never;
+        external?: never;
+        form?: never;
+      }
+    | {
+        /**
+         * Render a plain `<a href>` looking like a button, for a URL outside the app's
+         * router (a file, another site). Works without a router.
+         */
+        href: string;
+        /** With `href`: open in a new tab (`target="_blank"`, `rel="noopener noreferrer"`). */
+        external?: boolean;
+        to?: never;
+        submit?: never;
+        form?: never;
+      }
+  );
+
 // Depth 0 sits on the page, 1 in a card or dialog, 2 and deeper inside a popover or nested card.
 const radiusByDepth = [
   ButtonRadius.Background,
@@ -79,18 +121,22 @@ const radiusByDepth = [
 
 /**
  * Clickable action with a visual variant, optional icons, and a loading state.
- * Renders a `<div role="button">`, or a native submit `<button>` when `submit` is set.
+ * Renders a `<div role="button">`, a native submit `<button>` when `submit` is set,
+ * or a link (`<Link>` for `to`, `<a>` for `href`) styled as a button.
  */
 export const Button = ({
   ariaLabel,
   ariaExpanded,
   ariaControls,
   ariaHasPopup,
+  ariaPressed,
   children,
   className: classNameProp,
   danger = false,
   disabled = false,
+  external = false,
   form,
+  href,
   loading = false,
   onClick = () => {},
   prefix: Prefix,
@@ -100,6 +146,7 @@ export const Button = ({
   suffix: Suffix,
   tabIndex,
   title,
+  to,
   type = ButtonType.Default as ButtonTypeValue,
 }: ButtonProps) => {
   const styles = useStyle();
@@ -157,6 +204,71 @@ export const Button = ({
     [busy, disabled, onClick]
   );
 
+  if (to !== undefined || href !== undefined) {
+    const inert = disabled || busy;
+    const content = (
+      <>
+        {loadingIcon}
+        {prefixIcon}
+        {children}
+        {suffixIcon}
+      </>
+    );
+    // A native link keeps its own keyboard behaviour (Enter follows it, Space
+    // does nothing), so no key handler here. Inert, it is an <a> with no href:
+    // nothing to follow, and no router needed.
+    const common = {
+      'aria-label': ariaLabel,
+      'aria-expanded': ariaExpanded,
+      'aria-controls': ariaControls,
+      'aria-haspopup': ariaHasPopup,
+      'aria-pressed': ariaPressed,
+      ref: ref as Ref<HTMLAnchorElement>,
+      className,
+      title,
+    };
+    if (inert) {
+      return (
+        <a
+          {...common}
+          role="link"
+          aria-disabled="true"
+          tabIndex={-1}
+          onClick={(e) => e.preventDefault()}
+        >
+          {content}
+        </a>
+      );
+    }
+    const onLinkClick = (event: React.MouseEvent<HTMLAnchorElement>) => {
+      // A modified or non-primary click (open in a new tab or window, download)
+      // belongs to the browser: leave the event alone, as react-router's Link
+      // does. onClick still runs.
+      const modified =
+        event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0;
+      if (!modified) event.stopPropagation();
+      onClick();
+    };
+    if (to !== undefined) {
+      return (
+        <Link {...common} to={to} tabIndex={tabIndex} onClick={onLinkClick}>
+          {content}
+        </Link>
+      );
+    }
+    return (
+      <a
+        {...common}
+        href={href}
+        tabIndex={tabIndex}
+        onClick={onLinkClick}
+        {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+      >
+        {content}
+      </a>
+    );
+  }
+
   if (submit) {
     return (
       <button
@@ -165,12 +277,19 @@ export const Button = ({
         aria-expanded={ariaExpanded}
         aria-controls={ariaControls}
         aria-haspopup={ariaHasPopup}
+        aria-pressed={ariaPressed}
         ref={ref as Ref<HTMLButtonElement>}
         form={form}
         className={className}
-        disabled={disabled || busy}
+        aria-disabled={disabled || busy || undefined}
         title={title}
-        tabIndex={tabIndex}
+        tabIndex={disabled || busy ? -1 : tabIndex}
+        // Not natively disabled, so a focused submit keeps focus while it turns
+        // disabled or loading (see docs/disabled.md). Blocking the click also
+        // blocks Enter in a field, which the browser routes through it.
+        onClick={(event) => {
+          if (disabled || busy) event.preventDefault();
+        }}
       >
         {loadingIcon}
         {prefixIcon}
@@ -189,6 +308,7 @@ export const Button = ({
       aria-expanded={ariaExpanded}
       aria-controls={ariaControls}
       aria-haspopup={ariaHasPopup}
+      aria-pressed={ariaPressed}
       ref={ref as Ref<HTMLDivElement>}
       aria-disabled={nonInteractive || undefined}
       tabIndex={nonInteractive ? -1 : (tabIndex ?? 0)}

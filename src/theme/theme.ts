@@ -47,6 +47,16 @@ type Recipe = { [key: string]: Recipe | string | number };
 /** A rem length, so a space value can feed props that only accept rem (Popover `gap`). */
 export type SpaceValue = `${number}rem`;
 
+/** Recurses into plain objects; arrays, strings, numbers and functions are replaced whole. */
+type DeepPartial<T> = T extends readonly unknown[] | ((...args: never[]) => unknown)
+  ? T
+  : T extends object
+    ? { [K in keyof T]?: DeepPartial<T[K]> }
+    : T;
+
+/** What `ThemeProvider`'s `extend` takes for one mode: `Theme` with every key optional, recursively (that is what `DeepPartial<Theme>` means), merged over the library's tokens. Arrays and strings are replaced whole. Add keys of your own by augmenting `Theme`. */
+export type ThemeExtension = DeepPartial<Theme>;
+
 /** The token object that `useTheme` returns and `createUseStyles` passes to a style function. Every key is described in [tokens](tokens.md). */
 export interface Theme {
   colorScheme: ThemeMode;
@@ -61,6 +71,8 @@ export interface Theme {
       faint: string;
       onPrimary: string;
       onDanger: string;
+      /** Error and danger text on a surface (not a fill): at least 4.5:1 on `bg.page`, `bg.card` and `bg.cardHeader`. */
+      danger: string;
       description: string;
     };
     bg: {
@@ -293,6 +305,7 @@ function buildTheme(mode: ThemeMode): Theme {
       faint: gray[500],
       onPrimary: '#FFFFFF',
       onDanger: '#FFFFFF',
+      danger: '#B42318',
       description: '#585863',
     },
     bg: {
@@ -408,6 +421,7 @@ function buildTheme(mode: ThemeMode): Theme {
       faint: '#6E7480',
       onPrimary: '#FFFFFF',
       onDanger: '#FFFFFF',
+      danger: red[400],
       description: '#A8ADB6',
     },
     bg: {
@@ -675,7 +689,8 @@ function buildTheme(mode: ThemeMode): Theme {
       fontSize: fontSize.md,
       color: color.text.muted,
       display: 'block',
-      '&$danger': { color: color.danger.default },
+      // Text-grade red (`text.danger`, 4.5:1 on every surface): `danger.default` is about 2.8:1 on the shaded row.
+      '&$danger': { color: color.text.danger },
     },
     spinner: {
       animation: 'theme-rotation 1s infinite linear',

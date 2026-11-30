@@ -272,6 +272,22 @@ describe('Select', () => {
   });
 
   describe('disabled state', () => {
+    it('announces a disabled or loading trigger as aria-disabled and keeps it off the tab order', () => {
+      renderWithProviders(
+        <>
+          <Select name="a" options={options} value={undefined} disabled placeholder="Off" />
+          <Select name="b" options={options} value={undefined} loading placeholder="Busy" />
+          <Select name="c" options={options} value={undefined} placeholder="On" />
+        </>
+      );
+      for (const name of ['Off', 'Busy']) {
+        const trigger = screen.getByRole('button', { name });
+        expect(trigger).toHaveAttribute('aria-disabled', 'true');
+        expect(trigger).toHaveAttribute('tabindex', '-1');
+      }
+      expect(screen.getByRole('button', { name: 'On' })).not.toHaveAttribute('aria-disabled');
+    });
+
     it('does not open when disabled', async () => {
       const user = userEvent.setup();
       renderWithProviders(
@@ -578,5 +594,190 @@ describe('option list matches Menu', () => {
     expect(getComputedStyle(highlighted as HTMLElement).backgroundColor).not.toBe(
       'rgba(0, 0, 0, 0)'
     );
+  });
+});
+
+/** A colour's red, green and blue channels, from hex or rgb() alike. */
+const channels = (color: string): number[] => {
+  const hex = color.match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i);
+  if (hex) {
+    const full = hex[1].length === 3 ? [...hex[1]].map((c) => c + c).join('') : hex[1];
+    return [0, 2, 4].map((i) => parseInt(full.slice(i, i + 2), 16));
+  }
+  return (color.match(/[\d.]+/g) ?? []).map(Number).slice(0, 3);
+};
+
+describe('Select disabled options', () => {
+  const withDisabled = [
+    { label: 'Alpha', value: 'a', disabled: true },
+    { label: 'Beta', value: 'b' },
+    { label: 'Gamma', value: 'c', disabled: true },
+    { label: 'Delta', value: 'd' },
+    { label: 'Epsilon', value: 'e' },
+    { label: 'Zeta', value: 'z', disabled: true },
+  ];
+  const allDisabled = [
+    { label: 'One', value: '1', disabled: true },
+    { label: 'Two', value: '2', disabled: true },
+  ];
+
+  const setup = (props: Partial<React.ComponentProps<typeof Select>> = {}) => {
+    const onChange = vi.fn();
+    const user = userEvent.setup();
+    renderWithProviders(
+      <Select
+        name="x"
+        options={withDisabled}
+        value={undefined}
+        placeholder="Pick…"
+        onChange={onChange}
+        {...props}
+      />
+    );
+    return { onChange, user };
+  };
+
+  describe.each([
+    ['searchable', true],
+    ['plain list', false],
+  ])('%s', (_name, searchable) => {
+    it('marks a disabled option aria-disabled, and a click selects nothing and keeps the list open', async () => {
+      const { onChange, user } = setup({ searchable });
+      await user.click(screen.getByRole('button', { name: 'Pick…' }));
+      const alpha = screen.getByRole('option', { name: 'Alpha' });
+      expect(alpha).toHaveAttribute('aria-disabled', 'true');
+      expect(screen.getByRole('option', { name: 'Beta' })).not.toHaveAttribute('aria-disabled');
+      await user.click(alpha);
+      expect(onChange).not.toHaveBeenCalled();
+      expect(screen.getByRole('listbox')).toBeInTheDocument();
+    });
+
+    it('highlights the first enabled option on open, and Enter selects it', async () => {
+      const { onChange, user } = setup({ searchable });
+      await user.click(screen.getByRole('button', { name: 'Pick…' }));
+      await user.keyboard('{Enter}');
+      expect(onChange).toHaveBeenCalledWith('b');
+    });
+
+    it('ArrowDown skips a disabled option', async () => {
+      const { onChange, user } = setup({ searchable });
+      await user.click(screen.getByRole('button', { name: 'Pick…' }));
+      await user.keyboard('{ArrowDown}'); // Beta -> Delta, over Gamma
+      await user.keyboard('{Enter}');
+      expect(onChange).toHaveBeenCalledWith('d');
+    });
+
+    it('ArrowUp mid-list skips a disabled option: Epsilon -> Delta -> Beta, over Gamma', async () => {
+      const { onChange, user } = setup({ searchable });
+      await user.click(screen.getByRole('button', { name: 'Pick…' }));
+      await user.keyboard('{ArrowDown}{ArrowDown}'); // Beta -> Delta -> Epsilon
+      await user.keyboard('{ArrowUp}'); // Delta
+      await user.keyboard('{ArrowUp}'); // Beta, over disabled Gamma
+      await user.keyboard('{Enter}');
+      expect(onChange).toHaveBeenCalledWith('b');
+    });
+
+    it('ArrowDown wraps past a disabled last option to the first enabled one', async () => {
+      const { onChange, user } = setup({ searchable });
+      await user.click(screen.getByRole('button', { name: 'Pick…' }));
+      await user.keyboard('{ArrowDown}{ArrowDown}{ArrowDown}'); // Delta, Epsilon, wrap to Beta
+      await user.keyboard('{Enter}');
+      expect(onChange).toHaveBeenCalledWith('b');
+    });
+
+    it('ArrowUp from the first enabled option wraps to the last enabled one', async () => {
+      const { onChange, user } = setup({ searchable });
+      await user.click(screen.getByRole('button', { name: 'Pick…' }));
+      await user.keyboard('{ArrowUp}');
+      await user.keyboard('{Enter}');
+      expect(onChange).toHaveBeenCalledWith('e');
+    });
+
+    it('all options disabled: ArrowDown and ArrowUp terminate and Enter calls nothing', async () => {
+      const { onChange, user } = setup({ searchable, options: allDisabled });
+      await user.click(screen.getByRole('button', { name: 'Pick…' }));
+      await user.keyboard('{ArrowDown}{ArrowDown}{ArrowUp}{Enter}');
+      expect(onChange).not.toHaveBeenCalled();
+      expect(screen.getByRole('listbox')).toBeInTheDocument();
+    });
+  });
+
+  it('skips disabled options in the filtered list too (searchable)', async () => {
+    const { onChange, user } = setup({ searchable: true });
+    await user.click(screen.getByRole('button', { name: 'Pick…' }));
+    await user.keyboard('p'); // Alpha (disabled) and Epsilon match
+    await user.keyboard('{Enter}');
+    expect(onChange).toHaveBeenCalledWith('e');
+  });
+
+  it('Home and End land on the first and last enabled options (plain list)', async () => {
+    const { onChange, user } = setup({ searchable: false });
+    await user.click(screen.getByRole('button', { name: 'Pick…' }));
+    await user.keyboard('{End}{Enter}');
+    expect(onChange).toHaveBeenLastCalledWith('e'); // Zeta, the last option, is disabled
+    await user.click(screen.getByRole('button', { name: 'Pick…' }));
+    await user.keyboard('{ArrowDown}{ArrowDown}{Home}{Enter}');
+    expect(onChange).toHaveBeenLastCalledWith('b'); // Alpha, the first option, is disabled
+    await user.click(screen.getByRole('button', { name: 'Pick…' }));
+    await user.keyboard('{Home}{End}{Enter}');
+    expect(onChange).toHaveBeenLastCalledWith('e');
+    expect(onChange).toHaveBeenCalledTimes(3);
+  });
+
+  it('Home lands on the first enabled option (plain list)', async () => {
+    const { onChange, user } = setup({ searchable: false });
+    await user.click(screen.getByRole('button', { name: 'Pick…' }));
+    await user.keyboard('{ArrowDown}{ArrowDown}{Home}{Enter}');
+    expect(onChange).toHaveBeenCalledWith('b');
+  });
+
+  it('the Add: entry stays enabled when every match is disabled', async () => {
+    const { onChange, user } = setup({ allowCreate: true, options: allDisabled });
+    await user.click(screen.getByRole('button', { name: 'Pick…' }));
+    await user.keyboard('Thr');
+    expect(screen.getByRole('option', { name: /Add:/ })).not.toHaveAttribute('aria-disabled');
+    await user.keyboard('{Enter}');
+    expect(onChange).toHaveBeenCalledWith('Thr');
+  });
+
+  it('a disabled option is faint with no hover scrim', async () => {
+    const { user } = setup({ searchable: false });
+    await user.click(screen.getByRole('button', { name: 'Pick…' }));
+    const alpha = screen.getByRole('option', { name: 'Alpha' });
+    const beta = screen.getByRole('option', { name: 'Beta' });
+    const faint = channels(lightTheme.color.text.faint);
+    expect(channels(getComputedStyle(alpha).color)).toEqual(faint);
+    expect(channels(getComputedStyle(beta).color)).not.toEqual(faint);
+    const css = Array.from(document.querySelectorAll('style'))
+      .map((el) => el.textContent ?? '')
+      .join('\n');
+    // The exact rule: option + optionDisabled, hovered, and nothing else in it.
+    const [optionClass, disabledClass] = [...alpha.classList];
+    const rules = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter(
+      ([, selector]) => selector.trim() === `.${optionClass}.${disabledClass}:hover`
+    );
+    expect(rules).toHaveLength(1);
+    expect(rules[0][2].trim()).toBe('background-color: transparent;');
+  });
+
+  it("draws a description in text.secondary, and a disabled option's in text.faint, with no opacity dimming", async () => {
+    const { user } = setup({
+      searchable: false,
+      options: [
+        { label: 'Off', value: 'off', description: 'Switched off here.', disabled: true },
+        { label: 'On', value: 'on', description: 'Available.' },
+      ],
+    });
+    await user.click(screen.getByRole('button', { name: 'Pick…' }));
+    const off = getComputedStyle(screen.getByText('Switched off here.'));
+    const on = getComputedStyle(screen.getByText('Available.'));
+    expect(channels(on.color)).toEqual(channels(lightTheme.color.text.secondary));
+    expect(channels(off.color)).toEqual(channels(lightTheme.color.text.faint));
+    // Dimming by opacity would fade the text below its token's contrast.
+    for (const li of [screen.getByRole('option', { name: /Off/ })]) {
+      expect(['', '1']).toContain(getComputedStyle(li).opacity);
+      expect(['', '1']).toContain(getComputedStyle(li.firstElementChild!).opacity);
+    }
+    expect(['', '1']).toContain(off.opacity);
   });
 });

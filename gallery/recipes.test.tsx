@@ -28,9 +28,16 @@ describe('Sign in recipe', () => {
     mount();
     await user.type(screen.getByPlaceholderText('Username or email'), 'alice');
     await user.type(screen.getByPlaceholderText('Password'), 'secret{Enter}');
-    await waitFor(() => expect(screen.getByRole('button', { name: 'Sign In' })).toBeDisabled());
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: 'Sign In' })).toHaveAttribute(
+        'aria-disabled',
+        'true'
+      )
+    );
     expect(await screen.findByText('Signed in', {}, { timeout: 3000 })).toBeInTheDocument();
-    await waitFor(() => expect(screen.getByRole('button', { name: 'Sign In' })).toBeEnabled());
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: 'Sign In' })).not.toHaveAttribute('aria-disabled')
+    );
   });
 
   it('marks the fields for password managers', () => {

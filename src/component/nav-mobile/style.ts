@@ -59,6 +59,15 @@ export const useStyle = createUseStyles((theme: Theme) => {
     transition: `opacity ${theme.transition.fast}`,
   } as const;
 
+  // Keyboard focus, shared by every link and button of the bar. The ring is
+  // drawn INSIDE (`-2px`, the ring's own width) because the pill clips its
+  // overflow, so an outer ring would be cut off.
+  const focusRing = {
+    ...theme.recipe.focusRing,
+    outlineOffset: '-2px',
+    '&:focus-visible': { outlineColor: theme.color.border.focus },
+  } as const;
+
   return {
     root: {
       position: 'fixed',
@@ -144,6 +153,8 @@ export const useStyle = createUseStyles((theme: Theme) => {
     /** The collapsed shape: one icon, centred, filling the circle. */
     collapsedLink: {
       ...circle,
+      ...focusRing,
+      borderRadius: theme.radius.pill,
       color: theme.color.text.primary,
       textDecoration: 'none',
     },
@@ -160,6 +171,7 @@ export const useStyle = createUseStyles((theme: Theme) => {
      */
     minimizedButton: {
       ...circle,
+      ...focusRing,
       boxSizing: 'border-box',
       borderRadius: theme.radius.pill,
       margin: 0,
@@ -269,6 +281,8 @@ export const useStyle = createUseStyles((theme: Theme) => {
     // absolute overlays below, so they share one rounding and overlap perfectly.
     item: {
       ...tab,
+      ...focusRing,
+      borderRadius: theme.radius.pill,
       position: 'relative',
       zIndex: 2,
       color: 'transparent',
@@ -321,34 +335,11 @@ export const useStyle = createUseStyles((theme: Theme) => {
       alignItems: 'center',
       justifyContent: 'center',
     },
-    // A real pill, matching `nav-desktop`. This style used to be shared with
-    // the dot below — an 8x8 box with no padding — so a numeric badge was
-    // squeezed into a dot and clipped.
-    badge: {
-      position: 'absolute',
-      top: '-6px',
-      right: '-8px',
-      minWidth: '16px',
-      height: '16px',
-      padding: `0 ${theme.space.xs}`,
-      boxSizing: 'border-box',
-      borderRadius: theme.radius.pill,
-      backgroundColor: theme.color.danger.default,
-      color: theme.color.bg.page,
-      fontSize: '0.65rem',
-      lineHeight: '16px',
-      textAlign: 'center',
-      pointerEvents: 'none',
-    },
-    badgeDot: {
-      position: 'absolute',
-      top: '-3px',
-      right: '-4px',
-      width: '8px',
-      height: '8px',
-      borderRadius: theme.radius.pill,
-      backgroundColor: theme.color.danger.default,
-      pointerEvents: 'none',
+    // An icon-less tab: the label, and its badge after it.
+    labelRow: {
+      display: 'inline-flex',
+      alignItems: 'center',
+      gap: theme.space.xs,
     },
   };
 });

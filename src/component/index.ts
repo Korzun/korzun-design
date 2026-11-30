@@ -6,19 +6,30 @@ export { CodeBlock, type CodeBlockProps } from './code-block/index.js';
 export { CardRow, type CardRowProps } from './card-row/index.js';
 export { Chip, type ChipProps, type ChipTone } from './chip/index.js';
 export { CollapsibleSection, type CollapsibleSectionProps } from './collapsible-section/index.js';
+export { DocumentTitleProvider, type DocumentTitleProviderProps } from './document-title/index.js';
 export { EmptyState, type EmptyStateProps } from './empty-state/index.js';
 export { ErrorMessage, type ErrorMessageProps } from './error-message/index.js';
 export { Heading, type HeadingProps } from './heading/index.js';
+export { Lightbox, type LightboxProps } from './lightbox/index.js';
 export {
   MetaLine,
   type MetaLineItem,
   type MetaLinePair,
   type MetaLineProps,
 } from './meta-line/index.js';
-export { NavDesktop, type NavDesktopProps } from './nav-desktop/index.js';
-export { NavMobile, type NavMobileProps, type NavPill } from './nav-mobile/index.js';
+export {
+  NAV_DESKTOP_MOBILE_HEIGHT,
+  NavDesktop,
+  type NavDesktopProps,
+} from './nav-desktop/index.js';
+export {
+  NavMobile,
+  type NavIconItem,
+  type NavMobileProps,
+  type NavPill,
+} from './nav-mobile/index.js';
 export type { NavItem } from './nav-types.js';
-export { Page, type PageProps, type PageTypeValue } from './page/index.js';
+export { Page, type PageProps, type PageTypeValue, type PageWidthValue } from './page/index.js';
 export {
   ProgressCircle,
   type ProgressCircleProps,
@@ -30,4 +41,6 @@ export { Surface, useSurfaceRadius, type SurfaceProps } from './surface/index.js
 export { Table, type TableColumn, type TableProps } from './table/index.js';
 export { Text, type TextProps } from './text/index.js';
 export { ThemeSetting, type ThemeSettingProps } from './theme-setting/index.js';
+export { StickyBar, type StickyBarProps } from './sticky-bar/index.js';
+export { Timeline, type TimelineItem, type TimelineProps } from './timeline/index.js';
 export { TopFade, type TopFadeProps } from './top-fade/index.js';

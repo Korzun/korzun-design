@@ -3,13 +3,26 @@ import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 
 import { depthClass, useSurfaceDepth } from '../../component/surface/index.js';
 import { ChevronIcon, SpinnerIcon } from '../../icon/index.js';
+import { highlight, nextEnabled } from '../../shared/listbox.js';
 import { Popover } from '../popover/index.js';
 import { useStyle } from './style.js';
 
-/** A `Select` option: a plain string (label and value alike), or `{ label, value, description? }`. */
-export type SelectOption = string | { label: string; value: string; description?: string };
+/**
+ * A `Select` option: a plain string (label and value alike), or
+ * `{ label, value, description?, disabled? }`. A disabled option is shown faint,
+ * is skipped by the arrow keys and can't be chosen.
+ */
+export type SelectOption =
+  | string
+  | { label: string; value: string; description?: string; disabled?: boolean };
 
-type InternalOption = { label: string; value: string; description?: string; _isCreate?: boolean };
+type InternalOption = {
+  label: string;
+  value: string;
+  description?: string;
+  disabled?: boolean;
+  _isCreate?: boolean;
+};
 
 export type SelectProps = {
   /** With a search query that matches no label exactly, offers an "Add: *query*" option. */
@@ -28,7 +41,7 @@ export type SelectProps = {
   name: string;
   /** Receives the option's `value`, `undefined` from the clear button, or the trimmed typed text from "Add:". Not an event. */
   onChange?: (value: string | undefined) => void;
-  /** Strings or `{ label, value, description? }` objects, mixed freely. */
+  /** Strings or `{ label, value, description?, disabled? }` objects, mixed freely. */
   options: SelectOption[];
   /** Shown when nothing is selected. */
   placeholder?: string;
@@ -47,19 +60,6 @@ export type SelectProps = {
 
 function normalise(option: SelectOption): InternalOption {
   return typeof option === 'string' ? { label: option, value: option } : option;
-}
-
-function highlight(text: string, query: string, className: string): React.ReactNode {
-  if (!query) return text;
-  const idx = text.toLowerCase().indexOf(query.toLowerCase());
-  if (idx === -1) return text;
-  return (
-    <>
-      {text.slice(0, idx)}
-      <span className={className}>{text.slice(idx, idx + query.length)}</span>
-      {text.slice(idx + query.length)}
-    </>
-  );
 }
 
 const surfaceByDepth = ['page', 'card', 'inset'] as const;
@@ -93,7 +93,8 @@ export const Select = ({
   const inputId = useId();
   const [isOpen, setIsOpen] = useState(false);
   const [query, setQuery] = useState('');
-  const [highlightedIndex, setHighlightedIndex] = useState(0);
+  // -1 means "not moved yet": the first enabled option is highlighted.
+  const [highlightedIndex, setHighlightedIndex] = useState(-1);
   const triggerWrapperRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -118,18 +119,20 @@ export const Select = ({
     [filteredOptions, createEntry]
   );
 
+  const activeIndex = highlightedIndex >= 0 ? highlightedIndex : nextEnabled(visibleOptions, -1, 1);
+
   const selectedLabel = normalisedOptions.find((o) => o.value === value)?.label ?? value;
 
   const open = useCallback(() => {
     if (disabled || loading) return;
     setIsOpen(true);
-    setHighlightedIndex(0);
+    setHighlightedIndex(-1);
   }, [disabled, loading]);
 
   const close = useCallback(() => {
     setIsOpen(false);
     setQuery('');
-    setHighlightedIndex(0);
+    setHighlightedIndex(-1);
   }, []);
 
   const select = useCallback(
@@ -164,18 +167,20 @@ export const Select = ({
     (e: React.KeyboardEvent) => {
       if (e.key === 'ArrowDown') {
         e.preventDefault();
-        setHighlightedIndex((i) =>
-          visibleOptions.length === 0 ? 0 : (i + 1) % visibleOptions.length
-        );
+        setHighlightedIndex(nextEnabled(visibleOptions, activeIndex, 1));
       } else if (e.key === 'ArrowUp') {
         e.preventDefault();
-        setHighlightedIndex((i) =>
-          visibleOptions.length === 0 ? 0 : (i - 1 + visibleOptions.length) % visibleOptions.length
-        );
+        setHighlightedIndex(nextEnabled(visibleOptions, activeIndex, -1));
+      } else if (e.key === 'Home') {
+        e.preventDefault();
+        setHighlightedIndex(nextEnabled(visibleOptions, -1, 1));
+      } else if (e.key === 'End') {
+        e.preventDefault();
+        setHighlightedIndex(nextEnabled(visibleOptions, -1, -1));
       } else if (e.key === 'Enter' || e.key === ' ') {
         e.preventDefault();
-        const opt = visibleOptions[highlightedIndex];
-        if (opt) select(opt.value);
+        const opt = visibleOptions[activeIndex];
+        if (opt && !opt.disabled) select(opt.value);
       } else if (e.key === 'Escape') {
         e.preventDefault();
         close();
@@ -183,25 +188,21 @@ export const Select = ({
         close();
       }
     },
-    [visibleOptions, highlightedIndex, select, close]
+    [visibleOptions, activeIndex, select, close]
   );
 
   const handleInputKeyDown = useCallback(
     (e: React.KeyboardEvent<HTMLInputElement>) => {
       if (e.key === 'ArrowDown') {
         e.preventDefault();
-        setHighlightedIndex((i) =>
-          visibleOptions.length === 0 ? 0 : (i + 1) % visibleOptions.length
-        );
+        setHighlightedIndex(nextEnabled(visibleOptions, activeIndex, 1));
       } else if (e.key === 'ArrowUp') {
         e.preventDefault();
-        setHighlightedIndex((i) =>
-          visibleOptions.length === 0 ? 0 : (i - 1 + visibleOptions.length) % visibleOptions.length
-        );
+        setHighlightedIndex(nextEnabled(visibleOptions, activeIndex, -1));
       } else if (e.key === 'Enter') {
         e.preventDefault();
-        const opt = visibleOptions[highlightedIndex];
-        if (opt) select(opt.value);
+        const opt = visibleOptions[activeIndex];
+        if (opt && !opt.disabled) select(opt.value);
       } else if (e.key === 'Escape') {
         e.preventDefault();
         close();
@@ -209,7 +210,7 @@ export const Select = ({
         close();
       }
     },
-    [visibleOptions, highlightedIndex, select, close]
+    [visibleOptions, activeIndex, select, close]
   );
 
   return (
@@ -232,7 +233,7 @@ export const Select = ({
               value={query}
               onChange={(e) => {
                 setQuery(e.target.value);
-                setHighlightedIndex(0);
+                setHighlightedIndex(-1);
               }}
               onKeyDown={handleInputKeyDown}
             />
@@ -256,6 +257,7 @@ export const Select = ({
             })}
             role="button"
             tabIndex={disabled || loading ? -1 : 0}
+            aria-disabled={disabled || loading || undefined}
             aria-label={selectedLabel ?? placeholder}
             onClick={isOpen ? close : open}
             onKeyDown={isOpen ? handleOpenTriggerKeyDown : handleTriggerKeyDown}
@@ -306,14 +308,16 @@ export const Select = ({
                   <li
                     key={opt._isCreate ? `__create__${opt.value}` : opt.value}
                     className={cx(style.option, {
-                      [style.highlighted]: index === highlightedIndex,
+                      [style.highlighted]: index === activeIndex,
+                      [style.optionDisabled]: opt.disabled,
                       [style.selected]: !opt._isCreate && opt.value === value,
                       [style.createOption]: opt._isCreate,
                     })}
                     role="option"
                     aria-selected={!opt._isCreate && opt.value === value}
+                    aria-disabled={opt.disabled ? true : undefined}
                     onMouseDown={(e) => e.preventDefault()}
-                    onClick={() => select(opt.value)}
+                    onClick={opt.disabled ? undefined : () => select(opt.value)}
                   >
                     {opt._isCreate ? (
                       <>

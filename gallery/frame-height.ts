@@ -11,6 +11,10 @@ const viewportGap = (dialog: HTMLElement, view: Window) => {
   return m ? Number(m[1]) : 0;
 };
 
+// A modal dialog declared `height: 100%`: its box is the viewport, whatever it holds.
+const fillsViewport = (dialog: HTMLElement, view: Window) =>
+  dialog.style.height === '100%' || declared(dialog, 'height', view) === '100%';
+
 // Elements that never paint a box: the dev server keeps its module <script>
 // in the body, and a zero rect at the top would read as an overlay at 0.
 const NON_RENDERING = new Set(['SCRIPT', 'STYLE', 'LINK', 'TEMPLATE', 'NOSCRIPT', 'META']);
@@ -135,6 +139,12 @@ export const contentHeight = (wrapper: HTMLElement): number => {
     } else if (!bottomAnchored(el)) height = Math.max(height, bottom(el));
   }
   for (const dialog of doc.querySelectorAll<HTMLElement>('dialog[open]')) {
+    if (fillsViewport(dialog, view)) {
+      // A dialog that is the whole viewport (Lightbox) grows with the frame, so its box
+      // cannot size it: count what it holds, to the lowest child's bottom plus the padding.
+      for (const child of dialog.children) height = Math.max(height, bottom(child));
+      continue;
+    }
     const full = dialogHeight(dialog);
     const top = dialog.getBoundingClientRect().top + view.scrollY;
     const below = Math.max(pad, parseFloat(view.getComputedStyle(dialog).marginBottom) || 0);

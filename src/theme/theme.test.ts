@@ -2,6 +2,13 @@ import { describe, expect, it } from 'vitest';
 
 import { defaultTheme, lightTheme, darkTheme } from './theme.js';
 
+describe('dark danger tokens', () => {
+  it('text.danger and chip.danger.text both reference the red[400] palette entry', () => {
+    expect(darkTheme.color.text.danger).toBe(darkTheme.color.red[400]);
+    expect(darkTheme.color.chip.danger.text).toBe(darkTheme.color.red[400]);
+  });
+});
+
 describe('defaultTheme glass tokens', () => {
   it('exposes a full-capsule pill radius', () => {
     expect(defaultTheme.radius.pill).toBe('999px');
@@ -284,6 +291,20 @@ describe('chip.neutral text (4.5:1) on its own tint over every surface', () => {
     for (const surface of ['page', 'card', 'cardHeader'] as const) {
       const fill = over(chip.bg, theme.color.bg[surface]);
       expect(contrast(chip.text, fill), surface).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+});
+
+describe('text.danger (4.5:1) on every surface', () => {
+  it.each([
+    ['light', lightTheme],
+    ['dark', darkTheme],
+  ] as const)('%s mode', (_mode, theme) => {
+    for (const surface of ['page', 'card', 'cardHeader'] as const) {
+      expect(
+        contrast(theme.color.text.danger, theme.color.bg[surface]),
+        surface
+      ).toBeGreaterThanOrEqual(4.5);
     }
   });
 });

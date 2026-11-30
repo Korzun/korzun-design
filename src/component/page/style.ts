@@ -1,6 +1,11 @@
+import { PAGE_MAX_WIDTH } from '../../shared/page-width.js';
 import { createUseStyles, type Theme } from '../../theme/index.js';
 
+// Literals, with reasons:
+// - 2.25rem: the header row's measured floor, explained at `headerRow`.
+
 export type PageTypeValue = 'default' | 'minimal';
+export type PageWidthValue = 'default' | 'wide' | 'full';
 export enum PageType {
   default = 'default',
   minimal = 'minimal',
@@ -8,7 +13,7 @@ export enum PageType {
 
 export const useStyle = createUseStyles((theme: Theme) => ({
   [PageType.default]: {
-    maxWidth: 800,
+    maxWidth: PAGE_MAX_WIDTH.default,
     margin: `${theme.space.xxxxxl} auto`,
     padding: `0 ${theme.space.xxl}`,
     display: 'flex',
@@ -32,6 +37,10 @@ export const useStyle = createUseStyles((theme: Theme) => ({
     },
   },
   [PageType.minimal]: {},
+  // Width variants. Declared after the page types so they win the cascade
+  // over `maxWidth: 800` on the same `<main>`; `minimal` has no width to change.
+  wide: { maxWidth: PAGE_MAX_WIDTH.wide },
+  full: { maxWidth: 'none' },
   // Set by `bottomNav`: a floating mobile nav (`NavMobile`) sits over the page's
   // bottom edge, so the last row needs to clear it as well. Declared after the
   // page types so it wins the cascade on `<main>`.
@@ -42,6 +51,25 @@ export const useStyle = createUseStyles((theme: Theme) => ({
       // shared theme.layout token (tune there); the extra space is this page's slack.
       paddingBottom: `calc(${theme.layout.navHeightMobile} + ${theme.space.xxxxxl} + ${theme.space.xxl} + env(safe-area-inset-bottom))`,
     },
+  },
+  // Set while a `StickyBar` is open: the bar is fixed over the viewport bottom, so the
+  // last row needs its footprint (its height plus its inset, measured by the bar and
+  // published as `--sticky-bar-height`) of room below it. Declared after `bottomNav`
+  // so it wins on `<main>`. On desktop the margin below `<main>` already gives the
+  // usual slack; on mobile there is none, so the page's own bottom space is added back.
+  stickyBarOpen: {
+    paddingBottom: 'var(--sticky-bar-height)',
+    [theme.breakpoint.mobile]: {
+      paddingBottom: `calc(var(--sticky-bar-height) + ${theme.space.xxxxxl})`,
+    },
+  },
+  // Set only while a bar opens or closes (and until the padding's transition ends), so the
+  // reserved padding eases with the bar's slide (the same duration and easing) but nothing
+  // else that changes the padding, such as crossing the mobile breakpoint, ever animates.
+  // Instant under reduced motion, as the bar's own slide is.
+  stickyBarEasing: {
+    transition: `padding-bottom ${theme.transition.medium}`,
+    '@media (prefers-reduced-motion: reduce)': { transition: 'none' },
   },
   // The page's header row — the desktop actions bar's home, and the space
   // every other page holds open so that moving between them does not shift

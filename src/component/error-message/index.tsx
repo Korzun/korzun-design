@@ -27,6 +27,7 @@ export const ErrorMessage = ({
   if (children == null || children === false || children === '') return null;
   return createElement(
     as,
+    // oxlint-disable-next-line react/refs -- passing the ref to createElement attaches it; nothing reads .current during render
     { role: 'alert', ...rest, ref, className: cx(style.root, className) },
     children
   );

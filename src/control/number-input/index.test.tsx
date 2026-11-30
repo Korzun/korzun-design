@@ -4,9 +4,21 @@ import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
 import { renderWithProviders } from '../../test-utils.js';
+import { lightTheme } from '../../theme/theme.js';
 import { NumberInput } from './index.js';
 
 describe('NumberInput', () => {
+  it('draws an invalid label in the text-grade danger colour, as every field does', async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<NumberInput label="Index" name="idx" value={undefined} />);
+    await user.type(screen.getByLabelText('Index'), '0x10');
+    const rgb = (hex: string) =>
+      `rgb(${[1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)).join(', ')})`;
+    expect(getComputedStyle(screen.getByText('Index')).color).toBe(
+      rgb(lightTheme.color.text.danger)
+    );
+  });
+
   it('calls onChange with the parsed number when a valid value is typed', async () => {
     const user = userEvent.setup();
     const onChange = vi.fn();

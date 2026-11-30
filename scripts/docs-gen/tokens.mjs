@@ -59,9 +59,15 @@ export function collectTokenPaths(source, file = 'style.ts') {
     let parts = [];
     let computed = false;
     while (cur.type === 'MemberExpression') {
-      // a computed access ends the path: keep only what lies below it
-      if (cur.computed) computed = true;
-      parts = cur.computed ? [] : [cur.property.name, ...parts];
+      // A literal index (`gray[900]`) names its entry. Any other computed access ends the
+      // path with a wildcard: keep only what lies below it.
+      const literal = cur.computed && cur.property.type === 'Literal';
+      if (cur.computed && !literal) computed = true;
+      parts = literal
+        ? [String(cur.property.value), ...parts]
+        : cur.computed
+          ? []
+          : [cur.property.name, ...parts];
       cur = cur.object;
     }
     if (cur.type !== 'Identifier') continue;
@@ -87,6 +93,10 @@ function lookup(obj, path) {
 }
 
 const isPlainObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
+
+/** A scale keyed by numbers only (`gray`: 50, 100, ...), whose steps are one family. */
+const isPalette = (v) =>
+  isPlainObject(v) && Object.keys(v).length > 0 && Object.keys(v).every((k) => /^\d+$/.test(k));
 
 /** Leaf paths under `path` in either theme, sorted. */
 function leafPaths(path, light, dark) {
@@ -131,6 +141,19 @@ export function resolveTokens(paths, light, dark) {
   const seen = new Set();
   const rows = [];
   for (const path of paths) {
+    // An indexed palette (numeric keys, `gray[...]`) is one row, not a row per step.
+    const node = lookup(light, path) ?? lookup(dark, path);
+    if (isPalette(node)) {
+      const wild = `${path}.*`;
+      if (seen.has(wild)) continue;
+      seen.add(wild);
+      const steps = (tree) => {
+        const group = lookup(tree, path);
+        return isPlainObject(group) ? `${Object.keys(group).length} steps` : null;
+      };
+      rows.push({ path: wild, kind: 'value', light: steps(light), dark: steps(dark) });
+      continue;
+    }
     const isRecipe = path.startsWith('recipe.');
     const expanded =
       !isRecipe && (isPlainObject(lookup(light, path)) || isPlainObject(lookup(dark, path)))

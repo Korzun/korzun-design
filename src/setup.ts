@@ -44,3 +44,6 @@ Object.defineProperty(globalThis, 'matchMedia', {
     dispatchEvent: () => false,
   }),
 });
+
+// Nothing a test saves leaks into the next one.
+afterEach(() => localStorage.clear());

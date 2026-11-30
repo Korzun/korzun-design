@@ -29,11 +29,15 @@ const SPINNER_DELAY_MS = 150;
  */
 function useDelayedFlag(active: boolean, delayMs: number): boolean {
   const [elapsed, setElapsed] = useState(false);
+  // Cleared during render the moment `active` drops, so the next run starts
+  // its delay from scratch instead of showing the spinner straight away.
+  const [wasActive, setWasActive] = useState(active);
+  if (wasActive !== active) {
+    setWasActive(active);
+    if (!active) setElapsed(false);
+  }
   useEffect(() => {
-    if (!active) {
-      setElapsed(false);
-      return;
-    }
+    if (!active) return;
     const timer = setTimeout(() => setElapsed(true), delayMs);
     return () => clearTimeout(timer);
   }, [active, delayMs]);

@@ -298,3 +298,24 @@ describe('a toast stack fixed to the viewport bottom', () => {
     expect(contentHeight(wrapper)).toBe(400);
   });
 });
+
+describe('contentHeight with a dialog that fills the viewport', () => {
+  // Lightbox's dialog is `height: 100%` of the viewport. Counting its box would make
+  // the frame grow by the gap on every measure, without end.
+  it('counts what it holds, not its own full-viewport box', () => {
+    document.body.innerHTML = '<div id="root"><div id="flow"></div></div>';
+    const wrapper = place(document.getElementById('flow') as HTMLDivElement, 0, 100);
+    wrapper.style.paddingBottom = '16px';
+    const dialog = document.createElement('dialog');
+    dialog.setAttribute('open', '');
+    dialog.style.height = '100%';
+    // The viewport is as tall as the frame: 900.
+    dialog.getBoundingClientRect = () => rect(0, 900);
+    Object.defineProperty(dialog, 'scrollHeight', { value: 900 });
+    const figure = place(document.createElement('figure'), 300, 250);
+    dialog.append(figure);
+    wrapper.append(dialog);
+    // The figure's bottom (550) plus the padding, whatever the box measures.
+    expect(contentHeight(wrapper)).toBe(550 + 16);
+  });
+});

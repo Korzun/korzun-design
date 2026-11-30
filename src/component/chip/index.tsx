@@ -1,15 +1,58 @@
 import cx from 'classnames';
+import { isValidElement, useEffect, useRef } from 'react';
 
+import { XIcon } from '../../icon/index.js';
 import { useDepthClassKey } from '../surface/index.js';
 import { type ChipTone, useStyle } from './style.js';
 
 export type { ChipTone };
+
+declare const process: { env: { NODE_ENV?: string } };
+
+/** Production build? The literal `process.env.NODE_ENV` stays so bundlers can replace it; where nothing does and `process` is absent it throws, so that counts as not production. */
+const isProduction = () => {
+  try {
+    return process.env.NODE_ENV === 'production';
+  } catch {
+    return false;
+  }
+};
+
+/** What the children are, for the warning: `<b>`, `<Icon>`, "a list of nodes" or their type. */
+const describeChildren = (children: React.ReactNode): string => {
+  if (isValidElement(children)) {
+    const type = children.type;
+    if (typeof type === 'string') return `<${type}>`;
+    return `<${(type as { displayName?: string; name?: string }).displayName ?? (type as { name?: string }).name ?? 'component'}>`;
+  }
+  return Array.isArray(children) ? 'a list of nodes' : typeof children;
+};
+
+const warned = new Set<string>();
+
+/** Internal, for tests: forget which warnings were already logged. */
+export const resetRemoveLabelWarnings = () => warned.clear();
+
+/** Development only: a remove button on a chip with non-text children has no name unless `removeLabel` gives it one. Logged once per kind of children per session, naming them. */
+const warnMissingRemoveLabel = (children: React.ReactNode) => {
+  if (isProduction()) {
+    return;
+  }
+  const message = `Chip: onRemove on a chip whose children (${describeChildren(children)}) are not a string needs removeLabel, or the remove button has no accessible name.`;
+  if (warned.has(message)) return;
+  warned.add(message);
+  console.warn(message);
+};
 
 export interface ChipProps {
   /** The label. */
   children: React.ReactNode;
   /** Makes it a button: `role="button"`, focusable, pointer cursor, Enter/Space activate it, and hover deepens the tone. Receives no event. */
   onClick?: () => void;
+  /** Adds a small × button after the label that calls this when pressed (click, Enter or Space). It does not trigger `onClick`. The button is named by `removeLabel`. Leave it off for a read-only chip, as `ChipsInput` does while disabled. */
+  onRemove?: () => void;
+  /** The remove button's accessible name. Defaults to `Remove <label>` when the children are a string; set it for any other children, or in a language other than English. In development a missing one logs a console warning naming the children, once per kind of children. */
+  removeLabel?: string;
   /** `sm` is compact (tight line height) and fits inside a normal text line, so rows keep the same height with or without chips. */
   size?: 'sm' | 'md';
   /** Colour, from the theme's `color.chip` tokens. Status tones report a state; label tones name a kind of thing, and `status` is a legacy label tone despite its name. See [Choosing a tone](#choosing-a-tone). */
@@ -17,33 +60,73 @@ export interface ChipProps {
 }
 
 /** A small coloured chip for a category, status, or value. Optionally clickable. */
-export const Chip = ({ children, onClick, size = 'md', tone = 'subject' }: ChipProps) => {
+export const Chip = ({
+  children,
+  onClick,
+  onRemove,
+  removeLabel,
+  size = 'md',
+  tone = 'subject',
+}: ChipProps) => {
   const style = useStyle();
   const depthKey = useDepthClassKey();
-  return (
-    <span
-      className={cx(
-        style.root,
-        style[`tone-${tone}`],
-        size === 'sm' && style.sm,
-        onClick !== undefined && style.clickable,
-        depthKey && style[depthKey]
-      )}
-      onClick={onClick}
-      role={onClick !== undefined ? 'button' : undefined}
-      tabIndex={onClick !== undefined ? 0 : undefined}
-      onKeyDown={
-        onClick !== undefined
-          ? (e) => {
-              if (e.key === 'Enter' || e.key === ' ') {
-                e.preventDefault();
-                onClick();
-              }
+  const removable = onRemove !== undefined;
+  const removeName =
+    removeLabel ?? (typeof children === 'string' ? `Remove ${children}` : undefined);
+  const missingName = removable && removeName === undefined;
+  // In an effect, not during render, so a re-render or a discarded render never warns.
+  // `children` is a fresh element on most renders, so it is read through a ref and the
+  // effect depends on `missingName` alone: it runs when the chip becomes unnamed, not each render.
+  const childrenRef = useRef(children);
+  useEffect(() => {
+    childrenRef.current = children;
+  });
+  useEffect(() => {
+    if (missingName) {
+      warnMissingRemoveLabel(childrenRef.current);
+    }
+  }, [missingName]);
+  // On a plain chip these go on the root; on a removable one on the label alone,
+  // so the pointer, hover and focus ring never cover the ×.
+  const buttonProps: React.HTMLAttributes<HTMLSpanElement> | undefined =
+    onClick !== undefined
+      ? {
+          role: 'button',
+          tabIndex: 0,
+          onClick,
+          onKeyDown: (e: React.KeyboardEvent) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              onClick();
             }
-          : undefined
-      }
-    >
-      {children}
+          },
+        }
+      : undefined;
+  const clickable = onClick !== undefined;
+  const className = cx(
+    style.root,
+    style[`tone-${tone}`],
+    size === 'sm' && style.sm,
+    clickable && !removable && style.clickable,
+    depthKey && style[depthKey]
+  );
+  if (!removable) {
+    return (
+      <span className={className} {...buttonProps}>
+        {children}
+      </span>
+    );
+  }
+  // The chip is a plain wrapper; the label (a button when clickable) and the
+  // × are siblings, so no interactive control sits inside another.
+  return (
+    <span className={className}>
+      <span className={cx(clickable && style.clickable, style.label)} {...buttonProps}>
+        {children}
+      </span>
+      <button type="button" className={style.remove} aria-label={removeName} onClick={onRemove}>
+        <XIcon />
+      </button>
     </span>
   );
 };

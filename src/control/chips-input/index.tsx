@@ -1,9 +1,12 @@
 import cx from 'classnames';
 import { useId, useRef, useState } from 'react';
 
-import type { ChipTone } from '../../component/chip/index.js';
-import { useDepthClassKey } from '../../component/surface/index.js';
-import { XIcon } from '../../icon/index.js';
+import { Chip, type ChipTone } from '../../component/chip/index.js';
+import {
+  SurfaceDepthProvider,
+  useDepthClassKey,
+  useSurfaceDepth,
+} from '../../component/surface/index.js';
 import { Popover } from '../popover/index.js';
 import { useStyle } from './style.js';
 
@@ -50,7 +53,9 @@ export const ChipsInput = ({
   dense = false,
 }: ChipsInputProps) => {
   const depthKey = useDepthClassKey();
-  const style = useStyle({ tone, dense, onPage: depthKey === 'depth0' });
+  // Chips sit one step squarer than the box (a field with no surface counts as depth 1).
+  const chipDepth = (useSurfaceDepth() ?? 1) + 1;
+  const style = useStyle({ dense, onPage: depthKey === 'depth0' });
   // A per-instance DOM id keeps label/input association unique even when two
   // forms with the same `name` mount at once (e.g. the create form plus a row
   // being edited on the device list). `name` stays form-data only.
@@ -113,22 +118,14 @@ export const ChipsInput = ({
         ref={chipsContainerRef}
         className={cx(style.chipsContainer, { [style.disabled]: disabled })}
       >
-        {value.map((chip) => (
-          <span key={chip} className={style.chip}>
-            {chip}
-            {/* Disabled chips are read-only text: no remove button to show or reach. */}
-            {!disabled && (
-              <button
-                type="button"
-                className={style.chipRemove}
-                aria-label={`Remove ${chip}`}
-                onClick={() => removeChip(chip)}
-              >
-                <XIcon />
-              </button>
-            )}
-          </span>
-        ))}
+        <SurfaceDepthProvider depth={chipDepth}>
+          {value.map((chip) => (
+            // Disabled chips are read-only text: no remove button to show or reach.
+            <Chip key={chip} tone={tone} onRemove={disabled ? undefined : () => removeChip(chip)}>
+              {chip}
+            </Chip>
+          ))}
+        </SurfaceDepthProvider>
         <input
           id={inputId}
           name={name}
