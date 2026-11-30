@@ -14,6 +14,8 @@ category: Overlays
 A modal on a native `<dialog>` (via [`useModal`](use-modal.md)): a title, a body
 (`children`), and an optional `footer` for actions. It is always mounted and
 fully controlled by `open`. The title names the dialog for assistive tech.
+Its height is capped to the viewport: a long body scrolls between a fixed
+title and footer.
 
 Use something else for: a yes/no question ([`ConfirmModal`](confirm-modal.md)),
 a non-blocking notice (toast).
@@ -27,13 +29,39 @@ a non-blocking notice (toast).
 - Escape goes to the innermost open layer first: a `Select` list or other
   popover open inside the dialog closes before the dialog, and a dialog opened
   over a still-open popover closes before that popover.
-- Always mounted: toggle `open`, don't render it conditionally.
-- Focus is native: `showModal()` moves focus into the dialog and restores it
-  on close.
+- Always mounted: toggle `open`, don't render it conditionally. Unmounting an
+  open dialog skips `close()`, and Chromium then drops focus to `<body>`
+  instead of the button that opened it.
+- Focus is native: `showModal()` moves focus into the dialog and `close()`
+  restores it to the opener.
+- Height: the dialog stops `150px` short of the viewport on desktop (its
+  `100px` top and `50px` bottom margins) and inside the safe-area margins on a
+  phone. The title and footer keep their size; only the body scrolls.
 - Clicks inside the dialog do not bubble to clickable ancestors.
 - Content is one surface level in: Buttons in the body, header and `footer`
   (including nested ones inside a `Space`) default to 8px. An explicit
   `radius` on a Button still wins.
+
+### Fresh state on every open
+
+The body stays mounted while closed, so a form inside keeps what was typed and
+a query in a child runs before the first open. When each open should start
+fresh, pass `keepMounted={false}`: the `<dialog>` stays mounted (so focus
+still returns to the opener), but its title, body and footer render only while
+`open`. State inside them starts fresh on every open, and a query in a child
+starts when the modal opens. This is the way to get what
+`{open && <Modal open />}` was meant for.
+
+For a confirm on each row of a long list, render one modal for the list and
+open it for a target row (`const [target, setTarget] = useState<Row>()`,
+`open={target !== undefined}`) rather than one modal per row.
+
+### Testing
+
+In jsdom, which has no `showModal()` or `close()`, the modal sets and removes
+the `open` attribute itself and gives focus back to the opener on close. Tests
+need no `HTMLDialogElement` stubs: query an open modal by role
+(`getByRole('dialog', { name: 'Title' })`) with no `hidden: true`.
 
 ## Do / don't
 
@@ -41,7 +69,12 @@ a non-blocking notice (toast).
 - Do pass `canDismiss={!loading}` while a request runs.
 - Don't set `radius` on Buttons inside a Modal by hand; the depth does it.
 - Don't write your own modal style files; build on `Modal`.
-- Don't render it conditionally (`{open && <Modal …/>}`); toggle `open`.
+- Don't render it conditionally (`{open && <Modal …/>}`): focus is lost on
+  close. Toggle `open`, and pass `keepMounted={false}` for fresh state on
+  every open.
+- Don't cap the body's height yourself (`maxHeight: '60vh'`,
+  `overflow: 'scroll'`); the modal already scrolls a long body.
+- Don't stub `showModal` / `close` in tests.
 
 <!-- generated:examples -->
 
@@ -228,6 +261,97 @@ export default function Form() {
 }
 ```
 
+### Long body
+
+A body taller than the window scrolls on its own: the title and the footer stay
+in view, and the dialog never grows past the viewport.
+
+```tsx
+import { Space, Text } from '@korzun/design/component';
+import { Button, Modal } from '@korzun/design/control';
+import { useState } from 'react';
+
+const CHAPTERS = Array.from({ length: 40 }, (_, i) => `Chapter ${i + 1}`);
+
+export default function LongBody() {
+  const [open, setOpen] = useState(false);
+  const [kept, setKept] = useState(0);
+  const keep = () => {
+    setKept(CHAPTERS.length);
+    setOpen(false);
+  };
+  return (
+    <Space direction="vertical" align="start">
+      <Button onClick={() => setOpen(true)}>Review chapters</Button>
+      <Text tone="muted">Kept: {kept}</Text>
+      <Modal
+        open={open}
+        onClose={() => setOpen(false)}
+        title="Detected chapters"
+        footer={
+          <>
+            <Button type="text" onClick={() => setOpen(false)}>
+              Cancel
+            </Button>
+            <Button type="primary" onClick={keep}>
+              Keep all
+            </Button>
+          </>
+        }
+      >
+        <Space direction="vertical">
+          {CHAPTERS.map((chapter) => (
+            <Text key={chapter}>{chapter}</Text>
+          ))}
+        </Space>
+      </Modal>
+    </Space>
+  );
+}
+```
+
+### Fresh state on every open
+
+`keepMounted={false}` renders the title, body and footer only while open, so the
+note field inside starts empty each time. The `<dialog>` stays mounted, so focus
+still returns to Add note on close.
+
+```tsx
+import { Space, Text } from '@korzun/design/component';
+import { Button, Modal, TextInput } from '@korzun/design/control';
+import { useState } from 'react';
+
+function NoteForm({ onSave }: { onSave: (note: string) => void }) {
+  const [note, setNote] = useState<string | undefined>('');
+  return (
+    <Space direction="vertical">
+      <TextInput name="note" label="Note" layout="vertical" value={note} onChange={setNote} />
+      <Button type="primary" onClick={() => onSave(note ?? '')}>
+        Save note
+      </Button>
+    </Space>
+  );
+}
+
+export default function FreshOnOpen() {
+  const [open, setOpen] = useState(false);
+  const [saved, setSaved] = useState('nothing yet');
+  const save = (note: string) => {
+    setSaved(`“${note}”`);
+    setOpen(false);
+  };
+  return (
+    <Space direction="vertical" align="start">
+      <Button onClick={() => setOpen(true)}>Add note</Button>
+      <Text tone="muted">Saved: {saved}</Text>
+      <Modal open={open} onClose={() => setOpen(false)} title="Add a note" keepMounted={false}>
+        <NoteForm onSave={save} />
+      </Modal>
+    </Space>
+  );
+}
+```
+
 <!-- /generated:examples -->
 
 <!-- generated:props -->
@@ -240,8 +364,9 @@ export default function Form() {
 | `canDismiss` | `boolean` | `true` | When `false`, Escape and backdrop clicks are ignored; pass `!loading` while a request runs. |
 | `className` | `string` |  | Extra class on the `<dialog>` element. Win specificity with `'&&'`, never `!important`. |
 | `footer` | `ReactNode` |  | Action row. No footer bar is drawn when omitted. A `Space` placed directly in it grows to the bar's width. |
+| `keepMounted` | `boolean` | `true` | When `false`, the title, body and footer render only while `open` (the `<dialog>` itself stays mounted), so state inside them starts fresh on every open and a query in a child starts on open. |
 | `onClose` (required) | `() => void` |  | Called on Escape and a backdrop click (unless `canDismiss` is false); receives no event. Close the dialog here. |
-| `open` (required) | `boolean` |  | Controls visibility. Keep the Modal mounted and toggle this. |
+| `open` (required) | `boolean` |  | Controls visibility. Keep the Modal mounted and toggle this; for fresh content on every open use `keepMounted={false}`. |
 | `title` (required) | `ReactNode` |  | Header content; also the dialog's accessible name. |
 
 <!-- /generated:props -->
@@ -267,6 +392,8 @@ export default function Form() {
 ## Changelog
 
 - **0.9.0** (2026-11-30): A `Space` placed directly in a Card or Modal `footer` now grows to the footer's width (`flex: 1 1 auto`), so `<Space justify="between">` spreads its children; a Space nested inside it, and a Button directly in the footer, are unchanged. Internal footer-slot context; a Space resets it for its children.
+- **0.9.0** (2026-11-30): **Behaviour change:** the dialog's height is capped at every width (`calc(100dvh - 150px)` on desktop, from its 100px top and 50px bottom margins; the safe-area formula on phones, as before). The title and footer keep their size and a long body scrolls (`overflow-y: auto`), where it used to be clipped. `recipe.modal.dialog` gets the same cap and now scrolls as a whole (`overflow-y: auto`) at every width, so a hand-made `useModal` dialog scrolls instead of clipping.
+- **0.9.0** (2026-11-30): New `keepMounted` (default `true`). With `keepMounted={false}` the `<dialog>` stays mounted but its title, body and footer render only while open, so state inside them starts fresh on every open and a query in a child starts on open; focus still returns to the opener on close, which `{open && <Modal open />}` loses.
 - **0.7.0** (2026-11-28): `CardDivider` is now `Divider` and works anywhere: directly in a Card or Dialog body it reaches the edges as before (cancelling `space.xl` in a large Card, 1px in a small one, `space.xxl` in a Dialog, where it used to overhang everything but a large Card), and on the page, in a `CardRow`, `Alert`, `Surface` or nested Card it spans its container. The new `bleed` prop overrides that. **Breaking:** the old names `CardDivider`, `CardDividerProps` and `CardDividerAlign` are removed; import `Divider`, `DividerProps` and `DividerAlign`.
 - **0.7.0** (2026-11-28): **Breaking:** `Dialog` is renamed `Modal` and `useModalDialog` is renamed `useModal`, matching `ConfirmModal`; behaviour is unchanged. The old names `Dialog`, `DialogProps` and `useModalDialog` are removed. The footer marker attribute is now `data-modal-footer`.
 - **0.5.0** (2026-11-24): Surface depth: corners are concentric site-wide with no radius props. `Page` provides depth 0, `Dialog` 1, and `Card`, `CardRow` and `Alert` each provide one level deeper than where they sit; `Popover` (so `Menu` and the `Select` list) provides a fixed 2. Depth 0 is `radius.lg`, 1 is `md`, 2 and deeper is `sm`. `Button`, `Select`, `Card`, `CardRow` and `Alert` follow it; an explicit `Button radius` or `Select surface` still wins. With no `Page`, `Dialog`, `Card`, `CardRow`, `Alert` or `Surface` above it, a component keeps its 0.4.0 look; a bare `Card` (no `Page`) still counts as depth 0 and gives its contents depth 1, so its Buttons and nested Cards change as below.

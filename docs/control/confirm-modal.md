@@ -13,7 +13,8 @@ category: Overlays
 
 A ready-made yes/no modal built on [`Modal`](modal.md): a title, a body
 (`children`), and a footer with a text Cancel and a primary Confirm button. It
-is always mounted and fully controlled by `isOpen`.
+is always mounted and fully controlled by `isOpen`; with `keepMounted={false}`
+its title, body and buttons render only while open.
 
 Use something else for: a modal with more than two actions, or a form that is
 more than a field or two (use [`Modal`](modal.md) for anything that is not yes/no), or a non-blocking
@@ -37,6 +38,14 @@ notice (toast).
   matches exactly, case included. Use it for destructive, hard-to-undo actions.
 - `onCancel` is the single dismissal path, so whatever you do there runs for
   Escape and backdrop clicks too.
+- The body keeps its state while closed. Pass `keepMounted={false}` for a body
+  that starts fresh on every open (a checkbox unticked, a query re-run); see
+  [Modal](modal.md#fresh-state-on-every-open). The phrase field is cleared
+  either way.
+- For a confirm on each row of a long list, render one ConfirmModal for the
+  list and open it for a target row (`const [target, setTarget] = useState<Row>()`).
+- In jsdom, tests need no `showModal` / `close` stubs; see
+  [Modal](modal.md#testing).
 
 ### Styling
 
@@ -46,7 +55,8 @@ No `className`.
 
 - Do pass `loading` while the request runs, so the user can't dismiss mid-flight.
 - Do close the modal in both `onCancel` and (after success) `onConfirm`.
-- Don't render it conditionally (`{open && <ConfirmModal …/>}`); toggle `isOpen`.
+- Don't render it conditionally (`{open && <ConfirmModal …/>}`): focus is lost
+  on close. Toggle `isOpen`, with `keepMounted={false}` for a fresh body.
 - Don't pass `icon={<AlertOctagonIcon />}`; pass the component.
 
 <!-- generated:examples -->
@@ -251,6 +261,58 @@ export default function TypeToConfirm() {
 }
 ```
 
+### Fresh state on every open
+
+`keepMounted={false}` renders the body only while open, so the checkbox in it
+starts unticked each time: Confirm waits for it again on every open.
+
+```tsx
+import { Space, Text } from '@korzun/design/component';
+import { Button, Checkbox, ConfirmModal } from '@korzun/design/control';
+import { useState } from 'react';
+
+function Acknowledge({ onChange }: { onChange: (ticked: boolean) => void }) {
+  const [ticked, setTicked] = useState(false);
+  const toggle = (value: boolean) => {
+    setTicked(value);
+    onChange(value);
+  };
+  return <Checkbox checked={ticked} onChange={toggle} label="I have a backup of this book" />;
+}
+
+export default function FreshOnOpen() {
+  const [isOpen, setIsOpen] = useState(false);
+  const [acknowledged, setAcknowledged] = useState(false);
+  const [removed, setRemoved] = useState(0);
+  const open = () => {
+    setAcknowledged(false);
+    setIsOpen(true);
+  };
+  const remove = () => {
+    setRemoved((n) => n + 1);
+    setIsOpen(false);
+  };
+  return (
+    <Space direction="vertical" align="start">
+      <Button onClick={open}>Remove book</Button>
+      <Text tone="muted">Removed: {removed}</Text>
+      <ConfirmModal
+        isOpen={isOpen}
+        keepMounted={false}
+        title="Remove this book?"
+        confirmText="Remove"
+        danger
+        confirmDisabled={!acknowledged}
+        onCancel={() => setIsOpen(false)}
+        onConfirm={remove}
+      >
+        <Acknowledge onChange={setAcknowledged} />
+      </ConfirmModal>
+    </Space>
+  );
+}
+```
+
 <!-- /generated:examples -->
 
 <!-- generated:props -->
@@ -267,7 +329,8 @@ export default function TypeToConfirm() {
 | `danger` | `boolean` | `false` | Red Confirm button; also tints `icon` red. |
 | `form` | `boolean` | `false` | Wraps the body in a `<form>` and makes Confirm its submit button, so Enter in a field confirms (once, and not while Confirm is disabled or `loading`). Confirm stays `aria-disabled` and out of the tab order, as in plain mode. |
 | `icon` | `ComponentType<IconProps>` |  | Icon component shown before the title (`icon={AlertOctagonIcon}`), not an element. |
-| `isOpen` | `boolean` | `false` | Controls visibility. Keep the modal mounted and toggle this. |
+| `isOpen` | `boolean` | `false` | Controls visibility. Keep the modal mounted and toggle this; for a fresh body on every open use `keepMounted={false}`. |
+| `keepMounted` | `boolean` | `true` | When `false`, the title, body and buttons render only while `isOpen` (the `<dialog>` itself stays mounted), so state in the body starts fresh on every open and a query in a child starts on open. |
 | `loading` | `boolean` | `false` | Spinner on Confirm; disables both buttons and blocks Escape and backdrop dismissal. |
 | `onCancel` | `() => void` | `() => {}` | Called by Cancel, Escape, and a backdrop click; receives no event. Close the modal here. |
 | `onConfirm` | `() => void` | `() => {}` | Receives no event and does not close the modal: set `isOpen` to `false` yourself. |
@@ -291,6 +354,7 @@ export default function TypeToConfirm() {
 
 ## Changelog
 
+- **0.9.0** (2026-11-30): New `keepMounted` (default `true`). With `keepMounted={false}` the `<dialog>` stays mounted but its title, body and footer render only while open, so state inside them starts fresh on every open and a query in a child starts on open; focus still returns to the opener on close, which `{open && <Modal open />}` loses.
 - **0.8.0** (2026-11-28): The disabled rule is now one rule (see the disabled guide): fields use native `disabled`; actions are `aria-disabled` with `tabIndex` `-1`, so a focused action keeps focus while it turns disabled or loading. A `submit` Button (so `ConfirmModal`'s Confirm in form mode) was a natively disabled `<button>`; it is now `aria-disabled`, off the tab order and blocks its own click, so Enter in a form field still never submits through it. A disabled `FileDrop` leaves the tab order.
 - **0.8.0** (2026-11-28): New `form`: the body sits in a `<form>` and Confirm is its submit button, so Enter in a field confirms once, and never while Confirm is disabled or `loading`. Confirm is `aria-disabled` and out of the tab order while blocked, as in plain mode, and the submit handler ignores a blocked submit. New `confirmPhrase` (implies `form`): a field labelled `Type "<phrase>" to confirm`, focused on open and cleared on close, keeps Confirm disabled until it holds exactly the phrase; an empty `confirmPhrase` counts as unset (no field). While `loading` the phrase field is read-only rather than disabled, so it keeps focus.
 - **0.3.0** (2026-11-22): `ConfirmModal` is rebuilt on `Dialog`. No API or visual change; it is now named by its title (`aria-labelledby`).

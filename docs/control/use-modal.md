@@ -52,8 +52,17 @@ Returns a ref to attach to the `<dialog>`.
   `<dialog>` element itself (its content lives in a child). Dragging a text
   selection out of an input onto the backdrop does not dismiss.
 - The `<dialog>` must stay mounted. Rendering it conditionally (`{isOpen && <dialog…>}`)
-  breaks `showModal()`; its children also stay mounted while closed, so reset
-  any form state yourself when reopening.
+  breaks `showModal()`, and unmounting it while open skips `close()`, so focus
+  falls to `<body>` instead of the opener. Its children may be conditional
+  (`{isOpen && <Body />}`) for state that starts fresh on every open; that is
+  what `Modal`'s `keepMounted={false}` does.
+- `recipe.modal.dialog` caps the dialog's height to the viewport and scrolls it
+  as a whole (`overflow-y: auto`). To scroll only a body between a fixed header
+  and footer, build on `Modal`, which does that.
+- In jsdom, which has no `showModal()` or `close()`, the hook sets and removes
+  the `open` attribute itself and returns focus to the opener on close, so
+  tests need no stubs and can query the open dialog by role without
+  `hidden: true`.
 - A `Select` or `ChipsInput` works inside the modal: their dropdowns render
   inside the open `<dialog>` that contains their anchor (see
   [popover](popover.md)).
@@ -282,6 +291,7 @@ This module has no styles of its own.
 
 ## Changelog
 
+- **0.9.0** (2026-11-30): Works without the native dialog methods (jsdom): when `showModal` or `close` is missing it sets or removes the `open` attribute itself and returns focus to the opener on close, so tests need no `HTMLDialogElement` stubs and find the open dialog by role without `hidden: true`.
 - **0.7.0** (2026-11-28): **Breaking:** `Dialog` is renamed `Modal` and `useModalDialog` is renamed `useModal`, matching `ConfirmModal`; behaviour is unchanged. The old names `Dialog`, `DialogProps` and `useModalDialog` are removed. The footer marker attribute is now `data-modal-footer`.
 - **0.4.0** (2026-11-23): Layer stack: popovers and dialogs now close innermost-first. Escape and an outside press only affect the topmost layer, so a popover inside a popover closes one level at a time. **Behaviour change:** a popover beneath an open dialog no longer takes its Escape or closes on a press inside the dialog.
 - **0.3.0** (2026-11-22): `Popover` renders inside an open `<dialog>` that contains its anchor, so `Select` and `ChipsInput` work in modals.

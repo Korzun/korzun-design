@@ -786,7 +786,12 @@ function buildTheme(mode: ThemeMode): Theme {
         borderRadius: radius.lg,
         border: 'none',
         padding: 0,
-        overflow: 'hidden',
+        // A hand-made useModal dialog scrolls as a whole under the height cap;
+        // Modal overrides this so only its body scrolls.
+        overflowX: 'hidden',
+        overflowY: 'auto',
+        // Capped at every width, from its own margins (100px top + 50px bottom).
+        maxHeight: 'calc(100dvh - 150px)',
         // One shared width for every modal; the maxWidth keeps it inside a
         // narrow viewport (the auto side-margins then center it).
         width: layout.modalWidth,
@@ -804,7 +809,6 @@ function buildTheme(mode: ThemeMode): Theme {
           marginTop: `calc(${space.xxxxxl} + env(safe-area-inset-top))`,
           marginBottom: `calc(${space.xxxxxl} + env(safe-area-inset-bottom))`,
           maxHeight: `calc(100dvh - ${space.xxxxxl} * 2 - env(safe-area-inset-top) - env(safe-area-inset-bottom))`,
-          overflowY: 'auto',
         },
       },
       header: {

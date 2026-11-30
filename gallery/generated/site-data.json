@@ -9724,7 +9724,7 @@
         "ConfirmModalProps"
       ],
       "importLine": "import { ConfirmModal, type ConfirmModalProps } from '@korzun/design/control'",
-      "body": "A ready-made yes/no modal built on [`Modal`](modal.md): a title, a body\n(`children`), and a footer with a text Cancel and a primary Confirm button. It\nis always mounted and fully controlled by `isOpen`.\n\nUse something else for: a modal with more than two actions, or a form that is\nmore than a field or two (use [`Modal`](modal.md) for anything that is not yes/no), or a non-blocking\nnotice (toast).\n\n## Usage\n\n### Behaviour to know\n\n- Footer buttons already get `md` corners from `Modal`'s depth; the dialog uses\n  `recipe.modal.dialog` (`radius.lg`, it sits on the page). See\n  [corners](../corners.md).\n- `form` wraps the body in a `<form>` and makes Confirm its submit button, so Enter\n  in a field confirms. It cannot double-confirm, and does nothing while Confirm is\n  disabled or `loading`. Confirm stays `aria-disabled` and out of the tab order, as\n  in plain mode, so focus is not lost when it turns `loading`; see the\n  [disabled guide](../disabled.md). While `loading`, the phrase field is read-only\n  rather than disabled, so it keeps focus.\n- `confirmPhrase` implies `form`: it adds the `Type \"<phrase>\" to confirm` field\n  (focused on open, cleared on close) and keeps Confirm disabled until the text\n  matches exactly, case included. Use it for destructive, hard-to-undo actions.\n- `onCancel` is the single dismissal path, so whatever you do there runs for\n  Escape and backdrop clicks too.\n\n### Styling\n\nNo `className`.\n\n## Do / don't\n\n- Do pass `loading` while the request runs, so the user can't dismiss mid-flight.\n- Do close the modal in both `onCancel` and (after success) `onConfirm`.\n- Don't render it conditionally (`{open && <ConfirmModal …/>}`); toggle `isOpen`.\n- Don't pass `icon={<AlertOctagonIcon />}`; pass the component.",
+      "body": "A ready-made yes/no modal built on [`Modal`](modal.md): a title, a body\n(`children`), and a footer with a text Cancel and a primary Confirm button. It\nis always mounted and fully controlled by `isOpen`; with `keepMounted={false}`\nits title, body and buttons render only while open.\n\nUse something else for: a modal with more than two actions, or a form that is\nmore than a field or two (use [`Modal`](modal.md) for anything that is not yes/no), or a non-blocking\nnotice (toast).\n\n## Usage\n\n### Behaviour to know\n\n- Footer buttons already get `md` corners from `Modal`'s depth; the dialog uses\n  `recipe.modal.dialog` (`radius.lg`, it sits on the page). See\n  [corners](../corners.md).\n- `form` wraps the body in a `<form>` and makes Confirm its submit button, so Enter\n  in a field confirms. It cannot double-confirm, and does nothing while Confirm is\n  disabled or `loading`. Confirm stays `aria-disabled` and out of the tab order, as\n  in plain mode, so focus is not lost when it turns `loading`; see the\n  [disabled guide](../disabled.md). While `loading`, the phrase field is read-only\n  rather than disabled, so it keeps focus.\n- `confirmPhrase` implies `form`: it adds the `Type \"<phrase>\" to confirm` field\n  (focused on open, cleared on close) and keeps Confirm disabled until the text\n  matches exactly, case included. Use it for destructive, hard-to-undo actions.\n- `onCancel` is the single dismissal path, so whatever you do there runs for\n  Escape and backdrop clicks too.\n- The body keeps its state while closed. Pass `keepMounted={false}` for a body\n  that starts fresh on every open (a checkbox unticked, a query re-run); see\n  [Modal](modal.md#fresh-state-on-every-open). The phrase field is cleared\n  either way.\n- For a confirm on each row of a long list, render one ConfirmModal for the\n  list and open it for a target row (`const [target, setTarget] = useState<Row>()`).\n- In jsdom, tests need no `showModal` / `close` stubs; see\n  [Modal](modal.md#testing).\n\n### Styling\n\nNo `className`.\n\n## Do / don't\n\n- Do pass `loading` while the request runs, so the user can't dismiss mid-flight.\n- Do close the modal in both `onCancel` and (after success) `onConfirm`.\n- Don't render it conditionally (`{open && <ConfirmModal …/>}`): focus is lost\n  on close. Toggle `isOpen`, with `keepMounted={false}` for a fresh body.\n- Don't pass `icon={<AlertOctagonIcon />}`; pass the component.",
       "examples": [
         {
           "file": "src/control/confirm-modal/examples/01-basic.tsx",
@@ -9765,6 +9765,14 @@
           "title": "Type to confirm",
           "description": "`confirmPhrase` adds a field labelled `Type \"DELETE\" to confirm`. Confirm stays disabled until\nit holds exactly that text, and Enter in the field confirms. The field is focused on open and\ncleared on close. `form` alone does the same Enter-to-confirm for your own fields.",
           "code": "import { Button, ConfirmModal } from '@korzun/design/control';\nimport { useState } from 'react';\n\nexport default function TypeToConfirm() {\n  const [isOpen, setIsOpen] = useState(false);\n  return (\n    <>\n      <Button danger onClick={() => setIsOpen(true)}>\n        Delete library\n      </Button>\n      <ConfirmModal\n        isOpen={isOpen}\n        title=\"Delete library?\"\n        confirmText=\"Delete\"\n        confirmPhrase=\"DELETE\"\n        danger\n        onCancel={() => setIsOpen(false)}\n        onConfirm={() => setIsOpen(false)}\n      >\n        This removes every book and cannot be undone.\n      </ConfirmModal>\n    </>\n  );\n}\n"
+        },
+        {
+          "file": "src/control/confirm-modal/examples/06-fresh-on-open.tsx",
+          "slug": "fresh-on-open",
+          "order": 6,
+          "title": "Fresh state on every open",
+          "description": "`keepMounted={false}` renders the body only while open, so the checkbox in it\nstarts unticked each time: Confirm waits for it again on every open.",
+          "code": "import { Space, Text } from '@korzun/design/component';\nimport { Button, Checkbox, ConfirmModal } from '@korzun/design/control';\nimport { useState } from 'react';\n\nfunction Acknowledge({ onChange }: { onChange: (ticked: boolean) => void }) {\n  const [ticked, setTicked] = useState(false);\n  const toggle = (value: boolean) => {\n    setTicked(value);\n    onChange(value);\n  };\n  return <Checkbox checked={ticked} onChange={toggle} label=\"I have a backup of this book\" />;\n}\n\nexport default function FreshOnOpen() {\n  const [isOpen, setIsOpen] = useState(false);\n  const [acknowledged, setAcknowledged] = useState(false);\n  const [removed, setRemoved] = useState(0);\n  const open = () => {\n    setAcknowledged(false);\n    setIsOpen(true);\n  };\n  const remove = () => {\n    setRemoved((n) => n + 1);\n    setIsOpen(false);\n  };\n  return (\n    <Space direction=\"vertical\" align=\"start\">\n      <Button onClick={open}>Remove book</Button>\n      <Text tone=\"muted\">Removed: {removed}</Text>\n      <ConfirmModal\n        isOpen={isOpen}\n        keepMounted={false}\n        title=\"Remove this book?\"\n        confirmText=\"Remove\"\n        danger\n        confirmDisabled={!acknowledged}\n        onCancel={() => setIsOpen(false)}\n        onConfirm={remove}\n      >\n        <Acknowledge onChange={setAcknowledged} />\n      </ConfirmModal>\n    </Space>\n  );\n}\n"
         }
       ],
       "preview": {
@@ -9837,8 +9845,15 @@
               "name": "isOpen",
               "type": "boolean",
               "required": false,
-              "description": "Controls visibility. Keep the modal mounted and toggle this.",
+              "description": "Controls visibility. Keep the modal mounted and toggle this; for a fresh body on every open use `keepMounted={false}`.",
               "default": "false"
+            },
+            {
+              "name": "keepMounted",
+              "type": "boolean",
+              "required": false,
+              "description": "When `false`, the title, body and buttons render only while `isOpen` (the `<dialog>` itself stays mounted), so state in the body starts fresh on every open and a query in a child starts on open.",
+              "default": "true"
             },
             {
               "name": "loading",
@@ -9892,6 +9907,15 @@
         }
       ],
       "changelog": [
+        {
+          "version": "0.9.0",
+          "date": "2026-11-30",
+          "tags": [
+            "Modal",
+            "ConfirmModal"
+          ],
+          "text": "New `keepMounted` (default `true`). With `keepMounted={false}` the `<dialog>` stays mounted but its title, body and footer render only while open, so state inside them starts fresh on every open and a query in a child starts on open; focus still returns to the opener on close, which `{open && <Modal open />}` loses."
+        },
         {
           "version": "0.8.0",
           "date": "2026-11-28",
@@ -10686,7 +10710,7 @@
         "ModalProps"
       ],
       "importLine": "import { Modal, type ModalProps } from '@korzun/design/control'",
-      "body": "A modal on a native `<dialog>` (via [`useModal`](use-modal.md)): a title, a body\n(`children`), and an optional `footer` for actions. It is always mounted and\nfully controlled by `open`. The title names the dialog for assistive tech.\n\nUse something else for: a yes/no question ([`ConfirmModal`](confirm-modal.md)),\na non-blocking notice (toast).\n\n## Usage\n\n### Behaviour to know\n\n- Escape and a backdrop press-and-release both call `onClose`; it is the\n  single dismissal path. `canDismiss={false}` blocks both.\n- Escape goes to the innermost open layer first: a `Select` list or other\n  popover open inside the dialog closes before the dialog, and a dialog opened\n  over a still-open popover closes before that popover.\n- Always mounted: toggle `open`, don't render it conditionally.\n- Focus is native: `showModal()` moves focus into the dialog and restores it\n  on close.\n- Clicks inside the dialog do not bubble to clickable ancestors.\n- Content is one surface level in: Buttons in the body, header and `footer`\n  (including nested ones inside a `Space`) default to 8px. An explicit\n  `radius` on a Button still wins.\n\n## Do / don't\n\n- Do use [`ConfirmModal`](confirm-modal.md) for yes/no questions.\n- Do pass `canDismiss={!loading}` while a request runs.\n- Don't set `radius` on Buttons inside a Modal by hand; the depth does it.\n- Don't write your own modal style files; build on `Modal`.\n- Don't render it conditionally (`{open && <Modal …/>}`); toggle `open`.",
+      "body": "A modal on a native `<dialog>` (via [`useModal`](use-modal.md)): a title, a body\n(`children`), and an optional `footer` for actions. It is always mounted and\nfully controlled by `open`. The title names the dialog for assistive tech.\nIts height is capped to the viewport: a long body scrolls between a fixed\ntitle and footer.\n\nUse something else for: a yes/no question ([`ConfirmModal`](confirm-modal.md)),\na non-blocking notice (toast).\n\n## Usage\n\n### Behaviour to know\n\n- Escape and a backdrop press-and-release both call `onClose`; it is the\n  single dismissal path. `canDismiss={false}` blocks both.\n- Escape goes to the innermost open layer first: a `Select` list or other\n  popover open inside the dialog closes before the dialog, and a dialog opened\n  over a still-open popover closes before that popover.\n- Always mounted: toggle `open`, don't render it conditionally. Unmounting an\n  open dialog skips `close()`, and Chromium then drops focus to `<body>`\n  instead of the button that opened it.\n- Focus is native: `showModal()` moves focus into the dialog and `close()`\n  restores it to the opener.\n- Height: the dialog stops `150px` short of the viewport on desktop (its\n  `100px` top and `50px` bottom margins) and inside the safe-area margins on a\n  phone. The title and footer keep their size; only the body scrolls.\n- Clicks inside the dialog do not bubble to clickable ancestors.\n- Content is one surface level in: Buttons in the body, header and `footer`\n  (including nested ones inside a `Space`) default to 8px. An explicit\n  `radius` on a Button still wins.\n\n### Fresh state on every open\n\nThe body stays mounted while closed, so a form inside keeps what was typed and\na query in a child runs before the first open. When each open should start\nfresh, pass `keepMounted={false}`: the `<dialog>` stays mounted (so focus\nstill returns to the opener), but its title, body and footer render only while\n`open`. State inside them starts fresh on every open, and a query in a child\nstarts when the modal opens. This is the way to get what\n`{open && <Modal open />}` was meant for.\n\nFor a confirm on each row of a long list, render one modal for the list and\nopen it for a target row (`const [target, setTarget] = useState<Row>()`,\n`open={target !== undefined}`) rather than one modal per row.\n\n### Testing\n\nIn jsdom, which has no `showModal()` or `close()`, the modal sets and removes\nthe `open` attribute itself and gives focus back to the opener on close. Tests\nneed no `HTMLDialogElement` stubs: query an open modal by role\n(`getByRole('dialog', { name: 'Title' })`) with no `hidden: true`.\n\n## Do / don't\n\n- Do use [`ConfirmModal`](confirm-modal.md) for yes/no questions.\n- Do pass `canDismiss={!loading}` while a request runs.\n- Don't set `radius` on Buttons inside a Modal by hand; the depth does it.\n- Don't write your own modal style files; build on `Modal`.\n- Don't render it conditionally (`{open && <Modal …/>}`): focus is lost on\n  close. Toggle `open`, and pass `keepMounted={false}` for fresh state on\n  every open.\n- Don't cap the body's height yourself (`maxHeight: '60vh'`,\n  `overflow: 'scroll'`); the modal already scrolls a long body.\n- Don't stub `showModal` / `close` in tests.",
       "examples": [
         {
           "file": "src/control/modal/examples/01-basic.tsx",
@@ -10719,6 +10743,22 @@
           "title": "Form in a dialog",
           "description": "Controls in the body and a footer that saves. `Select` lists open inside the dialog\nand Escape closes the list before the dialog. `canDismiss={!saving}` and a\n`loading` Save keep it open until the request finishes.",
           "code": "import { Space, Text } from '@korzun/design/component';\nimport { Button, Modal, Select, TextInput } from '@korzun/design/control';\nimport { useState } from 'react';\n\nconst SHELVES = ['Reading', 'To read', 'Finished', 'Abandoned'];\n\nexport default function Form() {\n  const [open, setOpen] = useState(false);\n  const [saving, setSaving] = useState(false);\n  const [note, setNote] = useState<string | undefined>('');\n  const [shelf, setShelf] = useState<string | undefined>('Reading');\n  const [saved, setSaved] = useState('nothing yet');\n  const save = () => {\n    setSaving(true);\n    setTimeout(() => {\n      setSaved(`${shelf ?? 'no shelf'}, note “${note ?? ''}”`);\n      setSaving(false);\n      setOpen(false);\n    }, 1000);\n  };\n  return (\n    <Space direction=\"vertical\" align=\"start\">\n      <Button onClick={() => setOpen(true)}>Edit book</Button>\n      <Text tone=\"muted\">Saved: {saved}</Text>\n      <Modal\n        open={open}\n        onClose={() => setOpen(false)}\n        canDismiss={!saving}\n        title=\"Edit book\"\n        footer={\n          <>\n            <Button type=\"text\" disabled={saving} onClick={() => setOpen(false)}>\n              Cancel\n            </Button>\n            <Button type=\"primary\" loading={saving} onClick={save}>\n              Save\n            </Button>\n          </>\n        }\n      >\n        <Space direction=\"vertical\">\n          <TextInput name=\"note\" label=\"Note\" layout=\"vertical\" value={note} onChange={setNote} />\n          <Select\n            name=\"shelf\"\n            label=\"Shelf\"\n            layout=\"vertical\"\n            options={SHELVES}\n            value={shelf}\n            onChange={setShelf}\n          />\n        </Space>\n      </Modal>\n    </Space>\n  );\n}\n"
+        },
+        {
+          "file": "src/control/modal/examples/05-long-body.tsx",
+          "slug": "long-body",
+          "order": 5,
+          "title": "Long body",
+          "description": "A body taller than the window scrolls on its own: the title and the footer stay\nin view, and the dialog never grows past the viewport.",
+          "code": "import { Space, Text } from '@korzun/design/component';\nimport { Button, Modal } from '@korzun/design/control';\nimport { useState } from 'react';\n\nconst CHAPTERS = Array.from({ length: 40 }, (_, i) => `Chapter ${i + 1}`);\n\nexport default function LongBody() {\n  const [open, setOpen] = useState(false);\n  const [kept, setKept] = useState(0);\n  const keep = () => {\n    setKept(CHAPTERS.length);\n    setOpen(false);\n  };\n  return (\n    <Space direction=\"vertical\" align=\"start\">\n      <Button onClick={() => setOpen(true)}>Review chapters</Button>\n      <Text tone=\"muted\">Kept: {kept}</Text>\n      <Modal\n        open={open}\n        onClose={() => setOpen(false)}\n        title=\"Detected chapters\"\n        footer={\n          <>\n            <Button type=\"text\" onClick={() => setOpen(false)}>\n              Cancel\n            </Button>\n            <Button type=\"primary\" onClick={keep}>\n              Keep all\n            </Button>\n          </>\n        }\n      >\n        <Space direction=\"vertical\">\n          {CHAPTERS.map((chapter) => (\n            <Text key={chapter}>{chapter}</Text>\n          ))}\n        </Space>\n      </Modal>\n    </Space>\n  );\n}\n"
+        },
+        {
+          "file": "src/control/modal/examples/06-fresh-on-open.tsx",
+          "slug": "fresh-on-open",
+          "order": 6,
+          "title": "Fresh state on every open",
+          "description": "`keepMounted={false}` renders the title, body and footer only while open, so the\nnote field inside starts empty each time. The `<dialog>` stays mounted, so focus\nstill returns to Add note on close.",
+          "code": "import { Space, Text } from '@korzun/design/component';\nimport { Button, Modal, TextInput } from '@korzun/design/control';\nimport { useState } from 'react';\n\nfunction NoteForm({ onSave }: { onSave: (note: string) => void }) {\n  const [note, setNote] = useState<string | undefined>('');\n  return (\n    <Space direction=\"vertical\">\n      <TextInput name=\"note\" label=\"Note\" layout=\"vertical\" value={note} onChange={setNote} />\n      <Button type=\"primary\" onClick={() => onSave(note ?? '')}>\n        Save note\n      </Button>\n    </Space>\n  );\n}\n\nexport default function FreshOnOpen() {\n  const [open, setOpen] = useState(false);\n  const [saved, setSaved] = useState('nothing yet');\n  const save = (note: string) => {\n    setSaved(`“${note}”`);\n    setOpen(false);\n  };\n  return (\n    <Space direction=\"vertical\" align=\"start\">\n      <Button onClick={() => setOpen(true)}>Add note</Button>\n      <Text tone=\"muted\">Saved: {saved}</Text>\n      <Modal open={open} onClose={() => setOpen(false)} title=\"Add a note\" keepMounted={false}>\n        <NoteForm onSave={save} />\n      </Modal>\n    </Space>\n  );\n}\n"
         }
       ],
       "preview": {
@@ -10760,6 +10800,13 @@
               "description": "Action row. No footer bar is drawn when omitted. A `Space` placed directly in it grows to the bar's width."
             },
             {
+              "name": "keepMounted",
+              "type": "boolean",
+              "required": false,
+              "description": "When `false`, the title, body and footer render only while `open` (the `<dialog>` itself stays mounted), so state inside them starts fresh on every open and a query in a child starts on open.",
+              "default": "true"
+            },
+            {
               "name": "onClose",
               "type": "() => void",
               "required": true,
@@ -10769,7 +10816,7 @@
               "name": "open",
               "type": "boolean",
               "required": true,
-              "description": "Controls visibility. Keep the Modal mounted and toggle this."
+              "description": "Controls visibility. Keep the Modal mounted and toggle this; for fresh content on every open use `keepMounted={false}`."
             },
             {
               "name": "title",
@@ -10834,6 +10881,23 @@
             "Space"
           ],
           "text": "A `Space` placed directly in a Card or Modal `footer` now grows to the footer's width (`flex: 1 1 auto`), so `<Space justify=\"between\">` spreads its children; a Space nested inside it, and a Button directly in the footer, are unchanged. Internal footer-slot context; a Space resets it for its children."
+        },
+        {
+          "version": "0.9.0",
+          "date": "2026-11-30",
+          "tags": [
+            "Modal"
+          ],
+          "text": "**Behaviour change:** the dialog's height is capped at every width (`calc(100dvh - 150px)` on desktop, from its 100px top and 50px bottom margins; the safe-area formula on phones, as before). The title and footer keep their size and a long body scrolls (`overflow-y: auto`), where it used to be clipped. `recipe.modal.dialog` gets the same cap and now scrolls as a whole (`overflow-y: auto`) at every width, so a hand-made `useModal` dialog scrolls instead of clipping."
+        },
+        {
+          "version": "0.9.0",
+          "date": "2026-11-30",
+          "tags": [
+            "Modal",
+            "ConfirmModal"
+          ],
+          "text": "New `keepMounted` (default `true`). With `keepMounted={false}` the `<dialog>` stays mounted but its title, body and footer render only while open, so state inside them starts fresh on every open and a query in a child starts on open; focus still returns to the opener on close, which `{open && <Modal open />}` loses."
         },
         {
           "version": "0.7.0",
@@ -14815,7 +14879,7 @@
       ],
       "types": [],
       "importLine": "import { useModal } from '@korzun/design/control'",
-      "body": "A hook that drives a native `<dialog>` from an `isOpen` boolean: it calls\n`showModal()` / `close()` for you and routes Escape and backdrop clicks to\n`onDismiss`. It is the base under [`Modal`](modal.md) (and so `ConfirmModal`).\nReach for `Modal` first; this hook remains for modals `Modal` cannot express,\nbuilt from this hook plus the `theme.recipe.modal.*` styles.\n\nUse something else for: a plain yes/no confirmation (`ConfirmModal`), or a\ndropdown or non-modal floating layer (`Popover`).\n\n## Usage\n\n### Signature\n\n```ts\nfunction useModal(\n  isOpen: boolean,\n  onDismiss: () => void,\n  canDismiss?: boolean, // default true\n): RefObject<HTMLDialogElement | null>;\n```\n\n| Argument | Type | Default | Notes |\n|---|---|---|---|\n| `isOpen` | `boolean` | (required) | The single source of truth. `true` calls `showModal()`, `false` calls `close()`. |\n| `onDismiss` | `() => void` | (required) | Called on Escape and on a backdrop click. **It does not close anything itself**: set your `isOpen` state to `false` in it. Receives no event. |\n| `canDismiss` | `boolean` | `true` | When `false`, Escape and backdrop clicks are swallowed. Pass `!loading` (or `countdown === 0`) so an in-flight request can't be escaped. |\n\nReturns a ref to attach to the `<dialog>`.\n\n### Behaviour to know\n\n- Escape fires the dialog's `cancel` event; the hook always calls\n  `preventDefault()` so the browser never closes the dialog behind React's back.\n- While open, the dialog joins the layer stack shared with `Popover`s. A\n  popover left open beneath it neither takes its Escape (the dialog's own\n  `cancel` runs) nor closes on a press inside the dialog. A popover opened\n  inside the dialog takes Escape before the dialog does.\n- A backdrop click counts only when **both** mousedown and mouseup land on the\n  `<dialog>` element itself (its content lives in a child). Dragging a text\n  selection out of an input onto the backdrop does not dismiss.\n- The `<dialog>` must stay mounted. Rendering it conditionally (`{isOpen && <dialog…>}`)\n  breaks `showModal()`; its children also stay mounted while closed, so reset\n  any form state yourself when reopening.\n- A `Select` or `ChipsInput` works inside the modal: their dropdowns render\n  inside the open `<dialog>` that contains their anchor (see\n  [popover](popover.md)).\n- Never call `showModal()` / `close()` yourself.\n\n### Styling\n\nBuild the dialog from the recipe styles: `dialog: { ...theme.recipe.modal.dialog }`\n(`radius.lg`: the dialog sits on the page), `header`, `body` and `footer` from\n`theme.recipe.modal.*`, and pad the body with `theme.space.xxl`. The examples\nshow it in full.\n\n## Do / don't\n\n- Do pass `canDismiss={!loading}` and also disable the Cancel button while\n  loading, so every exit is gated the same way.\n- Do keep the `onClick={(e) => e.stopPropagation()}` on the `<dialog>` when it\n  is rendered inside a clickable ancestor (a card row); it only stops bubbling,\n  dismissal is the hook's job.\n- Do wrap the dialog's contents (header, body, footer) in\n  [`Surface`](../component/surface.md): hand-drawn boxes are invisible to depth,\n  so the Buttons and Selects inside then get the same `md` corners as in a\n  `Modal`, with no `radius` or `surface` override.",
+      "body": "A hook that drives a native `<dialog>` from an `isOpen` boolean: it calls\n`showModal()` / `close()` for you and routes Escape and backdrop clicks to\n`onDismiss`. It is the base under [`Modal`](modal.md) (and so `ConfirmModal`).\nReach for `Modal` first; this hook remains for modals `Modal` cannot express,\nbuilt from this hook plus the `theme.recipe.modal.*` styles.\n\nUse something else for: a plain yes/no confirmation (`ConfirmModal`), or a\ndropdown or non-modal floating layer (`Popover`).\n\n## Usage\n\n### Signature\n\n```ts\nfunction useModal(\n  isOpen: boolean,\n  onDismiss: () => void,\n  canDismiss?: boolean, // default true\n): RefObject<HTMLDialogElement | null>;\n```\n\n| Argument | Type | Default | Notes |\n|---|---|---|---|\n| `isOpen` | `boolean` | (required) | The single source of truth. `true` calls `showModal()`, `false` calls `close()`. |\n| `onDismiss` | `() => void` | (required) | Called on Escape and on a backdrop click. **It does not close anything itself**: set your `isOpen` state to `false` in it. Receives no event. |\n| `canDismiss` | `boolean` | `true` | When `false`, Escape and backdrop clicks are swallowed. Pass `!loading` (or `countdown === 0`) so an in-flight request can't be escaped. |\n\nReturns a ref to attach to the `<dialog>`.\n\n### Behaviour to know\n\n- Escape fires the dialog's `cancel` event; the hook always calls\n  `preventDefault()` so the browser never closes the dialog behind React's back.\n- While open, the dialog joins the layer stack shared with `Popover`s. A\n  popover left open beneath it neither takes its Escape (the dialog's own\n  `cancel` runs) nor closes on a press inside the dialog. A popover opened\n  inside the dialog takes Escape before the dialog does.\n- A backdrop click counts only when **both** mousedown and mouseup land on the\n  `<dialog>` element itself (its content lives in a child). Dragging a text\n  selection out of an input onto the backdrop does not dismiss.\n- The `<dialog>` must stay mounted. Rendering it conditionally (`{isOpen && <dialog…>}`)\n  breaks `showModal()`, and unmounting it while open skips `close()`, so focus\n  falls to `<body>` instead of the opener. Its children may be conditional\n  (`{isOpen && <Body />}`) for state that starts fresh on every open; that is\n  what `Modal`'s `keepMounted={false}` does.\n- `recipe.modal.dialog` caps the dialog's height to the viewport and scrolls it\n  as a whole (`overflow-y: auto`). To scroll only a body between a fixed header\n  and footer, build on `Modal`, which does that.\n- In jsdom, which has no `showModal()` or `close()`, the hook sets and removes\n  the `open` attribute itself and returns focus to the opener on close, so\n  tests need no stubs and can query the open dialog by role without\n  `hidden: true`.\n- A `Select` or `ChipsInput` works inside the modal: their dropdowns render\n  inside the open `<dialog>` that contains their anchor (see\n  [popover](popover.md)).\n- Never call `showModal()` / `close()` yourself.\n\n### Styling\n\nBuild the dialog from the recipe styles: `dialog: { ...theme.recipe.modal.dialog }`\n(`radius.lg`: the dialog sits on the page), `header`, `body` and `footer` from\n`theme.recipe.modal.*`, and pad the body with `theme.space.xxl`. The examples\nshow it in full.\n\n## Do / don't\n\n- Do pass `canDismiss={!loading}` and also disable the Cancel button while\n  loading, so every exit is gated the same way.\n- Do keep the `onClick={(e) => e.stopPropagation()}` on the `<dialog>` when it\n  is rendered inside a clickable ancestor (a card row); it only stops bubbling,\n  dismissal is the hook's job.\n- Do wrap the dialog's contents (header, body, footer) in\n  [`Surface`](../component/surface.md): hand-drawn boxes are invisible to depth,\n  so the Buttons and Selects inside then get the same `md` corners as in a\n  `Modal`, with no `radius` or `surface` override.",
       "examples": [
         {
           "file": "src/control/use-modal/examples/01-basic.tsx",
@@ -14853,6 +14917,14 @@
       "tables": [],
       "tokens": [],
       "changelog": [
+        {
+          "version": "0.9.0",
+          "date": "2026-11-30",
+          "tags": [
+            "useModal"
+          ],
+          "text": "Works without the native dialog methods (jsdom): when `showModal` or `close` is missing it sets or removes the `open` attribute itself and returns focus to the opener on close, so tests need no `HTMLDialogElement` stubs and find the open dialog by role without `hidden: true`."
+        },
         {
           "version": "0.7.0",
           "date": "2026-11-28",
@@ -15164,6 +15236,31 @@
             "Text"
           ],
           "text": "`as` gains `'del'`, `'s'` and `'ins'`, for struck-out and inserted content. Icons inside a toned Text take its colour through `currentColor` (documented)."
+        },
+        {
+          "version": "0.9.0",
+          "date": "2026-11-30",
+          "tags": [
+            "Modal"
+          ],
+          "text": "**Behaviour change:** the dialog's height is capped at every width (`calc(100dvh - 150px)` on desktop, from its 100px top and 50px bottom margins; the safe-area formula on phones, as before). The title and footer keep their size and a long body scrolls (`overflow-y: auto`), where it used to be clipped. `recipe.modal.dialog` gets the same cap and now scrolls as a whole (`overflow-y: auto`) at every width, so a hand-made `useModal` dialog scrolls instead of clipping."
+        },
+        {
+          "version": "0.9.0",
+          "date": "2026-11-30",
+          "tags": [
+            "Modal",
+            "ConfirmModal"
+          ],
+          "text": "New `keepMounted` (default `true`). With `keepMounted={false}` the `<dialog>` stays mounted but its title, body and footer render only while open, so state inside them starts fresh on every open and a query in a child starts on open; focus still returns to the opener on close, which `{open && <Modal open />}` loses."
+        },
+        {
+          "version": "0.9.0",
+          "date": "2026-11-30",
+          "tags": [
+            "useModal"
+          ],
+          "text": "Works without the native dialog methods (jsdom): when `showModal` or `close` is missing it sets or removes the `open` attribute itself and returns focus to the opener on close, so tests need no `HTMLDialogElement` stubs and find the open dialog by role without `hidden: true`."
         }
       ]
     },

@@ -13,6 +13,9 @@
 - [PageActionsBar, PageActionsMenu, Page] `PageActionItem` takes `to` (a router path) like a `Menu` link item: a primary item in the bar renders a link Button, an overflow or menu item a menu link. `PageActionItem` is now `MenuActionItem | MenuLinkItem` plus the bar fields, so code that assumed `onClick` is always present on it needs a check.
 - [Card, Modal, Space] A `Space` placed directly in a Card or Modal `footer` now grows to the footer's width (`flex: 1 1 auto`), so `<Space justify="between">` spreads its children; a Space nested inside it, and a Button directly in the footer, are unchanged. Internal footer-slot context; a Space resets it for its children.
 - [Text] `as` gains `'del'`, `'s'` and `'ins'`, for struck-out and inserted content. Icons inside a toned Text take its colour through `currentColor` (documented).
+- [Modal] **Behaviour change:** the dialog's height is capped at every width (`calc(100dvh - 150px)` on desktop, from its 100px top and 50px bottom margins; the safe-area formula on phones, as before). The title and footer keep their size and a long body scrolls (`overflow-y: auto`), where it used to be clipped. `recipe.modal.dialog` gets the same cap and now scrolls as a whole (`overflow-y: auto`) at every width, so a hand-made `useModal` dialog scrolls instead of clipping.
+- [Modal, ConfirmModal] New `keepMounted` (default `true`). With `keepMounted={false}` the `<dialog>` stays mounted but its title, body and footer render only while open, so state inside them starts fresh on every open and a query in a child starts on open; focus still returns to the opener on close, which `{open && <Modal open />}` loses.
+- [useModal] Works without the native dialog methods (jsdom): when `showModal` or `close` is missing it sets or removes the `open` attribute itself and returns focus to the opener on close, so tests need no `HTMLDialogElement` stubs and find the open dialog by role without `hidden: true`.
 
 ## 0.8.0 — 2026-11-28
 

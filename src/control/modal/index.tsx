@@ -9,7 +9,7 @@ import { useModal } from '../use-modal/index.js';
 import { useStyle } from './style.js';
 
 export type ModalProps = {
-  /** Controls visibility. Keep the Modal mounted and toggle this. */
+  /** Controls visibility. Keep the Modal mounted and toggle this; for fresh content on every open use `keepMounted={false}`. */
   open: boolean;
   /** Called on Escape and a backdrop click (unless `canDismiss` is false); receives no event. Close the dialog here. */
   onClose: () => void;
@@ -21,13 +21,17 @@ export type ModalProps = {
   footer?: ReactNode;
   /** When `false`, Escape and backdrop clicks are ignored; pass `!loading` while a request runs. */
   canDismiss?: boolean;
+  /** When `false`, the title, body and footer render only while `open` (the `<dialog>` itself stays mounted), so state inside them starts fresh on every open and a query in a child starts on open. */
+  keepMounted?: boolean;
   /** Extra class on the `<dialog>` element. Win specificity with `'&&'`, never `!important`. */
   className?: string;
 };
 
 /**
  * Modal dialog on a native `<dialog>`: title, body, optional footer. Always
- * mounted; controlled by `open`. Everything inside is one surface level in, so Buttons are 8px.
+ * mounted; controlled by `open`. Its height is capped to the viewport: the
+ * header and footer stay put and the body scrolls. Everything inside is one
+ * surface level in, so Buttons are 8px.
  */
 export function Modal({
   open,
@@ -36,6 +40,7 @@ export function Modal({
   children,
   footer,
   canDismiss = true,
+  keepMounted = true,
   className,
 }: ModalProps) {
   const styles = useStyle();
@@ -54,21 +59,23 @@ export function Modal({
       onClick={stopClick}
     >
       <div className={styles.dialog} onClick={stopClick}>
-        <SurfaceDepthProvider depth={1}>
-          <div id={titleId} className={styles.header}>
-            {title}
-          </div>
-          <div className={styles.body}>
-            <DividerBodyProvider padding={theme.space.xxl} depth={1}>
-              {children}
-            </DividerBodyProvider>
-          </div>
-          {footer != null && footer !== false && footer !== '' && (
-            <div className={styles.footer} data-modal-footer="">
-              <FooterSlotProvider value={true}>{footer}</FooterSlotProvider>
+        {(keepMounted || open) && (
+          <SurfaceDepthProvider depth={1}>
+            <div id={titleId} className={styles.header}>
+              {title}
             </div>
-          )}
-        </SurfaceDepthProvider>
+            <div className={styles.body}>
+              <DividerBodyProvider padding={theme.space.xxl} depth={1}>
+                {children}
+              </DividerBodyProvider>
+            </div>
+            {footer != null && footer !== false && footer !== '' && (
+              <div className={styles.footer} data-modal-footer="">
+                <FooterSlotProvider value={true}>{footer}</FooterSlotProvider>
+              </div>
+            )}
+          </SurfaceDepthProvider>
+        )}
       </div>
     </dialog>
   );
