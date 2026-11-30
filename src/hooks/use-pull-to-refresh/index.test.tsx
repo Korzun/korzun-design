@@ -84,6 +84,28 @@ describe('usePullToRefresh', () => {
     expect(result.current.offset).toBe(PULL_THRESHOLD * 1.5);
   });
 
+  it('refreshes with the callback from the latest render, without re-binding', () => {
+    const first = vi.fn(() => Promise.resolve());
+    const second = vi.fn(() => Promise.resolve());
+    const add = vi.spyOn(document, 'addEventListener');
+    const { rerender } = renderHook(({ cb }) => usePullToRefresh(cb), {
+      initialProps: { cb: first },
+    });
+    const bound = add.mock.calls.length;
+    rerender({ cb: second });
+    expect(add.mock.calls.length).toBe(bound);
+    add.mockRestore();
+
+    act(() => {
+      press(document.body);
+      pullTo(document.body, ARMING_PULL);
+      release(document.body);
+    });
+
+    expect(first).not.toHaveBeenCalled();
+    expect(second).toHaveBeenCalledTimes(1);
+  });
+
   it('disarms when the finger pushes the page back before letting go', () => {
     const onRefresh = vi.fn(() => Promise.resolve());
     const { result } = renderHook(() => usePullToRefresh(onRefresh));

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 /** `pulling` below `PULL_THRESHOLD`, `armed` at or past it, `refreshing` while `onRefresh` runs. */
 export type PullPhase = 'idle' | 'pulling' | 'armed' | 'refreshing';
@@ -56,9 +56,12 @@ export function usePullToRefresh(
 ): PullState {
   const [state, setState] = useState<PullState>(IDLE);
   // The refresh callback is read through a ref so a caller passing an inline
-  // closure does not re-bind the listeners on every render.
+  // closure does not re-bind the listeners on every render. It is updated after
+  // commit, not during render, and before any touch can reach the listeners.
   const onRefreshRef = useRef(onRefresh);
-  onRefreshRef.current = onRefresh;
+  useLayoutEffect(() => {
+    onRefreshRef.current = onRefresh;
+  });
   const refreshingRef = useRef(false);
 
   useEffect(() => {
