@@ -37,11 +37,16 @@ export function PageActionsBar({ items, actionsLabel }: PageActionsBarProps) {
   const trailing = primary.filter((item) => item.align !== 'leading');
   const overflow = items.filter((item) => !item.primary);
 
-  const renderButton = (item: PageActionItem) => (
-    <Button key={item.label} onClick={item.onClick} disabled={item.disabled} danger={item.danger}>
-      {item.label}
-    </Button>
-  );
+  const renderButton = (item: PageActionItem) =>
+    item.to !== undefined ? (
+      <Button key={item.label} to={item.to} disabled={item.disabled} danger={item.danger}>
+        {item.label}
+      </Button>
+    ) : (
+      <Button key={item.label} onClick={item.onClick} disabled={item.disabled} danger={item.danger}>
+        {item.label}
+      </Button>
+    );
 
   return (
     <div className={styles.root}>

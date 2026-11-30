@@ -1104,6 +1104,16 @@
           "text": "The default and `wide` column widths now come from the `layout.pageWidth` and `layout.pageWidthWide` tokens (same values by default), so `StickyBar` still lines up with `Page` after an `extend` override."
         },
         {
+          "version": "0.9.0",
+          "date": "2026-11-30",
+          "tags": [
+            "PageActionsBar",
+            "PageActionsMenu",
+            "Page"
+          ],
+          "text": "`PageActionItem` takes `to` (a router path) like a `Menu` link item: a primary item in the bar renders a link Button, an overflow or menu item a menu link. `PageActionItem` is now `MenuActionItem | MenuLinkItem` plus the bar fields, so code that assumed `onClick` is always present on it needs a check."
+        },
+        {
           "version": "0.8.0",
           "date": "2026-11-28",
           "tags": [
@@ -1169,7 +1179,7 @@
         "PageActionsBarProps"
       ],
       "importLine": "import { PageActionsBar, type PageActionsBarProps } from '@korzun/design/control'",
-      "body": "The desktop page-actions row: `primary` items render as inline Buttons and\nthe rest collapse into a \"More…\" overflow menu. It is hidden at 640px and\nbelow, where [`PageActionsMenu`](page-actions-menu.md) shows the same items.\nUsually you don't render it yourself: pass `headerActions` (and `actionsLabel`)\nto `Page`, which puts it in the header row.\n\nUse something else for: mobile ([`PageActionsMenu`](page-actions-menu.md)),\nbottom-of-page form actions (`PageFooterActions`), a one-off button inside a\ncard ([`Button`](button.md)). For any other actions-behind-a-button, use\n[`Menu`](menu.md).\n\n## Usage\n\n### How items are placed\n\n`PageActionItem` is the shape [`PageActionsMenu`](page-actions-menu.md) shares:\nsee its [item table](page-actions-menu.md#pageactionitem).\n\n- `primary: true` → an inline [`Button`](button.md) (`type=\"default\"`, its\n  radius following the surface depth, so `radius.lg` on the page background).\n  `align: 'leading'` puts it at the left; anything else is trailing, at the\n  right. `danger` and `disabled` apply.\n- Not primary → the overflow menu (solid card surface, `radius.md`, items\n  `radius.sm`), opened by the trigger at the far right. `separatorBefore`\n  draws a divider there.\n- No overflow items → no trigger.\n- **`Icon` and `intentProps` only work on overflow items**; primary Buttons drop\n  them.\n- Items are keyed by `label`, so labels must be unique.\n\n### Behaviour to know\n\n- The overflow is a `Menu` (`surface=\"solid\" align=\"end\"`), so it has Menu's\n  keyboard behaviour. Opening focuses the first enabled item. Up and Down move\n  through enabled items and wrap; Home and End jump to the ends; Enter and\n  Space activate.\n- Selecting an item closes the menu, returns focus to the trigger, then calls\n  `onClick`. Escape closes and returns focus to the trigger. Tab closes and\n  moves on from the trigger. A mousedown outside closes without moving focus.\n- Escape and outside presses go to the innermost open layer first: a Select\n  opened over the menu closes before the menu does.\n- The trigger is a native `<button>` with `aria-haspopup=\"menu\"`,\n  `aria-expanded` and `aria-controls`. The menu renders in a\n  [`Popover`](popover.md), `space.sm` under the trigger, right-aligned to it.\n- The bar has no `className`.\n\n## Do / don't\n\n- Do mark at most two or three items `primary`; the rest belong in the menu.\n- Do use `Page headerActions` so the mobile menu gets the same items.\n- Don't rely on `intentProps` for a primary item.",
+      "body": "The desktop page-actions row: `primary` items render as inline Buttons and\nthe rest collapse into a \"More…\" overflow menu. It is hidden at 640px and\nbelow, where [`PageActionsMenu`](page-actions-menu.md) shows the same items.\nUsually you don't render it yourself: pass `headerActions` (and `actionsLabel`)\nto `Page`, which puts it in the header row.\n\nUse something else for: mobile ([`PageActionsMenu`](page-actions-menu.md)),\nbottom-of-page form actions (`PageFooterActions`), a one-off button inside a\ncard ([`Button`](button.md)). For any other actions-behind-a-button, use\n[`Menu`](menu.md).\n\n## Usage\n\n### How items are placed\n\n`PageActionItem` is the shape [`PageActionsMenu`](page-actions-menu.md) shares:\nsee its [item table](page-actions-menu.md#pageactionitem).\n\n- `primary: true` → an inline [`Button`](button.md) (`type=\"default\"`, its\n  radius following the surface depth, so `radius.lg` on the page background).\n  `align: 'leading'` puts it at the left; anything else is trailing, at the\n  right. `danger` and `disabled` apply.\n- Not primary → the overflow menu (solid card surface, `radius.md`, items\n  `radius.sm`), opened by the trigger at the far right. `separatorBefore`\n  draws a divider there.\n- No overflow items → no trigger.\n- **`Icon` and `intentProps` only work on overflow items**; primary Buttons drop\n  them.\n- Items are keyed by `label`, so labels must be unique.\n\n- An item with `to` (a router path) navigates: a primary one is a link Button, an overflow one a menu link (as in `Menu`). It needs a router above the bar. An item has `onClick` or `to`, never both.\n\n### Behaviour to know\n\n- The overflow is a `Menu` (`surface=\"solid\" align=\"end\"`), so it has Menu's\n  keyboard behaviour. Opening focuses the first enabled item. Up and Down move\n  through enabled items and wrap; Home and End jump to the ends; Enter and\n  Space activate.\n- Selecting an item closes the menu, returns focus to the trigger, then calls\n  `onClick`. Escape closes and returns focus to the trigger. Tab closes and\n  moves on from the trigger. A mousedown outside closes without moving focus.\n- Escape and outside presses go to the innermost open layer first: a Select\n  opened over the menu closes before the menu does.\n- The trigger is a native `<button>` with `aria-haspopup=\"menu\"`,\n  `aria-expanded` and `aria-controls`. The menu renders in a\n  [`Popover`](popover.md), `space.sm` under the trigger, right-aligned to it.\n- The bar has no `className`.\n\n## Do / don't\n\n- Do mark at most two or three items `primary`; the rest belong in the menu.\n- Do use `Page headerActions` so the mobile menu gets the same items.\n- Don't rely on `intentProps` for a primary item.",
       "examples": [
         {
           "file": "src/control/page-actions-bar/examples/01-basic.tsx",
@@ -1316,6 +1326,16 @@
       ],
       "changelog": [
         {
+          "version": "0.9.0",
+          "date": "2026-11-30",
+          "tags": [
+            "PageActionsBar",
+            "PageActionsMenu",
+            "Page"
+          ],
+          "text": "`PageActionItem` takes `to` (a router path) like a `Menu` link item: a primary item in the bar renders a link Button, an overflow or menu item a menu link. `PageActionItem` is now `MenuActionItem | MenuLinkItem` plus the bar fields, so code that assumed `onClick` is always present on it needs a check."
+        },
+        {
           "version": "0.4.0",
           "date": "2026-11-23",
           "tags": [
@@ -1345,7 +1365,7 @@
         "PageActionsMenuProps"
       ],
       "importLine": "import { PageActionsMenu, type PageActionIntentProps, type PageActionItem, type PageActionsMenuProps } from '@korzun/design/control'",
-      "body": "The mobile page-actions control: a round glass \"More actions\" button (⋯)\nthat opens a glass menu listing every action. It is hidden at 641px and up,\nwhere [`PageActionsBar`](page-actions-bar.md) takes over with the same items.\nUsually you don't render it yourself: pass `headerActions` to `Page`, which\nrenders both.\n\nUse something else for: desktop header actions\n([`PageActionsBar`](page-actions-bar.md)), bottom-of-page form actions\n(`PageFooterActions`), a single inline action ([`Button`](button.md)). For any\nother actions-behind-a-button, use [`Menu`](menu.md).\n\n## Usage\n\n### The trigger\n\nThe trigger is always the round \"More actions\" button: there is no label prop\nand no `className`.\n\n### Items\n\n`PageActionItem` is shared with `PageActionsBar`, so one array drives both. It is\n[`Menu`](menu.md)'s action item (`MenuActionItem`) plus `primary` and `align`,\nwhich only `PageActionsBar` uses; this menu ignores them. `to` is not allowed:\npage actions are actions, not links. The tables under Props list each field.\n\n### Behaviour to know\n\n- It is a `Menu` (`surface=\"glass\" align=\"end\"`), so it has Menu's keyboard\n  behaviour. Opening focuses the first enabled item. Up and Down move through\n  enabled items and wrap; Home and End jump to the ends; Enter and Space\n  activate.\n- Selecting an item closes the menu, returns focus to the trigger, then calls\n  `onClick`. Escape closes and returns focus to the trigger. Tab closes and\n  moves on from the trigger. A mousedown outside closes without moving focus.\n- Escape and outside presses go to the innermost open layer first: a Select\n  opened over the menu closes before the menu does.\n- The menu is a floating layer (`radius.md`, glass, items `radius.sm`) in a\n  [`Popover`](popover.md) portalled to the body, `space.sm` under the trigger,\n  right-aligned to it; it flips above when there is no room below.\n- It doesn't place itself: `Page` puts it in the sticky controls row\n  (`margin-left: auto` keeps it at the trailing end, with or without a\n  `BackButton`).\n\n## Do / don't\n\n- Do pass the same `items` you give `PageActionsBar` (or just use `Page`).\n- Do put destructive items last with `separatorBefore`.\n- Don't render it on its own and expect it on desktop; it is hidden there.\n- Don't give two items the same `label`; they collide as React keys.",
+      "body": "The mobile page-actions control: a round glass \"More actions\" button (⋯)\nthat opens a glass menu listing every action. It is hidden at 641px and up,\nwhere [`PageActionsBar`](page-actions-bar.md) takes over with the same items.\nUsually you don't render it yourself: pass `headerActions` to `Page`, which\nrenders both.\n\nAn item with `to` (a router path) is a menu link, as in `Menu`; it needs a router above the menu.\n\nUse something else for: desktop header actions\n([`PageActionsBar`](page-actions-bar.md)), bottom-of-page form actions\n(`PageFooterActions`), a single inline action ([`Button`](button.md)). For any\nother actions-behind-a-button, use [`Menu`](menu.md).\n\n## Usage\n\n### The trigger\n\nThe trigger is always the round \"More actions\" button: there is no label prop\nand no `className`.\n\n### Items\n\n`PageActionItem` is shared with `PageActionsBar`, so one array drives both. It is\n[`Menu`](menu.md)'s action item (`MenuActionItem`) plus `primary` and `align`,\nwhich only `PageActionsBar` uses; this menu ignores them. `to` is not allowed:\npage actions are actions, not links. The tables under Props list each field.\n\n### Behaviour to know\n\n- It is a `Menu` (`surface=\"glass\" align=\"end\"`), so it has Menu's keyboard\n  behaviour. Opening focuses the first enabled item. Up and Down move through\n  enabled items and wrap; Home and End jump to the ends; Enter and Space\n  activate.\n- Selecting an item closes the menu, returns focus to the trigger, then calls\n  `onClick`. Escape closes and returns focus to the trigger. Tab closes and\n  moves on from the trigger. A mousedown outside closes without moving focus.\n- Escape and outside presses go to the innermost open layer first: a Select\n  opened over the menu closes before the menu does.\n- The menu is a floating layer (`radius.md`, glass, items `radius.sm`) in a\n  [`Popover`](popover.md) portalled to the body, `space.sm` under the trigger,\n  right-aligned to it; it flips above when there is no room below.\n- It doesn't place itself: `Page` puts it in the sticky controls row\n  (`margin-left: auto` keeps it at the trailing end, with or without a\n  `BackButton`).\n\n## Do / don't\n\n- Do pass the same `items` you give `PageActionsBar` (or just use `Page`).\n- Do put destructive items last with `separatorBefore`.\n- Don't render it on its own and expect it on desktop; it is hidden there.\n- Don't give two items the same `label`; they collide as React keys.",
       "examples": [
         {
           "file": "src/control/page-actions-menu/examples/01-basic.tsx",
@@ -1465,7 +1485,7 @@
             {
               "name": "onClick",
               "type": "() => void",
-              "required": true,
+              "required": false,
               "description": "Receives no event. The menu closes first, then this is called."
             },
             {
@@ -1482,12 +1502,12 @@
             },
             {
               "name": "to",
-              "type": "never",
+              "type": "string",
               "required": false,
-              "description": "Not allowed on an action item: an item is an action or a link, never both."
+              "description": "Router path. Renders a react-router `<Link>`, so middle-click and open-in-new-tab work. Needs a router above the Menu; a Menu of action items only does not."
             }
           ],
-          "description": "One page action, shared by `PageActionsBar` and `PageActionsMenu`."
+          "description": "One page action, shared by `PageActionsBar` and `PageActionsMenu`: an action (`onClick`) or a link (`to`, a router path; the two exclude each other, so `to` and `submit`-style behaviour never mix). A link renders a link Button in the bar's primary row and a menu link in a menu. Needs a router above it."
         }
       ],
       "tokens": [
@@ -1518,6 +1538,16 @@
       ],
       "changelog": [
         {
+          "version": "0.9.0",
+          "date": "2026-11-30",
+          "tags": [
+            "PageActionsBar",
+            "PageActionsMenu",
+            "Page"
+          ],
+          "text": "`PageActionItem` takes `to` (a router path) like a `Menu` link item: a primary item in the bar renders a link Button, an overflow or menu item a menu link. `PageActionItem` is now `MenuActionItem | MenuLinkItem` plus the bar fields, so code that assumed `onClick` is always present on it needs a check."
+        },
+        {
           "version": "0.4.0",
           "date": "2026-11-23",
           "tags": [
@@ -1546,7 +1576,7 @@
         "PageFooterActionsProps"
       ],
       "importLine": "import { PageFooterActions, type FooterAction, type PageFooterActionsProps } from '@korzun/design/control'",
-      "body": "A row of Buttons for the bottom of a page, split into leading and trailing\nsides: typically Cancel / Save for a form that spans several cards. Leading\nitems sit left, trailing items right. It is a plain flex row (not sticky, shown\nat every width). `Page` renders it after its children when you pass\n`footerActions`; you can also render it directly after your form.\n\nUse something else for: header actions (`PageActionsBar` / `PageActionsMenu`\nvia `Page headerActions`), a Card's own submit (`Button` in the Card `footer`),\nmodal buttons (`Modal` footer).\n\n## Usage\n\n### Submitting a form\n\nThe row sits outside the form, below the cards, so a submit item needs `form`\n(the id of the `<form>`) as well as `submit`. `onClick` is required on every\nitem but is never called for a submit one; the form's `action` or `onSubmit`\nruns instead. Drive `loading` and `disabled` from your own pending and\nvalidation state.\n\n### Corners\n\nThe Buttons follow surface depth: the row sits on the page background below the\ncards, so on a `Page` they get the page's 16px corners; see\n[corners](../corners.md). No `className`.\n\n## Do / don't\n\n- Do give exactly one item `emphasis`.\n- Do pair `submit` with `form` when the row is outside the `<form>`.\n- Don't put a destructive action beside Save without `danger` and\n  `align: 'leading'`.\n- Don't put PageFooterActions inside a `Card`; a Card's own submit goes in its\n  `footer`.",
+      "body": "A row of Buttons for the bottom of a page, split into leading and trailing\nsides: typically Cancel / Save for a form that spans several cards. Leading\nitems sit left, trailing items right. It is a plain flex row (not sticky, shown\nat every width). `Page` renders it after its children when you pass\n`footerActions`; you can also render it directly after your form.\n\nUse something else for: header actions (`PageActionsBar` / `PageActionsMenu`\nvia `Page headerActions`), a Card's own submit (`Button` in the Card `footer`),\nmodal buttons (`Modal` footer).\n\n## Usage\n\n### Submitting a form\n\nThe row sits outside the form, below the cards, so a submit item needs `form`\n(the id of the `<form>`) as well as `submit`. `onClick` is required on every\nitem but is never called for a submit one; the form's `action` or `onSubmit`\nruns instead. Drive `loading` and `disabled` from your own pending and\nvalidation state.\n\n### Navigating\n\nAn item with `to` (a router path) renders a link Button instead of an action: a Cancel that returns to the list is a real `<a href>`, so middle-click and open-in-new-tab work. It needs a router above the row. `onClick` is optional on a link item. `to` excludes `submit` and `form` in the types. While `disabled` or `loading` the link is inert.\n\n### Corners\n\nThe Buttons follow surface depth: the row sits on the page background below the\ncards, so on a `Page` they get the page's 16px corners; see\n[corners](../corners.md). No `className`.\n\n## Do / don't\n\n- Do give exactly one item `emphasis`.\n- Do pair `submit` with `form` when the row is outside the `<form>`.\n- Don't put a destructive action beside Save without `danger` and\n  `align: 'leading'`.\n- Don't put PageFooterActions inside a `Card`; a Card's own submit goes in its\n  `footer`.",
       "examples": [
         {
           "file": "src/control/page-footer-actions/examples/01-basic.tsx",
@@ -1579,6 +1609,14 @@
           "title": "Submit a form",
           "description": "The row sits below the cards, outside the `<form>`, so the submit item names\nthe form with `form`. `onClick` is required on every item but never called\nfor a submit one (pass an empty function): the form's `action` runs instead. `loading` follows the\npending save, and Save is disabled while a field is empty.",
           "code": "import { Card, Space, Text } from '@korzun/design/component';\nimport { PageFooterActions, TextInput } from '@korzun/design/control';\nimport { useState } from 'react';\n\nexport default function SubmitAForm() {\n  const [title, setTitle] = useState<string | undefined>('Dune');\n  const [author, setAuthor] = useState<string | undefined>('Frank Herbert');\n  const [saving, setSaving] = useState(false);\n  const [status, setStatus] = useState('Not saved');\n  const hasInvalidFields = !title?.trim() || !author?.trim();\n  return (\n    <Space direction=\"vertical\">\n      <form\n        id=\"book-form\"\n        action={async (data) => {\n          setSaving(true);\n          await new Promise((resolve) => setTimeout(resolve, 1500));\n          setSaving(false);\n          setStatus(`Saved ${String(data.get('title'))}`);\n        }}\n      >\n        <Space direction=\"vertical\">\n          <Card title=\"Details\">\n            <TextInput name=\"title\" label=\"Title\" value={title} onChange={setTitle} />\n          </Card>\n          <Card title=\"Identifiers\">\n            <TextInput name=\"author\" label=\"Author\" value={author} onChange={setAuthor} />\n          </Card>\n        </Space>\n      </form>\n      <PageFooterActions\n        items={[\n          { label: 'Cancel', onClick: () => setStatus('Cancelled'), disabled: saving },\n          {\n            label: saving ? 'Saving…' : 'Save',\n            onClick: () => {},\n            submit: true,\n            form: 'book-form',\n            emphasis: true,\n            loading: saving,\n            disabled: hasInvalidFields,\n          },\n        ]}\n      />\n      <Text tone=\"muted\">{status}</Text>\n    </Space>\n  );\n}\n"
+        },
+        {
+          "file": "src/control/page-footer-actions/examples/05-link-item.tsx",
+          "slug": "link-item",
+          "order": 5,
+          "title": "A link item",
+          "description": "An item with `to` navigates instead of running code: a Cancel that returns to the list renders a link Button (`<a href>`), so middle-click and open-in-new-tab work. `to` excludes `submit`.",
+          "code": "import { PageFooterActions } from '@korzun/design/control';\n\nexport default function LinkItem() {\n  return (\n    <PageFooterActions\n      items={[\n        { label: 'Cancel', to: '/books', align: 'leading' },\n        { label: 'Save', onClick: () => {}, emphasis: true },\n      ]}\n    />\n  );\n}\n"
         }
       ],
       "preview": {
@@ -1652,17 +1690,23 @@
             {
               "name": "onClick",
               "type": "() => void",
-              "required": true,
-              "description": "Required even for a `submit` item, where it is never called (the form submits); pass `() => {}`. Receives no event. Not called while `disabled` or `loading`."
+              "required": false,
+              "description": "An action item needs it, even a `submit` item, where it is never called (the form submits; pass `() => {}`). Receives no event. Not called while `disabled` or `loading`. On a link item it is optional and also runs when the link is followed."
             },
             {
               "name": "submit",
               "type": "boolean",
               "required": false,
               "description": "Renders a native submit button; `onClick` is then ignored. Pair it with `form` when the row sits outside the `<form>`."
+            },
+            {
+              "name": "to",
+              "type": "string",
+              "required": false,
+              "description": "A router path: renders a link Button (`<a href>`, middle-click and open-in-new-tab work), for a Cancel that navigates. Needs a router above the row. Excludes `submit` and `form`. While `disabled` or `loading` it is an inert link with no `href`."
             }
           ],
-          "description": "One button in a `PageFooterActions` row."
+          "description": "One button in a `PageFooterActions` row: an action (`onClick`, or `submit`) or a link (`to`)."
         }
       ],
       "tokens": [
@@ -1673,7 +1717,16 @@
           "dark": "0.5rem"
         }
       ],
-      "changelog": []
+      "changelog": [
+        {
+          "version": "0.9.0",
+          "date": "2026-11-30",
+          "tags": [
+            "PageFooterActions"
+          ],
+          "text": "`FooterAction` takes `to` (a router path): the item renders a link Button instead of an action, so a Cancel that navigates is a real link. `onClick` is optional on a link item, and `to` excludes `submit` and `form` in the types. `FooterAction` is now a union type (was an interface), so `interface X extends FooterAction` no longer compiles."
+        }
+      ]
     },
     {
       "id": "component/space",
@@ -15045,6 +15098,24 @@
             "Card"
           ],
           "text": "A `Switch` in a Card's `headerAction` now defaults to `radius=\"pill\"` (it was `inset` there, as anywhere); an explicit `radius` still wins. Card provides an internal header-slot context for it."
+        },
+        {
+          "version": "0.9.0",
+          "date": "2026-11-30",
+          "tags": [
+            "PageFooterActions"
+          ],
+          "text": "`FooterAction` takes `to` (a router path): the item renders a link Button instead of an action, so a Cancel that navigates is a real link. `onClick` is optional on a link item, and `to` excludes `submit` and `form` in the types. `FooterAction` is now a union type (was an interface), so `interface X extends FooterAction` no longer compiles."
+        },
+        {
+          "version": "0.9.0",
+          "date": "2026-11-30",
+          "tags": [
+            "PageActionsBar",
+            "PageActionsMenu",
+            "Page"
+          ],
+          "text": "`PageActionItem` takes `to` (a router path) like a `Menu` link item: a primary item in the bar renders a link Button, an overflow or menu item a menu link. `PageActionItem` is now `MenuActionItem | MenuLinkItem` plus the bar fields, so code that assumed `onClick` is always present on it needs a check."
         },
         {
           "version": "0.9.0",

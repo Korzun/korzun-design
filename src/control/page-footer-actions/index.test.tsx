@@ -13,6 +13,25 @@ function makeItems(): FooterAction[] {
 }
 
 describe('PageFooterActions', () => {
+  it('renders a link Button for an item with `to`, and an inert one while disabled', () => {
+    renderWithProviders(
+      <PageFooterActions
+        items={[
+          { label: 'Cancel', to: '/books/1', align: 'leading' },
+          { label: 'Gone', to: '/gone', disabled: true },
+        ]}
+      />
+    );
+    expect(screen.getByRole('link', { name: 'Cancel' })).toHaveAttribute('href', '/books/1');
+    expect(screen.getByRole('link', { name: 'Gone' })).not.toHaveAttribute('href');
+  });
+
+  it('rejects `to` together with `submit` in the types', () => {
+    // @ts-expect-error an item is a link or a submit button, never both
+    const bad: FooterAction = { label: 'X', to: '/x', submit: true };
+    expect(bad.label).toBe('X');
+  });
+
   it('renders leading items before trailing items', () => {
     renderWithProviders(<PageFooterActions items={makeItems()} />);
     const names = screen.getAllByRole('button').map((n) => n.textContent);

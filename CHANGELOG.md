@@ -9,6 +9,8 @@
 - [Surface] New `depth` (number): an absolute depth for the contents instead of one level deeper than the surface around, so `<Surface depth={0}>` gives page-level corners with no `Page`.
 - [Space] New `as="form"`, with `action` (a URL or a function receiving the `FormData`), `noValidate` and `method` typed (`onSubmit` and `id` already passed through), so a form keeps the Page's gap. The form props are typed on every `as` (a widening, not a union). New `shrink` (default `true`; `false` sets `flex-shrink: 0` on the Space).
 - [Switch, Card] A `Switch` in a Card's `headerAction` now defaults to `radius="pill"` (it was `inset` there, as anywhere); an explicit `radius` still wins. Card provides an internal header-slot context for it.
+- [PageFooterActions] `FooterAction` takes `to` (a router path): the item renders a link Button instead of an action, so a Cancel that navigates is a real link. `onClick` is optional on a link item, and `to` excludes `submit` and `form` in the types. `FooterAction` is now a union type (was an interface), so `interface X extends FooterAction` no longer compiles.
+- [PageActionsBar, PageActionsMenu, Page] `PageActionItem` takes `to` (a router path) like a `Menu` link item: a primary item in the bar renders a link Button, an overflow or menu item a menu link. `PageActionItem` is now `MenuActionItem | MenuLinkItem` plus the bar fields, so code that assumed `onClick` is always present on it needs a check.
 - [Text] `as` gains `'del'`, `'s'` and `'ins'`, for struck-out and inserted content. Icons inside a toned Text take its colour through `currentColor` (documented).
 
 ## 0.8.0 — 2026-11-28

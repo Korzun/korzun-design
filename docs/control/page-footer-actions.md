@@ -37,6 +37,10 @@ item but is never called for a submit one; the form's `action` or `onSubmit`
 runs instead. Drive `loading` and `disabled` from your own pending and
 validation state.
 
+### Navigating
+
+An item with `to` (a router path) renders a link Button instead of an action: a Cancel that returns to the list is a real `<a href>`, so middle-click and open-in-new-tab work. It needs a router above the row. `onClick` is optional on a link item. `to` excludes `submit` and `form` in the types. While `disabled` or `loading` the link is inert.
+
 ### Corners
 
 The Buttons follow surface depth: the row sits on the page background below the
@@ -204,6 +208,25 @@ export default function SubmitAForm() {
 }
 ```
 
+### A link item
+
+An item with `to` navigates instead of running code: a Cancel that returns to the list renders a link Button (`<a href>`), so middle-click and open-in-new-tab work. `to` excludes `submit`.
+
+```tsx
+import { PageFooterActions } from '@korzun/design/control';
+
+export default function LinkItem() {
+  return (
+    <PageFooterActions
+      items={[
+        { label: 'Cancel', to: '/books', align: 'leading' },
+        { label: 'Save', onClick: () => {}, emphasis: true },
+      ]}
+    />
+  );
+}
+```
+
 <!-- /generated:examples -->
 
 <!-- generated:props -->
@@ -216,7 +239,7 @@ export default function SubmitAForm() {
 
 ### FooterAction
 
-One button in a `PageFooterActions` row.
+One button in a `PageFooterActions` row: an action (`onClick`, or `submit`) or a link (`to`).
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
@@ -227,8 +250,9 @@ One button in a `PageFooterActions` row.
 | `form` | `string` |  | Id of the `<form>` to submit; needed because the row sits outside the form. |
 | `label` (required) | `string` |  | Button text; may change between renders (`Save` → `Saving…`) without remounting. |
 | `loading` | `boolean` |  | Spinner; blocks clicks. |
-| `onClick` (required) | `() => void` |  | Required even for a `submit` item, where it is never called (the form submits); pass `() => {}`. Receives no event. Not called while `disabled` or `loading`. |
+| `onClick` | `() => void` |  | An action item needs it, even a `submit` item, where it is never called (the form submits; pass `() => {}`). Receives no event. Not called while `disabled` or `loading`. On a link item it is optional and also runs when the link is followed. |
 | `submit` | `boolean` |  | Renders a native submit button; `onClick` is then ignored. Pair it with `form` when the row sits outside the `<form>`. |
+| `to` | `string` |  | A router path: renders a link Button (`<a href>`, middle-click and open-in-new-tab work), for a Cancel that navigates. Needs a router above the row. Excludes `submit` and `form`. While `disabled` or `loading` it is an inert link with no `href`. |
 
 <!-- /generated:props -->
 
@@ -246,6 +270,6 @@ One button in a `PageFooterActions` row.
 
 ## Changelog
 
-No changes yet.
+- **0.9.0** (2026-11-30): `FooterAction` takes `to` (a router path): the item renders a link Button instead of an action, so a Cancel that navigates is a real link. `onClick` is optional on a link item, and `to` excludes `submit` and `form` in the types. `FooterAction` is now a union type (was an interface), so `interface X extends FooterAction` no longer compiles.
 
 <!-- /generated:changelog -->
