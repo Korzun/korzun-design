@@ -8,7 +8,9 @@ import { createUseStyles, type Theme } from '../../theme/index.js';
 // - `1.5` line height of the value, as `recipe.codeBlock`;
 // - `anywhere`, `pre-wrap`: a long value wraps inside the box instead of
 //   widening the page;
-// - `0` reset values.
+// - `0` reset values;
+// - `nowrap`, `hidden`, `ellipsis`, `rtl`, `left`, `100%`: the inline box's one
+//   line, its ellipsis, start truncation and the phone's full-width line.
 // The value box draws a text surface, so it sets font family, size and text
 // colour from the theme tokens, which the skill normally leaves to `Text`.
 export const useStyle = createUseStyles((theme: Theme) => ({
@@ -26,6 +28,19 @@ export const useStyle = createUseStyles((theme: Theme) => ({
     lineHeight: 1.5,
     overflowWrap: 'anywhere',
   },
+  // Inline: one row that wraps only on a phone, where the box takes a full line
+  // and the actions drop under it. `flex: 1 1 0` lets the box shrink, so the row
+  // never wraps on a wide screen.
+  inlineValue: {
+    flex: '1 1 0',
+    whiteSpace: 'nowrap',
+    overflow: 'hidden',
+    textOverflow: 'ellipsis',
+    overflowWrap: 'normal',
+    [theme.breakpoint.mobile]: { flexBasis: '100%' },
+  },
+  // The ellipsis then sits at the left; the bdi keeps the text's own order.
+  truncateStart: { direction: 'rtl', textAlign: 'left' },
   multiline: { whiteSpace: 'pre-wrap' },
   // Corners follow the depth the field sits at (lg, md, sm).
   depth0: { borderRadius: theme.radius.lg },

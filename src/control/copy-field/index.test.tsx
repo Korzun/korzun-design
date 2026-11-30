@@ -205,6 +205,94 @@ describe('CopyField', () => {
     });
   });
 
+  describe('inline layout', () => {
+    it('puts the label, value and Copy in one row, with the value as its title', () => {
+      renderWithProviders(<CopyField layout="inline" label="URL" value="https://a.test/x" />);
+      const group = screen.getByRole('group', { name: 'URL' });
+      const box = screen.getByText('https://a.test/x');
+      expect(group).toContainElement(box);
+      expect(getComputedStyle(group).flexDirection).toBe('row');
+      expect(getComputedStyle(box).whiteSpace).toBe('nowrap');
+      expect(getComputedStyle(box).textOverflow).toBe('ellipsis');
+      expect(box).toHaveAttribute('title', 'https://a.test/x');
+      expect(screen.getByRole('button', { name: 'Copy' })).toBeInTheDocument();
+    });
+
+    it('stacked has no title and a column root', () => {
+      renderWithProviders(<CopyField label="URL" value="abc" />);
+      expect(screen.getByText('abc')).not.toHaveAttribute('title');
+      expect(getComputedStyle(screen.getByRole('group')).flexDirection).toBe('column');
+    });
+
+    it('ignores multiline', () => {
+      renderWithProviders(<CopyField layout="inline" multiline value={'a\nb'} />);
+      expect(document.querySelector('pre')).toBeNull();
+    });
+
+    it('has no title while a secret is hidden, and has one once shown', async () => {
+      const { container } = renderWithProviders(
+        <CopyField layout="inline" secret value="hunter2" />
+      );
+      expect(container.querySelector('[title]')).toBeNull();
+      await press('Show');
+      expect(screen.getByText('hunter2')).toHaveAttribute('title', 'hunter2');
+    });
+
+    it('truncate="start" wraps the value in an ltr bdi inside an rtl box', () => {
+      renderWithProviders(<CopyField layout="inline" truncate="start" value="https://a.test/x" />);
+      const bdi = screen.getByText('https://a.test/x');
+      expect(bdi.tagName).toBe('BDI');
+      expect(bdi).toHaveAttribute('dir', 'ltr');
+      const box = bdi.parentElement!;
+      expect(getComputedStyle(box).direction).toBe('rtl');
+      expect(getComputedStyle(box).textAlign).toBe('left');
+    });
+
+    it('truncate end has no bdi and is not rtl', () => {
+      renderWithProviders(<CopyField layout="inline" value="v1" />);
+      expect(document.querySelector('bdi')).toBeNull();
+      expect(getComputedStyle(screen.getByText('v1')).direction).not.toBe('rtl');
+    });
+  });
+
+  describe('onCopy', () => {
+    it('fires once after a resolved write', async () => {
+      const onCopy = vi.fn();
+      renderWithProviders(<CopyField value="v" onCopy={onCopy} />);
+      await press('Copy');
+      expect(onCopy).toHaveBeenCalledTimes(1);
+    });
+
+    it('does not fire when the write is rejected', async () => {
+      writeText.mockRejectedValue(new Error('denied'));
+      Object.defineProperty(document, 'execCommand', { value: () => false, configurable: true });
+      const onCopy = vi.fn();
+      renderWithProviders(<CopyField value="v" onCopy={onCopy} />);
+      await press('Copy');
+      expect(onCopy).not.toHaveBeenCalled();
+      Reflect.deleteProperty(document, 'execCommand');
+    });
+  });
+
+  describe('renderValue', () => {
+    it('shows its output while Copy writes the raw value', async () => {
+      renderWithProviders(
+        <CopyField value="ab1" renderValue={(v) => <em data-testid="r">{v.toUpperCase()}</em>} />
+      );
+      expect(screen.getByTestId('r')).toHaveTextContent('AB1');
+      await press('Copy');
+      expect(writeText).toHaveBeenCalledWith('ab1');
+    });
+
+    it('is not called while a secret is hidden, and is once shown', async () => {
+      const renderValue = vi.fn((v: string) => <em>{v}</em>);
+      renderWithProviders(<CopyField secret value="hunter2" renderValue={renderValue} />);
+      expect(renderValue).not.toHaveBeenCalled();
+      await press('Show');
+      expect(renderValue).toHaveBeenCalledWith('hunter2');
+    });
+  });
+
   it('puts className on the root', () => {
     renderWithProviders(<CopyField value="v" label="Key" className="mine" />);
     expect(screen.getByRole('group', { name: 'Key' })).toHaveClass('mine');

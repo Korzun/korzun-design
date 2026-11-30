@@ -145,6 +145,57 @@ export default function LongValue() {
 }
 ```
 
+### Inline, with a coloured value
+
+`layout="inline"` is one row: the label, the value on one line, then the actions, which wrap under the value on a phone. `renderValue` draws the shown value, here a generated password with digits in the brand colour and symbols in the rating colour; Copy still writes the plain text. `truncate="start"` clips from the left, so the end of a long value stays visible.
+
+```tsx
+import { Space } from '@korzun/design/component';
+import { CopyField } from '@korzun/design/control';
+import { createUseStyles, type Theme } from '@korzun/design/theme';
+
+// `brand.active` and `chip.rating.text` keep 4.5:1 on `bg.cardHeader` in both modes.
+const useStyles = createUseStyles((theme: Theme) => ({
+  digit: { color: theme.color.brand.active },
+  symbol: { color: theme.color.chip.rating.text },
+}));
+
+const PASSWORD = 'Kd7#mQ2$vXr9!tLp4&Zn';
+
+export default function InlinePassword() {
+  const styles = useStyles();
+  return (
+    <Space direction="vertical" gap="md">
+      <CopyField
+        layout="inline"
+        label="Password"
+        value={PASSWORD}
+        copyLabel="Copy password"
+        renderValue={(value) =>
+          [...value].map((char, index) => (
+            <span
+              key={index}
+              className={
+                /\d/.test(char) ? styles.digit : /\W/.test(char) ? styles.symbol : undefined
+              }
+            >
+              {char}
+            </span>
+          ))
+        }
+      />
+      <CopyField
+        layout="inline"
+        truncate="start"
+        label="Webhook"
+        value="https://hooks.example.com/services/T0001/B0002/xoxb-9f3a1c7e5d"
+        copyLabel="Copy webhook URL"
+      />
+    </Space>
+  );
+}
+```
+
 <!-- /generated:examples -->
 
 <!-- generated:props -->
@@ -157,9 +208,13 @@ export default function LongValue() {
 | `copyLabel` | `string` | `'Copy'` | The Copy button's accessible name while idle; its visible text stays "Copy". |
 | `download` | `{ filename: string; type?: string; }` |  | Adds a Download button that saves `value` as a file named `filename`, of MIME `type` (plain text unless set). |
 | `label` | `string` |  | Visible label above the value. It names the field's group for assistive tech; without one there is no group. |
+| `layout` | `'stacked' \| 'inline'` | `'stacked'` | `'stacked'` (default) puts the label above the value and the actions below it; `'inline'` is one row: label, value on one line with an ellipsis, then the actions, which wrap under the value on a phone. `multiline` is ignored inline. |
 | `multiline` | `boolean` | `false` | Keeps the line breaks of `value` in a `pre`, wrapping lines that are too long. |
+| `onCopy` | `() => void` |  | Called once after Copy has written to the clipboard, not when it fails. |
 | `ref` | `Ref<HTMLDivElement>` |  | Ref to the root `<div>`. |
+| `renderValue` | `(value: string) => ReactNode` |  | Draws the shown value, such as digits and symbols in different colours. Copy and Download still use `value`. Not called while a `secret` is hidden. |
 | `secret` | `boolean` | `false` | Shows a fixed row of dots instead of the value until the Show button is pressed. Copy and Download use the real value either way. |
+| `truncate` | `'end' \| 'start'` | `'end'` | Inline only: which end of a long value is clipped. `'start'` keeps the end visible (a URL's path) and draws the ellipsis on the left. |
 | `value` (required) | `string` |  | The text shown, copied and downloaded. |
 
 <!-- /generated:props -->
@@ -188,6 +243,9 @@ export default function LongValue() {
 
 ## Changelog
 
+- **0.9.0** (2026-11-30): New `layout="inline"`: one row with the label as text before the value box, the value on one line with an ellipsis, then the actions, which wrap under the value on a phone (`multiline` is ignored inline). The box has the full value as its `title`, except while a secret is hidden.
+- **0.9.0** (2026-11-30): New `truncate="start"` (inline): clips from the left so the end of a URL stays visible, with `direction: rtl` on the box and the value in a `<bdi dir="ltr">`.
+- **0.9.0** (2026-11-30): New `onCopy`, called once after the clipboard write succeeds (never on failure) and `renderValue`, which draws the shown value (for example coloured digits and symbols) while Copy and Download use the raw value; it is not called while a secret is hidden.
 - **0.8.0** (2026-11-28): New `CopyField` (control): a `value` in a mono box with Copy (Copied for two seconds, announced in a status region), an optional `label` that names its group (no `label`, no group), `secret` (dots until a Show/Hide toggle whose text carries the state), a hairline ring on the box directly on a page in both schemes, `download` (`filename`, optional `type`) to save the value as a file, `multiline` to keep line breaks, and `copyLabel`. Takes a `ref` to the root.
 
 <!-- /generated:changelog -->

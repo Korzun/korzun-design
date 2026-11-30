@@ -6302,6 +6302,14 @@
           "title": "Long value",
           "description": "A value with no spaces wraps inside the box instead of widening the page, on a phone too.",
           "code": "import { CopyField } from '@korzun/design/control';\n\nconst TOKEN =\n  'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiaWF0IjoxNTE2MjM5MDIyfQ.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c';\n\nexport default function LongValue() {\n  return <CopyField label=\"Access token\" value={TOKEN} copyLabel=\"Copy access token\" />;\n}\n"
+        },
+        {
+          "file": "src/control/copy-field/examples/05-inline-password.tsx",
+          "slug": "inline-password",
+          "order": 5,
+          "title": "Inline, with a coloured value",
+          "description": "`layout=\"inline\"` is one row: the label, the value on one line, then the actions, which wrap under the value on a phone. `renderValue` draws the shown value, here a generated password with digits in the brand colour and symbols in the rating colour; Copy still writes the plain text. `truncate=\"start\"` clips from the left, so the end of a long value stays visible.",
+          "code": "import { Space } from '@korzun/design/component';\nimport { CopyField } from '@korzun/design/control';\nimport { createUseStyles, type Theme } from '@korzun/design/theme';\n\n// `brand.active` and `chip.rating.text` keep 4.5:1 on `bg.cardHeader` in both modes.\nconst useStyles = createUseStyles((theme: Theme) => ({\n  digit: { color: theme.color.brand.active },\n  symbol: { color: theme.color.chip.rating.text },\n}));\n\nconst PASSWORD = 'Kd7#mQ2$vXr9!tLp4&Zn';\n\nexport default function InlinePassword() {\n  const styles = useStyles();\n  return (\n    <Space direction=\"vertical\" gap=\"md\">\n      <CopyField\n        layout=\"inline\"\n        label=\"Password\"\n        value={PASSWORD}\n        copyLabel=\"Copy password\"\n        renderValue={(value) =>\n          [...value].map((char, index) => (\n            <span\n              key={index}\n              className={\n                /\\d/.test(char) ? styles.digit : /\\W/.test(char) ? styles.symbol : undefined\n              }\n            >\n              {char}\n            </span>\n          ))\n        }\n      />\n      <CopyField\n        layout=\"inline\"\n        truncate=\"start\"\n        label=\"Webhook\"\n        value=\"https://hooks.example.com/services/T0001/B0002/xoxb-9f3a1c7e5d\"\n        copyLabel=\"Copy webhook URL\"\n      />\n    </Space>\n  );\n}\n"
         }
       ],
       "preview": {
@@ -6343,11 +6351,24 @@
               "description": "Visible label above the value. It names the field's group for assistive tech; without one there is no group."
             },
             {
+              "name": "layout",
+              "type": "'stacked' | 'inline'",
+              "required": false,
+              "description": "`'stacked'` (default) puts the label above the value and the actions below it; `'inline'` is one row: label, value on one line with an ellipsis, then the actions, which wrap under the value on a phone. `multiline` is ignored inline.",
+              "default": "'stacked'"
+            },
+            {
               "name": "multiline",
               "type": "boolean",
               "required": false,
               "description": "Keeps the line breaks of `value` in a `pre`, wrapping lines that are too long.",
               "default": "false"
+            },
+            {
+              "name": "onCopy",
+              "type": "() => void",
+              "required": false,
+              "description": "Called once after Copy has written to the clipboard, not when it fails."
             },
             {
               "name": "ref",
@@ -6356,11 +6377,24 @@
               "description": "Ref to the root `<div>`."
             },
             {
+              "name": "renderValue",
+              "type": "(value: string) => ReactNode",
+              "required": false,
+              "description": "Draws the shown value, such as digits and symbols in different colours. Copy and Download still use `value`. Not called while a `secret` is hidden."
+            },
+            {
               "name": "secret",
               "type": "boolean",
               "required": false,
               "description": "Shows a fixed row of dots instead of the value until the Show button is pressed. Copy and Download use the real value either way.",
               "default": "false"
+            },
+            {
+              "name": "truncate",
+              "type": "'end' | 'start'",
+              "required": false,
+              "description": "Inline only: which end of a long value is clipped. `'start'` keeps the end visible (a URL's path) and draws the ellipsis on the left.",
+              "default": "'end'"
             },
             {
               "name": "value",
@@ -6440,6 +6474,30 @@
         }
       ],
       "changelog": [
+        {
+          "version": "0.9.0",
+          "date": "2026-11-30",
+          "tags": [
+            "CopyField"
+          ],
+          "text": "New `layout=\"inline\"`: one row with the label as text before the value box, the value on one line with an ellipsis, then the actions, which wrap under the value on a phone (`multiline` is ignored inline). The box has the full value as its `title`, except while a secret is hidden."
+        },
+        {
+          "version": "0.9.0",
+          "date": "2026-11-30",
+          "tags": [
+            "CopyField"
+          ],
+          "text": "New `truncate=\"start\"` (inline): clips from the left so the end of a URL stays visible, with `direction: rtl` on the box and the value in a `<bdi dir=\"ltr\">`."
+        },
+        {
+          "version": "0.9.0",
+          "date": "2026-11-30",
+          "tags": [
+            "CopyField"
+          ],
+          "text": "New `onCopy`, called once after the clipboard write succeeds (never on failure) and `renderValue`, which draws the shown value (for example coloured digits and symbols) while Copy and Download use the raw value; it is not called while a secret is hidden."
+        },
         {
           "version": "0.8.0",
           "date": "2026-11-28",
@@ -15201,6 +15259,30 @@
       "version": "0.9.0",
       "date": "2026-11-30",
       "entries": [
+        {
+          "version": "0.9.0",
+          "date": "2026-11-30",
+          "tags": [
+            "CopyField"
+          ],
+          "text": "New `layout=\"inline\"`: one row with the label as text before the value box, the value on one line with an ellipsis, then the actions, which wrap under the value on a phone (`multiline` is ignored inline). The box has the full value as its `title`, except while a secret is hidden."
+        },
+        {
+          "version": "0.9.0",
+          "date": "2026-11-30",
+          "tags": [
+            "CopyField"
+          ],
+          "text": "New `truncate=\"start\"` (inline): clips from the left so the end of a URL stays visible, with `direction: rtl` on the box and the value in a `<bdi dir=\"ltr\">`."
+        },
+        {
+          "version": "0.9.0",
+          "date": "2026-11-30",
+          "tags": [
+            "CopyField"
+          ],
+          "text": "New `onCopy`, called once after the clipboard write succeeds (never on failure) and `renderValue`, which draws the shown value (for example coloured digits and symbols) while Copy and Download use the raw value; it is not called while a secret is hidden."
+        },
         {
           "version": "0.9.0",
           "date": "2026-11-30",
