@@ -139,7 +139,12 @@ describe('Switch', () => {
     it('hides the spinner when the save settles, and makes the next save wait again', () => {
       vi.useFakeTimers();
       try {
-        const props = { name: 'dark-mode', checked: true, onChange: vi.fn(), radius: 'pill' } as const;
+        const props = {
+          name: 'dark-mode',
+          checked: true,
+          onChange: vi.fn(),
+          radius: 'pill',
+        } as const;
         const { container, rerender } = renderWithProviders(<Switch {...props} loading={true} />);
         act(() => {
           vi.advanceTimersByTime(150);
