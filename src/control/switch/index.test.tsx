@@ -136,6 +136,30 @@ describe('Switch', () => {
       }
     });
 
+    it('hides the spinner when the save settles, and makes the next save wait again', () => {
+      vi.useFakeTimers();
+      try {
+        const props = { name: 'dark-mode', checked: true, onChange: vi.fn(), radius: 'pill' } as const;
+        const { container, rerender } = renderWithProviders(<Switch {...props} loading={true} />);
+        act(() => {
+          vi.advanceTimersByTime(150);
+        });
+        expect(hasSpinner(container)).toBe(true);
+
+        rerender(<Switch {...props} loading={false} />);
+        expect(hasSpinner(container)).toBe(false);
+
+        rerender(<Switch {...props} loading={true} />);
+        expect(hasSpinner(container)).toBe(false);
+        act(() => {
+          vi.advanceTimersByTime(150);
+        });
+        expect(hasSpinner(container)).toBe(true);
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+
     /**
      * The delay is cosmetic, so it must NOT also gate the click guard: a
      * second click inside the first 150ms would otherwise fire a second
