@@ -18,7 +18,7 @@ import {
 
 <!-- /generated:import -->
 
-A short run of data about one record. Two looks:
+A short run of data about one record, usually wrapped in `<Text size tone>` to set its typography: `<Text size="sm" tone="faint"><MetaLine items={...} separator="·" /></Text>`. Two looks:
 
 - **A separated line**, a row's secondary line: "Frank Herbert · Book 3 · 42%".
   Pass `separator`.
@@ -32,6 +32,8 @@ Use something else for: many fields, or the same fields across records
 
 ## Usage
 
+### Migrating
+An app's older MetaLine that drew `·` by default: pass `separator="·"` to keep the look. This MetaLine draws none unless you ask.
 ### Items and pairs
 
 `items` holds nodes and `{ label, value }` pairs, mixed freely. A pair shows

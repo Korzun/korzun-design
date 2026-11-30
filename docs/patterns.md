@@ -35,6 +35,7 @@ export const SettingsPage = () => (
 - Every field needs a `name`. It is required, and it is the key passed to
   `onValidChange`.
 - The submit button goes in the `footer`: `type="primary"`, `submit`, and `form` set to the id of the `<form>` in the body.
+- To lay out several footer actions, put a `<Space justify="between">` directly in the `footer` (or a `Modal`'s): it grows to the footer's width. A lone Button stays at the end.
 
 ```tsx
 <Card

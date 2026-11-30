@@ -40,6 +40,7 @@ a `Button`), a pull-to-refresh indicator (`usePullToRefresh`).
 - The percentage is `Math.round`ed, so `0.996` shows "100%" next to a
   near-full circle. Other units show the value to one decimal at most.
 - `unit` is appended verbatim: write `" pages"`, with the space, for "3 pages".
+- `aria-valuenow` is the raw `value` (`0.42` with the default `max` of 1), not a percentage. Assert on `aria-valuetext`, or pass `max={100}`.
 - A value that is not a finite number (`NaN`, or `undefined` from a cleared
   field) counts as 0.
 - An inside label longer than four characters is squeezed to fit, so keep it

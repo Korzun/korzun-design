@@ -52,6 +52,8 @@ page actions are actions, not links. The tables under Props list each field.
   behaviour. Opening focuses the first enabled item. Up and Down move through
   enabled items and wrap; Home and End jump to the ends; Enter and Space
   activate.
+- Opening the menu focuses the first item, so the item's focus handlers (prefetch on
+  intent, say) fire on open, before any key or pointer reaches it.
 - Selecting an item closes the menu, returns focus to the trigger, then calls
   `onClick`. Escape closes and returns focus to the trigger. Tab closes and
   moves on from the trigger. A mousedown outside closes without moving focus.
