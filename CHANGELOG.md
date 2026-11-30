@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.9.0 — 2026-11-30
+
+- [ThemeProvider] New layout tokens `layout.pageWidth` (`800px`) and `layout.pageWidthWide` (`1400px`): `Page`'s two column widths, now overridable through `ThemeProvider`'s `extend`.
+- [Page, StickyBar] The default and `wide` column widths now come from the `layout.pageWidth` and `layout.pageWidthWide` tokens (same values by default), so `StickyBar` still lines up with `Page` after an `extend` override.
+
 ## 0.8.0 — 2026-11-28
 
 - [ThemeProvider] With no `identity` the light/dark/auto choice is now saved for the device (`theme-setting`); signed in, it is saved per user as before, a user with no saved choice starts from the device's, and signing out returns to the device's choice instead of `'auto'`.

@@ -80,10 +80,10 @@ rebuilt only when an object you pass changes, so an inline literal rebuilds it
 on every render.
 
 ```tsx
-// `app` type-checks once `Theme` is augmented, as shown below.
+// `cover` type-checks once `Theme` is augmented, as shown below.
 const extend: { light: ThemeExtension; dark: ThemeExtension } = {
-  light: { color: { brand: { default: '#7c3aed' } }, app: { accent: '#db2777' } },
-  dark: { color: { brand: { default: '#a78bfa' } }, app: { accent: '#f472b6' } },
+  light: { color: { brand: { default: '#7c3aed' } }, cover: { accent: '#db2777' } },
+  dark: { color: { brand: { default: '#a78bfa' } }, cover: { accent: '#f472b6' } },
 };
 
 <ThemeProvider extend={extend}>{app}</ThemeProvider>
@@ -98,13 +98,13 @@ Type the keys you add by augmenting `Theme`:
 ```ts
 declare module '@korzun/design/theme' {
   interface Theme {
-    app: { accent: string };
+    cover: { accent: string };
   }
 }
 ```
 
 `ThemeExtension` (any part of `Theme`) types an extension object. Once `Theme`
-is augmented, `app` is required in `Theme` but optional in an extension, so
+is augmented, `cover` is required in `Theme` but optional in an extension, so
 add the new keys to both modes.
 
 ### Writing styles
@@ -160,7 +160,7 @@ chosen by nesting depth; see [corners](corners.md).
 | `transition` | `fast`, `medium`, `slide`, `slow`, `spring` | Values like `'0.2s ease-in'` |
 | `zIndex` | `behind`, `base`, `stack.{lo,md,hi}`, `header`, `sticky`, `toast` | |
 | `breakpoint` | `mobile` (≤640px), `normal` | Media query strings |
-| `layout` | `navHeightMobile`, `modalWidth`, `controlHeight`, `floatingControlTopBase` | Measured chrome sizes to lay out around |
+| `layout` | `navHeightMobile`, `modalWidth`, `formWidth`, `pageWidth`, `pageWidthWide`, `controlHeight`, `floatingControlTopBase` | Measured chrome sizes and page column widths to lay out around |
 
 ### Recipes
 
@@ -332,14 +332,20 @@ import {
   type ThemeExtension,
 } from '@korzun/design/theme';
 
-type AppTheme = Theme & { app: { accent: string } };
+type AppTheme = Theme & { cover: { accent: string } };
 
-// `app` is not a key of `Theme` until the app augments it, so the compiler
+// `cover` is not a key of `Theme` until the app augments it, so the compiler
 // rejects it in a `ThemeExtension` literal; the cast says "I know" (a real app
 // would augment `Theme` and need no cast).
 const extend: { light: ThemeExtension; dark: ThemeExtension } = {
-  light: { color: { brand: { default: '#7c3aed' } }, app: { accent: '#db2777' } } as ThemeExtension,
-  dark: { color: { brand: { default: '#a78bfa' } }, app: { accent: '#f472b6' } } as ThemeExtension,
+  light: {
+    color: { brand: { default: '#7c3aed' } },
+    cover: { accent: '#db2777' },
+  } as ThemeExtension,
+  dark: {
+    color: { brand: { default: '#a78bfa' } },
+    cover: { accent: '#f472b6' },
+  } as ThemeExtension,
 };
 
 const useStyle = createUseStyles((theme: AppTheme) => ({
@@ -350,7 +356,7 @@ const useStyle = createUseStyles((theme: AppTheme) => ({
     border: `1px solid ${theme.color.border.default}`,
   },
   brand: { backgroundColor: theme.color.brand.default },
-  accent: { backgroundColor: theme.app.accent },
+  accent: { backgroundColor: theme.cover.accent },
 }));
 
 const Swatches = () => {
@@ -360,7 +366,7 @@ const Swatches = () => {
       <div className={`${styles.swatch} ${styles.brand}`} />
       <Text tone="muted">brand (overridden)</Text>
       <div className={`${styles.swatch} ${styles.accent}`} />
-      <Text tone="muted">app.accent (added)</Text>
+      <Text tone="muted">cover.accent (added)</Text>
     </Space>
   );
 };
@@ -398,7 +404,7 @@ The token object that `useTheme` returns and `createUseStyles` passes to a style
 | `fontFamily` (required) | `{ body: string; mono: string; }` |  |  |
 | `fontSize` (required) | `{ xxs: string; xs: string; sm: string; md: string; lg: string; xl: string; xxl: string; }` |  |  |
 | `fontWeight` (required) | `{ regular: number; medium: number; semibold: number; bold: number; extrabold: number; }` |  |  |
-| `layout` (required) | `{ navHeightMobile, modalWidth, formWidth, controlHeight, floatingControlTopBase }` |  |  |
+| `layout` (required) | `{ navHeightMobile, modalWidth, formWidth, pageWidth, pageWidthWide, controlHeight, floatingControlTopBase }` |  |  |
 | `lineHeight` (required) | `{ tight: number; body: number; }` |  |  |
 | `radius` (required) | `{ sm: string; md: string; lg: string; circle: string; pill: string; }` |  |  |
 | `recipe` (required) | `{ input, focusRing, label, spinner, glass, glassHighlight, row, codeBlock, inlineCode, codeColours, modal, card }` |  |  |
@@ -433,6 +439,7 @@ This module has no styles of its own.
 
 ## Changelog
 
+- **0.9.0** (2026-11-30): New layout tokens `layout.pageWidth` (`800px`) and `layout.pageWidthWide` (`1400px`): `Page`'s two column widths, now overridable through `ThemeProvider`'s `extend`.
 - **0.8.0** (2026-11-28): With no `identity` the light/dark/auto choice is now saved for the device (`theme-setting`); signed in, it is saved per user as before, a user with no saved choice starts from the device's, and signing out returns to the device's choice instead of `'auto'`.
 - **0.8.0** (2026-11-28): New `extend` ({ light, dark }): the app's own tokens, merged deeply over the library's theme for each mode, to override a library token or add keys (type them by augmenting `Theme`). Define it at module level; the theme is rebuilt only when an object you pass changes. New `ThemeExtension` type export.
 - **0.8.0** (2026-11-28): New token `color.text.danger` (light `#B42318`, dark `red[400]`): error text at 4.5:1 or more on `bg.page`, `bg.card` and `bg.cardHeader`. The `TextInput` `error` message uses it (`chip.danger.text` was 3.96:1 on the shaded row in light mode); `chip.danger.text` is unchanged.

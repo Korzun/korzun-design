@@ -208,6 +208,9 @@ export interface Theme {
     // The width of a standalone form column (sign-in, password reset) on the
     // page background; narrower than a dialog.
     formWidth: string;
+    // `Page`'s content column and its `wide` column (`StickyBar` lines up with them).
+    pageWidth: string;
+    pageWidthWide: string;
     controlHeight: string;
     floatingControlTopBase: string;
   };
@@ -586,6 +589,8 @@ function buildTheme(mode: ThemeMode): Theme {
     navHeightMobile: '96px',
     modalWidth: '500px',
     formWidth: '400px',
+    pageWidth: '800px',
+    pageWidthWide: '1400px',
     controlHeight: '2.0625rem',
     floatingControlTopBase,
   };

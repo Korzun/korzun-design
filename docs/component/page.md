@@ -401,6 +401,8 @@ type PageWidthValue = 'default' | 'wide' | 'full';
 | `theme.fontSize.md` | `0.875rem` | `0.875rem` |
 | `theme.layout.floatingControlTopBase` | `max(1.25rem, calc(env(safe-area-inset-top) + 1.5rem))` | `max(1.25rem, calc(env(safe-area-inset-top) + 1.5rem))` |
 | `theme.layout.navHeightMobile` | `96px` | `96px` |
+| `theme.layout.pageWidth` | `800px` | `800px` |
+| `theme.layout.pageWidthWide` | `1400px` | `1400px` |
 | `theme.space.lg` | `0.625rem` | `0.625rem` |
 | `theme.space.md` | `0.5rem` | `0.5rem` |
 | `theme.space.xxl` | `1rem` | `1rem` |
@@ -415,6 +417,7 @@ type PageWidthValue = 'default' | 'wide' | 'full';
 
 ## Changelog
 
+- **0.9.0** (2026-11-30): The default and `wide` column widths now come from the `layout.pageWidth` and `layout.pageWidthWide` tokens (same values by default), so `StickyBar` still lines up with `Page` after an `extend` override.
 - **0.8.0** (2026-11-28): New `width` (`'default'` 800px, `'wide'` 1400px, `'full'` no limit); new `PageWidthValue` type export. Under a `DocumentTitleProvider`, `documentTitle` is the page part of the app's title; without one it still sets the tab to exactly that text. An empty `documentTitle` counts as none: the app name under a provider, the tab left alone without one.
 - **0.8.0** (2026-11-28): Reserves room under the content while a `StickyBar` inside it is open (an internal context; no new prop).
 - **0.5.0** (2026-11-24): Surface depth: corners are concentric site-wide with no radius props. `Page` provides depth 0, `Dialog` 1, and `Card`, `CardRow` and `Alert` each provide one level deeper than where they sit; `Popover` (so `Menu` and the `Select` list) provides a fixed 2. Depth 0 is `radius.lg`, 1 is `md`, 2 and deeper is `sm`. `Button`, `Select`, `Card`, `CardRow` and `Alert` follow it; an explicit `Button radius` or `Select surface` still wins. With no `Page`, `Dialog`, `Card`, `CardRow`, `Alert` or `Surface` above it, a component keeps its 0.4.0 look; a bare `Card` (no `Page`) still counts as depth 0 and gives its contents depth 1, so its Buttons and nested Cards change as below.

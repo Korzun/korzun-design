@@ -9,14 +9,20 @@ import {
   type ThemeExtension,
 } from '@korzun/design/theme';
 
-type AppTheme = Theme & { app: { accent: string } };
+type AppTheme = Theme & { cover: { accent: string } };
 
-// `app` is not a key of `Theme` until the app augments it, so the compiler
+// `cover` is not a key of `Theme` until the app augments it, so the compiler
 // rejects it in a `ThemeExtension` literal; the cast says "I know" (a real app
 // would augment `Theme` and need no cast).
 const extend: { light: ThemeExtension; dark: ThemeExtension } = {
-  light: { color: { brand: { default: '#7c3aed' } }, app: { accent: '#db2777' } } as ThemeExtension,
-  dark: { color: { brand: { default: '#a78bfa' } }, app: { accent: '#f472b6' } } as ThemeExtension,
+  light: {
+    color: { brand: { default: '#7c3aed' } },
+    cover: { accent: '#db2777' },
+  } as ThemeExtension,
+  dark: {
+    color: { brand: { default: '#a78bfa' } },
+    cover: { accent: '#f472b6' },
+  } as ThemeExtension,
 };
 
 const useStyle = createUseStyles((theme: AppTheme) => ({
@@ -27,7 +33,7 @@ const useStyle = createUseStyles((theme: AppTheme) => ({
     border: `1px solid ${theme.color.border.default}`,
   },
   brand: { backgroundColor: theme.color.brand.default },
-  accent: { backgroundColor: theme.app.accent },
+  accent: { backgroundColor: theme.cover.accent },
 }));
 
 const Swatches = () => {
@@ -37,7 +43,7 @@ const Swatches = () => {
       <div className={`${styles.swatch} ${styles.brand}`} />
       <Text tone="muted">brand (overridden)</Text>
       <div className={`${styles.swatch} ${styles.accent}`} />
-      <Text tone="muted">app.accent (added)</Text>
+      <Text tone="muted">cover.accent (added)</Text>
     </Space>
   );
 };

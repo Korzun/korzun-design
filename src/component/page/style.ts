@@ -1,4 +1,3 @@
-import { PAGE_MAX_WIDTH } from '../../shared/page-width.js';
 import { createUseStyles, type Theme } from '../../theme/index.js';
 
 // Literals, with reasons:
@@ -13,7 +12,7 @@ export enum PageType {
 
 export const useStyle = createUseStyles((theme: Theme) => ({
   [PageType.default]: {
-    maxWidth: PAGE_MAX_WIDTH.default,
+    maxWidth: theme.layout.pageWidth,
     margin: `${theme.space.xxxxxl} auto`,
     padding: `0 ${theme.space.xxl}`,
     display: 'flex',
@@ -39,7 +38,7 @@ export const useStyle = createUseStyles((theme: Theme) => ({
   [PageType.minimal]: {},
   // Width variants. Declared after the page types so they win the cascade
   // over `maxWidth: 800` on the same `<main>`; `minimal` has no width to change.
-  wide: { maxWidth: PAGE_MAX_WIDTH.wide },
+  wide: { maxWidth: theme.layout.pageWidthWide },
   full: { maxWidth: 'none' },
   // Set by `bottomNav`: a floating mobile nav (`NavMobile`) sits over the page's
   // bottom edge, so the last row needs to clear it as well. Declared after the

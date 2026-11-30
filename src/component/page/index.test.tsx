@@ -1,7 +1,9 @@
-import { screen, within } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
+import { MemoryRouter } from 'react-router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { renderWithProviders } from '../../test-utils.js';
+import { ThemeProvider } from '../../theme/provider.js';
 import { Page } from './index.js';
 
 describe('Page', () => {
@@ -147,6 +149,25 @@ describe('Page width', () => {
   it('is 1400px when wide', () => {
     renderWithProviders(<Page width="wide">content</Page>);
     expect(maxWidth()).toBe('1400px');
+  });
+
+  it('follows the pageWidth and pageWidthWide tokens, so extend can change them', () => {
+    render(
+      <MemoryRouter>
+        <ThemeProvider
+          extend={{
+            light: { layout: { pageWidth: '640px', pageWidthWide: '1200px' } },
+            dark: { layout: { pageWidth: '640px', pageWidthWide: '1200px' } },
+          }}
+        >
+          <Page>content</Page>
+          <Page width="wide">wide</Page>
+        </ThemeProvider>
+      </MemoryRouter>
+    );
+    const [plain, wide] = Array.from(document.querySelectorAll('main'));
+    expect(getComputedStyle(plain).maxWidth).toBe('640px');
+    expect(getComputedStyle(wide).maxWidth).toBe('1200px');
   });
 
   it('has no limit when full', () => {
