@@ -3,7 +3,7 @@ import { createRef } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { renderWithProviders } from '../../test-utils.js';
-import { lightTheme } from '../../theme/theme.js';
+import { darkTheme, lightTheme } from '../../theme/theme.js';
 import { Space } from '../space/index.js';
 import { Text } from './index.js';
 
@@ -187,5 +187,81 @@ describe('Text', () => {
       </Text>
     );
     expect(getByTestId('t').className).toContain('extra');
+  });
+
+  it('align, breakWords, uppercase and mono each add their rule', () => {
+    const { getByTestId } = renderWithProviders(
+      <Text data-testid="t" align="center" breakWords uppercase mono>
+        x
+      </Text>
+    );
+    const style = css(getByTestId('t'));
+    expect(style.textAlign).toBe('center');
+    expect(style.overflowWrap).toBe('anywhere');
+    expect(style.textTransform).toBe('uppercase');
+    expect(style.fontFamily.replaceAll('"', "'")).toBe(lightTheme.fontFamily.mono);
+  });
+
+  it.each(['start', 'end'] as const)('align %s', (align) => {
+    const { getByTestId } = renderWithProviders(
+      <Text data-testid="t" align={align}>
+        x
+      </Text>
+    );
+    expect(css(getByTestId('t')).textAlign).toBe(align);
+  });
+
+  it('adds none of those rules by default', () => {
+    const { getByTestId } = renderWithProviders(<Text data-testid="t">x</Text>);
+    expect(getByTestId('t').className).not.toMatch(/align-|breakWords|uppercase|mono/);
+  });
+
+  it.each([
+    ['del', 'DEL'],
+    ['s', 'S'],
+    ['ins', 'INS'],
+  ] as const)('as=%s renders <%s>', (as, tag) => {
+    const { getByTestId } = renderWithProviders(
+      <Text data-testid="t" as={as}>
+        x
+      </Text>
+    );
+    expect(getByTestId('t').tagName).toBe(tag);
+  });
+
+  it('tone brand uses the brand token', () => {
+    const { getByTestId } = renderWithProviders(
+      <Text data-testid="t" tone="brand">
+        x
+      </Text>
+    );
+    expect(channels(css(getByTestId('t')).color)).toEqual(channels(lightTheme.color.brand.active));
+  });
+});
+
+// WCAG 2 contrast of two opaque hex colours.
+const lum = (hex: string) => {
+  const [r, g, b] = [1, 3, 5].map((i) => {
+    const c = parseInt(hex.slice(i, i + 2), 16) / 255;
+    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+};
+const contrast = (a: string, b: string) => {
+  const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p);
+  return (x + 0.05) / (y + 0.05);
+};
+
+describe('Text tone brand contrast (4.5:1)', () => {
+  it.each([
+    ['light', lightTheme],
+    ['dark', darkTheme],
+  ] as const)('%s mode, on bg.card and bg.page', (_mode, theme) => {
+    for (const surface of ['card', 'page'] as const) {
+      expect(
+        contrast(theme.color.brand.active, theme.color.bg[surface]),
+        surface
+      ).toBeGreaterThanOrEqual(4.5);
+    }
   });
 });

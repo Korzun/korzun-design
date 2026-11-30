@@ -12,6 +12,7 @@ const tones = [
   'description',
   'danger',
   'success',
+  'brand',
 ] as const;
 
 export default function Tones() {

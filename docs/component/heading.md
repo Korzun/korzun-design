@@ -147,6 +147,7 @@ const tones = [
   'description',
   'danger',
   'success',
+  'brand',
 ] as const;
 
 export default function Tones() {
@@ -259,12 +260,16 @@ export default function Truncate() {
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `children` | `ReactNode` |  | The heading text. |
+| `align` | `'start' \| 'center' \| 'end'` |  | Aligns the text inside its box: `start`, `center` or `end` (logical, so it follows the writing direction). Unset, it inherits. |
+| `breakWords` | `boolean` | `false` | Lets a long unbroken string (a URL, a file name, an id) wrap at any character instead of overflowing, with `overflow-wrap: anywhere`. |
 | `className` | `string` |  | Extra class on the root. Override with `'&&'` specificity, never `!important`. |
 | `level` (required) | `1 \| 2 \| 3 \| 4` |  | The heading level, rendered as `h1` to `h4`. Also sets the default size and weight, see [Level defaults](#level-defaults). |
+| `mono` | `boolean` | `false` | Sets the theme's mono font family (`fontFamily.mono`), with no chip background. For file names, ids and values. |
 | `ref` | `Ref<HTMLHeadingElement>` |  | Ref to the root element. |
 | `size` | `'xxs' \| 'xs' \| 'sm' \| 'md' \| 'lg' \| 'xl' \| 'xxl'` |  | Font size, from the theme's `fontSize` tokens. Unset, it follows `level`: 1 `xxl`, 2 `xl`, 3 `lg`, 4 `md`. A size you set wins over the level default. |
-| `tone` | `'primary' \| 'secondary' \| 'muted' \| 'faint' \| 'description' \| 'danger' \| 'success'` | `'primary'` | Text colour. `danger` and `success` are for inline error and confirmation text. |
+| `tone` | `'primary' \| 'secondary' \| 'muted' \| 'faint' \| 'description' \| 'danger' \| 'success' \| 'brand'` | `'primary'` | Text colour. `danger` and `success` are for inline error and confirmation text; `brand` is the theme's `brand.active` step, which keeps 4.5:1 on `bg.card` and `bg.page` in both modes. |
 | `truncate` | `boolean` | `false` | Clips to one line with an ellipsis. Also sets `min-width: 0` and `max-width: 100%`, so it clips inside a `Space` with any `align`. |
+| `uppercase` | `boolean` | `false` | Renders the text in capitals with `text-transform: uppercase`; the content in the DOM is unchanged. |
 | `weight` | `'regular' \| 'medium' \| 'semibold' \| 'bold' \| 'extrabold'` |  | Font weight, from the theme's `fontWeight` tokens. Unset, it follows `level`: 1 and 2 `bold`, 3 and 4 `semibold`. A weight you set wins over the level default. |
 
 Also accepts: `HTMLAttributes`.
@@ -277,6 +282,7 @@ Also accepts: `HTMLAttributes`.
 
 | Token | Light | Dark |
 | --- | --- | --- |
+| `theme.color.brand.active` | `#0758d9` | `#91CAFF` |
 | `theme.color.chip.danger.text` | `#D9373e` | `#FF8E8E` |
 | `theme.color.chip.success.text` | `#15803d` | `#86EFAC` |
 | `theme.color.text.danger` | `#B42318` | `#FF8E8E` |
@@ -287,6 +293,7 @@ Also accepts: `HTMLAttributes`.
 | `theme.color.text.onPrimary` | `#FFFFFF` | `#FFFFFF` |
 | `theme.color.text.primary` | `#111` | `#F5F5F7` |
 | `theme.color.text.secondary` | `#5A6375` | `#C8CBD2` |
+| `theme.fontFamily.mono` | `'Cascadia Code', 'Fira Code', monospace` | `'Cascadia Code', 'Fira Code', monospace` |
 | `theme.fontSize.lg` | `1rem` | `1rem` |
 | `theme.fontSize.md` | `0.875rem` | `0.875rem` |
 | `theme.fontSize.sm` | `0.75rem` | `0.75rem` |
@@ -307,6 +314,7 @@ Also accepts: `HTMLAttributes`.
 
 ## Changelog
 
+- **0.9.0** (2026-11-30): New `align` (`'start' | 'center' | 'end'`), `breakWords` (`overflow-wrap: anywhere`), `uppercase` and `mono` (`fontFamily.mono`) props, and `tone="brand"` (the `brand.active` step, which keeps 4.5:1 on `bg.card` and `bg.page` in both modes).
 - **0.2.0** (2026-11-21): New `Stack` (vertical flex column; `gap`, default `md`), `Inline` (horizontal row; `gap` default `sm`, `justify` including `between`), `Text` (`size`, `tone`, `weight`; unset props inherit), and `Heading` (`level` 1–4), so layout and text are set with props instead of style files.
 - **0.2.0** (2026-11-21): `truncate` on `Text` and `Heading` clips inside `Stack` (any `align`), `Inline`, and a `Stack` nested in an `Inline`; `Stack` and `Inline` roots have `min-width: 0`.
 

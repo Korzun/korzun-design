@@ -8,12 +8,15 @@ export type TextTone =
   | 'faint'
   | 'description'
   | 'danger'
-  | 'success';
+  | 'success'
+  | 'brand';
 export type TextWeight = keyof Theme['fontWeight'];
 
 const toneColor = (theme: Theme, tone: TextTone): string => {
   if (tone === 'danger') return theme.color.chip.danger.text;
   if (tone === 'success') return theme.color.chip.success.text;
+  // `brand.default` is 4.0:1 on bg.card in light mode; `active` clears 4.5:1 on card and page in both modes.
+  if (tone === 'brand') return theme.color.brand.active;
   return theme.color.text[tone];
 };
 
@@ -25,6 +28,7 @@ const TONES: TextTone[] = [
   'description',
   'danger',
   'success',
+  'brand',
 ];
 
 // One static rule per token value, so a prop is a class swap rather than a
@@ -45,6 +49,12 @@ const typographyRules = (theme: Theme) => ({
       { fontWeight: theme.fontWeight[weight] },
     ])
   ) as Record<`weight-${TextWeight}`, object>),
+  'align-start': { textAlign: 'start' },
+  'align-center': { textAlign: 'center' },
+  'align-end': { textAlign: 'end' },
+  breakWords: { overflowWrap: 'anywhere' },
+  uppercase: { textTransform: 'uppercase' },
+  mono: { fontFamily: theme.fontFamily.mono },
   truncate: {
     overflow: 'hidden',
     textOverflow: 'ellipsis',

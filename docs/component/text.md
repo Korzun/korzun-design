@@ -28,6 +28,19 @@ of small metadata (`MetaLine`), a boxed alert (`Alert`).
 
 - `tone` is not `Chip`'s `ChipTone` union. `primary` to `description` map to the
   theme's `color.text.*`; `danger` and `success` use the chip text colours.
+- `tone="brand"` is the theme's `color.brand.active` step, not `brand.default`:
+  `default` is 4.0:1 on `bg.card` in light mode, under the 4.5:1 text minimum.
+  `active` (`#0758d9` light, `#91CAFF` dark) clears 4.5:1 on `bg.card` and
+  `bg.page` in both modes, and the unit test checks it.
+- `as="del"`, `"s"` and `"ins"` draw strikethrough or underline through the
+  browser, and say deleted, no-longer-accurate or inserted content to assistive
+  tech. Use `del` for a struck-out old value; there is no `decoration` prop.
+- `align` (`start`, `center`, `end`), `breakWords` (`overflow-wrap: anywhere`),
+  `uppercase` and `mono` (`fontFamily.mono`, no chip background) are static
+  classes; unset, none is emitted and the text inherits.
+- Icons take the Text tone through `currentColor`: put an icon inside a toned
+  Text (or a parent with a colour) and it paints in that tone, in both themes,
+  with no `stroke` or `fill` of its own.
 - `danger` and `success` are for inline error and confirmation text. For a
   boxed message use `Alert`.
 - `truncate` adds `overflow: hidden`, an ellipsis, `white-space: nowrap`,
@@ -103,7 +116,8 @@ export default function Sizes() {
 ### Tones
 
 `primary` to `description` step down in emphasis. `danger` and `success`
-colour inline error and confirmation text.
+colour inline error and confirmation text; `brand` is
+the brand colour for emphasis and links.
 
 ```tsx
 import { Space, Text } from '@korzun/design/component';
@@ -279,6 +293,48 @@ export default function Truncate() {
 }
 ```
 
+### Align, wrap, case and mono
+
+`align` positions the text in its box, `breakWords` wraps a long unbroken
+string, `uppercase` and `mono` change the case and the font. `del` marks a
+struck-out old value.
+
+```tsx
+import { Space, Text } from '@korzun/design/component';
+
+export default function Layout() {
+  return (
+    <Space direction="vertical" gap="sm">
+      <Text as="div" align="center">
+        align="center"
+      </Text>
+      <Text as="div" align="end">
+        align="end"
+      </Text>
+      <Text as="div" uppercase size="xs" tone="muted" weight="semibold">
+        uppercase label
+      </Text>
+      <Text as="div" mono>
+        mono: 3f2a-91bc-0d44
+      </Text>
+      <div style={{ width: 160 }}>
+        <Text as="div" breakWords mono>
+          breakWords: a-very-long-unbroken-file-name-without-spaces.epub
+        </Text>
+      </div>
+      <Text as="div">
+        <Text as="del" tone="muted">
+          $24
+        </Text>{' '}
+        <Text tone="brand" weight="semibold">
+          $18
+        </Text>
+      </Text>
+    </Space>
+  );
+}
+```
+
 <!-- /generated:examples -->
 
 <!-- generated:props -->
@@ -288,13 +344,17 @@ export default function Truncate() {
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `children` | `ReactNode` |  | The text. |
-| `as` | `'span' \| 'p' \| 'div' \| 'label' \| 'strong' \| 'em'` | `'span'` | The element to render. `p` has its margin reset to 0; space paragraphs with `Space` `gap`. |
+| `align` | `'start' \| 'center' \| 'end'` |  | Aligns the text inside its box: `start`, `center` or `end` (logical, so it follows the writing direction). Unset, it inherits. |
+| `as` | `'span' \| 'p' \| 'div' \| 'label' \| 'strong' \| 'em' \| 'del' \| 's' \| 'ins'` | `'span'` | The element to render. `del`, `s` and `ins` mark deleted, no-longer-accurate and inserted content (the browser draws the line). `p` has its margin reset to 0; space paragraphs with `Space` `gap`. |
+| `breakWords` | `boolean` | `false` | Lets a long unbroken string (a URL, a file name, an id) wrap at any character instead of overflowing, with `overflow-wrap: anywhere`. |
 | `className` | `string` |  | Extra class on the root. Override with `'&&'` specificity, never `!important`. |
 | `htmlFor` | `string` |  | The id of the control this label describes. Only for `as="label"`. |
+| `mono` | `boolean` | `false` | Sets the theme's mono font family (`fontFamily.mono`), with no chip background. For file names, ids and values. |
 | `ref` | `Ref<HTMLElement>` |  | Ref to the root element. |
 | `size` | `'xxs' \| 'xs' \| 'sm' \| 'md' \| 'lg' \| 'xl' \| 'xxl'` |  | Font size, from the theme's `fontSize` tokens. Unset, it inherits from the parent. |
-| `tone` | `'primary' \| 'secondary' \| 'muted' \| 'faint' \| 'description' \| 'danger' \| 'success'` |  | Text colour. `primary` to `description` use the theme's `color.text` tokens; `danger` and `success` use the chip text colours, for inline error and confirmation text. Unset, it inherits from the parent. |
+| `tone` | `'primary' \| 'secondary' \| 'muted' \| 'faint' \| 'description' \| 'danger' \| 'success' \| 'brand'` |  | Text colour. `primary` to `description` use the theme's `color.text` tokens; `danger` and `success` use the chip text colours, for inline error and confirmation text; `brand` is the theme's `brand.active` step, which keeps 4.5:1 on `bg.card` and `bg.page` in both modes (`brand.default` does not in light mode). Unset, it inherits from the parent. |
 | `truncate` | `boolean` | `false` | Clips to one line with an ellipsis. Also sets `min-width: 0` and `max-width: 100%`, so it clips inside a `Space` with any `align`. On `span`, `strong`, `em` and `label` it also makes the element `inline-block`, because inline elements ignore overflow. |
+| `uppercase` | `boolean` | `false` | Renders the text in capitals with `text-transform: uppercase`; the content in the DOM is unchanged. |
 | `weight` | `'regular' \| 'medium' \| 'semibold' \| 'bold' \| 'extrabold'` |  | Font weight, from the theme's `fontWeight` tokens. Unset, it inherits from the parent. |
 
 Also accepts: `HTMLAttributes`.
@@ -307,6 +367,7 @@ Also accepts: `HTMLAttributes`.
 
 | Token | Light | Dark |
 | --- | --- | --- |
+| `theme.color.brand.active` | `#0758d9` | `#91CAFF` |
 | `theme.color.chip.danger.text` | `#D9373e` | `#FF8E8E` |
 | `theme.color.chip.success.text` | `#15803d` | `#86EFAC` |
 | `theme.color.text.danger` | `#B42318` | `#FF8E8E` |
@@ -317,6 +378,7 @@ Also accepts: `HTMLAttributes`.
 | `theme.color.text.onPrimary` | `#FFFFFF` | `#FFFFFF` |
 | `theme.color.text.primary` | `#111` | `#F5F5F7` |
 | `theme.color.text.secondary` | `#5A6375` | `#C8CBD2` |
+| `theme.fontFamily.mono` | `'Cascadia Code', 'Fira Code', monospace` | `'Cascadia Code', 'Fira Code', monospace` |
 | `theme.fontSize.lg` | `1rem` | `1rem` |
 | `theme.fontSize.md` | `0.875rem` | `0.875rem` |
 | `theme.fontSize.sm` | `0.75rem` | `0.75rem` |
@@ -336,6 +398,8 @@ Also accepts: `HTMLAttributes`.
 
 ## Changelog
 
+- **0.9.0** (2026-11-30): New `align` (`'start' | 'center' | 'end'`), `breakWords` (`overflow-wrap: anywhere`), `uppercase` and `mono` (`fontFamily.mono`) props, and `tone="brand"` (the `brand.active` step, which keeps 4.5:1 on `bg.card` and `bg.page` in both modes).
+- **0.9.0** (2026-11-30): `as` gains `'del'`, `'s'` and `'ins'`, for struck-out and inserted content. Icons inside a toned Text take its colour through `currentColor` (documented).
 - **0.2.0** (2026-11-21): New `Stack` (vertical flex column; `gap`, default `md`), `Inline` (horizontal row; `gap` default `sm`, `justify` including `between`), `Text` (`size`, `tone`, `weight`; unset props inherit), and `Heading` (`level` 1–4), so layout and text are set with props instead of style files.
 - **0.2.0** (2026-11-21): `truncate` on `Text` and `Heading` clips inside `Stack` (any `align`), `Inline`, and a `Stack` nested in an `Inline`; `Stack` and `Inline` roots have `min-width: 0`.
 
