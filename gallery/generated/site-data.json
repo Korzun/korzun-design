@@ -3649,7 +3649,7 @@
           "order": 4,
           "title": "Tones",
           "description": "`tone` sets the text colour. `danger` and `success` are for inline error\nand confirmation text.",
-          "code": "import { Heading, Space } from '@korzun/design/component';\n\nconst tones = [\n  'primary',\n  'secondary',\n  'muted',\n  'faint',\n  'description',\n  'danger',\n  'success',\n] as const;\n\nexport default function Tones() {\n  return (\n    <Space direction=\"vertical\" gap=\"sm\">\n      {tones.map((tone) => (\n        <Heading key={tone} level={3} tone={tone}>\n          {`tone=\"${tone}\"`}\n        </Heading>\n      ))}\n    </Space>\n  );\n}\n"
+          "code": "import { Heading, Space } from '@korzun/design/component';\n\nconst tones = [\n  'primary',\n  'secondary',\n  'muted',\n  'faint',\n  'description',\n  'danger',\n  'success',\n  'brand',\n] as const;\n\nexport default function Tones() {\n  return (\n    <Space direction=\"vertical\" gap=\"sm\">\n      {tones.map((tone) => (\n        <Heading key={tone} level={3} tone={tone}>\n          {`tone=\"${tone}\"`}\n        </Heading>\n      ))}\n    </Space>\n  );\n}\n"
         },
         {
           "file": "src/component/heading/examples/05-weights.tsx",
@@ -3696,6 +3696,19 @@
               "description": "The heading text."
             },
             {
+              "name": "align",
+              "type": "'start' | 'center' | 'end'",
+              "required": false,
+              "description": "Aligns the text inside its box: `start`, `center` or `end` (logical, so it follows the writing direction). Unset, it inherits."
+            },
+            {
+              "name": "breakWords",
+              "type": "boolean",
+              "required": false,
+              "description": "Lets a long unbroken string (a URL, a file name, an id) wrap at any character instead of overflowing, with `overflow-wrap: anywhere`.",
+              "default": "false"
+            },
+            {
               "name": "className",
               "type": "string",
               "required": false,
@@ -3706,6 +3719,13 @@
               "type": "1 | 2 | 3 | 4",
               "required": true,
               "description": "The heading level, rendered as `h1` to `h4`. Also sets the default size and weight, see [Level defaults](#level-defaults)."
+            },
+            {
+              "name": "mono",
+              "type": "boolean",
+              "required": false,
+              "description": "Sets the theme's mono font family (`fontFamily.mono`), with no chip background. For file names, ids and values.",
+              "default": "false"
             },
             {
               "name": "ref",
@@ -3721,9 +3741,9 @@
             },
             {
               "name": "tone",
-              "type": "'primary' | 'secondary' | 'muted' | 'faint' | 'description' | 'danger' | 'success'",
+              "type": "'primary' | 'secondary' | 'muted' | 'faint' | 'description' | 'danger' | 'success' | 'brand'",
               "required": false,
-              "description": "Text colour. `danger` and `success` are for inline error and confirmation text.",
+              "description": "Text colour. `danger` and `success` are for inline error and confirmation text; `brand` is the theme's `brand.active` step, which keeps 4.5:1 on `bg.card` and `bg.page` in both modes.",
               "default": "'primary'"
             },
             {
@@ -3731,6 +3751,13 @@
               "type": "boolean",
               "required": false,
               "description": "Clips to one line with an ellipsis. Also sets `min-width: 0` and `max-width: 100%`, so it clips inside a `Space` with any `align`.",
+              "default": "false"
+            },
+            {
+              "name": "uppercase",
+              "type": "boolean",
+              "required": false,
+              "description": "Renders the text in capitals with `text-transform: uppercase`; the content in the DOM is unchanged.",
               "default": "false"
             },
             {
@@ -3746,6 +3773,12 @@
         }
       ],
       "tokens": [
+        {
+          "path": "color.brand.active",
+          "kind": "color",
+          "light": "#0758d9",
+          "dark": "#91CAFF"
+        },
         {
           "path": "color.chip.danger.text",
           "kind": "color",
@@ -3805,6 +3838,12 @@
           "kind": "color",
           "light": "#5A6375",
           "dark": "#C8CBD2"
+        },
+        {
+          "path": "fontFamily.mono",
+          "kind": "value",
+          "light": "'Cascadia Code', 'Fira Code', monospace",
+          "dark": "'Cascadia Code', 'Fira Code', monospace"
         },
         {
           "path": "fontSize.lg",
@@ -3887,6 +3926,15 @@
       ],
       "changelog": [
         {
+          "version": "0.9.0",
+          "date": "2026-11-30",
+          "tags": [
+            "Text",
+            "Heading"
+          ],
+          "text": "New `align` (`'start' | 'center' | 'end'`), `breakWords` (`overflow-wrap: anywhere`), `uppercase` and `mono` (`fontFamily.mono`) props, and `tone=\"brand\"` (the `brand.active` step, which keeps 4.5:1 on `bg.card` and `bg.page` in both modes)."
+        },
+        {
           "version": "0.2.0",
           "date": "2026-11-21",
           "tags": [
@@ -3923,7 +3971,7 @@
         "TextProps"
       ],
       "importLine": "import { Text, type TextProps } from '@korzun/design/component'",
-      "body": "A run of text with themed size, tone and weight. Use it to set text style by\nprop instead of a style file: a body line, a meta line, a caption, an inline\nerror.\n\n**Unset props inherit.** A bare `<Text>` adds no size, tone or weight, so it\nlooks exactly like the text around it. This keeps the look inside a `Chip`, a\n`Button` or an error block: set only what you want to change.\n\nUse something else for: a heading (`Heading`), a single chip (`Chip`), a line\nof small metadata (`MetaLine`), a boxed alert (`Alert`).\n\n## Usage\n\n### Behaviour\n\n- `tone` is not `Chip`'s `ChipTone` union. `primary` to `description` map to the\n  theme's `color.text.*`; `danger` and `success` use the chip text colours.\n- `danger` and `success` are for inline error and confirmation text. For a\n  boxed message use `Alert`.\n- `truncate` adds `overflow: hidden`, an ellipsis, `white-space: nowrap`,\n  `min-width: 0` and `max-width: 100%`, so a truncated Text clips inside an\n  `Space` with any `align`, and a `Space` nested in a row shrinks too (its\n  root has `min-width: 0`).\n- On `span`, `strong`, `em` and `label`, `truncate` also makes the element\n  `inline-block`, because inline elements ignore overflow. `p` and `div` keep their block display.\n- `as=\"p\"` has its margin reset to 0; space paragraphs with `Space` `gap`.\n- Every other HTML attribute (`id`, `aria-*`, `data-*`, event handlers) passes\n  through. There is no `style` prop.\n- Override with `className` at `'&&'` specificity, never `!important`.\n\n## Do / don't\n\n- Do set only the props you need; leave the rest to inherit.\n- Do use the recipes: body `<Text>`, meta `size=\"sm\" tone=\"muted\"`, caption\n  `size=\"xs\" tone=\"faint\"`.\n- Do put `truncate` on the Text itself, not on a wrapper.\n- Don't use `Text` for headings; use `Heading`.\n- Don't set `tone=\"danger\"` to build a box; it only colours text.\n- Don't add margins to space text; use `Space`.",
+      "body": "A run of text with themed size, tone and weight. Use it to set text style by\nprop instead of a style file: a body line, a meta line, a caption, an inline\nerror.\n\n**Unset props inherit.** A bare `<Text>` adds no size, tone or weight, so it\nlooks exactly like the text around it. This keeps the look inside a `Chip`, a\n`Button` or an error block: set only what you want to change.\n\nUse something else for: a heading (`Heading`), a single chip (`Chip`), a line\nof small metadata (`MetaLine`), a boxed alert (`Alert`).\n\n## Usage\n\n### Behaviour\n\n- `tone` is not `Chip`'s `ChipTone` union. `primary` to `description` map to the\n  theme's `color.text.*`; `danger` and `success` use the chip text colours.\n- `tone=\"brand\"` is the theme's `color.brand.active` step, not `brand.default`:\n  `default` is 4.0:1 on `bg.card` in light mode, under the 4.5:1 text minimum.\n  `active` (`#0758d9` light, `#91CAFF` dark) clears 4.5:1 on `bg.card` and\n  `bg.page` in both modes, and the unit test checks it.\n- `as=\"del\"`, `\"s\"` and `\"ins\"` draw strikethrough or underline through the\n  browser, and say deleted, no-longer-accurate or inserted content to assistive\n  tech. Use `del` for a struck-out old value; there is no `decoration` prop.\n- `align` (`start`, `center`, `end`), `breakWords` (`overflow-wrap: anywhere`),\n  `uppercase` and `mono` (`fontFamily.mono`, no chip background) are static\n  classes; unset, none is emitted and the text inherits.\n- Icons take the Text tone through `currentColor`: put an icon inside a toned\n  Text (or a parent with a colour) and it paints in that tone, in both themes,\n  with no `stroke` or `fill` of its own.\n- `danger` and `success` are for inline error and confirmation text. For a\n  boxed message use `Alert`.\n- `truncate` adds `overflow: hidden`, an ellipsis, `white-space: nowrap`,\n  `min-width: 0` and `max-width: 100%`, so a truncated Text clips inside an\n  `Space` with any `align`, and a `Space` nested in a row shrinks too (its\n  root has `min-width: 0`).\n- On `span`, `strong`, `em` and `label`, `truncate` also makes the element\n  `inline-block`, because inline elements ignore overflow. `p` and `div` keep their block display.\n- `as=\"p\"` has its margin reset to 0; space paragraphs with `Space` `gap`.\n- Every other HTML attribute (`id`, `aria-*`, `data-*`, event handlers) passes\n  through. There is no `style` prop.\n- Override with `className` at `'&&'` specificity, never `!important`.\n\n## Do / don't\n\n- Do set only the props you need; leave the rest to inherit.\n- Do use the recipes: body `<Text>`, meta `size=\"sm\" tone=\"muted\"`, caption\n  `size=\"xs\" tone=\"faint\"`.\n- Do put `truncate` on the Text itself, not on a wrapper.\n- Don't use `Text` for headings; use `Heading`.\n- Don't set `tone=\"danger\"` to build a box; it only colours text.\n- Don't add margins to space text; use `Space`.",
       "examples": [
         {
           "file": "src/component/text/examples/01-basic.tsx",
@@ -3946,7 +3994,7 @@
           "slug": "tones",
           "order": 3,
           "title": "Tones",
-          "description": "`primary` to `description` step down in emphasis. `danger` and `success`\ncolour inline error and confirmation text.",
+          "description": "`primary` to `description` step down in emphasis. `danger` and `success`\ncolour inline error and confirmation text; `brand` is\nthe brand colour for emphasis and links.",
           "code": "import { Space, Text } from '@korzun/design/component';\n\nconst tones = [\n  'primary',\n  'secondary',\n  'muted',\n  'faint',\n  'description',\n  'danger',\n  'success',\n] as const;\n\nexport default function Tones() {\n  return (\n    <Space direction=\"vertical\" gap=\"xs\">\n      {tones.map((tone) => (\n        <Text key={tone} as=\"div\" tone={tone}>\n          {`tone=\"${tone}\"`}\n        </Text>\n      ))}\n    </Space>\n  );\n}\n"
         },
         {
@@ -3988,6 +4036,14 @@
           "title": "Truncate",
           "description": "`truncate` clips to one line with an ellipsis. Beside an action in an\n`Space`, the title shrinks and the button keeps its width; a title above\na meta line in a vertical `Space` shrinks with the row.",
           "code": "import { Space, Text } from '@korzun/design/component';\nimport { Button } from '@korzun/design/control';\nimport { useState } from 'react';\n\nconst title =\n  'Middlemarch: A Study of Provincial Life, in Eight Books, with a Prelude and a Finale, Followed by an Extended Note on the Text, a Chronology, a Map of the Midlands, and a Glossary of Provincial Terms';\n\nexport default function Truncate() {\n  const [opened, setOpened] = useState(0);\n  return (\n    <Space direction=\"vertical\" gap=\"xl\">\n      <Space justify=\"between\">\n        <Text truncate weight=\"semibold\">\n          {title}\n        </Text>\n        <Button type=\"primary\" onClick={() => setOpened((n) => n + 1)}>\n          Open\n        </Button>\n      </Space>\n      <Space justify=\"between\">\n        <Space direction=\"vertical\" gap=\"none\">\n          <Text truncate weight=\"semibold\">\n            {title}\n          </Text>\n          <Text size=\"sm\" tone=\"muted\">\n            George Eliot. Opened: {opened}\n          </Text>\n        </Space>\n        <Button type=\"primary\" onClick={() => setOpened((n) => n + 1)}>\n          Open\n        </Button>\n      </Space>\n    </Space>\n  );\n}\n"
+        },
+        {
+          "file": "src/component/text/examples/09-layout.tsx",
+          "slug": "layout",
+          "order": 9,
+          "title": "Align, wrap, case and mono",
+          "description": "`align` positions the text in its box, `breakWords` wraps a long unbroken\nstring, `uppercase` and `mono` change the case and the font. `del` marks a\nstruck-out old value.",
+          "code": "import { Space, Text } from '@korzun/design/component';\n\nexport default function Layout() {\n  return (\n    <Space direction=\"vertical\" gap=\"sm\">\n      <Text as=\"div\" align=\"center\">\n        align=\"center\"\n      </Text>\n      <Text as=\"div\" align=\"end\">\n        align=\"end\"\n      </Text>\n      <Text as=\"div\" uppercase size=\"xs\" tone=\"muted\" weight=\"semibold\">\n        uppercase label\n      </Text>\n      <Text as=\"div\" mono>\n        mono: 3f2a-91bc-0d44\n      </Text>\n      <div style={{ width: 160 }}>\n        <Text as=\"div\" breakWords mono>\n          breakWords: a-very-long-unbroken-file-name-without-spaces.epub\n        </Text>\n      </div>\n      <Text as=\"div\">\n        <Text as=\"del\" tone=\"muted\">\n          $24\n        </Text>{' '}\n        <Text tone=\"brand\" weight=\"semibold\">\n          $18\n        </Text>\n      </Text>\n    </Space>\n  );\n}\n"
         }
       ],
       "preview": {
@@ -4010,11 +4066,24 @@
               "description": "The text."
             },
             {
-              "name": "as",
-              "type": "'span' | 'p' | 'div' | 'label' | 'strong' | 'em'",
+              "name": "align",
+              "type": "'start' | 'center' | 'end'",
               "required": false,
-              "description": "The element to render. `p` has its margin reset to 0; space paragraphs with `Space` `gap`.",
+              "description": "Aligns the text inside its box: `start`, `center` or `end` (logical, so it follows the writing direction). Unset, it inherits."
+            },
+            {
+              "name": "as",
+              "type": "'span' | 'p' | 'div' | 'label' | 'strong' | 'em' | 'del' | 's' | 'ins'",
+              "required": false,
+              "description": "The element to render. `del`, `s` and `ins` mark deleted, no-longer-accurate and inserted content (the browser draws the line). `p` has its margin reset to 0; space paragraphs with `Space` `gap`.",
               "default": "'span'"
+            },
+            {
+              "name": "breakWords",
+              "type": "boolean",
+              "required": false,
+              "description": "Lets a long unbroken string (a URL, a file name, an id) wrap at any character instead of overflowing, with `overflow-wrap: anywhere`.",
+              "default": "false"
             },
             {
               "name": "className",
@@ -4027,6 +4096,13 @@
               "type": "string",
               "required": false,
               "description": "The id of the control this label describes. Only for `as=\"label\"`."
+            },
+            {
+              "name": "mono",
+              "type": "boolean",
+              "required": false,
+              "description": "Sets the theme's mono font family (`fontFamily.mono`), with no chip background. For file names, ids and values.",
+              "default": "false"
             },
             {
               "name": "ref",
@@ -4042,15 +4118,22 @@
             },
             {
               "name": "tone",
-              "type": "'primary' | 'secondary' | 'muted' | 'faint' | 'description' | 'danger' | 'success'",
+              "type": "'primary' | 'secondary' | 'muted' | 'faint' | 'description' | 'danger' | 'success' | 'brand'",
               "required": false,
-              "description": "Text colour. `primary` to `description` use the theme's `color.text` tokens; `danger` and `success` use the chip text colours, for inline error and confirmation text. Unset, it inherits from the parent."
+              "description": "Text colour. `primary` to `description` use the theme's `color.text` tokens; `danger` and `success` use the chip text colours, for inline error and confirmation text; `brand` is the theme's `brand.active` step, which keeps 4.5:1 on `bg.card` and `bg.page` in both modes (`brand.default` does not in light mode). Unset, it inherits from the parent."
             },
             {
               "name": "truncate",
               "type": "boolean",
               "required": false,
               "description": "Clips to one line with an ellipsis. Also sets `min-width: 0` and `max-width: 100%`, so it clips inside a `Space` with any `align`. On `span`, `strong`, `em` and `label` it also makes the element `inline-block`, because inline elements ignore overflow.",
+              "default": "false"
+            },
+            {
+              "name": "uppercase",
+              "type": "boolean",
+              "required": false,
+              "description": "Renders the text in capitals with `text-transform: uppercase`; the content in the DOM is unchanged.",
               "default": "false"
             },
             {
@@ -4066,6 +4149,12 @@
         }
       ],
       "tokens": [
+        {
+          "path": "color.brand.active",
+          "kind": "color",
+          "light": "#0758d9",
+          "dark": "#91CAFF"
+        },
         {
           "path": "color.chip.danger.text",
           "kind": "color",
@@ -4125,6 +4214,12 @@
           "kind": "color",
           "light": "#5A6375",
           "dark": "#C8CBD2"
+        },
+        {
+          "path": "fontFamily.mono",
+          "kind": "value",
+          "light": "'Cascadia Code', 'Fira Code', monospace",
+          "dark": "'Cascadia Code', 'Fira Code', monospace"
         },
         {
           "path": "fontSize.lg",
@@ -4200,6 +4295,23 @@
         }
       ],
       "changelog": [
+        {
+          "version": "0.9.0",
+          "date": "2026-11-30",
+          "tags": [
+            "Text",
+            "Heading"
+          ],
+          "text": "New `align` (`'start' | 'center' | 'end'`), `breakWords` (`overflow-wrap: anywhere`), `uppercase` and `mono` (`fontFamily.mono`) props, and `tone=\"brand\"` (the `brand.active` step, which keeps 4.5:1 on `bg.card` and `bg.page` in both modes)."
+        },
+        {
+          "version": "0.9.0",
+          "date": "2026-11-30",
+          "tags": [
+            "Text"
+          ],
+          "text": "`as` gains `'del'`, `'s'` and `'ins'`, for struck-out and inserted content. Icons inside a toned Text take its colour through `currentColor` (documented)."
+        },
         {
           "version": "0.2.0",
           "date": "2026-11-21",
@@ -13791,7 +13903,7 @@
         "IconProps"
       ],
       "importLine": "import { AdjustmentsHorizontalIcon, AlertOctagonIcon, BookIcon, BooksIcon, CheckIcon, ChevronCircleIcon, ChevronIcon, CircleXIcon, ClockIcon, CopyIcon, DeviceIcon, DownloadIcon, EyeIcon, EyeOffIcon, HandLoveYouIcon, HandOkIcon, HandPeaceIcon, HandsClapIcon, HomeIcon, InfoCircleIcon, KeyIcon, ListCheckIcon, MoreIcon, RowRemoveIcon, SearchIcon, SettingsIcon, SpinnerIcon, ThumbDownIcon, UploadIcon, UserIcon, UsersIcon, XIcon, defaultFilledIconProps, defaultStrokeIconProps, type IconProps } from '@korzun/design/icon'",
-      "body": "Inline SVG icon components, mostly from [Tabler](https://tabler.io/icons) on a\n24×24 view box. Each one paints in `currentColor`, so it takes the text colour\nof wherever it sits, in both themes, including hover and selected states.\n\nUse something else for: a determinate progress mark (`ProgressCircle`), a\nloading state on a button (`Button`'s `loading`, which draws the spinner for\nyou).\n\n## Usage\n\n### Props\n\nEvery icon takes the same `IconProps`, listed below. `defaultStrokeIconProps`\nand `defaultFilledIconProps` are exported for building your own icon with the\nsame defaults.\n\n### Sizing and colour\n\n- Size with `width`/`height` props (`<HomeIcon width={14} height={14} />`), or\n  with `height: '1em', width: '1em'` in a class so it scales with the text (this\n  is what `Button` does for `prefix`/`suffix`).\n- Colour by setting `color` on the icon or any ancestor. Don't pass `stroke` or\n  `fill` colours; they bypass the theme.\n\n### Passing icons to other components\n\nComponents take the icon **component**, never an element:\n\n```tsx\n<Button prefix={SearchIcon}>Search</Button>                 // ComponentType<IconProps>\n<ConfirmModal icon={AlertOctagonIcon} danger … />\nconst item: NavItem = { to: '/', label: 'Home', Icon: HomeIcon, active };\noptions={[{ value: 'grid', label: 'Grid', Icon: BooksIcon }]} // SegmentedControl\n```\n\n### Kinds of icon\n\nEvery icon is listed in the table below, and the docs site also shows them as a grid. Each is one of three kinds.\n\n- **Stroke** icons draw outlines and take `stroke` and `strokeWidth`.\n- **Filled** icons (`AlertOctagonIcon`, `CheckIcon`, `CircleXIcon`,\n  `InfoCircleIcon`) ignore `stroke` and `strokeWidth`.\n- **Emoji** icons (`HandLoveYouIcon`, `HandOkIcon`, `HandPeaceIcon`,\n  `HandsClapIcon`, `ThumbDownIcon`) draw the platform's colour-emoji glyph as an\n  alpha mask over `currentColor`, so they recolour like the others but their\n  exact shape depends on the OS emoji font. They ignore `fill`, `stroke` and\n  `strokeWidth`.\n\nTwo to know: `ChevronIcon` points right, so rotate it via `className` for other\ndirections. `SpinnerIcon` is a quarter arc that **does not spin by itself**; use\n`Spinner` (component) for a ready-made loader, not a hand-built `SpinnerIcon`:\n\n```tsx\n<Spinner label=\"Loading books\" />\n```\n\n### Every icon\n\n| Export | Kind | Depicts |\n|---|---|---|\n| `AdjustmentsHorizontalIcon` | stroke | Three horizontal sliders (general settings, filters). |\n| `AlertOctagonIcon` | filled | Octagon with `!` (danger/warning; confirm modals). |\n| `BookIcon` | stroke | A single book (Tabler `book-2`). |\n| `BooksIcon` | stroke | Books standing on a shelf. |\n| `CheckIcon` | filled | A check mark (success). |\n| `ChevronCircleIcon` | stroke | Right chevron in a circle (Card's collapse toggle). |\n| `ChevronIcon` | stroke | Right-pointing chevron; rotate it via `className` for other directions. |\n| `CircleXIcon` | filled | X in a filled circle (clear, error). |\n| `ClockIcon` | stroke | Clock face (time, pending). |\n| `CopyIcon` | stroke | Two overlapping sheets (copy to clipboard). |\n| `DeviceIcon` | stroke | A tablet / e-reader (Tabler `device-tablet`). |\n| `DownloadIcon` | stroke | Arrow down into a tray (download). |\n| `EyeIcon` | stroke | An open eye (show, reveal a hidden value). |\n| `EyeOffIcon` | stroke | An eye with a slash (hide a value). |\n| `HandLoveYouIcon` | emoji | 🤟 silhouette (rating 5, \"Love\"). |\n| `HandOkIcon` | emoji | 👌 silhouette (rating 2, \"Okay\"). |\n| `HandPeaceIcon` | emoji | ✌️ silhouette (rating 3, \"Nice\"). |\n| `HandsClapIcon` | emoji | 👏 silhouette (rating 4, \"Great\"). |\n| `HomeIcon` | stroke | A house. |\n| `InfoCircleIcon` | filled | `i` in a filled circle (info). |\n| `KeyIcon` | stroke | A key (passwords, credentials). |\n| `ListCheckIcon` | stroke | Checklist (requests, tasks). |\n| `MoreIcon` | stroke | Three horizontal dots (overflow menu). |\n| `RowRemoveIcon` | stroke | A table row with an X under it (remove row). |\n| `SearchIcon` | stroke | Magnifying glass. |\n| `SettingsIcon` | stroke | Gear. |\n| `SpinnerIcon` | stroke | A quarter arc. **Does not spin by itself**; use `Spinner` (component) for a ready-made loader. |\n| `ThumbDownIcon` | emoji | 👎 silhouette (rating 1, \"Bad\"). |\n| `UploadIcon` | stroke | Arrow up out of a tray. |\n| `UserIcon` | stroke | One person. |\n| `UsersIcon` | stroke | Two people. |\n| `XIcon` | stroke | An X (close, dismiss, error toast). |\n\n## Do / don't\n\n- Do pass `aria-hidden` when the icon sits next to a text label.\n- Do give a standalone meaningful icon `role` and `aria-label`.\n- Don't pass `<Icon />` elements where a component is expected.\n- Don't import from icon file paths; only `@korzun/design/icon` is exported.",
+      "body": "Inline SVG icon components, mostly from [Tabler](https://tabler.io/icons) on a\n24×24 view box. Each one paints in `currentColor`, so it takes the text colour\nof wherever it sits, in both themes, including hover and selected states. Put one inside a toned `Text` (for\nexample `tone=\"brand\"` or `tone=\"danger\"`) and it takes that tone through\n`currentColor`.\n\nUse something else for: a determinate progress mark (`ProgressCircle`), a\nloading state on a button (`Button`'s `loading`, which draws the spinner for\nyou).\n\n## Usage\n\n### Props\n\nEvery icon takes the same `IconProps`, listed below. `defaultStrokeIconProps`\nand `defaultFilledIconProps` are exported for building your own icon with the\nsame defaults.\n\n### Sizing and colour\n\n- Size with `width`/`height` props (`<HomeIcon width={14} height={14} />`), or\n  with `height: '1em', width: '1em'` in a class so it scales with the text (this\n  is what `Button` does for `prefix`/`suffix`).\n- Colour by setting `color` on the icon or any ancestor. Don't pass `stroke` or\n  `fill` colours; they bypass the theme.\n\n### Passing icons to other components\n\nComponents take the icon **component**, never an element:\n\n```tsx\n<Button prefix={SearchIcon}>Search</Button>                 // ComponentType<IconProps>\n<ConfirmModal icon={AlertOctagonIcon} danger … />\nconst item: NavItem = { to: '/', label: 'Home', Icon: HomeIcon, active };\noptions={[{ value: 'grid', label: 'Grid', Icon: BooksIcon }]} // SegmentedControl\n```\n\n### Kinds of icon\n\nEvery icon is listed in the table below, and the docs site also shows them as a grid. Each is one of three kinds.\n\n- **Stroke** icons draw outlines and take `stroke` and `strokeWidth`.\n- **Filled** icons (`AlertOctagonIcon`, `CheckIcon`, `CircleXIcon`,\n  `InfoCircleIcon`) ignore `stroke` and `strokeWidth`.\n- **Emoji** icons (`HandLoveYouIcon`, `HandOkIcon`, `HandPeaceIcon`,\n  `HandsClapIcon`, `ThumbDownIcon`) draw the platform's colour-emoji glyph as an\n  alpha mask over `currentColor`, so they recolour like the others but their\n  exact shape depends on the OS emoji font. They ignore `fill`, `stroke` and\n  `strokeWidth`.\n\nTwo to know: `ChevronIcon` points right, so rotate it via `className` for other\ndirections. `SpinnerIcon` is a quarter arc that **does not spin by itself**; use\n`Spinner` (component) for a ready-made loader, not a hand-built `SpinnerIcon`:\n\n```tsx\n<Spinner label=\"Loading books\" />\n```\n\n### Every icon\n\n| Export | Kind | Depicts |\n|---|---|---|\n| `AdjustmentsHorizontalIcon` | stroke | Three horizontal sliders (general settings, filters). |\n| `AlertOctagonIcon` | filled | Octagon with `!` (danger/warning; confirm modals). |\n| `BookIcon` | stroke | A single book (Tabler `book-2`). |\n| `BooksIcon` | stroke | Books standing on a shelf. |\n| `CheckIcon` | filled | A check mark (success). |\n| `ChevronCircleIcon` | stroke | Right chevron in a circle (Card's collapse toggle). |\n| `ChevronIcon` | stroke | Right-pointing chevron; rotate it via `className` for other directions. |\n| `CircleXIcon` | filled | X in a filled circle (clear, error). |\n| `ClockIcon` | stroke | Clock face (time, pending). |\n| `CopyIcon` | stroke | Two overlapping sheets (copy to clipboard). |\n| `DeviceIcon` | stroke | A tablet / e-reader (Tabler `device-tablet`). |\n| `DownloadIcon` | stroke | Arrow down into a tray (download). |\n| `EyeIcon` | stroke | An open eye (show, reveal a hidden value). |\n| `EyeOffIcon` | stroke | An eye with a slash (hide a value). |\n| `HandLoveYouIcon` | emoji | 🤟 silhouette (rating 5, \"Love\"). |\n| `HandOkIcon` | emoji | 👌 silhouette (rating 2, \"Okay\"). |\n| `HandPeaceIcon` | emoji | ✌️ silhouette (rating 3, \"Nice\"). |\n| `HandsClapIcon` | emoji | 👏 silhouette (rating 4, \"Great\"). |\n| `HomeIcon` | stroke | A house. |\n| `InfoCircleIcon` | filled | `i` in a filled circle (info). |\n| `KeyIcon` | stroke | A key (passwords, credentials). |\n| `ListCheckIcon` | stroke | Checklist (requests, tasks). |\n| `MoreIcon` | stroke | Three horizontal dots (overflow menu). |\n| `RowRemoveIcon` | stroke | A table row with an X under it (remove row). |\n| `SearchIcon` | stroke | Magnifying glass. |\n| `SettingsIcon` | stroke | Gear. |\n| `SpinnerIcon` | stroke | A quarter arc. **Does not spin by itself**; use `Spinner` (component) for a ready-made loader. |\n| `ThumbDownIcon` | emoji | 👎 silhouette (rating 1, \"Bad\"). |\n| `UploadIcon` | stroke | Arrow up out of a tray. |\n| `UserIcon` | stroke | One person. |\n| `UsersIcon` | stroke | Two people. |\n| `XIcon` | stroke | An X (close, dismiss, error toast). |\n\n## Do / don't\n\n- Do pass `aria-hidden` when the icon sits next to a text label.\n- Do give a standalone meaningful icon `role` and `aria-label`.\n- Don't pass `<Icon />` elements where a component is expected.\n- Don't import from icon file paths; only `@korzun/design/icon` is exported.",
       "examples": [
         {
           "file": "src/icon/examples/01-basic.tsx",
@@ -14763,6 +14875,23 @@
             "StickyBar"
           ],
           "text": "The default and `wide` column widths now come from the `layout.pageWidth` and `layout.pageWidthWide` tokens (same values by default), so `StickyBar` still lines up with `Page` after an `extend` override."
+        },
+        {
+          "version": "0.9.0",
+          "date": "2026-11-30",
+          "tags": [
+            "Text",
+            "Heading"
+          ],
+          "text": "New `align` (`'start' | 'center' | 'end'`), `breakWords` (`overflow-wrap: anywhere`), `uppercase` and `mono` (`fontFamily.mono`) props, and `tone=\"brand\"` (the `brand.active` step, which keeps 4.5:1 on `bg.card` and `bg.page` in both modes)."
+        },
+        {
+          "version": "0.9.0",
+          "date": "2026-11-30",
+          "tags": [
+            "Text"
+          ],
+          "text": "`as` gains `'del'`, `'s'` and `'ins'`, for struck-out and inserted content. Icons inside a toned Text take its colour through `currentColor` (documented)."
         }
       ]
     },
