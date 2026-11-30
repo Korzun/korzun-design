@@ -3,8 +3,8 @@ import { useCallback, useId, useState } from 'react';
 
 import { useDepthClassKey } from '../../component/surface/index.js';
 import { IconProps } from '../../icon/index.js';
+import { FieldAction } from '../../shared/field-action.js';
 import { PREFIX_SIZE, useStyle } from '../../shared/field-style.js';
-import { Button } from '../button/index.js';
 
 /** Trailing icon button of a `TextInput`. */
 type Action = {
@@ -189,19 +189,7 @@ export const TextInput = ({
               <Prefix height={PREFIX_SIZE} width={PREFIX_SIZE} strokeWidth={2} />
             </span>
           )}
-          {action && (
-            <div className={cx(style.action)}>
-              <Button
-                type="link"
-                danger={action.danger}
-                disabled={disabled}
-                ariaLabel={action.ariaLabel}
-                onClick={action.action}
-              >
-                <action.icon height={20} width={20} strokeWidth={2} />
-              </Button>
-            </div>
-          )}
+          {action && <FieldAction action={action} disabled={disabled} />}
           {showCounter && (
             <span
               className={cx(

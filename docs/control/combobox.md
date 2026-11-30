@@ -3,11 +3,12 @@ title: Combobox
 description: A free-text field with suggestions in a list under it, which the caller fills for the current text, locally or from a server.
 category: Inputs
 ---
+
 # Combobox
 
 <!-- generated:import -->
 
-`import { Combobox, type ComboboxProps } from '@korzun/design/control'`
+`import { Combobox, type ComboboxOption, type ComboboxProps } from '@korzun/design/control'`
 
 <!-- /generated:import -->
 
@@ -38,7 +39,9 @@ place of the options.
 
 ### Choosing an option
 
-`onSelect` receives the option's `value` and `label`, and the list closes. The
+`onSelect` receives the option as an object, with its `group`, `icon` and
+`meta` when it has them (a string option arrives as `{ value, label }`), and
+the list closes. The
 text does not change by itself: set it from `onSelect` (to the label, or to
 `''` to clear it for the next pick, as [Filters as chips](#filters-as-chips)
 does). Chosen filters shown as chips are the caller's: render a `Chip` with
@@ -46,21 +49,59 @@ does). Chosen filters shown as chips are the caller's: render a `Chip` with
 
 ### Keyboard
 
-Typing opens the list when there is something to show; focus alone does not.
-No option is active until an arrow key moves to one.
+Typing opens the list when there is something to show; focus alone does not,
+unless `openOnFocus` is set. No option is active until an arrow key moves to
+one, unless `autoActivate` is set.
 
 | Key                 | Does                                                                                                                                                       |
 | ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | ArrowDown / ArrowUp | Opens the list if it is closed, and moves the active option (wrapping), skipping disabled ones. Does nothing while `loading`                               |
 | Enter               | Selects the active option. With no active option (or one that has turned disabled) it does nothing here, so it reaches the form (submitting a search, say) |
 | Escape              | Closes the list and keeps the text. With the list closed it is left to an enclosing dialog                                                                 |
-| Home / End          | Move the caret in the text; the list keeps no active option                                                                                                |
+| Home / End          | Move the caret in the text; the list keeps no active option (with `autoActivate`, the first one is active again)                                           |
 | Tab                 | Closes the list and moves on                                                                                                                               |
 
 Focus stays in the field throughout: the active option is announced through
 `aria-activedescendant`, and a click on an option selects it without taking
 focus from the field. An option with `disabled: true` is skipped by the arrows,
 and a click on it does nothing.
+
+### Groups, icons and meta
+
+An object option can carry a `group`, an `icon` and a `meta`:
+
+- `group`: each run of consecutive options with the same `group` renders under
+  a header, as an ARIA `group` inside the listbox, named by the header. The
+  header is not an option: the arrows skip it. Options are not reordered, so
+  pass them in group order; the same group split by another becomes two runs.
+- `icon`: a decorative icon before the label, in the option's text colour,
+  hidden from screen readers.
+- `meta`: short content after the label, right-aligned (a `Chip size="sm"`, a
+  “＋”). It is read as part of the option's name, so keep it textual. A `Chip`
+  there is display-only unless you give it `onClick`; don't.
+
+With groups, the header names the kind of thing, so don't repeat it as a badge
+on every option. Two options may share a `value` only in different groups.
+
+### As a search bar
+
+A search bar is a `Combobox` in a `<form>`: picking an option applies it (a
+filter, a page), and Enter with no option active submits the typed text.
+[Search bar](#search-bar) shows the whole pattern.
+
+- `openOnFocus` opens the list when the field takes focus, and on a click in it
+  once Escape has closed it, if there is something to show. Pass quick picks as
+  `options` while the text is empty, and suggestions once it is not.
+- `autoActivate` makes the first enabled option active whenever the list opens
+  or its options change, so Enter picks it. Escape closes the list, and Enter
+  then submits the text as typed. While `loading` nothing is active, so Enter
+  does nothing until the results arrive. Turn it on only while there is text
+  (`autoActivate={text !== ''}`) if Enter in an empty field should not pick a
+  quick pick.
+- `action` puts an icon button in the field's right end, the same as
+  `TextInput`'s: a Clear that empties the text and the filters, say. It does
+  not move focus.
+- `fullWidth` stretches the field across its row.
 
 ### Announcements
 
@@ -421,6 +462,134 @@ export default function InDialog() {
 }
 ```
 
+### Search bar
+
+A search bar over a catalogue of projects, people and tags. `openOnFocus`
+shows quick picks while the text is empty; typed text gets suggestions
+under `group` headers (Type, Status, Rating, Tag), with a rating `icon` and
+a “＋” `meta` on the tags, which add to the filters where the other groups
+replace their own. `autoActivate` is on while there is text, so Enter picks
+the first suggestion; Escape then Enter searches the text as typed. The
+Clear `action` empties the text and the filters, and `fullWidth` stretches
+the field across its row.
+
+```tsx
+import { Chip, Space, Text } from '@korzun/design/component';
+import { Combobox, type ComboboxOption } from '@korzun/design/control';
+import {
+  HandLoveYouIcon,
+  HandOkIcon,
+  HandsClapIcon,
+  SearchIcon,
+  ThumbDownIcon,
+  XIcon,
+} from '@korzun/design/icon';
+import { useState, type FormEvent } from 'react';
+
+type Filter = Exclude<ComboboxOption, string>;
+
+const TYPES: Filter[] = ['Project', 'Person', 'Tag'].map((label) => ({
+  value: label.toLowerCase(),
+  label,
+  group: 'Type',
+}));
+const STATUSES: Filter[] = ['Active', 'Paused', 'Archived'].map((label) => ({
+  value: label.toLowerCase(),
+  label,
+  group: 'Status',
+}));
+const RATINGS: Filter[] = [
+  { value: 'loved', label: 'Loved', group: 'Rating', icon: HandLoveYouIcon },
+  { value: 'liked', label: 'Liked', group: 'Rating', icon: HandsClapIcon },
+  { value: 'okay', label: 'Okay', group: 'Rating', icon: HandOkIcon },
+  { value: 'disliked', label: 'Disliked', group: 'Rating', icon: ThumbDownIcon },
+];
+const TAGS: Filter[] = ['Design', 'Research', 'Backend', 'Marketing', 'Hiring'].map((label) => ({
+  value: label.toLowerCase(),
+  label,
+  group: 'Tag',
+  meta: '＋',
+}));
+
+const same = (a: Filter, b: Filter) => a.group === b.group && a.value === b.value;
+
+export default function SearchBar() {
+  const [text, setText] = useState('');
+  const [filters, setFilters] = useState<Filter[]>([STATUSES[0]]);
+  const [searched, setSearched] = useState<string | null>(null);
+
+  const available = (list: Filter[]) => list.filter((o) => !filters.some((f) => same(f, o)));
+  const q = text.trim().toLowerCase();
+  const options =
+    q === ''
+      ? // Quick picks for an empty field.
+        [...available(STATUSES), ...available(RATINGS)]
+      : available([...TYPES, ...STATUSES, ...RATINGS, ...TAGS]).filter((o) =>
+          o.label.toLowerCase().includes(q)
+        );
+
+  const pick = (option: Filter) => {
+    // A tag adds to the filters; any other group replaces its own filter.
+    const kept = option.group === 'Tag' ? filters : filters.filter((f) => f.group !== option.group);
+    setFilters([...kept, option]);
+    setText('');
+  };
+
+  const submit = (e: FormEvent) => {
+    e.preventDefault();
+    setSearched(text);
+  };
+
+  return (
+    <Space as="form" direction="vertical" onSubmit={submit}>
+      <Combobox
+        name="q"
+        ariaLabel="Search the catalogue"
+        placeholder="Search projects, people, tags…"
+        prefix={SearchIcon}
+        fullWidth
+        openOnFocus
+        autoActivate={text !== ''}
+        value={text}
+        options={options}
+        onChange={setText}
+        onSelect={pick}
+        action={
+          text !== '' || filters.length > 0
+            ? {
+                icon: XIcon,
+                ariaLabel: 'Clear search',
+                action: () => {
+                  setText('');
+                  setFilters([]);
+                  setSearched(null);
+                },
+              }
+            : undefined
+        }
+      />
+      {filters.length > 0 && (
+        <Space wrap>
+          {filters.map((f) => (
+            <Chip
+              key={`${f.group}:${f.value}`}
+              size="sm"
+              onRemove={() => setFilters(filters.filter((other) => !same(other, f)))}
+            >
+              {`${f.group}: ${f.label}`}
+            </Chip>
+          ))}
+        </Space>
+      )}
+      <Text tone="muted">
+        {searched === null ? 'Press Enter to search' : `Searched for “${searched}”`}
+        {filters.length > 0 && ` · ${filters.length} filter${filters.length === 1 ? '' : 's'}`}
+      </Text>
+    </Space>
+  );
+}
+```
+
 <!-- /generated:examples -->
 
 <!-- generated:props -->
@@ -429,22 +598,48 @@ export default function InDialog() {
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
+| `action` | [TextInputAction](../control/text-input.md#textinputaction) |  | An icon button inside the field's right end, such as a clear button, the same as [TextInput](text-input.md)'s. It does not move focus: give focus back to the field from `action` if you want it there. |
 | `ariaLabel` | `string` |  | Accessible name of the field and its list when there is no visible `label`. With a `label`, the label names them and this is ignored. |
+| `autoActivate` | `boolean` | `false` | Makes the first enabled option active whenever the list opens or its options change, so Enter picks it. Escape closes the list, and Enter then reaches the form. Nothing is active while `loading`. |
 | `className` | `string` |  | Added last on the root. Override with `'&&'` specificity, never `!important`. |
 | `disabled` | `boolean` | `false` | Greys the field out, blocks typing and keeps the list closed. A disabled field is not submitted, like a native one. |
 | `emptyText` | `string` |  | Shown in the list, and announced, when `options` is empty and the text is not. Unset, an empty result closes the list. |
+| `fullWidth` | `boolean` | `false` | Stretches the field to the full width of its row, as [TextInput](text-input.md)'s. |
 | `label` | `string` |  | Visible label, linked to the field so it names it and the list. |
 | `loading` | `boolean` | `false` | Shows a spinner and `loadingText` in the list in place of the options, and announces it. Set it while you fetch the options for the current text. The arrow keys do nothing meanwhile, since the options shown are stale. |
 | `loadingText` | `string` | `'Loading…'` | The text shown, and announced, while `loading`. Translate it for a localised app. |
 | `name` | `string` |  | The input's `name`, so the text submits with a surrounding `<form>`. |
 | `onBlur` | `(event: FocusEvent<HTMLInputElement>) => void` |  | Called when the input loses focus, with the focus event, like [TextInput](text-input.md)'s. The list closes either way. |
 | `onChange` (required) | `(text: string) => void` |  | Receives the text on every keystroke; not an event. Set `value` from it. |
-| `onSelect` (required) | `(option: { value: string; label: string; }) => void` |  | Receives the chosen option's `value` and `label` when one is picked with Enter or a click; the list then closes. The text is left as it is: set it here to change it. |
-| `options` (required) | [SelectOption](../control/select.md#types)`[]` |  | The suggestions for the current text, shown as given: the field does not filter them; see [Filtering](#filtering). Strings or `{ label, value, description?, disabled? }`, as [Select](select.md)'s. |
+| `onSelect` (required) | `(option: Exclude<`[ComboboxOption](#types)`, string>) => void` |  | Receives the chosen option when one is picked with Enter or a click, as an object with its `group`, `icon` and `meta` (a string option arrives as `{ value, label }`); the list then closes. The text is left as it is: set it here to change it. |
+| `openOnFocus` | `boolean` | `false` | Opens the list when the field takes focus, and on a click in it while it is focused and closed, if there is something to show. Pass quick picks as `options` while the text is empty; see [As a search bar](#as-a-search-bar). |
+| `options` (required) | [ComboboxOption](#types)`[]` |  | The suggestions for the current text, shown as given: the field does not filter them; see [Filtering](#filtering). Strings or objects; a string is its own value and label. |
 | `placeholder` | `string` |  | Placeholder text for the input. |
 | `prefix` | `ComponentType<IconProps>` |  | A decorative icon inside the field's left end (`prefix={SearchIcon}`), an icon component, not an element. It is hidden from screen readers, so name the field with `label` or `ariaLabel`. |
 | `ref` | `Ref<HTMLInputElement>` |  | Ref to the `<input>` element, for focusing it or reading its selection. |
 | `value` (required) | `string` |  | The text in the field. Controlled: the field shows this, so update it from `onChange`. |
+
+### Types
+
+```ts
+/** An option of a `Combobox`: a string (its own value and label) or an object. */
+type ComboboxOption = string | {
+    /** What `onSelect` passes on. Two options may share a value only in different groups. */
+    value: string;
+    /** The text shown, with the match for the current text highlighted. */
+    label: string;
+    /** A second line under the label, in secondary text. */
+    description?: string;
+    /** Shown faint; the arrows skip it and a click on it does nothing. */
+    disabled?: boolean;
+    /** A header to show the option under: each run of consecutive options with the same `group` renders as one ARIA group named by it. Options are not reordered, so order them by group; see [Groups, icons and meta](#groups-icons-and-meta). */
+    group?: string;
+    /** A decorative icon before the label, an icon component, not an element. It takes the option's text colour and is hidden from screen readers. */
+    icon?: ComponentType<IconProps>;
+    /** Short content after the label, right-aligned: a `Chip size="sm"`, a “＋”. It is part of the option's accessible name, so keep it textual. */
+    meta?: ReactNode;
+};
+```
 
 <!-- /generated:props -->
 
@@ -498,6 +693,8 @@ export default function InDialog() {
 
 ## Changelog
 
+- **0.9.0** (2026-11-30): Search-bar props: `openOnFocus` (focus, or a click once Escape has closed it, opens the list when there is something to show), `autoActivate` (the first enabled option is active whenever the list opens or its options change, so Enter picks it; Escape then Enter submits the text; nothing is active while `loading`), `action` (an icon button in the field's right end, `TextInput`'s `action` shape) and `fullWidth`.
+- **0.9.0** (2026-11-30): Options take `group` (each run of consecutive options with the same group renders under a header, as an ARIA `group` the arrows pass through), `icon` (decorative, before the label) and `meta` (right-aligned, part of the option's name), typed by the new `ComboboxOption` export. `onSelect` now receives the whole option object, `group`, `icon` and `meta` included (a superset of `{ value, label }`).
 - **0.8.0** (2026-11-28): New `Combobox` (control): free text with suggestions, the WAI-ARIA combobox with list autocomplete. Takes `value`, `onChange(text)` on every key, `options` as `Select`'s (with `description` and `disabled`) shown as given, without filtering, and `onSelect({ value, label })` on Enter or a click; the match in each label is highlighted. Also `loading` (a spinner row saying `loadingText`, “Loading…” by default; the arrow keys do nothing while it shows), `emptyText`, `label`/`ariaLabel`, `placeholder`, `prefix`, `name` (the text submits with a form) and `disabled`. Escape closes the list and keeps the text; Enter with no active option is left to the form. Takes a `ref` to the input and `onBlur(event)` like `TextInput`'s (the list closes either way).
 
 <!-- /generated:changelog -->
