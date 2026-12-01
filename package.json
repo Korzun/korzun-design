@@ -72,7 +72,7 @@
     "test:watch": "vitest",
     "lint": "oxlint src gallery scripts recipes && oxfmt --check \"src/**/*.{ts,tsx}\" \"gallery/**/*.{ts,tsx}\" \"recipes/**/*.{ts,tsx}\" && tsc --noEmit",
     "lint:fix": "oxlint src gallery scripts recipes --fix && oxfmt \"src/**/*.{ts,tsx}\" \"gallery/**/*.{ts,tsx}\" \"recipes/**/*.{ts,tsx}\"",
-    "prepack": "npm run build"
+    "prepare": "npm run build"
   },
   "peerDependencies": {
     "classnames": "^2",
