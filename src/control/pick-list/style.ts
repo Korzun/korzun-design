@@ -7,6 +7,8 @@ import { createUseStyles, type Theme } from '../../theme/index.js';
 // - `44px` minimum row height on a coarse pointer (touch target size);
 // - `0.5` opacity on a disabled row: the library's disabled fade, as Button;
 // - `0` list reset (margin, padding, list-style) and `100%`/`border-box` sizing.
+// The selected row (`selectedKey`) takes `brand.light`, kept under hover and focus;
+// `text.primary` and `text.muted` keep 4.5:1 on it in both modes (index.test.tsx).
 // The list clips its rows to its own corners, which follow surface depth like a
 // field (md with no surface and in a card, lg on the page, sm two levels in);
 // the rows themselves are square, so they sit flush against the clip.
@@ -37,6 +39,12 @@ export const useStyle = createUseStyles((theme: Theme) => ({
     '&:hover:not($disabled), &:focus-visible': { backgroundColor: theme.color.bg.hover },
     '&:focus-visible': { outlineColor: theme.color.border.focus },
     '&$disabled': { opacity: 0.5, cursor: 'not-allowed' },
+  },
+  // The doubled class out-ranks `row`'s hover and focus fill, so the tint stays.
+  selected: {
+    '&$selected, &$selected:hover:not($disabled), &$selected:focus-visible': {
+      backgroundColor: theme.color.brand.light,
+    },
   },
   disabled: {},
   empty: { padding: `${theme.space.lg}` },

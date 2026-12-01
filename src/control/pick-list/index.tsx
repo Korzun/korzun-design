@@ -23,6 +23,8 @@ export type PickListItem = {
 export type PickListProps = {
   /** The rows, in display order. */
   items: PickListItem[];
+  /** The `key` of the row to draw selected (brand tint, `aria-selected="true"`), and where the Tab stop starts. For pick-then-confirm: keep the last picked key here until the user confirms. `onPick` still fires for every choice. Unset, or a key that is missing or disabled, no row is selected. */
+  selectedKey?: string;
   /** Called with the row's `key` when the user clicks it or presses Enter or Space on it, once per press (a held key's auto-repeat is ignored). Arrow keys only move focus and never call it. Not called for a disabled row. */
   onPick: (key: string) => void;
   /** The list's accessible name, announced on entering it. */
@@ -41,10 +43,12 @@ export type PickListProps = {
  * A list of rows where choosing one acts at once: clicking it, or pressing
  * Enter or Space on it, calls `onPick`. A listbox with roving focus: Tab
  * enters at one row, the arrow keys, Home and End move between enabled rows.
- * Nothing stays selected, so use `RadioGroup` or `Select` to keep a choice.
+ * Nothing stays selected unless `selectedKey` marks a row; to keep a choice
+ * in a form, use `RadioGroup` or `Select`.
  */
 export const PickList = ({
   items,
+  selectedKey,
   onPick,
   ariaLabel,
   maxHeight,
@@ -58,9 +62,17 @@ export const PickList = ({
   const [focusedKey, setFocusedKey] = useState<string | undefined>();
 
   // The Tab stop is the last focused row while it is still there and enabled,
-  // else the first enabled row.
-  const focusedIndex = items.findIndex((item) => item.key === focusedKey && !item.disabled);
-  const stopIndex = focusedIndex >= 0 ? focusedIndex : nextEnabled(items, -1, 1);
+  // else the selected row, else the first enabled row.
+  const enabledIndex = (key: string | undefined) =>
+    key === undefined ? -1 : items.findIndex((item) => item.key === key && !item.disabled);
+  const focusedIndex = enabledIndex(focusedKey);
+  const selectedIndex = enabledIndex(selectedKey);
+  const stopIndex =
+    focusedIndex >= 0
+      ? focusedIndex
+      : selectedIndex >= 0
+        ? selectedIndex
+        : nextEnabled(items, -1, 1);
 
   const moveTo = (index: number) => {
     if (index < 0) return;
@@ -116,10 +128,14 @@ export const PickList = ({
             else rows.current.delete(item.key);
           }}
           role="option"
-          aria-selected="false"
+          aria-selected={index === selectedIndex}
           aria-disabled={item.disabled || undefined}
           tabIndex={index === stopIndex ? 0 : -1}
-          className={cx(style.row, item.disabled && style.disabled)}
+          className={cx(
+            style.row,
+            item.disabled && style.disabled,
+            index === selectedIndex && style.selected
+          )}
           onFocus={() => !item.disabled && setFocusedKey(item.key)}
           onClick={() => !item.disabled && onPick(item.key)}
         >

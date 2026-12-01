@@ -13,9 +13,10 @@ category: Inputs
 
 `PickList` is a list of rows where choosing one calls `onPick(key)` straight
 away: click it, or press Enter or Space on it. Each row has a `title` and an
-optional muted `description`. Nothing stays selected, so the list has no value.
+optional muted `description`. Unless `selectedKey` marks a row, nothing stays selected, so the list has no value.
 
-Use something else for: a choice that is kept and submitted (`RadioGroup`,
+Use `selectedKey` for pick-then-confirm: a row is chosen, shown selected, and a
+separate button acts on it. Use something else for: a choice that is kept and submitted (`RadioGroup`,
 `Select`), a menu of actions (`Menu`), a field with a typeahead (`Combobox`),
 a few short labels that switch a view (`SegmentedControl`). Search, loading and
 "Load more" stay the caller's, above and below the list.
@@ -28,15 +29,18 @@ a few short labels that switch a view (`SegmentedControl`). Search, loading and
   row never calls it, and holding Enter or Space down does not repeat it.
 - The arrow keys only move focus; they never call `onPick`. That is what sets it
   apart from `RadioGroup`, which chooses as the arrows move.
-- Rows are `role="option"` in a `role="listbox"` named by `ariaLabel`, each with
-  `aria-selected="false"` because nothing stays selected. A disabled row has
-  `aria-disabled`.
+- Rows are `role="option"` in a `role="listbox"` named by `ariaLabel`. The row
+  named by `selectedKey` has `aria-selected="true"`; every other row has
+  `aria-selected="false"`. A disabled row has `aria-disabled`.
+- `selectedKey` is yours to keep: `onPick` fires for every choice, so set
+  `selectedKey` from it (`onPick={setPicked}`) and act on the pick when the user
+  confirms. A key that is missing or names a disabled row selects nothing.
 - `empty` shows in place of the rows when `items` is empty.
 
 ### Keyboard
 
-One Tab stop: Tab enters the list at the row last focused, or at the first
-enabled row, and the next Tab leaves it. ArrowDown and ArrowUp move to the next
+One Tab stop: Tab enters the list at the row last focused, else at the
+`selectedKey` row, else at the first enabled row, and the next Tab leaves it. ArrowDown and ArrowUp move to the next
 and previous enabled row, wrapping at the ends; Home and End jump to the first
 and last enabled row; Enter and Space pick. Disabled rows are skipped. When
 `items` change and the focused row is gone, the first enabled row becomes the
@@ -52,7 +56,8 @@ from props cannot be a class. Unset, the list is as tall as its rows.
 ### Styling
 
 A hairline (`border.light`) separates the rows. `bg.hover` fills a row on hover
-and on keyboard focus; keyboard focus also draws the focus ring, inset so the
+and on keyboard focus; the selected row keeps `brand.light` under both, and its
+text keeps 4.5:1 on it in both modes; keyboard focus also draws the focus ring, inset so the
 list's scroll box does not clip it. `className` lands on the `<ul>`, last.
 
 ### Corners
@@ -65,7 +70,7 @@ and sit flush against the clip. See [corners](../corners.md).
 
 - Do give the list an `ariaLabel` that says what is being picked.
 - Do keep `title` to one short line and use `description` to tell similar rows apart.
-- Don't use it for a value the user edits and submits; use `RadioGroup` or `Select`.
+- Don't use `selectedKey` for a value the user edits and submits in a form; use `RadioGroup` or `Select`.
 - Don't put controls inside a row; the whole row is the target.
 
 <!-- generated:examples -->
@@ -215,6 +220,38 @@ export default function Empty() {
 }
 ```
 
+### Selected
+
+`selectedKey` draws one row selected and starts the Tab stop there. `onPick` still fires for every choice, so pick a row, then confirm with the button.
+
+```tsx
+import { Space, Text } from '@korzun/design/component';
+import { Button, PickList } from '@korzun/design/control';
+import { useState } from 'react';
+
+const CITIES = [
+  { key: 'lisbon', title: 'Lisbon', description: 'Portugal' },
+  { key: 'osaka', title: 'Osaka', description: 'Japan' },
+  { key: 'quito', title: 'Quito', description: 'Ecuador' },
+];
+
+export default function Selected() {
+  const [picked, setPicked] = useState<string | undefined>('osaka');
+  const [confirmed, setConfirmed] = useState<string | undefined>();
+  return (
+    <Space direction="vertical" align="stretch">
+      <PickList items={CITIES} ariaLabel="Cities" selectedKey={picked} onPick={setPicked} />
+      <Space>
+        <Button type="primary" disabled={!picked} onClick={() => setConfirmed(picked)}>
+          Confirm
+        </Button>
+        <Text tone="muted">{confirmed ? `Confirmed: ${confirmed}` : 'Nothing confirmed yet'}</Text>
+      </Space>
+    </Space>
+  );
+}
+```
+
 <!-- /generated:examples -->
 
 <!-- generated:props -->
@@ -230,6 +267,7 @@ export default function Empty() {
 | `maxHeight` | `string` |  | A CSS length such as `'20rem'`: the list grows to this height, then scrolls. It is applied inline as `max-height`, one of the few sanctioned dynamic style values. Unset, the list is as tall as its rows. |
 | `onPick` (required) | `(key: string) => void` |  | Called with the row's `key` when the user clicks it or presses Enter or Space on it, once per press (a held key's auto-repeat is ignored). Arrow keys only move focus and never call it. Not called for a disabled row. |
 | `ref` | `Ref<HTMLUListElement>` |  | Ref to the `<ul>` element. |
+| `selectedKey` | `string` |  | The `key` of the row to draw selected (brand tint, `aria-selected="true"`), and where the Tab stop starts. For pick-then-confirm: keep the last picked key here until the user confirms. `onPick` still fires for every choice. Unset, or a key that is missing or disabled, no row is selected. |
 
 ### PickListItem
 
@@ -254,6 +292,7 @@ One row of a `PickList`.
 | `theme.color.bg.hover` | `rgba(0, 0, 0, 0.07)` | `rgba(255, 255, 255, 0.12)` |
 | `theme.color.border.focus` | `#0758d9` | `#3696fe` |
 | `theme.color.border.light` | `#e5e7eb` | `#333439` |
+| `theme.color.brand.light` | `#EFF6FF` | `rgba(23, 119, 255, 0.2)` |
 | `theme.radius.lg` | `16px` | `16px` |
 | `theme.radius.md` | `8px` | `8px` |
 | `theme.radius.sm` | `4px` | `4px` |
@@ -268,6 +307,7 @@ One row of a `PickList`.
 
 ## Changelog
 
+- **0.10.0** (2026-12-01): New `selectedKey`: the row with that `key` is drawn selected (`brand.light`, kept under hover and focus; `text.primary` and `text.muted` keep 4.5:1 on it in both modes) with `aria-selected="true"`, the others stay `"false"`, and the Tab stop starts there. `onPick` still fires for every choice, so set `selectedKey` from it for pick-then-confirm. A missing or disabled key selects nothing. Unset, the list behaves as before.
 - **0.9.0** (2026-11-30): New `PickList` (control): a keyboard-navigable list where choosing a row calls `onPick(key)` at once. `items` (`{ key, title, description?, disabled? }`, exported as `PickListItem`), `onPick`, `ariaLabel`, `maxHeight` (a CSS length; the list scrolls beyond it, applied inline as `max-height`), `empty`, `className`, `ref`. A `role="listbox"` with roving focus: one Tab stop, Up, Down, Home and End move and skip disabled rows, Enter, Space or a click picks (once per press; a held key does not repeat it); arrow keys never pick. Rows have a hairline between them, `bg.hover` on hover and focus, and the list's corners follow surface depth.
 
 <!-- /generated:changelog -->

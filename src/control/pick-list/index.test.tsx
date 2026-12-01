@@ -4,7 +4,8 @@ import { createRef } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { SurfaceDepthProvider } from '../../component/surface/index.js';
-import { renderWithProviders } from '../../test-utils.js';
+import { contrast, renderWithProviders } from '../../test-utils.js';
+import { darkTheme, lightTheme } from '../../theme/theme.js';
 import { PickList, type PickListItem } from './index.js';
 
 const items: PickListItem[] = [
@@ -22,6 +23,29 @@ const setup = (props: Partial<React.ComponentProps<typeof PickList>> = {}) => {
   return { onPick, ...view };
 };
 const option = (name: string) => screen.getByRole('option', { name: new RegExp(name) });
+
+const hexToRgb = (hex: string) =>
+  `rgb(${[1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)).join(', ')})`;
+
+// `contrast` reads #RRGGBB only; two tokens are 3-digit shorthand.
+const full = (hex: string) =>
+  hex.length === 4 ? `#${[...hex.slice(1)].map((c) => c + c).join('')}` : hex;
+
+// A token that is #RRGGBB or `rgba(r, g, b, a)`, composited over an opaque hex surface.
+const blend = (top: string, under: string) => {
+  const rgba = top.match(/rgba?\(([^)]+)\)/);
+  const [r, g, b, a = 1] = rgba
+    ? rgba[1].split(',').map(Number)
+    : [1, 3, 5].map((i) => parseInt(top.slice(i, i + 2), 16));
+  const below = [1, 3, 5].map((i) => parseInt(under.slice(i, i + 2), 16));
+  return (
+    '#' +
+    [r, g, b]
+      .map((v, i) => Math.round(v * a + below[i] * (1 - a)))
+      .map((v) => v.toString(16).padStart(2, '0'))
+      .join('')
+  );
+};
 
 describe('PickList', () => {
   it('is a listbox named by ariaLabel with option rows', () => {
@@ -132,6 +156,70 @@ describe('PickList', () => {
     setup({ className: 'extra', ref });
     expect(screen.getByRole('listbox')).toHaveClass('extra');
     expect(ref.current).toBe(screen.getByRole('listbox'));
+  });
+
+  describe('selectedKey', () => {
+    it('marks that row aria-selected and the others false', () => {
+      setup({ selectedKey: 'b' });
+      expect(option('Beta')).toHaveAttribute('aria-selected', 'true');
+      for (const name of ['Alpha', 'Gamma', 'Delta']) {
+        expect(option(name)).toHaveAttribute('aria-selected', 'false');
+      }
+    });
+
+    it('draws the selected row on brand.light, and no other row', () => {
+      setup({ selectedKey: 'b' });
+      const tint = getComputedStyle(option('Beta')).backgroundColor;
+      expect(tint).toBe(hexToRgb(lightTheme.color.brand.light));
+      expect(getComputedStyle(option('Alpha')).backgroundColor).not.toBe(tint);
+    });
+
+    it('starts the Tab stop at the selected row', async () => {
+      const user = userEvent.setup();
+      setup({ selectedKey: 'd' });
+      expect(option('Delta').tabIndex).toBe(0);
+      expect(option('Alpha').tabIndex).toBe(-1);
+      await user.tab();
+      expect(option('Delta')).toHaveFocus();
+    });
+
+    it('still lets the focused row take the Tab stop from the selected one', async () => {
+      const user = userEvent.setup();
+      setup({ selectedKey: 'd' });
+      await user.tab();
+      await user.keyboard('{ArrowUp}');
+      expect(option('Beta').tabIndex).toBe(0);
+      expect(option('Delta').tabIndex).toBe(-1);
+    });
+
+    it('falls back to the first enabled row for an unknown or disabled key', () => {
+      const { unmount } = setup({ selectedKey: 'nope' });
+      expect(option('Alpha').tabIndex).toBe(0);
+      expect(screen.getAllByRole('option').every((o) => o.ariaSelected === 'false')).toBe(true);
+      unmount();
+      setup({ selectedKey: 'c' });
+      expect(option('Alpha').tabIndex).toBe(0);
+    });
+
+    it('still calls onPick on Enter and click, for pick-then-confirm', async () => {
+      const user = userEvent.setup();
+      const { onPick } = setup({ selectedKey: 'b' });
+      await user.tab();
+      expect(option('Beta')).toHaveFocus();
+      await user.keyboard('{Enter}');
+      expect(onPick).toHaveBeenLastCalledWith('b');
+      await user.click(option('Delta'));
+      expect(onPick).toHaveBeenLastCalledWith('d');
+    });
+
+    it.each([
+      ['light', lightTheme],
+      ['dark', darkTheme],
+    ] as const)('%s mode: title and description keep 4.5:1 on the brand.light row', (_m, theme) => {
+      const row = blend(theme.color.brand.light, theme.color.bg.card);
+      expect(contrast(full(theme.color.text.primary), row)).toBeGreaterThanOrEqual(4.5);
+      expect(contrast(full(theme.color.text.muted), row)).toBeGreaterThanOrEqual(4.5);
+    });
   });
 
   describe('corners follow surface depth', () => {
