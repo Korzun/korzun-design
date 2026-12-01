@@ -76,7 +76,8 @@ Every component exports its props type as `<Name>Props` (`ButtonProps`,
    with `navigate()`,** so the link is an `<a>` and middle-click and
    open-in-new-tab work: on `Button`, `TextLink`, `Menu` items (which take
    only `to`), `PageFooterActions` items and page actions alike; see
-   [button](docs/control/button.md).
+   [button](docs/control/button.md). An action inside a sentence is
+   `TextLink onClick` (a `<button>`); a link `Button` is for rows of actions.
 5. **Icon props take components:** `prefix={SearchIcon}`, not
    `prefix={<SearchIcon />}`.
 6. **Screens are a `Page` holding a stack of `Card`s,** one per feature. Form

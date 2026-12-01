@@ -5,6 +5,7 @@ import { applyTransparency } from '../../utils.js';
 //   '2px'    - focus-outline offset, clear of the glyphs since a link has no padding
 //              (Button's `link` variant uses the same value)
 //   '0.15em' - underline offset, so it tracks the surrounding text size
+//   0        - the action button's border, margin and padding reset
 //   0.4      - alpha of the resting underline: a quiet cue that is still not colour alone
 // No font size, weight, line height or family is set: a text link takes them
 // from the text around it. The brand colour is `brand.active`, as Text's brand
@@ -25,6 +26,21 @@ export const useStyle = createUseStyles((theme: Theme) => ({
       outlineColor: theme.color.border.focus,
       outlineOffset: '2px',
     },
+  },
+  // The action arm is a native <button>, which the UA styles rather than letting
+  // it inherit. Reset what Button's root resets (its `appearance`, border and
+  // background; Button's own block in `control/button/style.ts` is not shared),
+  // and take the surrounding font whole with `font: inherit`, so it sits in a
+  // sentence like the <a>.
+  action: {
+    font: 'inherit',
+    appearance: 'none',
+    '-webkit-appearance': 'none',
+    backgroundColor: 'transparent',
+    border: 0,
+    margin: 0,
+    padding: 0,
+    textAlign: 'inherit',
   },
   // Hover and active keep the colour: no lighter step of the scale is 4.5:1, so
   // only the underline changes.
