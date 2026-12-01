@@ -1,5 +1,6 @@
 import cx from 'classnames';
 
+import { progressValue } from '../../shared/progress-value.js';
 import { type ProgressCircleTone, useStyle } from './style.js';
 
 export type { ProgressCircleTone };
@@ -35,9 +36,6 @@ const sectorPath = (fraction: number): string => {
   return `M ${C} ${C} L ${C} ${C - R_SECTOR} A ${R_SECTOR} ${R_SECTOR} 0 ${largeArc} 1 ${x} ${y} Z`;
 };
 
-/** One decimal at most, so 2.5 chapters shows "2.5" and 3 shows "3". */
-const formatValue = (n: number) => String(Math.round(n * 10) / 10);
-
 /**
  * A progress circle: a pie (`filled`) or an arc (`outline`) in a tone, with
  * the value written beside it, inside it, or not at all.
@@ -53,10 +51,7 @@ export const ProgressCircle = ({
   size = 40,
 }: ProgressCircleProps) => {
   const style = useStyle();
-  const top = Number.isFinite(max) && max > 0 ? max : 1;
-  const clamped = Number.isFinite(value) ? Math.min(top, Math.max(0, value)) : 0;
-  const fraction = clamped / top;
-  const text = unit === '%' ? `${Math.round(fraction * 100)}%` : `${formatValue(clamped)}${unit}`;
+  const { top, clamped, fraction, text } = progressValue(value, max, unit);
   // A long inside label (custom units) is squeezed to fit the circle.
   const squeeze = text.length > 4;
 

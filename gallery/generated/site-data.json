@@ -14148,6 +14148,225 @@
       ]
     },
     {
+      "id": "component/progress-bar",
+      "slug": "progress-bar",
+      "entry": "@korzun/design/component",
+      "docPath": "docs/component/progress-bar.md",
+      "title": "ProgressBar",
+      "description": "A linear progress bar in a tone, with its value written after it or hidden; the bar counterpart of ProgressCircle.",
+      "category": "Feedback",
+      "values": [
+        "ProgressBar"
+      ],
+      "types": [
+        "ProgressBarProps"
+      ],
+      "importLine": "import { ProgressBar, type ProgressBarProps } from '@korzun/design/component'",
+      "body": "A linear progress bar: a track that fills from the start as `value` goes from\n0 to `max`, in a `tone`, with the value written after it (`label`) as a\npercentage or with your own `unit`. The track is one `role=\"progressbar\"`\nnamed by `ariaLabel`, whose `aria-valuetext` is the same text the label shows.\nIt takes the same `value`, `max`, `unit` and `tone` as\n[ProgressCircle](progress-circle.md) and behaves identically.\n\nUse something else for: a circular indicator ([ProgressCircle](progress-circle.md)),\nan indeterminate wait (`Spinner`, or `loading` on a `Button`).\n\n## Usage\n\n### Surprising behaviour\n\n- `max` defaults to 1, so `value` is a fraction: passing `42` clamps to 1 and\n  shows \"100%\". Pass `max={100}` for a 0–100 value.\n- `aria-valuenow` is the raw clamped `value` (`0.42` with the default `max` of\n  1), not a percentage. Assert on `aria-valuetext`, or pass `max={100}`.\n- The percentage is `Math.round`ed; other units show the value to one decimal\n  at most. `unit` is appended verbatim: write `\" of 12\"`, with the space.\n- A value that is not a finite number (`NaN`, or `undefined` from a cleared\n  field) counts as 0.\n- `label=\"none\"` hides the text only visually: screen readers still hear\n  `aria-valuetext`.\n\n### Styling\n\nTakes `className`, merged last onto the row that holds the bar and its label.\nColour comes from `tone`. The track is `border.light` and `space.md` tall; its\ncorners follow surface depth and the fill takes the track's radius.\n\nThe fill's width is set with an inline `style={{ width: '42%' }}`. That is the\none sanctioned dynamic value in the library: a width that follows data cannot\nbe a class. The width animates with `transition.medium`, and does not under\n`prefers-reduced-motion`.\n\n## Do / don't\n\n- Do write an `ariaLabel` that names the thing in progress.\n- Do hide the text with `label=\"none\"` when the surrounding UI already says it.\n- Don't render your own \"42%\" next to it; set `label` instead.\n- Don't use it for indeterminate loading.",
+      "examples": [
+        {
+          "file": "src/component/progress-bar/examples/01-basic.tsx",
+          "slug": "basic",
+          "order": 1,
+          "title": "Basic",
+          "description": "An upload in progress. By default `value` is a fraction from 0 to 1, not a percentage: `0.4` shows \"40%\". `ariaLabel` names the progress for assistive tech. The width of the fill follows the value and animates (not under reduced motion). The buttons step the value by a tenth.",
+          "code": "import { ProgressBar, Space, Text } from '@korzun/design/component';\nimport { Button } from '@korzun/design/control';\nimport { useState } from 'react';\n\nexport default function Basic() {\n  const [value, setValue] = useState(0.4);\n  return (\n    <Space direction=\"vertical\">\n      <ProgressBar value={value} ariaLabel=\"Uploading cover.jpg\" />\n      <Space>\n        <Button onClick={() => setValue((v) => Math.max(0, Math.round((v - 0.1) * 10) / 10))}>\n          Less\n        </Button>\n        <Button onClick={() => setValue((v) => Math.min(1, Math.round((v + 0.1) * 10) / 10))}>\n          More\n        </Button>\n      </Space>\n      <Text tone=\"muted\">value: {value}</Text>\n    </Space>\n  );\n}\n"
+        },
+        {
+          "file": "src/component/progress-bar/examples/02-units.tsx",
+          "slug": "units",
+          "order": 2,
+          "title": "Max and units",
+          "description": "`max` is the value that means done (default 1, a fraction). The default `unit`, `'%'`, shows the percentage of `max`; any other `unit` shows the value itself followed by it, verbatim, so include a leading space when you want one. `label=\"none\"` hides the text, and screen readers still hear it.",
+          "code": "import { ProgressBar, Space, Text } from '@korzun/design/component';\n\nexport default function Units() {\n  return (\n    <Space direction=\"vertical\" gap=\"md\">\n      <Space direction=\"vertical\" gap=\"xs\">\n        <ProgressBar value={42} max={100} ariaLabel=\"Upload progress\" />\n        <Text tone=\"muted\">value 42, max 100</Text>\n      </Space>\n      <Space direction=\"vertical\" gap=\"xs\">\n        <ProgressBar value={3} max={5} unit=\" of 5\" ariaLabel=\"Setup steps done\" />\n        <Text tone=\"muted\">value 3, max 5, unit \" of 5\"</Text>\n      </Space>\n      <Space direction=\"vertical\" gap=\"xs\">\n        <ProgressBar value={7} max={10} unit=\"\" ariaLabel=\"Files uploaded\" />\n        <Text tone=\"muted\">value 7, max 10, unit \"\"</Text>\n      </Space>\n      <Space direction=\"vertical\" gap=\"xs\">\n        <ProgressBar value={0.6} label=\"none\" ariaLabel=\"Upload progress, no visible text\" />\n        <Text tone=\"muted\">label=\"none\"</Text>\n      </Space>\n    </Space>\n  );\n}\n"
+        },
+        {
+          "file": "src/component/progress-bar/examples/03-tones.tsx",
+          "slug": "tones",
+          "order": 3,
+          "title": "Tones",
+          "description": "`tone` colours the fill: `brand` (the default), a status colour, or a quiet `neutral` grey. The track stays the same light border colour.",
+          "code": "import { ProgressBar, Space } from '@korzun/design/component';\n\nconst TONES = ['brand', 'success', 'warning', 'danger', 'neutral'] as const;\n\nexport default function Tones() {\n  return (\n    <Space direction=\"vertical\" gap=\"md\">\n      {TONES.map((tone) => (\n        <ProgressBar key={tone} value={0.6} tone={tone} ariaLabel={`${tone} progress`} />\n      ))}\n    </Space>\n  );\n}\n"
+        }
+      ],
+      "preview": {
+        "file": "src/component/progress-bar/examples/preview.tsx",
+        "slug": "preview",
+        "order": 0,
+        "title": "Preview",
+        "description": "",
+        "code": "import { ProgressBar, Space } from '@korzun/design/component';\n\nexport default function Preview() {\n  return (\n    <Space direction=\"vertical\" gap=\"md\">\n      <ProgressBar value={0.6} ariaLabel=\"Uploading cover.jpg\" />\n      <ProgressBar value={0.9} tone=\"success\" ariaLabel=\"Uploading notes.pdf\" />\n    </Space>\n  );\n}\n"
+      },
+      "tables": [
+        {
+          "name": "ProgressBarProps",
+          "kind": "props",
+          "rows": [
+            {
+              "name": "ariaLabel",
+              "type": "string",
+              "required": true,
+              "description": "Accessible name of the progressbar: say what progress it is (`Uploading cover.jpg`), because a bare \"42%\" means nothing out of context."
+            },
+            {
+              "name": "className",
+              "type": "string",
+              "required": false,
+              "description": "Merged last onto the row that holds the bar and its label."
+            },
+            {
+              "name": "label",
+              "type": "'outside' | 'none'",
+              "required": false,
+              "description": "Where the value is written: `'outside'` after the bar on the same row, or `'none'` (screen readers still hear it).",
+              "default": "'outside'"
+            },
+            {
+              "name": "max",
+              "type": "number",
+              "required": false,
+              "description": "The value that means done. The default, 1, takes a fraction (`0.42`); pass `100` for a percentage or `12` for 12 steps.",
+              "default": "1"
+            },
+            {
+              "name": "tone",
+              "type": "'brand' | 'success' | 'warning' | 'danger' | 'neutral'",
+              "required": false,
+              "description": "Colour of the fill: `'brand'` (default), a status colour (`'success'`, `'warning'`, `'danger'`) or `'neutral'` grey. Same tones as ProgressCircle.",
+              "default": "'brand'"
+            },
+            {
+              "name": "unit",
+              "type": "string",
+              "required": false,
+              "description": "How the value is written. `'%'` (the default) shows the percentage of `max`, rounded to a whole number. Anything else shows the value itself followed by `unit`, verbatim: `unit=\" of 12\"` shows \"3 of 12\", `unit=\"\"` the bare number. Screen readers hear the same text.",
+              "default": "'%'"
+            },
+            {
+              "name": "value",
+              "type": "number",
+              "required": true,
+              "description": "Progress from 0 to `max`. Clamped to that range; a value that is not a finite number (`NaN`, `undefined`, `Infinity`) counts as 0."
+            }
+          ]
+        }
+      ],
+      "tokens": [
+        {
+          "path": "color.bg.card",
+          "kind": "color",
+          "light": "#FCFCFC",
+          "dark": "#1A1B1E"
+        },
+        {
+          "path": "color.border.default",
+          "kind": "color",
+          "light": "#D9D9D9",
+          "dark": "#3A3B40"
+        },
+        {
+          "path": "color.border.light",
+          "kind": "color",
+          "light": "#e5e7eb",
+          "dark": "#333439"
+        },
+        {
+          "path": "color.brand.default",
+          "kind": "color",
+          "light": "#1777FF",
+          "dark": "#3696fe"
+        },
+        {
+          "path": "color.danger.default",
+          "kind": "color",
+          "light": "#FF4D4F",
+          "dark": "#FF4D4F"
+        },
+        {
+          "path": "color.success",
+          "kind": "color",
+          "light": "#16a34a",
+          "dark": "#22C55E"
+        },
+        {
+          "path": "color.text.muted",
+          "kind": "color",
+          "light": "#6E6E6E",
+          "dark": "#9CA1AB"
+        },
+        {
+          "path": "color.text.primary",
+          "kind": "color",
+          "light": "#111",
+          "dark": "#F5F5F7"
+        },
+        {
+          "path": "color.warning",
+          "kind": "color",
+          "light": "#ca8a04",
+          "dark": "#EAB308"
+        },
+        {
+          "path": "fontSize.sm",
+          "kind": "value",
+          "light": "0.75rem",
+          "dark": "0.75rem"
+        },
+        {
+          "path": "fontWeight.semibold",
+          "kind": "value",
+          "light": "600",
+          "dark": "600"
+        },
+        {
+          "path": "radius.lg",
+          "kind": "value",
+          "light": "16px",
+          "dark": "16px"
+        },
+        {
+          "path": "radius.md",
+          "kind": "value",
+          "light": "8px",
+          "dark": "8px"
+        },
+        {
+          "path": "radius.sm",
+          "kind": "value",
+          "light": "4px",
+          "dark": "4px"
+        },
+        {
+          "path": "space.md",
+          "kind": "value",
+          "light": "0.5rem",
+          "dark": "0.5rem"
+        },
+        {
+          "path": "space.xs",
+          "kind": "value",
+          "light": "0.25rem",
+          "dark": "0.25rem"
+        },
+        {
+          "path": "transition.medium",
+          "kind": "value",
+          "light": "0.2s ease-in",
+          "dark": "0.2s ease-in"
+        }
+      ],
+      "changelog": [
+        {
+          "version": "0.9.0",
+          "date": "2026-11-30",
+          "tags": [
+            "ProgressBar"
+          ],
+          "text": "New `ProgressBar` (component): the linear counterpart of ProgressCircle. `value`, `max` (default 1), `ariaLabel`, `tone` (`ProgressCircleTone`), `label` (`'outside'` after the bar, or `'none'`), `unit` and `className`. A `role=\"progressbar\"` with `aria-valuenow` as the raw clamped value and the same `aria-valuetext` as ProgressCircle. The track is `border.light` and `space.md` tall with corners that follow surface depth; the fill takes the track's radius, animates its width, and does not under `prefers-reduced-motion`."
+        }
+      ]
+    },
+    {
       "id": "component/progress-circle",
       "slug": "progress-circle",
       "entry": "@korzun/design/component",
@@ -15761,6 +15980,14 @@
       "version": "0.9.0",
       "date": "2026-11-30",
       "entries": [
+        {
+          "version": "0.9.0",
+          "date": "2026-11-30",
+          "tags": [
+            "ProgressBar"
+          ],
+          "text": "New `ProgressBar` (component): the linear counterpart of ProgressCircle. `value`, `max` (default 1), `ariaLabel`, `tone` (`ProgressCircleTone`), `label` (`'outside'` after the bar, or `'none'`), `unit` and `className`. A `role=\"progressbar\"` with `aria-valuenow` as the raw clamped value and the same `aria-valuetext` as ProgressCircle. The track is `border.light` and `space.md` tall with corners that follow surface depth; the fill takes the track's radius, animates its width, and does not under `prefers-reduced-motion`."
+        },
         {
           "version": "0.9.0",
           "date": "2026-11-30",
@@ -17445,6 +17672,7 @@
     "AlertTone": "alert",
     "EmptyStateProps": "empty-state",
     "ErrorMessageProps": "error-message",
+    "ProgressBarProps": "progress-bar",
     "ProgressCircleProps": "progress-circle",
     "ProgressCircleTone": "progress-circle",
     "SpinnerProps": "spinner",
