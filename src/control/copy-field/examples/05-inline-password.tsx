@@ -1,5 +1,5 @@
 /** Inline, with a coloured value
- * `layout="inline"` is one row: the label, the value on one line, then the actions, which wrap under the value on a phone. `renderValue` draws the shown value, here a generated password with digits in the brand colour and symbols in the rating colour; Copy still writes the plain text. `truncate="start"` clips from the left, so the end of a long value stays visible.
+ * `layout="inline"` is one row: the label, the value on one line, then the actions. The row never wraps; on a phone the value shrinks first. `renderValue` draws the shown value, here a generated password with digits in the brand colour and symbols in the rating colour; Copy still writes the plain text. `truncate="start"` clips from the left, so the end of a long value stays visible.
  */
 import { Space } from '@korzun/design/component';
 import { CopyField } from '@korzun/design/control';

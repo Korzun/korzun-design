@@ -10,6 +10,11 @@
 - [Combobox] New `maxHeight`: the list's cap, a CSS length or `'none'`, applied inline as `max-height`. Unset, it stays `12.5rem`.
 - [Combobox] New option fields: `lead` (content before the icon and the label, such as a `Chip size="xs"` tag, part of the accessible name), `match` (`{ start, length }[]` ranges of the label to bold in place of the text match; clipped to the label, overlaps merged, `[]` marks nothing) and `data` (any value, handed back to `onSelect`). `ComboboxOption<T = unknown>` and `ComboboxProps<T = unknown>` are generic, and `Combobox` infers `T` from `options`; existing code compiles unchanged.
 - [Combobox, Select] The search match is bold with no background, in place of the `bg.selected` tinted box.
+- [CopyField] The inline value is plain mono text. Before, `layout="inline"` drew the value in a filled `bg.cardHeader` box; now it has no box and no padding. New `variant` (`'box' | 'plain'`) sets it either way: `variant="box"` restores the inline box, and a stacked field with `variant="plain"` loses its box. Stacked is unchanged.
+- [CopyField] The inline label is small and quiet. Before it was body size and semibold; now it is `fontSize.sm`, `text.secondary` and `fontWeight.medium`. It still names the group. The stacked label is unchanged.
+- [CopyField] The inline Copy, Show and Download buttons are bordered. Before they were text buttons and Copy showed a copy icon; now they are default Buttons and Copy shows no icon while idle, then "Copied" with a check. New `copyButtonType` (`'text' | 'default'`): `copyButtonType="text"` restores the old inline look, and a stacked field with `'default'` gets the bordered buttons. Stacked keeps text buttons and the icon.
+- [CopyField] An inline row no longer wraps on a phone. Before, the value took a full line and the actions wrapped under it; now the label, value and actions stay on one line and the value shrinks first, with its ellipsis. For a secret you also download, use the stacked layout. The 44px tap targets stay.
+- [CopyField] New `prefix` (an icon component, such as `KeyIcon`): a decorative `text.faint` icon before the value, `aria-hidden`, the size of `TextInput`'s prefix, in both layouts.
 
 ## 0.9.0 — 2026-11-30
 

@@ -15,14 +15,22 @@ export type CopyCodeButtonProps = {
   text: string;
   /** The idle button's accessible name; it reads "Copy". */
   label: string;
-  /** An icon shown before the idle label; Copied shows a check either way. */
+  /** An icon shown before the idle label; Copied shows a check either way. With `type="default"` the idle button shows no icon. */
   icon?: ComponentType<IconProps>;
+  /** The Button type: `'text'` is borderless, `'default'` is bordered and shows no icon while idle. */
+  type?: 'text' | 'default';
   /** Called once after the clipboard write succeeds, never after a failure. */
   onCopy?: () => void;
 };
 
 /** Copies `text`, shows the result for two seconds and announces it. */
-export const CopyCodeButton = ({ text, label, icon, onCopy }: CopyCodeButtonProps) => {
+export const CopyCodeButton = ({
+  text,
+  label,
+  icon,
+  type = 'text',
+  onCopy,
+}: CopyCodeButtonProps) => {
   const styles = useStyle();
   const [state, setState] = useState<State>('idle');
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -60,9 +68,11 @@ export const CopyCodeButton = ({ text, label, icon, onCopy }: CopyCodeButtonProp
   return (
     <>
       <Button
-        type="text"
+        type={type}
         ariaLabel={state === 'idle' ? label : undefined}
-        prefix={state === 'done' ? CheckIcon : state === 'idle' ? icon : undefined}
+        prefix={
+          state === 'done' ? CheckIcon : state === 'idle' && type === 'text' ? icon : undefined
+        }
         className={styles.copy}
         onClick={copy}
       >
