@@ -58,27 +58,28 @@ export const SettingsPage = () => (
 When one form's fields span several cards, make the page's vertical stack the
 form: `<Space as="form" direction="vertical" id="…">` around the cards, so
 the form is the stack itself and needs no wrapper (never a `<form>` with
-`display: 'contents'`). The submit goes in `Page` `footerActions`, with
+`display: 'contents'`). Placed directly in a `Page` with no `gap`, it takes
+the Page's own column gap, so the cards are spaced as they are on the page. The submit goes in `Page` `footerActions`, with
 `submit` and `form` set to that id, because the row sits outside the form.
 A Cancel that leaves the page is a link item with `to`.
 
 ```tsx
 <Page
-  back="/books"
+  back="/projects"
   footerActions={[
-    { label: 'Cancel', to: `/books/${id}` },
-    { label: 'Save', submit: true, form: 'book-edit', onClick: () => {}, emphasis: true, loading: saving },
+    { label: 'Cancel', to: `/projects/${id}` },
+    { label: 'Save', submit: true, form: 'project-edit', onClick: () => {}, emphasis: true, loading: saving },
   ]}
 >
-  <Space as="form" direction="vertical" id="book-edit" action={save}>
+  <Space as="form" direction="vertical" id="project-edit" action={save}>
     <Card title="Details">
       <Space direction="vertical" gap="md">
-        <TextInput name="title" label="Title" value={title} onChange={setTitle} />
+        <TextInput name="name" label="Name" value={name} onChange={setName} />
       </Space>
     </Card>
-    <Card title="Series">
+    <Card title="Owner">
       <Space direction="vertical" gap="md">
-        <TextInput name="series" label="Series" value={series} onChange={setSeries} />
+        <TextInput name="owner" label="Owner" value={owner} onChange={setOwner} />
       </Space>
     </Card>
   </Space>

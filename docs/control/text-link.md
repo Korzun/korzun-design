@@ -25,7 +25,7 @@ bar or nav (`Tabs`, the navs).
 ### Navigating
 
 Navigation is `to` (or `href`), never `onClick` with `navigate()`, so the link
-is an `<a>` that opens in a new tab. `onClick` is for something the page does
+is an `<a>` and middle-click and open-in-new-tab work. `onClick` is for something the page does
 alongside following the link; it runs on a modified click too, which is
 otherwise left entirely to the browser (the same rule as a `Button` link).
 

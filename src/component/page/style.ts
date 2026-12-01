@@ -1,4 +1,5 @@
 import { createUseStyles, type Theme } from '../../theme/index.js';
+import { pageColumnGap } from '../space/page-column-context.js';
 
 // Literals, with reasons:
 // - 2.25rem: the header row's measured floor, explained at `headerRow`.
@@ -17,7 +18,7 @@ export const useStyle = createUseStyles((theme: Theme) => ({
     margin: `${theme.space.xxxxxl} auto`,
     padding: `0 ${theme.space.xxl}`,
     display: 'flex',
-    gap: theme.fontSize.md, // historical: 0.875rem flexbox gap
+    gap: pageColumnGap(theme).default,
     flexDirection: 'column',
     [theme.breakpoint.mobile]: {
       margin: 0,
@@ -59,7 +60,7 @@ export const useStyle = createUseStyles((theme: Theme) => ({
   formBody: {
     display: 'flex',
     flexDirection: 'column',
-    gap: theme.space.xxl,
+    gap: pageColumnGap(theme).form,
   },
   // Width variants. Declared after the page types so they win the cascade
   // over `maxWidth: 800` on the same `<main>`; `minimal` has no width to change.

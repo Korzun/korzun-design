@@ -1,5 +1,6 @@
 import { createUseStyles, type Theme } from '../../theme/index.js';
 import { gapRules } from './gap.js';
+import { pageColumnGap } from './page-column-context.js';
 
 export const useStyle = createUseStyles((theme: Theme) => ({
   root: { display: 'flex', minWidth: 0 },
@@ -19,4 +20,7 @@ export const useStyle = createUseStyles((theme: Theme) => ({
   'justify-end': { justifyContent: 'flex-end' },
   'justify-between': { justifyContent: 'space-between' },
   ...gapRules(theme),
+  // A form Space directly in a Page, with no gap of its own, keeps the Page's column gap.
+  'pageGap-default': { gap: pageColumnGap(theme).default },
+  'pageGap-form': { gap: pageColumnGap(theme).form },
 }));

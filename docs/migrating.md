@@ -29,4 +29,4 @@ and a rule in `AGENTS.md`.
 - A hidden `type="file"` input with a button that clicks it: use `<FileDrop variant="button">`; `takeFirst` keeps the first of a multi-file drop and `showRejections` shows the error. Tests upload through `data-testid="file-drop-input"`. See [file-drop](control/file-drop.md).
 - A `RadioGroup` in a scroll box used to pick one item and act at once: use [PickList](control/pick-list.md).
 - A hand-drawn pull-to-refresh spinner: render [PullToRefreshIndicator](component/pull-to-refresh-indicator.md) with `usePullToRefresh`'s `phase` and `offset` (see [use-pull-to-refresh](hooks/use-pull-to-refresh.md)).
-- `<MetaLine>` items that run together: the old app drew `·` by default; pass `separator="·"`. See [meta-line](component/meta-line.md).
+- `<MetaLine>`: if items run together, pass `separator="·"`. See [meta-line](component/meta-line.md).

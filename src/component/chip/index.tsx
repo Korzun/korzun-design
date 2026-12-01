@@ -58,7 +58,7 @@ export interface ChipProps extends AriaAttributes {
   removeLabel?: string;
   /** `sm` is compact (tight line height) and fits inside a normal text line, so rows keep the same height with or without chips. */
   size?: 'sm' | 'md';
-  /** Colour, from the theme's `color.chip` tokens. Status tones report a state; label tones name a kind of thing. `stage` is the label tone for where an item is in a workflow the user moves it through (to read, reading, read); `status` is its deprecated alias, same colours, removed in 1.0. See [Choosing a tone](#choosing-a-tone). */
+  /** Colour, from the theme's `color.chip` tokens. Status tones report a state; label tones name a kind of thing. `stage` is the label tone for where an item is in a workflow the user moves it through (draft, in review, published); `status` is its deprecated alias, same colours, removed in 1.0. See [Choosing a tone](#choosing-a-tone). */
   tone?: ChipTone;
 }
 

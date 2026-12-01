@@ -7,6 +7,7 @@ import { PageActionsBar } from '../../control/page-actions-bar/index.js';
 import { PageActionsMenu, type PageActionItem } from '../../control/page-actions-menu/index.js';
 import { PageFooterActions, type FooterAction } from '../../control/page-footer-actions/index.js';
 import { useDocumentTitle } from '../document-title/index.js';
+import { PageColumnProvider } from '../space/page-column-context.js';
 import { SurfaceDepthProvider } from '../surface/index.js';
 import { StickyBarProvider } from './sticky-bar-context.js';
 import { useStyle, PageType, PageTypeValue, PageWidthValue } from './style.js';
@@ -171,11 +172,15 @@ export const Page = ({
             {isForm ? (
               <div className={styles.formColumn}>
                 {header}
-                <div className={styles.formBody}>{children}</div>
+                <div className={styles.formBody}>
+                  <PageColumnProvider value="form">{children}</PageColumnProvider>
+                </div>
               </div>
             ) : (
               <Fragment>
-                {children}
+                <PageColumnProvider value={type === PageType.default ? 'default' : null}>
+                  {children}
+                </PageColumnProvider>
                 {footerActions !== undefined && footerActions.length > 0 && (
                   <PageFooterActions items={footerActions} />
                 )}

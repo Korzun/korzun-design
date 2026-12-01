@@ -4,6 +4,9 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { renderWithProviders } from '../../test-utils.js';
 import { ThemeProvider } from '../../theme/provider.js';
+import { lightTheme } from '../../theme/theme.js';
+import { Card } from '../card/index.js';
+import { Space } from '../space/index.js';
 import { Page } from './index.js';
 
 describe('Page', () => {
@@ -234,5 +237,72 @@ describe('Page width', () => {
   it('has no limit when full', () => {
     renderWithProviders(<Page width="full">content</Page>);
     expect(maxWidth()).toBe('none');
+  });
+});
+
+describe('Page column gap for a Space as="form"', () => {
+  const gapOf = (id: string) => getComputedStyle(screen.getByTestId(id)).gap;
+
+  it('a form Space directly in a Page takes the Page column gap', () => {
+    renderWithProviders(
+      <Page>
+        <Space as="form" direction="vertical" data-testid="f" />
+      </Page>
+    );
+    expect(gapOf('f')).toBe(getComputedStyle(screen.getByRole('main')).gap);
+    expect(gapOf('f')).toBe(lightTheme.fontSize.md);
+  });
+
+  it('a form Space in a form Page takes that page body gap', () => {
+    renderWithProviders(
+      <Page type="form">
+        <Space as="form" direction="vertical" data-testid="f" />
+      </Page>
+    );
+    expect(gapOf('f')).toBe(lightTheme.space.xxl);
+  });
+
+  it('an explicit gap wins', () => {
+    renderWithProviders(
+      <Page>
+        <Space as="form" direction="vertical" gap="lg" data-testid="f" />
+      </Page>
+    );
+    expect(gapOf('f')).toBe(lightTheme.space.lg);
+  });
+
+  it('a non-form Space directly in a Page keeps its default gap', () => {
+    renderWithProviders(
+      <Page>
+        <Space direction="vertical" data-testid="s" />
+      </Page>
+    );
+    expect(gapOf('s')).toBe(lightTheme.space.md);
+  });
+
+  it('a form Space nested in a Space or a Card keeps its default gap', () => {
+    renderWithProviders(
+      <Page>
+        <Space direction="vertical">
+          <Space as="form" direction="vertical" data-testid="inSpace" />
+        </Space>
+        <Card title="Details">
+          <Space as="form" direction="vertical" data-testid="inCard" />
+        </Card>
+      </Page>
+    );
+    expect(gapOf('inSpace')).toBe(lightTheme.space.md);
+    expect(gapOf('inCard')).toBe(lightTheme.space.md);
+  });
+
+  it('a Space nested in a page-level form Space keeps its default gap', () => {
+    renderWithProviders(
+      <Page>
+        <Space as="form" direction="vertical">
+          <Space as="form" direction="vertical" data-testid="inner" />
+        </Space>
+      </Page>
+    );
+    expect(gapOf('inner')).toBe(lightTheme.space.md);
   });
 });

@@ -501,7 +501,7 @@ test('tokens do not follow imports into src/theme (the provider and global style
 });
 
 test(
-  'real repo: Space tokens are exactly space paths',
+  'real repo: Space tokens are exactly space paths plus the Page column gap',
   { skip: !existsSync(join(realRepo, 'dist')) && 'dist missing; run npm run build' },
   () => {
     const root = mkdtempSync(join(tmpdir(), 'docs-gen-real-'));
@@ -520,7 +520,8 @@ test(
     const site = JSON.parse(generate(root).get('gallery/generated/site-data.json'));
     const space = site.modules.find((m) => m.id === 'component/space');
     assert.ok(space.tokens.length > 0);
-    assert.ok(space.tokens.every((t) => t.path.startsWith('space.')));
+    // fontSize.md is the Page column gap, which a page-level form Space takes.
+    assert.ok(space.tokens.every((t) => t.path.startsWith('space.') || t.path === 'fontSize.md'));
   }
 );
 

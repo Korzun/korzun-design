@@ -51,7 +51,7 @@ it one level deeper. With no `Page`, `Modal`, `Card`, `CardRow`, `Alert` or
 
 ### Outside a Page
 
-App chrome that sits outside any `Page` (a top bar, a library switcher, a
+App chrome that sits outside any `Page` (a top bar, a workspace switcher, a
 nav layout) has no depth above it, so its controls fall back to their own
 defaults. Wrap that chrome in `<Surface depth={0}>`: its `Select`s and
 `Button`s then take the page radius, and they need no `surface` or `radius`
@@ -60,7 +60,7 @@ prop.
 ```tsx
 <header className={classes.bar}>
   <Surface depth={0}>
-    <Select name="library" label="Library" layout="inline" options={libraries} value={library} onChange={setLibrary} />
+    <Select name="workspace" label="Workspace" layout="inline" options={workspaces} value={workspace} onChange={setWorkspace} />
   </Surface>
 </header>
 ```

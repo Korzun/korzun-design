@@ -44,7 +44,7 @@ Label tones name a kind of thing:
 
 | Tone | Use for |
 |---|---|
-| `stage` | Where an item is in a workflow the user moves it through (to read, reading, read; draft, review). Not a health state. `status` is its deprecated alias, same colours, removed in 1.0. |
+| `stage` | Where an item is in a workflow the user moves it through (draft, in review, published). Not a health state. `status` is its deprecated alias, same colours, removed in 1.0. |
 | `author` | A person who wrote something. |
 | `series` | A series name. |
 | `subject` | A subject / genre / keyword. The default. |
@@ -372,7 +372,7 @@ export default function ClickableRemovable() {
 | `onRemove` | `() => void` |  | Adds a small × button after the label that calls this when pressed (click, Enter or Space). It does not trigger `onClick`. The button is named by `removeLabel`. Leave it off for a read-only chip, as `ChipsInput` does while disabled. |
 | `removeLabel` | `string` |  | The remove button's accessible name. Defaults to `Remove <label>` when the children are a string; set it for any other children, or in a language other than English. In development a missing one logs a console warning naming the children, once per kind of children. |
 | `size` | `'sm' \| 'md'` | `'md'` | `sm` is compact (tight line height) and fits inside a normal text line, so rows keep the same height with or without chips. |
-| `tone` | `'stage' \| 'status' \| 'author' \| 'series' \| 'subject' \| 'book' \| 'entryType' \| 'user' \| 'rating' \| 'neutral' \| 'success' \| 'warning' \| 'danger' \| 'info'` | `'subject'` | Colour, from the theme's `color.chip` tokens. Status tones report a state; label tones name a kind of thing. `stage` is the label tone for where an item is in a workflow the user moves it through (to read, reading, read); `status` is its deprecated alias, same colours, removed in 1.0. See [Choosing a tone](#choosing-a-tone). |
+| `tone` | `'stage' \| 'status' \| 'author' \| 'series' \| 'subject' \| 'book' \| 'entryType' \| 'user' \| 'rating' \| 'neutral' \| 'success' \| 'warning' \| 'danger' \| 'info'` | `'subject'` | Colour, from the theme's `color.chip` tokens. Status tones report a state; label tones name a kind of thing. `stage` is the label tone for where an item is in a workflow the user moves it through (draft, in review, published); `status` is its deprecated alias, same colours, removed in 1.0. See [Choosing a tone](#choosing-a-tone). |
 
 Also accepts: `AriaAttributes`.
 
@@ -454,7 +454,7 @@ type ChipTone = 'stage' | 'status' | 'author' | 'series' | 'subject' | 'book' | 
 
 ## Changelog
 
-- **0.9.0** (2026-11-30): Passes `data-*` and `aria-*` attributes to its root element. New tone `stage` (where an item is in a workflow the user moves it through: to read, reading, read), the same colours as `status`; `status` still works but is deprecated and goes in 1.0. New token `color.chip.stage`; `color.chip.status` is the same object.
+- **0.9.0** (2026-11-30): Passes `data-*` and `aria-*` attributes to its root element. New tone `stage` (where an item is in a workflow the user moves it through: draft, in review, published), the same colours as `status`; `status` still works but is deprecated and goes in 1.0. New token `color.chip.stage`; `color.chip.status` is the same object.
 - **0.8.0** (2026-11-28): New `Chip` `onRemove` and `removeLabel`: a × button after the label, named `Remove <label>` for a text label (a development warning asks for `removeLabel` otherwise), with the theme focus ring and a larger touch target on touch screens. A removable chip is the same height and sits on the same baseline as a plain one, at both sizes and inside a line of text (a plain chip is unchanged), and on a touch screen its × has a 24x24px hit area that starts at the × and grows right into the chip's edge, so it never covers a clickable label. A chip with `onClick` shows the theme focus ring on keyboard focus; with `onRemove` too, the pointer, hover tint and ring belong to the label and stop at the ×. The development warning names the children (for example `<b>`) and is logged once per kind of children, from an effect. `ChipsInput` now draws its chips with it; they look and behave as before.
 - **0.7.0** (2026-11-28): **Breaking:** `Tag` is renamed `Chip` (`TagProps` → `ChipProps`, `TagTone` → `ChipTone`), so it shares a name with `ChipsInput` and the `color.chip` tokens it draws from. Props and look are unchanged.
 - **0.7.0** (2026-11-28): **Breaking:** `chipColor` is renamed `tone` and takes a `ChipTone`, as `Chip` does; the `ChipColor` type is removed (use `ChipTone` from `@korzun/design/component`).

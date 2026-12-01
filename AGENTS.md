@@ -51,7 +51,7 @@ Every component exports its props type as `<Name>Props` (`ButtonProps`,
    state use a status tone**; label tones (`subject`, `author`, …) name
    things. For health use `success`/`warning`/`danger`/`info`, or `neutral`
    when it carries no meaning; for where an item is in a workflow the user
-   moves it through (to read, reading, read) use the `stage` label tone, never
+   moves it through (draft, in review, published) use the `stage` label tone, never
    the deprecated `status`; see [chip](docs/component/chip.md). Lay out with
    `Space` and set text with `Text`/`Heading`. Don't write `display: 'flex'`,
    `gap`, `fontSize`, `fontWeight`, or text `color` in style files for that.
@@ -73,9 +73,10 @@ Every component exports its props type as `<Name>Props` (`ButtonProps`,
    `form="id"` when the button is outside its form). `onClick` is ignored on a
    submit button. `danger` (on `default` or `primary`) is the only modifier;
    there is no `success`. **Navigation is `to` (or `href`), never `onClick`
-   with `navigate()`,** so the link is an `<a>` that opens in a new tab: on
-   `Button`, `TextLink`, `Menu` items, `PageFooterActions` items and page
-   actions alike; see [button](docs/control/button.md).
+   with `navigate()`,** so the link is an `<a>` and middle-click and
+   open-in-new-tab work: on `Button`, `TextLink`, `Menu` items (which take
+   only `to`), `PageFooterActions` items and page actions alike; see
+   [button](docs/control/button.md).
 5. **Icon props take components:** `prefix={SearchIcon}`, not
    `prefix={<SearchIcon />}`.
 6. **Screens are a `Page` holding a stack of `Card`s,** one per feature. Form

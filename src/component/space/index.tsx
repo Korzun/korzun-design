@@ -2,8 +2,10 @@ import cx from 'classnames';
 import type { HTMLAttributes, ReactNode, Ref } from 'react';
 import { Children, cloneElement, createElement, Fragment, isValidElement } from 'react';
 
+import { useSurfaceDepth } from '../surface/index.js';
 import { FooterSlotProvider, useInFooterSlot } from './footer-slot-context.js';
 import type { Gap } from './gap.js';
+import { PageColumnProvider, usePageColumn } from './page-column-context.js';
 import { useStyle } from './style.js';
 
 export type { Gap } from './gap.js';
@@ -11,7 +13,7 @@ export type { Gap } from './gap.js';
 export interface SpaceProps extends Omit<HTMLAttributes<HTMLElement>, 'style'> {
   /** The axis children are laid along: `'horizontal'` is a row, `'vertical'` a column. */
   direction?: 'horizontal' | 'vertical';
-  /** Space between children, from the theme's `space` tokens, or `'none'`. The default is `'sm'` in a row and `'md'` in a column. */
+  /** Space between children, from the theme's `space` tokens, or `'none'`. The default is `'sm'` in a row and `'md'` in a column, except that a form Space (`as="form"`) placed directly in a `Page` takes the Page's column gap, so cards in it are spaced as on the page. */
   gap?: Gap;
   /** Cross-axis alignment of children; `start`/`end` map to `flex-start`/`flex-end`. The default is `'center'` in a row and `'stretch'` in a column. */
   align?: 'start' | 'center' | 'end' | 'baseline' | 'stretch';
@@ -70,6 +72,10 @@ export const Space = ({
 }: SpaceProps) => {
   const style = useStyle();
   const inFooter = useInFooterSlot();
+  const pageColumn = usePageColumn();
+  const depth = useSurfaceDepth();
+  // Only directly in a Page: a Card, Modal or Surface in between sets a deeper depth.
+  const pageGap = as === 'form' && gap === undefined && depth === 0 ? pageColumn : null;
   const vertical = direction === 'vertical';
   const isList = as === 'ul' || as === 'ol';
   const resolvedGap = gap ?? (vertical ? 'md' : 'sm');
@@ -104,7 +110,7 @@ export const Space = ({
       className: cx(
         style.root,
         style[direction],
-        style[`gap-${resolvedGap}`],
+        pageGap ? style[`pageGap-${pageGap}`] : style[`gap-${resolvedGap}`],
         style[`align-${resolvedAlign}`],
         style[`justify-${justify}`],
         wrap && style.wrap,
@@ -114,6 +120,8 @@ export const Space = ({
         className
       ),
     },
-    inFooter ? <FooterSlotProvider value={false}>{content}</FooterSlotProvider> : content
+    <PageColumnProvider value={null}>
+      {inFooter ? <FooterSlotProvider value={false}>{content}</FooterSlotProvider> : content}
+    </PageColumnProvider>
   );
 };
