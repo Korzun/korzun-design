@@ -12,11 +12,7 @@ import { useState } from 'react';
 export default function Form() {
   const [email, setEmail] = useState<string | undefined>();
   return (
-    <Page
-      type="form"
-      documentTitle="Reset password"
-      header={<Heading level={1}>Bookplate</Heading>}
-    >
+    <Page type="form" documentTitle="Reset password" header={<Heading level={1}>Acme</Heading>}>
       <Card>
         <Space as="form" direction="vertical" gap="xxl">
           <TextInput name="email" placeholder="Email" value={email} onChange={setEmail} />
