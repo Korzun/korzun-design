@@ -9,6 +9,8 @@ export type TableColumn<Row> = {
   key: string;
   /** The column heading. On a phone it also labels each value, unless `label` says otherwise. */
   title: string;
+  /** Keeps the heading for screen readers but draws none, for a column whose cells name themselves, such as a `rowHeader` column in a settings matrix. The column keeps its place. */
+  hideTitle?: boolean;
   /** What names a value on a phone, where the headings are hidden. Defaults to `title`; `false` shows the value bare. */
   label?: string | false;
   /** Draws the cell instead of the row's `key` field. Receives the row and its index. */
@@ -104,7 +106,11 @@ export const Table = <Row,>({
                 style={col.width ? { width: col.width } : undefined}
                 className={cx(col.align === 'end' && styles.end)}
               >
-                {col.title}
+                {col.hideTitle ? (
+                  <span className={styles.hiddenTitle}>{col.title}</span>
+                ) : (
+                  col.title
+                )}
               </th>
             ))}
           </tr>

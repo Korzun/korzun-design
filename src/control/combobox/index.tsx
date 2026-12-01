@@ -59,8 +59,10 @@ const normalise = (option: ComboboxOption<unknown>): Option =>
 // Identifies an option across renders: the same value may sit in two groups.
 const keyOf = (option: Option) => `${option.group ?? ''}\u0000${option.value}`;
 
-/** An option icon's width and height, in px (see style.ts). */
-const ICON_SIZE = 16;
+/** An option icon's width and height, in px, by `size` (see style.ts). At `sm`
+ * the icon is 14, so it is no taller than the 12px text's line and every row
+ * keeps the same height. */
+const ICON_SIZE = { md: 16, sm: 14 } as const;
 
 /** A run of options under one header, or a single option with no group. */
 type Segment = { group?: string; start: number; options: Option[] };
@@ -266,7 +268,7 @@ export const Combobox = <T = unknown,>({
         )}
         {opt.icon && (
           <span className={style.optionIcon} aria-hidden="true">
-            <opt.icon height={ICON_SIZE} width={ICON_SIZE} strokeWidth={2} />
+            <opt.icon height={ICON_SIZE[size]} width={ICON_SIZE[size]} strokeWidth={2} />
           </span>
         )}
         <div className={style.optionText}>

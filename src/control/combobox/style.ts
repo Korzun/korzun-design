@@ -11,7 +11,7 @@ import { createUseStyles, type Theme } from '../../theme/index.js';
 //   (see menu/style.ts), plus the list's `xs` inset it has no list to get, so
 //   its text sits where an option's would;
 // - `16` (px) is an option icon's size, the 14px option text plus room for its
-//   stroke (in index.tsx);
+//   stroke, and `14` at `size="sm"`, so it fits the 12px text's line (in index.tsx);
 // - `1px` group divider: no border-width token, colour is `border.strong`;
 // - `-1` in the group wrapper's margin: it cancels the list's `xs` inset so the
 //   divider runs the full width of the list, and its padding puts the inset back;

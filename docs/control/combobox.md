@@ -645,12 +645,12 @@ export default function SearchBar() {
 
 ### Dense search list
 
-A search bar's list at `size="sm"`: smaller rows that run edge to edge, under small capital group headers with a hairline between groups. Each option leads with a `Chip size="xs"` tag naming its kind, which is part of its accessible name ("Status Active"). `match` marks every word of the text found in a label, as a server that matches by word would, not just the first literal substring. `maxHeight="none"` shows every quick pick with no scrolling. Each option carries its record in `data`, so `onSelect` gets it back typed, with no lookup by `value`.
+A search bar's list at `size="sm"`: smaller rows that run edge to edge, under small capital group headers with a hairline between groups. Each option leads with a `Chip size="xs"` tag naming its kind, which is part of its accessible name ("Status Active"). A person's icon is 14px at this size, so its row is no taller than the rest. `match` marks every word of the text found in a label, as a server that matches by word would, not just the first literal substring. `maxHeight="none"` shows every quick pick with no scrolling. Each option carries its record in `data`, so `onSelect` gets it back typed, with no lookup by `value`.
 
 ```tsx
 import { Chip, Space, Text, type ChipTone } from '@korzun/design/component';
 import { Combobox, type ComboboxOption } from '@korzun/design/control';
-import { SearchIcon } from '@korzun/design/icon';
+import { SearchIcon, UserIcon } from '@korzun/design/icon';
 import { useState } from 'react';
 
 type Kind = 'Status' | 'City' | 'Project' | 'Person' | 'File';
@@ -688,6 +688,7 @@ const toOption = (entry: Entry, words: string[]): ComboboxOption<Entry> => ({
   value: `${entry.kind}:${entry.name}`,
   label: entry.name,
   group: entry.group,
+  icon: entry.kind === 'Person' ? UserIcon : undefined,
   lead: (
     <Chip size="xs" tone={TONES[entry.kind]}>
       {entry.kind}
@@ -909,7 +910,7 @@ type ComboboxOption = string | {
 - **0.10.0** (2026-12-01): Group headers are a small caption. Before they were `fontSize.sm`, semibold, sentence case, `text.muted` and had no divider; now `fontSize.xxs`, bold, uppercase with `letterSpacing.caps`, in `text.muted` (`text.faint` is under 4.5:1 on `bg.card`), with tighter padding. The DOM text stays as written. Every group but the first has a `border.strong` hairline above it, the full width of the list.
 - **0.10.0** (2026-12-01): The active option takes `bg.hover`, the same as hover, in place of `brand.light`: a suggestion list is a set of actions, not a selection. Select keeps `brand.light`.
 - **0.10.0** (2026-12-01): The search match is bold with no background, in place of the `bg.selected` tinted box.
-- **0.10.0** (2026-12-01): New `size` (`'md' | 'sm'`, default `'md'`). `sm` is a dense search list: `fontSize.sm` rows padded `space.lg` by `space.xxl` (about 33px rows, production's density), `fontSize.xs` descriptions, no list inset and square rows that run edge to edge. Group headers there take `space.xxl` side padding, so header and option text line up.
+- **0.10.0** (2026-12-01): New `size` (`'md' | 'sm'`, default `'md'`). `sm` is a dense search list: `fontSize.sm` rows padded `space.lg` by `space.xxl` (about 33px rows, production's density), `fontSize.xs` descriptions, no list inset and square rows that run edge to edge. Group headers there take `space.xxl` side padding, so header and option text line up, and option icons are 14px (16px at `md`), so an icon row is no taller than the rest.
 - **0.10.0** (2026-12-01): New `maxHeight`: the list's cap, a CSS length or `'none'`, applied inline as `max-height`. Unset, it stays `12.5rem`.
 - **0.10.0** (2026-12-01): New option fields: `lead` (content before the icon and the label, such as a `Chip size="xs"` tag, part of the accessible name), `match` (`{ start, length }[]` ranges of the label to bold in place of the text match; clipped to the label, overlaps merged, `[]` marks nothing) and `data` (any value, handed back to `onSelect`). `ComboboxOption<T = unknown>` and `ComboboxProps<T = unknown>` are generic, and `Combobox` infers `T` from `options`; existing code compiles unchanged.
 - **0.9.0** (2026-11-30): Search-bar props: `openOnFocus` (focus, or a click once Escape has closed it, opens the list when there is something to show), `autoActivate` (the first enabled option is active whenever the list opens or its options change, so Enter picks it; Escape then Enter submits the text; nothing is active while `loading`), `action` (an icon button in the field's right end, `TextInput`'s `action` shape) and `fullWidth`.

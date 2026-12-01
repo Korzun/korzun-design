@@ -1,9 +1,9 @@
 /** Dense search list
- * A search bar's list at `size="sm"`: smaller rows that run edge to edge, under small capital group headers with a hairline between groups. Each option leads with a `Chip size="xs"` tag naming its kind, which is part of its accessible name ("Status Active"). `match` marks every word of the text found in a label, as a server that matches by word would, not just the first literal substring. `maxHeight="none"` shows every quick pick with no scrolling. Each option carries its record in `data`, so `onSelect` gets it back typed, with no lookup by `value`.
+ * A search bar's list at `size="sm"`: smaller rows that run edge to edge, under small capital group headers with a hairline between groups. Each option leads with a `Chip size="xs"` tag naming its kind, which is part of its accessible name ("Status Active"). A person's icon is 14px at this size, so its row is no taller than the rest. `match` marks every word of the text found in a label, as a server that matches by word would, not just the first literal substring. `maxHeight="none"` shows every quick pick with no scrolling. Each option carries its record in `data`, so `onSelect` gets it back typed, with no lookup by `value`.
  */
 import { Chip, Space, Text, type ChipTone } from '@korzun/design/component';
 import { Combobox, type ComboboxOption } from '@korzun/design/control';
-import { SearchIcon } from '@korzun/design/icon';
+import { SearchIcon, UserIcon } from '@korzun/design/icon';
 import { useState } from 'react';
 
 type Kind = 'Status' | 'City' | 'Project' | 'Person' | 'File';
@@ -41,6 +41,7 @@ const toOption = (entry: Entry, words: string[]): ComboboxOption<Entry> => ({
   value: `${entry.kind}:${entry.name}`,
   label: entry.name,
   group: entry.group,
+  icon: entry.kind === 'Person' ? UserIcon : undefined,
   lead: (
     <Chip size="xs" tone={TONES[entry.kind]}>
       {entry.kind}

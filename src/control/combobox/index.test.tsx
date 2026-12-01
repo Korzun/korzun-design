@@ -948,6 +948,23 @@ describe('Combobox lead, size, maxHeight and data', () => {
     expect(['0', '0px']).toContain(getComputedStyle(screen.getByRole('listbox')).padding);
   });
 
+  it.each([
+    ['md', '16'],
+    ['sm', '14'],
+  ] as const)(
+    'size="%s" draws an option icon at %spx, so an icon row is no taller',
+    async (size, px) => {
+      const user = userEvent.setup();
+      renderWithProviders(
+        <Harness size={size} options={[{ value: 'a', label: 'Alpha', icon: SearchIcon }]} />
+      );
+      await user.type(box(), 'a');
+      const icon = screen.getByRole('option').querySelector('svg')!;
+      expect(icon.getAttribute('width')).toBe(px);
+      expect(icon.getAttribute('height')).toBe(px);
+    }
+  );
+
   it('size="md" (the default) keeps the inset list and rounded rows', async () => {
     const user = userEvent.setup();
     renderWithProviders(<Harness />);

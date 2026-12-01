@@ -255,7 +255,7 @@ export default function Numbers() {
 
 ### Settings matrix
 
-`variant="tiles"` draws each row as a shaded tile with a gap between, the way a Switch sits in a card, and quiet column headings above. It has no frame and never stacks, so the headings stay over their toggles on a phone and the table scrolls sideways if it must. `rowHeader` makes the event column `<th scope="row">`, `align: 'end'` puts the headings over the toggles, and each Switch is named "event (channel)", so a screen reader hears both.
+`variant="tiles"` draws each row as a shaded tile with a gap between, the way a Switch sits in a card, and quiet column headings above. It has no frame and never stacks, so the headings stay over their toggles on a phone and the table scrolls sideways if it must. `rowHeader` makes the event column `<th scope="row">` and `hideTitle` keeps its "Event" heading for screen readers only, since each tile names itself, `align: 'end'` puts the headings over the toggles, and each Switch is named "event (channel)", so a screen reader hears both.
 
 ```tsx
 import { Card, Table } from '@korzun/design/component';
@@ -286,7 +286,7 @@ export default function SettingsMatrix() {
         rowKey="event"
         rows={events.map((event) => ({ event }))}
         columns={[
-          { key: 'event', title: 'Event', rowHeader: true },
+          { key: 'event', title: 'Event', rowHeader: true, hideTitle: true },
           ...channels.map((channel) => ({
             key: channel,
             title: channel,
@@ -331,6 +331,7 @@ export default function SettingsMatrix() {
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `align` | `'start' \| 'end'` |  | Where the cell's content sits; `'end'` right-aligns numbers. Defaults to `'start'`. |
+| `hideTitle` | `boolean` |  | Keeps the heading for screen readers but draws none, for a column whose cells name themselves, such as a `rowHeader` column in a settings matrix. The column keeps its place. |
 | `key` (required) | `string` |  | The field of the row this column shows by default, and the column's identity. |
 | `label` | `string \| false` |  | What names a value on a phone, where the headings are hidden. Defaults to `title`; `false` shows the value bare. |
 | `nowrap` | `boolean` |  | Keeps the cell's text on one line. |
@@ -378,7 +379,8 @@ export default function SettingsMatrix() {
 ## Changelog
 
 - **0.10.0** (2026-12-01): **Breaking:** the frame follows depth. Before, every Table drew a `border.default` border, `bg.card` and rounded corners. Now it does only on the page (no surface above, or depth 0); inside a Card, Modal or Surface it has no border, no background and `border-radius: 0`. New `framed` (`boolean`, default `depth === 0`): `framed` restores the frame inside a surface and `framed={false}` removes it on the page.
-- **0.10.0** (2026-12-01): New `variant` (`'grid' | 'tiles'`, default `'grid'`). `tiles` draws each row as a `bg.cardHeader` tile, `space.sm` apart, whose ends follow depth (`radius.md` at depth 0 and 1, `sm` deeper), and quiet column headings (`fontSize.sm`, `text.secondary`, medium weight, no background, no bottom padding, so they sit `space.sm` over the first tile) with the same horizontal padding as the cells, for a settings matrix of Switches. A `rowHeader` cell takes the label recipe's size and colour. Tiles are never framed and never stack, so `stack` is ignored.
+- **0.10.0** (2026-12-01): New `variant` (`'grid' | 'tiles'`, default `'grid'`). `tiles` draws each row as a `bg.cardHeader` tile, `space.sm` apart, whose ends follow depth (`radius.md` at depth 0 and 1, `sm` deeper), and quiet column headings (`fontSize.sm`, `text.secondary`, medium weight, no background, no bottom padding, so they sit `space.sm` over the first tile) with the same horizontal padding as the cells, for a settings matrix of Switches. A `rowHeader` cell takes the label recipe's size and colour. Tile cells are centred and a control in one sits mid-line, so a tile is its Switch plus padding, with no baseline gap under it. Tiles are never framed and never stack, so `stack` is ignored.
+- **0.10.0** (2026-12-01): New column field `hideTitle`: the heading stays for screen readers but is not drawn, and the column keeps its place. For a column whose cells name themselves, such as the `rowHeader` column of a settings matrix.
 - **0.9.0** (2026-11-30): New `stack` (default `true`): `stack={false}` keeps the grid and the visible header row on a phone and scrolls sideways when it must, for a settings matrix, instead of stacking each row. New `TableColumn.rowHeader`: that column's cells render as `<th scope="row">`, so a control in another column is announced with its row and column. Existing tables are unchanged.
 - **0.7.0** (2026-11-28): New `Table` (component): a generic data table. `columns` name a row field or `render` a cell, `rowKey` is a field name or a function, and `empty` shows one full-width row when there are no rows. It scrolls inside its own bordered box on a wide screen (`minWidth` sets a minimum width there only), and on a phone each row stacks with every value labelled by its column title (`label`, `wide`). `nowrap`, `align: 'end'` and `width` shape the cells. Its corners follow surface depth, and a control in a cell sits one level deeper. Falsy values (`0`, `false`, `''`) show as themselves; only `null` and `undefined` show a dash.
 

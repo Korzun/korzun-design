@@ -343,6 +343,27 @@ describe('Table', () => {
     });
   });
 
+  describe('hideTitle', () => {
+    it('keeps the heading for screen readers, draws none, and keeps the column', () => {
+      renderWithProviders(
+        <Table
+          columns={[{ ...columns[0]!, hideTitle: true }, columns[1]!]}
+          rows={books}
+          rowKey="id"
+        />
+      );
+      const head = screen.getByRole('columnheader', { name: 'Title' });
+      const text = within(head).getByText('Title');
+      expect(text).not.toBe(head);
+      expect(getComputedStyle(text).position).toBe('absolute');
+      expect(getComputedStyle(text).clipPath).toBe('inset(50%)');
+      expect(screen.getAllByRole('columnheader')).toHaveLength(2);
+      expect(
+        within(screen.getByRole('columnheader', { name: 'Author' })).queryByText('Author')
+      ).toBe(screen.getByRole('columnheader', { name: 'Author' }));
+    });
+  });
+
   describe('variant="tiles"', () => {
     const tiles = (props = {}) => (
       <Table columns={columns} rows={books} rowKey="id" variant="tiles" {...props} />
@@ -387,6 +408,32 @@ describe('Table', () => {
       expect(head.paddingBottom).toBe('0px');
       expect(head.paddingTop).toBe(lightTheme.space.md);
       expect(css().borderSpacing).toBe(`0px ${lightTheme.space.sm}`);
+    });
+
+    it('centres the cells, and a control in one sits mid-line, not on the baseline', () => {
+      renderWithProviders(
+        <Page>
+          <Table<Book>
+            columns={[
+              { key: 'title', title: 'Event', rowHeader: true },
+              {
+                key: 'author',
+                title: 'Email',
+                render: (b) => (
+                  <Switch name={b.id} ariaLabel={b.id} checked={false} onChange={() => {}} />
+                ),
+              },
+            ]}
+            rows={books}
+            rowKey="id"
+            variant="tiles"
+          />
+        </Page>
+      );
+      const cell = screen.getAllByRole('cell')[0]!;
+      expect(getComputedStyle(cell).verticalAlign).toBe('middle');
+      expect(getComputedStyle(screen.getAllByRole('rowheader')[0]!).verticalAlign).toBe('middle');
+      expect(getComputedStyle(cell.firstElementChild!).verticalAlign).toBe('middle');
     });
 
     it('keeps the hidden caption static and of no height, so Chromium adds no second gap', () => {

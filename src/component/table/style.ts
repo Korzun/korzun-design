@@ -75,7 +75,14 @@ export const useStyle = createUseStyles((theme: Theme) => ({
       fontWeight: theme.fontWeight.medium,
       color: theme.color.text.secondary,
     },
-    '& tbody th, & tbody td': { backgroundColor: theme.color.bg.cardHeader },
+    // Centred, and a control in a cell (a Switch is inline-flex) sits in the middle
+    // of its line rather than on the baseline, so the descender space under it
+    // does not make the tile taller than the control plus its padding.
+    '& tbody th, & tbody td': {
+      backgroundColor: theme.color.bg.cardHeader,
+      verticalAlign: 'middle',
+    },
+    '& tbody td > *': { verticalAlign: 'middle' },
     '& tbody th[scope=row]': {
       backgroundColor: theme.color.bg.cardHeader,
       fontSize: theme.fontSize.md,
@@ -121,6 +128,15 @@ export const useStyle = createUseStyles((theme: Theme) => ({
       },
       '& $wide': { flexBasis: '100%' },
     },
+  },
+  // A column's `hideTitle` heading: read by screen readers, never drawn.
+  hiddenTitle: {
+    position: 'absolute',
+    width: 1,
+    height: 1,
+    overflow: 'hidden',
+    clipPath: 'inset(50%)',
+    whiteSpace: 'nowrap',
   },
   // The accessible name, never drawn: the same clip rules as the hidden header.
   caption: {
