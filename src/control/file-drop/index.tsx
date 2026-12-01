@@ -55,7 +55,7 @@ export type FileDropProps = {
   children?: ReactNode;
   /** Extra class on the root (the zone, or the element around the `'button'` variant's Button), added last. */
   className?: string;
-  /** Ref to the zone's root button. Not attached in the `'button'` variant. */
+  /** Ref to the zone's root `<button>`. In the `'button'` variant it gets the Button's root, a `<div role="button">`, though typed as a button. */
   ref?: Ref<HTMLButtonElement>;
 };
 
@@ -151,8 +151,6 @@ export const FileDrop = ({
   const depthKey = useDepthClassKey();
   const id = useId();
   const input = useRef<HTMLInputElement>(null);
-  // The button variant's Button takes no aria-describedby, so it is set on its root here.
-  const trigger = useRef<HTMLElement>(null);
   // dragenter and dragleave also fire for every child the pointer crosses, so
   // count them: the drag is over the zone while more entered than left.
   const depth = useRef(0);
@@ -291,13 +289,6 @@ export const FileDrop = ({
     [!isButton && hint ? hintId : null, message ? errorId : null].filter(Boolean).join(' ') ||
     undefined;
 
-  useEffect(() => {
-    const el = trigger.current;
-    if (!isButton || !el) return;
-    if (describedBy) el.setAttribute('aria-describedby', describedBy);
-    else el.removeAttribute('aria-describedby');
-  }, [describedBy, isButton]);
-
   const dragHandlers = { onDragEnter, onDragOver, onDragLeave, onDrop };
   const error = (
     <ErrorMessage id={errorId} className={style.message}>
@@ -314,7 +305,9 @@ export const FileDrop = ({
           {...dragHandlers}
         >
           <Button
-            ref={trigger}
+            // The Button's root is a `div role="button"`, not a <button>; see `ref`.
+            ref={ref as Ref<HTMLElement>}
+            ariaDescribedBy={describedBy}
             type={buttonType}
             prefix={prefix}
             disabled={disabled}

@@ -600,9 +600,50 @@ describe('FileDrop variant="button"', () => {
     expect(onFiles).not.toHaveBeenCalled();
   });
 
-  it('takes the Button type', () => {
-    setupButton({ buttonType: 'primary' });
-    expect(screen.getByRole('button', { name: 'Drop books here' })).toBeInTheDocument();
+  it('takes the Button type: primary fills with the brand colour, the default does not', () => {
+    const { zone, unmount } = setupButton();
+    expect(channels(getComputedStyle(zone).backgroundColor)).not.toEqual(
+      channels(lightTheme.color.brand.default)
+    );
+    unmount();
+    const primary = setupButton({ buttonType: 'primary' }).zone;
+    expect(channels(getComputedStyle(primary).backgroundColor)).toEqual(
+      channels(lightTheme.color.brand.default)
+    );
+  });
+
+  it('describes the Button by the rejection, and drops the description once a file is accepted', () => {
+    const { zone } = setupButton({ accept: '.epub', showRejections: true });
+    drop(zone, [png()]);
+    expect(zone).toHaveAccessibleDescription('Only .epub files can be added.');
+    drop(zone, [epub()]);
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(zone).not.toHaveAttribute('aria-describedby');
+    expect(zone).toHaveAccessibleDescription('');
+  });
+
+  it('passes ref to the Button root', () => {
+    const ref = createRef<HTMLButtonElement>();
+    const { zone } = setupButton({ ref });
+    expect(ref.current).toBe(zone);
+  });
+
+  it("does not flicker when the drag moves over the Button's children", () => {
+    const { zone } = setupButton();
+    const wrapper = zone.parentElement!;
+    const text = screen.getByText('Drop books here');
+    act(() => {
+      fireEvent.dragEnter(zone);
+      fireEvent.dragEnter(text);
+    });
+    leave(zone, text);
+    expect(wrapper).toHaveAttribute('data-dragging');
+    // Back from the label to the Button: enter the Button, then leave the label.
+    fireEvent.dragEnter(zone);
+    leave(text, zone);
+    expect(wrapper).toHaveAttribute('data-dragging');
+    leave(zone, document.body);
+    expect(wrapper).not.toHaveAttribute('data-dragging');
   });
 });
 

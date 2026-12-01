@@ -535,6 +535,36 @@ describe('Button as a link', () => {
     }
   });
 
+  it('passes ariaDescribedBy through in every mode', () => {
+    renderTo(
+      <>
+        <p id="why">Only .epub files can be added.</p>
+        <Button ariaDescribedBy="why">Action</Button>
+        <Button submit ariaDescribedBy="why">
+          Submit
+        </Button>
+        <Button to="/books" ariaDescribedBy="why">
+          Router
+        </Button>
+        <Button href="https://x.test" ariaDescribedBy="why">
+          Plain
+        </Button>
+        <Button href="https://x.test" ariaDescribedBy="why" disabled>
+          Inert
+        </Button>
+      </>
+    );
+    for (const el of [
+      screen.getByRole('button', { name: 'Action' }),
+      screen.getByRole('button', { name: 'Submit' }),
+      screen.getByRole('link', { name: 'Router' }),
+      screen.getByRole('link', { name: 'Plain' }),
+      screen.getByRole('link', { name: 'Inert' }),
+    ]) {
+      expect(el).toHaveAccessibleDescription('Only .epub files can be added.');
+    }
+  });
+
   it.each([
     ['ctrl', { ctrlKey: true }],
     ['meta', { metaKey: true }],

@@ -458,6 +458,7 @@ Three forms: an action (the default, or `submit`), a router link (`to`) or a pla
 | --- | --- | --- | --- |
 | `children` | `ReactNode` |  | The label. |
 | `ariaControls` | `string` |  | For a disclosure button: the id of the element it controls. |
+| `ariaDescribedBy` | `string` |  | Ids of the elements that describe the button (a hint, an error message), space-separated, as `aria-describedby`. Rendered in every mode. |
 | `ariaExpanded` | `boolean` |  | For a disclosure button: whether the element it controls is expanded. |
 | `ariaHasPopup` | `'menu' \| 'listbox' \| 'dialog' \| boolean` |  | Announces that the button opens a popup of this kind (`'menu'` for a menu trigger). Rendered in both modes. |
 | `ariaLabel` | `string` |  | Accessible name when the visible children are not distinguishing enough on their own — several "Remove" buttons in a list, each belonging to a different row. |
@@ -537,6 +538,7 @@ type ButtonTypeValue = 'default' | 'primary' | 'text' | 'link' | 'dashed';
 
 ## Changelog
 
+- **0.9.0** (2026-11-30): New `ariaDescribedBy` (ids, as `aria-describedby`), rendered in every mode: action, submit, `to` and `href` links, inert links included.
 - **0.8.0** (2026-11-28): New `to` (a react-router `Link`, needs a router) and `href` (a plain `<a>`, with `external` for a new tab): the button's look as a link. A link keeps native keyboard behaviour; `disabled` or `loading` drops its destination and sets `aria-disabled`. **Breaking** for TypeScript: `ButtonProps` is now a union (`to`, `href` and `submit` are mutually exclusive), so `interface X extends ButtonProps` no longer compiles; use a type alias or `Omit` on a member.
 - **0.8.0** (2026-11-28): A link `Button` left to the browser on a modified click: Ctrl, Cmd, Shift, Alt or a non-primary button neither calls `stopPropagation` nor `preventDefault` (`onClick` still runs), so open-in-new-tab works and document-level listeners see the click. Link variants also type `form?: never`.
 - **0.8.0** (2026-11-28): The disabled rule is now one rule (see the disabled guide): fields use native `disabled`; actions are `aria-disabled` with `tabIndex` `-1`, so a focused action keeps focus while it turns disabled or loading. A `submit` Button (so `ConfirmModal`'s Confirm in form mode) was a natively disabled `<button>`; it is now `aria-disabled`, off the tab order and blocks its own click, so Enter in a form field still never submits through it. A disabled `FileDrop` leaves the tab order.

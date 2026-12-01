@@ -21,6 +21,8 @@ type ButtonBaseProps = React.PropsWithChildren<{
   ariaExpanded?: boolean;
   /** For a disclosure button: the id of the element it controls. */
   ariaControls?: string;
+  /** Ids of the elements that describe the button (a hint, an error message), space-separated, as `aria-describedby`. Rendered in every mode. */
+  ariaDescribedBy?: string;
   /** For a toggle button: whether it is on. Unset, the button is not a toggle and exposes no pressed state. */
   ariaPressed?: boolean;
   /** Announces that the button opens a popup of this kind (`'menu'` for a menu trigger). Rendered in both modes. */
@@ -129,6 +131,7 @@ export const Button = ({
   ariaLabel,
   ariaExpanded,
   ariaControls,
+  ariaDescribedBy,
   ariaHasPopup,
   ariaPressed,
   children,
@@ -222,6 +225,7 @@ export const Button = ({
       'aria-label': ariaLabel,
       'aria-expanded': ariaExpanded,
       'aria-controls': ariaControls,
+      'aria-describedby': ariaDescribedBy,
       'aria-haspopup': ariaHasPopup,
       'aria-pressed': ariaPressed,
       ref: ref as Ref<HTMLAnchorElement>,
@@ -275,6 +279,7 @@ export const Button = ({
         aria-label={ariaLabel}
         aria-expanded={ariaExpanded}
         aria-controls={ariaControls}
+        aria-describedby={ariaDescribedBy}
         aria-haspopup={ariaHasPopup}
         aria-pressed={ariaPressed}
         ref={ref as Ref<HTMLButtonElement>}
@@ -306,6 +311,7 @@ export const Button = ({
       aria-label={ariaLabel}
       aria-expanded={ariaExpanded}
       aria-controls={ariaControls}
+      aria-describedby={ariaDescribedBy}
       aria-haspopup={ariaHasPopup}
       aria-pressed={ariaPressed}
       ref={ref as Ref<HTMLDivElement>}
