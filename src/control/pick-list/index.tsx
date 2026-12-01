@@ -29,7 +29,7 @@ export type PickListProps = {
   onPick: (key: string) => void;
   /** The list's accessible name, announced on entering it. */
   ariaLabel: string;
-  /** A CSS length such as `'20rem'`: the list grows to this height, then scrolls. It is applied inline as `max-height`, one of the few sanctioned dynamic style values. Unset, the list is as tall as its rows. */
+  /** A CSS length: the list grows to this height, then scrolls. Feed it from tokens, as ``maxHeight={`calc(${theme.layout.controlHeight} * 7)`}`` with `useTheme()`; it is applied inline as `max-height`, one of the few sanctioned dynamic style values. Unset, the list is as tall as its rows. */
   maxHeight?: string;
   /** Shown in place of the rows when `items` is empty. */
   empty?: ReactNode;

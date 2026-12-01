@@ -264,7 +264,7 @@ export default function Selected() {
 | `className` | `string` |  | Extra class on the `<ul>`, added last. Override with `'&&'` specificity, never `!important`. |
 | `empty` | `ReactNode` |  | Shown in place of the rows when `items` is empty. |
 | `items` (required) | [PickListItem](#picklistitem)`[]` |  | The rows, in display order. |
-| `maxHeight` | `string` |  | A CSS length such as `'20rem'`: the list grows to this height, then scrolls. It is applied inline as `max-height`, one of the few sanctioned dynamic style values. Unset, the list is as tall as its rows. |
+| `maxHeight` | `string` |  | A CSS length: the list grows to this height, then scrolls. Feed it from tokens, as ``maxHeight={`calc(${theme.layout.controlHeight} * 7)`}`` with `useTheme()`; it is applied inline as `max-height`, one of the few sanctioned dynamic style values. Unset, the list is as tall as its rows. |
 | `onPick` (required) | `(key: string) => void` |  | Called with the row's `key` when the user clicks it or presses Enter or Space on it, once per press (a held key's auto-repeat is ignored). Arrow keys only move focus and never call it. Not called for a disabled row. |
 | `ref` | `Ref<HTMLUListElement>` |  | Ref to the `<ul>` element. |
 | `selectedKey` | `string` |  | The `key` of the row to draw selected (brand tint, `aria-selected="true"`), and where the Tab stop starts. For pick-then-confirm: keep the last picked key here until the user confirms. `onPick` still fires for every choice. Unset, or a key that is missing or disabled, no row is selected. |

@@ -36,7 +36,7 @@ export type TableProps<Row> = {
   ariaLabel?: string;
   /** Shown in one full-width row when `rows` is empty. Without it the table shows its header only. */
   empty?: ReactNode;
-  /** A CSS minimum width for the table (`'40rem'`); it scrolls inside its box when narrower. A phone ignores it unless `stack={false}`. */
+  /** A CSS minimum width for the table; feed it from tokens, as ``minWidth={`calc(${theme.layout.controlHeight} * 12)`}`` with `useTheme()`. It scrolls inside its box when narrower. A phone ignores it unless `stack={false}`. */
   minWidth?: string;
   /** Stack each row on a phone (the default). `false` keeps the grid and the visible header row on a phone and scrolls sideways when it must, for a matrix of toggles. @default true */
   stack?: boolean;

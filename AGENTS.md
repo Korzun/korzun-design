@@ -47,7 +47,11 @@ Every component exports its props type as `<Name>Props` (`ButtonProps`,
    sibling `style.ts`. Colours, spacing, font sizes, radii, shadows, and z-index
    all come from `theme.*`; use `applyTransparency(token, alpha)` for tints. No
    literal hex, px, or rem values, no inline `style={{…}}` with literals, and no
-   other CSS-in-JS or Tailwind. See [theme](docs/theme.md). **Tags that report
+   other CSS-in-JS or Tailwind. The CSS-length props (`maxHeight` on `PickList`
+   and `Combobox`, `minWidth` on `Table`) are fed from tokens through
+   `useTheme()`, as ``maxHeight={`calc(${theme.layout.controlHeight} * 7)`}``;
+   they are the only sanctioned lengths in JSX, and a literal `'20rem'` is not.
+   See [theme](docs/theme.md). **Tags that report
    state use a status tone**; label tones (`subject`, `author`, …) name
    things. For health use `success`/`warning`/`danger`/`info`, or `neutral`
    when it carries no meaning; for where an item is in a workflow the user
@@ -74,22 +78,29 @@ Every component exports its props type as `<Name>Props` (`ButtonProps`,
    submit button. `danger` (on `default` or `primary`) is the only modifier;
    there is no `success`. **Navigation is `to` (or `href`), never `onClick`
    with `navigate()`,** so the link is an `<a>` and middle-click and
-   open-in-new-tab work: on `Button`, `TextLink`, `Menu` items (which take
-   only `to`), `PageFooterActions` items and page actions alike; see
-   [button](docs/control/button.md). An action inside a sentence is
+   open-in-new-tab work: on `Button`, `TextLink`, `Chip`, `Card` and `CardRow`,
+   `Menu` items (which take only `to`), `PageFooterActions` items and page
+   actions alike; see [button](docs/control/button.md),
+   [chip](docs/component/chip.md) and [card](docs/component/card.md). A
+   conditional link needs a spread, because the link arms take `to: string`:
+   `<Chip {...(path ? { to: path } : {})}>`. An action inside a sentence is
    `TextLink onClick` (a `<button>`); a link `Button` is for rows of actions.
 5. **Icon props take components:** `prefix={SearchIcon}`, not
    `prefix={<SearchIcon />}`.
 6. **Screens are a `Page` holding a stack of `Card`s,** one per feature. Form
    fields keep their default `horizontal` layout, and every field needs a
-   `name`. See [patterns](docs/patterns.md).
+   `name`. A toggle matrix in a Card is `Table variant="tiles"`
+   ([table](docs/component/table.md)), and several inline `CopyField`s go in a
+   `CopyFieldList` ([copy-field-list](docs/control/copy-field-list.md)), not a
+   hand-built grid. See [patterns](docs/patterns.md).
 7. **Modals:** use `ConfirmModal` for yes/no and `Modal` for anything else
    (title, body, optional footer; pass `canDismiss={!loading}`). Keep them
    mounted and toggle `open`, never `{open && <Modal>}` (focus is lost on
    close); for fresh state on every open pass `keepMounted={false}` (state in
    the body), or key the component that holds the dialog's state with
-   `useOpenKey(open)` (state the body shares with the footer), never a reset
-   effect; see [modal](docs/control/modal.md). Reach for `useModal` only for a custom
+   `useOpenKey(open)` (state the body shares with the footer, see
+   [use-open-key](docs/hooks/use-open-key.md)), never a reset effect; see
+   [modal](docs/control/modal.md). Reach for `useModal` only for a custom
    native `<dialog>`.
 8. **Menus:** a list of actions or links behind a button is a `Menu` (`items`
    array; `to` for links, `onClick` for actions). Never hand-build
