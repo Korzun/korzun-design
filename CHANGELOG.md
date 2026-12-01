@@ -1,6 +1,7 @@
 # Changelog
 
 ## 0.10.0 — 2026-12-01
+
 - [Table] **Breaking:** the frame follows depth. Before, every Table drew a `border.default` border, `bg.card` and rounded corners. Now it does only on the page (no surface above, or depth 0); inside a Card, Modal or Surface it has no border, no background and `border-radius: 0`. New `framed` (`boolean`, default `depth === 0`): `framed` restores the frame inside a surface and `framed={false}` removes it on the page.
 - [Chip, Card, CardRow] **Breaking (TypeScript):** `ChipProps`, `CardProps` and `CardRowProps` are now union types (was an interface for Chip, object types for Card and CardRow), so `interface X extends ChipProps` no longer compiles (TS2312); write a `type` intersection instead (`type X = ChipProps & { … }`). Runtime behaviour is unchanged.
 - [Combobox] Group headers are a small caption. Before they were `fontSize.sm`, semibold, sentence case, `text.muted` and had no divider; now `fontSize.xxs`, bold, uppercase with `letterSpacing.caps`, in `text.muted` (`text.faint` is under 4.5:1 on `bg.card`), with tighter padding. The DOM text stays as written. Every group but the first has a `border.strong` hairline above it, the full width of the list.
