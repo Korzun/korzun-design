@@ -1,7 +1,8 @@
 import { createUseStyles, type Theme } from '../../theme/index.js';
 
-/** The body padding to cancel, or null to stay inside the container. */
-type StyleProps = { bleed: string | null };
+/** The body padding to cancel, or null to stay inside the container; and whether
+ * a bare line drops the reserved label height (`compact`). */
+type StyleProps = { bleed: string | null; compact: boolean };
 
 export const useStyle = createUseStyles((theme: Theme) => ({
   root: {
@@ -11,8 +12,9 @@ export const useStyle = createUseStyles((theme: Theme) => ({
     display: 'flex',
     alignItems: 'center',
     // Reserve the label's line height so the divider takes the same vertical space
-    // with or without a label.
-    minHeight: `calc(${theme.fontSize.md} * ${theme.lineHeight.body})`,
+    // with or without a label; a compact bare line takes only its own 1px.
+    minHeight: ({ compact }: StyleProps) =>
+      compact ? 0 : `calc(${theme.fontSize.md} * ${theme.lineHeight.body})`,
   },
   line: {
     // Grows by default (fills a side / the whole width when there's no content).

@@ -757,7 +757,7 @@
         "DividerProps"
       ],
       "importLine": "import { Divider, type DividerAlign, type DividerProps } from '@korzun/design/component'",
-      "body": "A horizontal rule that splits content into sections, optionally with a label\n(\"Devices\", \"Validation\") and/or actions sitting on the line. Directly inside a\n`Card` or `Modal` body it cancels the body's padding, so the line meets the\nbox's edges; anywhere else it spans its container. Renders `role=\"separator\"`.\n\nUse something else for: separating whole features (use separate `Card`s),\nseparating menu items (`PageActionItem.separatorBefore`).\n\n## Usage\n\n### Styling\n\nNo `className`.\n\n### Surprising behaviour\n\n- **The bleed only reaches the nearest body.** A divider bleeds when the Card\n  or Modal body is the nearest box around it. Inside a `CardRow`, `Alert`,\n  `Surface` or nested `Card` it spans that box instead. `bleed={false}` opts\n  out in a body; `bleed` does nothing outside one.\n- **A padded wrapper defeats it.** In a Card body but inside your own padded\n  `div`, the divider still cancels the Card's padding, not yours. Wrap the\n  box's contents in `Surface`, or pass `bleed={false}`.\n- It always reserves one label line of height, labelled or not, so swapping a\n  plain divider for a labelled one does not shift the layout.\n- The label does not wrap (`white-space: nowrap`); keep it to a word or two.\n\n## Do / don't\n\n- Do put it straight in a Card body, or in a `Space` there, not in a padded\n  `div`.\n- Do use `type=\"link\"` Buttons or small `Chip`s as `actions`; the line is one\n  text line tall.\n- Don't use it for the gap between Cards on a page; `Page` already spaces them.",
+      "body": "A horizontal rule that splits content into sections, optionally with a label\n(\"Devices\", \"Validation\") and/or actions sitting on the line. Directly inside a\n`Card` or `Modal` body it cancels the body's padding, so the line meets the\nbox's edges; anywhere else it spans its container. Renders `role=\"separator\"`.\n\nUse something else for: separating whole features (use separate `Card`s),\nseparating menu items (`PageActionItem.separatorBefore`).\n\n## Usage\n\n### Styling\n\nNo `className`.\n\n### Surprising behaviour\n\n- **The bleed only reaches the nearest body.** A divider bleeds when the Card\n  or Modal body is the nearest box around it. Inside a `CardRow`, `Alert`,\n  `Surface` or nested `Card` it spans that box instead. `bleed={false}` opts\n  out in a body; `bleed` does nothing outside one.\n- **A padded wrapper defeats it.** In a Card body but inside your own padded\n  `div`, the divider still cancels the Card's padding, not yours. Wrap the\n  box's contents in `Surface`, or pass `bleed={false}`.\n- It reserves one label line of height, labelled or not, so swapping a plain\n  divider for a labelled one does not shift the layout. `compact` drops that\n  line from a bare divider, so the stack's `gap` alone spaces it.\n- The label does not wrap (`white-space: nowrap`); keep it to a word or two.\n\n## Do / don't\n\n- Do put it straight in a Card body, or in a `Space` there, not in a padded\n  `div`.\n- Do use `<Divider bleed={false} compact />` as a Space's `split` for a rule\n  between two sections of one Card, in place of a hand-made `border-top` on\n  the second section.\n- Do use `type=\"link\"` Buttons or small `Chip`s as `actions`; the line is one\n  text line tall.\n- Don't use it for the gap between Cards on a page; `Page` already spaces them.",
       "examples": [
         {
           "file": "src/component/divider/examples/01-basic.tsx",
@@ -790,6 +790,14 @@
           "title": "Outside a Card",
           "description": "Anywhere but directly in a Card or Modal body (on the page, in a CardRow, a hand-made\n`Surface` box or a Popover) the line spans its container. In a Card body it reaches the\nborders; `bleed={false}` keeps it inside the padding there.",
           "code": "import { Card, CardRow, Divider, Space, Text } from '@korzun/design/component';\n\nexport default function Anywhere() {\n  return (\n    <Space direction=\"vertical\" gap=\"xl\">\n      <Space direction=\"vertical\" gap=\"xs\">\n        <Text size=\"sm\" tone=\"muted\">\n          On the page: spans the column\n        </Text>\n        <Divider>Devices</Divider>\n        <Text>Kitchen frame, Hallway frame</Text>\n      </Space>\n      <Card title=\"Notifications\">\n        <Space direction=\"vertical\">\n          <Text size=\"sm\" tone=\"muted\">\n            In the Card body: meets the borders\n          </Text>\n          <Divider />\n          <Text size=\"sm\" tone=\"muted\">\n            {'bleed={false}: inside the padding'}\n          </Text>\n          <Divider bleed={false} />\n          <CardRow>\n            <Space direction=\"vertical\" gap=\"xs\">\n              <Text size=\"sm\" tone=\"muted\">\n                In a CardRow: spans the row\n              </Text>\n              <Divider />\n              <Text>Keep notifications for 30 days.</Text>\n            </Space>\n          </CardRow>\n        </Space>\n      </Card>\n    </Space>\n  );\n}\n"
+        },
+        {
+          "file": "src/component/divider/examples/05-section-rule.tsx",
+          "slug": "section-rule",
+          "order": 5,
+          "title": "Section rule in a card",
+          "description": "A rule between two sections of one Card, as a border above the second section would draw it: `bleed={false}` keeps it inside the card's padding, and `compact` drops the label line a bare divider otherwise reserves, so the stack's `gap` alone sets the space on each side.",
+          "code": "import { Card, Divider, MetaLine, Space, Text } from '@korzun/design/component';\n\nexport default function SectionRule() {\n  return (\n    <Card>\n      <Space direction=\"vertical\" gap=\"xl\" split={<Divider bleed={false} compact />}>\n        <Space direction=\"vertical\" gap=\"xs\">\n          <Text weight=\"semibold\">Quarterly report</Text>\n          <Text tone=\"muted\">Prepared by the finance team</Text>\n        </Space>\n        <MetaLine\n          items={[\n            { label: 'Status', value: 'Draft' },\n            { label: 'Pages', value: '24' },\n            { label: 'Updated', value: 'Nov 28, 2026' },\n          ]}\n        />\n      </Space>\n    </Card>\n  );\n}\n"
         }
       ],
       "preview": {
@@ -836,6 +844,13 @@
               "type": "boolean",
               "required": false,
               "description": "Reach the edges of the Card or Modal body the divider sits in, cancelling the body's padding. Defaults to `true` directly inside a Card or Modal body and `false` anywhere else, where the line spans its container. `true` does nothing outside a Card or Modal."
+            },
+            {
+              "name": "compact",
+              "type": "boolean",
+              "required": false,
+              "description": "A bare line (no label, no actions) takes only its own 1px of height instead of a label's line, so the space around it is the gap of the stack it sits in, as a section border would be. Ignored with a label or actions, which keep their line.",
+              "default": "false"
             }
           ]
         },
@@ -880,6 +895,14 @@
         }
       ],
       "changelog": [
+        {
+          "version": "0.10.0",
+          "date": "2026-12-01",
+          "tags": [
+            "Divider"
+          ],
+          "text": "New `compact`: a bare line (no label, no actions) takes only its own 1px of height instead of reserving a label's line, so the gap of the stack it sits in alone sets the space on each side, as a border above a section would. With `bleed={false}` it is an inset section rule in a Card. Ignored with a label or actions. Unset, nothing changes."
+        },
         {
           "version": "0.7.0",
           "date": "2026-11-28",
@@ -17213,6 +17236,14 @@
             "Table"
           ],
           "text": "New column field `hideTitle`: the heading stays for screen readers but is not drawn, and the column keeps its place. For a column whose cells name themselves, such as the `rowHeader` column of a settings matrix."
+        },
+        {
+          "version": "0.10.0",
+          "date": "2026-12-01",
+          "tags": [
+            "Divider"
+          ],
+          "text": "New `compact`: a bare line (no label, no actions) takes only its own 1px of height instead of reserving a label's line, so the gap of the stack it sits in alone sets the space on each side, as a border above a section would. With `bleed={false}` it is an inset section rule in a Card. Ignored with a label or actions. Unset, nothing changes."
         },
         {
           "version": "0.10.0",
