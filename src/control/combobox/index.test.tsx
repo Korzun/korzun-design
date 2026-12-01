@@ -920,7 +920,7 @@ describe('Combobox lead, size, maxHeight and data', () => {
     expect(icon.compareDocumentPosition(label) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
-  it('size="sm": sm text and padding, full-bleed square rows', async () => {
+  it('size="sm": sm text, production\'s lg by xxl padding (no optical 1px), full-bleed square rows', async () => {
     const user = userEvent.setup();
     renderWithProviders(
       <Harness
@@ -935,7 +935,12 @@ describe('Combobox lead, size, maxHeight and data', () => {
     const [alpha] = screen.getAllByRole('option');
     const css = getComputedStyle(alpha);
     expect(css.fontSize).toBe(lightTheme.fontSize.sm);
-    expect(css.padding).toBe(`${lightTheme.space.sm} ${lightTheme.space.lg}`);
+    expect(css.padding).toBe(`${lightTheme.space.lg} ${lightTheme.space.xxl}`);
+    // The header's side padding is the option's, so their text lines up.
+    const header = getComputedStyle(screen.getByText('G'));
+    expect(header.paddingLeft).toBe(lightTheme.space.xxl);
+    expect(header.paddingRight).toBe(lightTheme.space.xxl);
+    expect(header.fontSize).toBe(lightTheme.fontSize.xxs);
     expect(['0', '0px']).toContain(css.borderRadius);
     expect(getComputedStyle(within(alpha).getByText('First')).fontSize).toBe(
       lightTheme.fontSize.xs

@@ -117,7 +117,7 @@ export type ComboboxProps<T = unknown> = {
   prefix?: ComponentType<IconProps>;
   /** Ref to the `<input>` element, for focusing it or reading its selection. */
   ref?: Ref<HTMLInputElement>;
-  /** The list's density. `md` matches Select's list (a form field). `sm` is a dense search list: `fontSize.sm` rows padded `space.sm` by `space.lg`, running edge to edge with square corners; see [Dense search list](#dense-search-list). */
+  /** The list's density. `md` matches Select's list (a form field). `sm` is a dense search list: `fontSize.sm` rows padded `space.lg` by `space.xxl` (about 33px, production's density), running edge to edge with square corners, with group headers indented to match; see [Dense search list](#dense-search-list). */
   size?: 'md' | 'sm';
   /** The text in the field. Controlled: the field shows this, so update it from `onChange`. */
   value: string;
@@ -368,7 +368,11 @@ export const Combobox = <T = unknown,>({
                 const headerId = `${groupId}-${seg.start}`;
                 return (
                   <li key={`group-${seg.start}`} role="presentation" className={style.groupItem}>
-                    <div id={headerId} aria-hidden="true" className={list.groupHeader}>
+                    <div
+                      id={headerId}
+                      aria-hidden="true"
+                      className={cx(list.groupHeader, style.groupHeader)}
+                    >
                       {seg.group}
                     </div>
                     <ul

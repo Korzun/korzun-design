@@ -15,7 +15,8 @@ import { createUseStyles, type Theme } from '../../theme/index.js';
 // - `1px` group divider: no border-width token, colour is `border.strong`;
 // - `-1` in the group wrapper's margin: it cancels the list's `xs` inset so the
 //   divider runs the full width of the list, and its padding puts the inset back;
-// - `0` at `size="sm"`: no list inset, no gaps and square rows (full bleed).
+// - `0` at `size="sm"`: no list inset, no gaps and square rows (full bleed);
+//   `sm` rows take production's `lg` by `xxl` padding with no optical `1px`.
 // `maxHeight` is one of the few sanctioned dynamic values, set inline on the
 // listbox by `index.tsx`; the default cap and `overflow-y: auto` live in
 // `src/shared/listbox-style.ts`.
@@ -28,10 +29,15 @@ export const useStyle = createUseStyles((theme: Theme) => ({
       gap: 0,
       '& $group': { gap: 0 },
       '& $groupItem': { margin: 0, padding: 0 },
+      // Production's density (about 33px rows), with no optical 1px.
       '& $option': {
         fontSize: theme.fontSize.sm,
-        padding: `${theme.space.sm} ${theme.space.lg}`,
+        padding: `${theme.space.lg} ${theme.space.xxl}`,
         borderRadius: 0,
+      },
+      // The option's horizontal padding, so header and option text line up.
+      '& $groupHeader': {
+        padding: `${theme.space.xs} ${theme.space.xxl} ${theme.space.xxxs}`,
       },
       '& $description': { fontSize: theme.fontSize.xs },
     },
@@ -44,6 +50,7 @@ export const useStyle = createUseStyles((theme: Theme) => ({
   active: {},
   description: {},
   group: {},
+  groupHeader: {},
   // An option's lead, icon, label (with description) and meta, in a row.
   optionRow: {
     display: 'flex',
@@ -79,7 +86,7 @@ export const useStyle = createUseStyles((theme: Theme) => ({
   statusRow: {
     padding: `calc(${theme.space.md} + ${theme.space.xs}) calc(${theme.space.lg} + ${theme.space.xs} + 1px) calc(${theme.space.md} + ${theme.space.xs} + 1px)`,
     // At `sm` it sits where a full-bleed `sm` option's text would.
-    '&$sm': { padding: `${theme.space.sm} ${theme.space.lg}` },
+    '&$sm': { padding: `${theme.space.lg} ${theme.space.xxl}` },
   },
   sm: {},
 }));

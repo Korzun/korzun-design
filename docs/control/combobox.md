@@ -103,9 +103,10 @@ group's name is not read letter by letter.
 A search bar over a page of results wants a denser list than a form field.
 [Dense search list](#dense-search-list) shows all of these together.
 
-- `size="sm"` gives `fontSize.sm` rows padded `space.sm` by `space.lg`, with
-  `fontSize.xs` descriptions; the rows run edge to edge with square corners.
-  Keep `md` for a form field, where the list should read like Select's.
+- `size="sm"` gives `fontSize.sm` rows padded `space.lg` by `space.xxl`
+  (about 33px rows, production's density), with `fontSize.xs` descriptions;
+  the rows run edge to edge with square corners, and group headers take the
+  same `space.xxl` side padding, so header and option text line up. Keep `md` for a form field, where the list should read like Select's.
 - `lead` is short content before the icon and the label: a kind tag,
   `lead: <Chip size="xs" tone="stage">Status</Chip>`. It is part of the
   option's accessible name ("Status Not Started"), so keep it textual; give a
@@ -817,7 +818,7 @@ export default function ClearAction() {
 | `placeholder` | `string` |  | Placeholder text for the input. |
 | `prefix` | `ComponentType<IconProps>` |  | A decorative icon inside the field's left end (`prefix={SearchIcon}`), an icon component, not an element. It is hidden from screen readers, so name the field with `label` or `ariaLabel`. |
 | `ref` | `Ref<HTMLInputElement>` |  | Ref to the `<input>` element, for focusing it or reading its selection. |
-| `size` | `'md' \| 'sm'` | `'md'` | The list's density. `md` matches Select's list (a form field). `sm` is a dense search list: `fontSize.sm` rows padded `space.sm` by `space.lg`, running edge to edge with square corners; see [Dense search list](#dense-search-list). |
+| `size` | `'md' \| 'sm'` | `'md'` | The list's density. `md` matches Select's list (a form field). `sm` is a dense search list: `fontSize.sm` rows padded `space.lg` by `space.xxl` (about 33px, production's density), running edge to edge with square corners, with group headers indented to match; see [Dense search list](#dense-search-list). |
 | `value` (required) | `string` |  | The text in the field. Controlled: the field shows this, so update it from `onChange`. |
 
 ### Types
@@ -908,7 +909,7 @@ type ComboboxOption = string | {
 - **0.10.0** (2026-12-01): Group headers are a small caption. Before they were `fontSize.sm`, semibold, sentence case, `text.muted` and had no divider; now `fontSize.xxs`, bold, uppercase with `letterSpacing.caps`, in `text.muted` (`text.faint` is under 4.5:1 on `bg.card`), with tighter padding. The DOM text stays as written. Every group but the first has a `border.strong` hairline above it, the full width of the list.
 - **0.10.0** (2026-12-01): The active option takes `bg.hover`, the same as hover, in place of `brand.light`: a suggestion list is a set of actions, not a selection. Select keeps `brand.light`.
 - **0.10.0** (2026-12-01): The search match is bold with no background, in place of the `bg.selected` tinted box.
-- **0.10.0** (2026-12-01): New `size` (`'md' | 'sm'`, default `'md'`). `sm` is a dense search list: `fontSize.sm` rows padded `space.sm` by `space.lg`, `fontSize.xs` descriptions, no list inset and square rows that run edge to edge.
+- **0.10.0** (2026-12-01): New `size` (`'md' | 'sm'`, default `'md'`). `sm` is a dense search list: `fontSize.sm` rows padded `space.lg` by `space.xxl` (about 33px rows, production's density), `fontSize.xs` descriptions, no list inset and square rows that run edge to edge. Group headers there take `space.xxl` side padding, so header and option text line up.
 - **0.10.0** (2026-12-01): New `maxHeight`: the list's cap, a CSS length or `'none'`, applied inline as `max-height`. Unset, it stays `12.5rem`.
 - **0.10.0** (2026-12-01): New option fields: `lead` (content before the icon and the label, such as a `Chip size="xs"` tag, part of the accessible name), `match` (`{ start, length }[]` ranges of the label to bold in place of the text match; clipped to the label, overlaps merged, `[]` marks nothing) and `data` (any value, handed back to `onSelect`). `ComboboxOption<T = unknown>` and `ComboboxProps<T = unknown>` are generic, and `Combobox` infers `T` from `options`; existing code compiles unchanged.
 - **0.9.0** (2026-11-30): Search-bar props: `openOnFocus` (focus, or a click once Escape has closed it, opens the list when there is something to show), `autoActivate` (the first enabled option is active whenever the list opens or its options change, so Enter picks it; Escape then Enter submits the text; nothing is active while `loading`), `action` (an icon button in the field's right end, `TextInput`'s `action` shape) and `fullWidth`.
