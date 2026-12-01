@@ -113,7 +113,7 @@ export const Chip = ({
     size === 'sm' && style.sm,
     size === 'xs' && style.xs,
     clickable && !removable && style.clickable,
-    depthKey && style[depthKey]
+    size !== 'xs' && depthKey && style[depthKey]
   );
   if (!removable) {
     return (

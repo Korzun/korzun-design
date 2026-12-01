@@ -64,9 +64,9 @@ No `className`, no `ariaLabel`. `data-*` and `aria-*` attributes are passed to t
 
 ### Corners
 
-At every size the corners follow surface depth: `md` in a Card or modal, `lg`
+At `md` and `sm` the corners follow surface depth: `md` in a Card or modal, `lg`
 directly on a `Page`, `sm` one more level in (a `CardRow` in a Card, a Popover);
-see [corners](../corners.md).
+see [corners](../corners.md). `xs` keeps `sm` corners (4px) at every depth: a larger radius on a tag that small makes a pill.
 
 ## Do / don't
 
@@ -370,22 +370,22 @@ export default function Tag() {
   return (
     <Space direction="vertical" gap="sm" align="start">
       <Space>
-        <Chip size="xs" tone="series">
-          Series
+        <Chip size="xs" tone="info">
+          Project
         </Chip>
-        <Text>The Dispossessed</Text>
+        <Text>Website redesign</Text>
       </Space>
       <Space>
-        <Chip size="xs" tone="author">
-          Author
+        <Chip size="xs" tone="user">
+          Person
         </Chip>
-        <Text>Ursula K. Le Guin</Text>
+        <Text>Sam Rivera</Text>
       </Space>
       <Space>
         <Chip size="xs" tone="stage">
           Draft
         </Chip>
-        <Text>Chapter 12</Text>
+        <Text>Quarterly report</Text>
       </Space>
     </Space>
   );

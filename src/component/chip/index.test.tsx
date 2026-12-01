@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { contrast, renderWithProviders } from '../../test-utils.js';
 import { darkTheme, lightTheme } from '../../theme/theme.js';
+import { SurfaceDepthProvider } from '../surface/index.js';
 import { Chip, resetRemoveLabelWarnings } from './index.js';
 
 // jsdom normalises colours (`#8a5e00` → `rgb(138, 94, 0)`, spacing in rgba());
@@ -61,11 +62,59 @@ describe('Chip size="xs"', () => {
   // (colours are not changed here) and reported: entryType 4.40, success 4.49, danger 4.07.
   const belowAA = { light: ['entryType', 'success', 'danger'], dark: [] as string[] };
 
+  it.each([undefined, 0, 1, 2, 3])('keeps radius.sm inside surface depth %s', (depth) => {
+    const ui = (
+      <Chip size="xs" tone="stage">
+        Depth
+      </Chip>
+    );
+    renderWithProviders(
+      depth === undefined ? ui : <SurfaceDepthProvider depth={depth}>{ui}</SurfaceDepthProvider>
+    );
+    expect(getComputedStyle(screen.getByText('Depth')).borderRadius).toBe(lightTheme.radius.sm);
+  });
+
+  it('stays borderless when interactive: at rest, and no tinted border on hover or focus', () => {
+    renderWithProviders(
+      <>
+        <Chip size="xs" onClick={() => {}}>
+          Click
+        </Chip>
+        <Chip size="xs" onRemove={() => {}}>
+          Remove
+        </Chip>
+      </>
+    );
+    const click = screen.getByRole('button', { name: 'Click' });
+    const remove = screen.getByText('Remove').parentElement as HTMLElement;
+    expect(getComputedStyle(click).borderColor).toMatch(transparent);
+    expect(getComputedStyle(remove).borderColor).toMatch(transparent);
+    // jsdom does not apply :hover, so read the rules: every rule that matches an xs chip's
+    // hover or focus state and sets a border colour must set it transparent.
+    const xsClass = Array.from(click.classList).find((c) => /xs/.test(c)) as string;
+    const rules = Array.from(document.styleSheets)
+      .flatMap((sheet) => Array.from(sheet.cssRules))
+      .filter((r): r is CSSStyleRule => 'selectorText' in r)
+      .filter((r) => r.selectorText.includes(xsClass) && /:hover|:focus/.test(r.selectorText));
+    expect(rules.length).toBeGreaterThan(0);
+    for (const rule of rules) {
+      expect(rule.style.borderColor).toMatch(transparent);
+    }
+  });
+
   describe.each([
     ['light', lightTheme],
     ['dark', darkTheme],
   ] as const)('contrast in %s mode', (mode, theme) => {
     const tones = Object.keys(theme.color.chip).filter((tone) => !belowAA[mode].includes(tone));
+    it.each(belowAA[mode])(
+      '%s is still under 4.5:1 (remove it from belowAA once fixed)',
+      (tone) => {
+        const chip = theme.color.chip[tone as keyof typeof theme.color.chip];
+        expect(contrast(chip.text, over(chip.bg, theme.color.bg.card))).toBeLessThan(4.5);
+      }
+    );
+
     it.each(tones)('%s text holds 4.5:1 on its own background', (tone) => {
       const chip = theme.color.chip[tone as keyof typeof theme.color.chip];
       const bg = over(chip.bg, theme.color.bg.card);

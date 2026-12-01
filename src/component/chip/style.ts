@@ -60,7 +60,8 @@ export const useStyle = createUseStyles((theme: Theme) => ({
   // A tag: the smallest chip, for a kind or status label that leads a row (a
   // Combobox option's tag). Small bold caps with no visible border, so it reads as
   // a label rather than a control; the border stays transparent so the box keeps
-  // the same size as a bordered chip.
+  // the same size as a bordered chip. It keeps `radius.sm` at every surface depth
+  // (a larger radius on a ~13px tag makes a pill), so Chip skips the depth class for it.
   xs: {
     padding: `1px ${theme.space.sm}`,
     borderRadius: theme.radius.sm,
@@ -70,9 +71,12 @@ export const useStyle = createUseStyles((theme: Theme) => ({
     letterSpacing: theme.letterSpacing.caps,
     textTransform: 'uppercase',
     ...Object.fromEntries(
-      (Object.keys(theme.color.chip) as ChipTone[]).map((tone) => [
-        `&$tone-${tone}`,
-        { borderColor: 'transparent' },
+      (Object.keys(theme.color.chip) as ChipTone[]).flatMap((tone) => [
+        [`&$tone-${tone}`, { borderColor: 'transparent' }],
+        // The tone's hover rules (see `toneRules`) tint the border; a tag has none, so
+        // these out-rank them with the extra `xs` class.
+        [`&$tone-${tone}$clickable:hover`, { borderColor: 'transparent' }],
+        [`&$tone-${tone}:has($label$clickable:hover)`, { borderColor: 'transparent' }],
       ])
     ),
   },

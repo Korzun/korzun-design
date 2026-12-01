@@ -7,22 +7,22 @@ export default function Tag() {
   return (
     <Space direction="vertical" gap="sm" align="start">
       <Space>
-        <Chip size="xs" tone="series">
-          Series
+        <Chip size="xs" tone="info">
+          Project
         </Chip>
-        <Text>The Dispossessed</Text>
+        <Text>Website redesign</Text>
       </Space>
       <Space>
-        <Chip size="xs" tone="author">
-          Author
+        <Chip size="xs" tone="user">
+          Person
         </Chip>
-        <Text>Ursula K. Le Guin</Text>
+        <Text>Sam Rivera</Text>
       </Space>
       <Space>
         <Chip size="xs" tone="stage">
           Draft
         </Chip>
-        <Text>Chapter 12</Text>
+        <Text>Quarterly report</Text>
       </Space>
     </Space>
   );
