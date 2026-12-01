@@ -24,10 +24,9 @@ for when to use it instead of `keepMounted={false}`.
 useOpenKey(open: boolean): number
 ```
 
-Starts at `0` and adds `1` on each `false → true` change of `open`. It stays
-the same while `open` stays true and after it turns false, so the dialog does
-not remount as it closes. A hook that mounts with `open` already true starts at
-`1`. It is computed while rendering (the previous `open` is kept in state), so
+Starts at `0`, or `1` when it mounts open, and adds `1` on each `false → true`
+change of `open`. It stays the same while `open` stays true and after it turns
+false, so the dialog does not remount as it closes. It is computed while rendering (the previous `open` is kept in state), so
 there is no effect and no render at the old key.
 
 ```tsx
@@ -116,6 +115,6 @@ This module has no styles of its own.
 
 ## Changelog
 
-- **0.10.0** (2026-12-01): New `useOpenKey(open)` (hook, `@korzun/design/hooks`): a counter that starts at 0 and goes up by one each time `open` turns true. Key the component that holds a dialog's state by it (`<EditDialog key={useOpenKey(open)} … />`) so state the body shares with the footer starts fresh on every open, which `keepMounted={false}` cannot reach. Computed while rendering, with no effect.
+- **0.10.0** (2026-12-01): New `useOpenKey(open)` (hook, `@korzun/design/hooks`): a counter that starts at 0, or 1 when it mounts open, and goes up by one each time `open` turns true. Key the component that holds a dialog's state by it (`const key = useOpenKey(open); <EditDialog key={key} … />`) so state the body shares with the footer starts fresh on every open, which `keepMounted={false}` cannot reach. Computed while rendering, with no effect.
 
 <!-- /generated:changelog -->

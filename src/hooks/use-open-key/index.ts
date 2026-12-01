@@ -1,7 +1,8 @@
 import { useState } from 'react';
 
 /**
- * A counter that starts at 0 and goes up by one each time `open` turns true. Use it as
+ * A counter that starts at 0, or 1 when it mounts open, and goes up by one each time
+ * `open` turns true. Use it as
  * the `key` of the component that holds a dialog's state, so every open starts fresh.
  * A hook: call it at the top of a component, not in a condition or callback.
  */
