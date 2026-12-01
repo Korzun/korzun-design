@@ -149,6 +149,7 @@ export default function Tones() {
 | `className` | `string` |  | Merged last onto the row that holds the bar and its label. |
 | `label` | `'outside' \| 'none'` | `'outside'` | Where the value is written: `'outside'` after the bar on the same row, or `'none'` (screen readers still hear it). |
 | `max` | `number` | `1` | The value that means done. The default, 1, takes a fraction (`0.42`); pass `100` for a percentage or `12` for 12 steps. |
+| `ref` | `Ref<HTMLElement>` |  | Ref to the root element, the row that holds the bar and its label. |
 | `tone` | `'brand' \| 'success' \| 'warning' \| 'danger' \| 'neutral'` | `'brand'` | Colour of the fill: `'brand'` (default), a status colour (`'success'`, `'warning'`, `'danger'`) or `'neutral'` grey. Same tones as ProgressCircle. |
 | `unit` | `string` | `'%'` | How the value is written. `'%'` (the default) shows the percentage of `max`, rounded to a whole number. Anything else shows the value itself followed by `unit`, verbatim: `unit=" of 12"` shows "3 of 12", `unit=""` the bare number. Screen readers hear the same text. |
 | `value` (required) | `number` |  | Progress from 0 to `max`. Clamped to that range; a value that is not a finite number (`NaN`, `undefined`, `Infinity`) counts as 0. |
@@ -185,6 +186,6 @@ export default function Tones() {
 
 ## Changelog
 
-- **0.9.0** (2026-11-30): New `ProgressBar` (component): the linear counterpart of ProgressCircle. `value`, `max` (default 1), `ariaLabel`, `tone` (`ProgressCircleTone`), `label` (`'outside'` after the bar, or `'none'`), `unit` and `className`. A `role="progressbar"` with `aria-valuenow` as the raw clamped value and the same `aria-valuetext` as ProgressCircle. The track is `border.light` and `space.md` tall with corners that follow surface depth; the fill takes the track's radius, animates its width, and does not under `prefers-reduced-motion`.
+- **0.9.0** (2026-11-30): New `ProgressBar` (component): the linear counterpart of ProgressCircle. `value`, `max` (default 1), `ariaLabel`, `tone` (`ProgressCircleTone`), `label` (`'outside'` after the bar, or `'none'`), `unit`, `className` and `ref`. A `role="progressbar"` with `aria-valuenow` as the raw clamped value and the same `aria-valuetext` as ProgressCircle. The track is `border.light` and `space.md` tall with corners that follow surface depth; the fill takes the track's radius, animates its width, and does not under `prefers-reduced-motion`.
 
 <!-- /generated:changelog -->

@@ -1,4 +1,5 @@
 import { screen } from '@testing-library/react';
+import { createRef } from 'react';
 import { describe, expect, it } from 'vitest';
 
 import { renderWithProviders } from '../../test-utils.js';
@@ -99,14 +100,25 @@ describe('ProgressBar', () => {
   it('animates the width, and not under prefers-reduced-motion', () => {
     renderWithProviders(<ProgressBar value={0.5} ariaLabel="Progress" />);
     expect(getComputedStyle(fill()).transition).toContain('width');
-    const css = [...document.styleSheets]
+    const fillClass = [...fill().classList].find((c) => c.startsWith('fill'))!;
+    const rule = [...document.styleSheets]
       .flatMap((sheet) => [...sheet.cssRules])
       .find(
-        (rule): rule is CSSMediaRule =>
-          rule instanceof CSSMediaRule && rule.conditionText.includes('prefers-reduced-motion')
+        (r): r is CSSMediaRule =>
+          r instanceof CSSMediaRule &&
+          r.conditionText.includes('prefers-reduced-motion') &&
+          r.cssText.includes(`.${fillClass}`)
       );
-    expect(css).toBeDefined();
-    expect(css!.cssText).toMatch(/transition:\s*none/);
+    expect(rule).toBeDefined();
+    expect(rule!.cssText).toMatch(/transition:\s*none/);
+  });
+
+  it('ref is the root element', () => {
+    const ref = createRef<HTMLElement>();
+    const { container } = renderWithProviders(
+      <ProgressBar value={0.5} ariaLabel="Progress" ref={ref} />
+    );
+    expect(ref.current).toBe(container.firstElementChild);
   });
 
   it('className lands on the root', () => {

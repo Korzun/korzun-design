@@ -1,4 +1,5 @@
 import cx from 'classnames';
+import type { Ref } from 'react';
 
 import { progressValue } from '../../shared/progress-value.js';
 import type { ProgressCircleTone } from '../progress-circle/index.js';
@@ -22,6 +23,8 @@ export type ProgressBarProps = {
   tone?: ProgressCircleTone;
   /** Merged last onto the row that holds the bar and its label. */
   className?: string;
+  /** Ref to the root element, the row that holds the bar and its label. */
+  ref?: Ref<HTMLElement>;
 };
 
 /**
@@ -36,13 +39,14 @@ export const ProgressBar = ({
   label = 'outside',
   tone = 'brand',
   className,
+  ref,
 }: ProgressBarProps) => {
   const style = useStyle();
   const depthKey = useDepthClassKey();
   const { top, clamped, fraction, text } = progressValue(value, max, unit);
 
   return (
-    <Space className={cx(style.root, className)} gap="sm">
+    <Space ref={ref} className={cx(style.root, className)} gap="sm">
       <div
         className={cx(style.track, depthKey && style[depthKey])}
         role="progressbar"
