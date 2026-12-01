@@ -16,7 +16,7 @@
         "CardProps"
       ],
       "importLine": "import { Card, type CardProps } from '@korzun/design/component'",
-      "body": "The bordered surface every feature on a screen lives in: an optional header\n(title, subtitle, header actions), a padded body, and an optional footer. A\nscreen is a `<Page>` holding a vertical stack of Cards, one per feature. It can\nalso be a whole clickable list row (`size=\"small\"` with `onClick`), or a link\ncard (`to` or `href`) whose title is the link.\n\nUse something else for: a \"nothing here\" block on the bare page (`EmptyState`),\na disclosure section with no card chrome (`CollapsibleSection`), a modal\n(`Modal` / `ConfirmModal` in `@korzun/design/control`).\n\n## Usage\n\nThe header renders only if one of `title`, `subTitle`, `headerAction`,\n`onClickHeader`, or `isCollapsible` is set.\n\n### Surprising behaviour\n\n- **Keyboard on `onClick` is incomplete.** The root gets no `role` or\n  `tabIndex`, so it is not focusable; its `onKeyDown` fires `onClick` on\n  Enter/Space bubbling up from *any* focused child (an input inside a clickable\n  card triggers it). Don't put form fields inside a clickable card.\n- A header click on a collapsible card bubbles to the root, so `isCollapsible`\n  together with `onClick` fires both.\n- Collapsed content is unmounted, not hidden: child state resets on reopen.\n\n### Link cards\n\n`to` (a route) or `href` (any other URL, `external` for a new tab) renders the\n`title` as an `<a>`, so a link card needs a `title` (a type error without one).\nThe link's `::after` overlay covers the card, so a click anywhere follows it,\nbut the card is never wrapped in the `<a>`: controls in the `headerAction`, body\nand footer are raised above the overlay (`position: relative`,\n`z-index: zIndex.base`) and keep their own clicks. Tab reaches the link first,\nthen the controls. The focus ring is drawn on the whole card while anything in\nit has focus (`:focus-within`). `onClick`, `onClickHeader` and\n`isCollapsible` are type errors with `to` or `href`: the link is the card's\naction, and a collapse toggle is a button that cannot hold it.\n\n### Footer\n\nChildren in `footer` sit at the end of the bar. A `Space` placed directly in the footer grows to the footer's width, so `<Space justify=\"between\">` pushes a Cancel to the start and Save to the end; a Button directly in the footer stays at the end. A Space nested inside that Space does not grow. `Modal`'s footer behaves the same.\n### Corners\n\nThe corner follows depth: `radius.lg` on the page, `md` for a Card inside a\nCard, `sm` deeper. A Card provides the next depth to its header, body and\nfooter, so nested Cards step down and Buttons inside take the matching radius\nautomatically (8px in a Card on a Page). See [corners](../corners.md).\n`size=\"small\"` insets its body by only 1px, so its corner is `calc(radius.md + 1px)`\n(9px) on a page and `calc(radius.sm + 1px)` (5px) inside a Card: concentric with the `md`-cornered covers and rows flush inside it.\n\n## Do / don't\n\n- Do give each feature on a screen its own Card, stacked directly in `<Page>`.\n- Do put row actions that must not fire by accident in `footer` of a\n  collapsible card; they are unreachable while it is collapsed.\n- Don't nest Cards just to group content; use `Divider`. When you do nest, corners step down automatically.\n- Don't set `radius` on Buttons inside a Card: it follows depth, and an explicit `radius=\"card\"` would stay 8px inside a nested Card, breaking the concentric corners.\n- Don't expect `isCollapsible` cards to start open; pass `defaultCollapsed={false}`.\n- Do use the exported `CardProps` type when wrapping Card.\n- Do make a card that opens a page a link card (`to` or `href`), never `onClick` with `navigate()`, so middle-click and open-in-new-tab work.",
+      "body": "The bordered surface every feature on a screen lives in: an optional header\n(title, subtitle, header actions), a padded body, and an optional footer. A\nscreen is a `<Page>` holding a vertical stack of Cards, one per feature. It can\nalso be a whole clickable list row (`size=\"small\"` with `onClick`), or a link\ncard (`to` or `href`) whose title is the link.\n\nUse something else for: a \"nothing here\" block on the bare page (`EmptyState`),\na disclosure section with no card chrome (`CollapsibleSection`), a modal\n(`Modal` / `ConfirmModal` in `@korzun/design/control`).\n\n## Usage\n\nThe header renders only if one of `title`, `subTitle`, `headerAction`,\n`onClickHeader`, or `isCollapsible` is set.\n\n### Surprising behaviour\n\n- **Keyboard on `onClick` is incomplete.** The root gets no `role` or\n  `tabIndex`, so it is not focusable; its `onKeyDown` fires `onClick` on\n  Enter/Space bubbling up from *any* focused child (an input inside a clickable\n  card triggers it). Don't put form fields inside a clickable card.\n- A header click on a collapsible card bubbles to the root, so `isCollapsible`\n  together with `onClick` fires both.\n- Collapsed content is unmounted, not hidden: child state resets on reopen.\n\n### Link cards\n\n`to` (a route) or `href` (any other URL, `external` for a new tab) renders the\n`title` as an `<a>`, so a link card needs a `title` (a type error without one).\nThe link's `::after` overlay covers the card, so a click anywhere follows it,\nbut the card is never wrapped in the `<a>`: controls in the `headerAction`, body\nand footer are raised above the overlay (`position: relative`,\n`z-index: zIndex.base`) and keep their own clicks. Tab reaches the link first,\nthen the controls. The focus ring is drawn on the whole card while the link has\nkeyboard focus (`:focus-within` where `:has()` is unsupported). `onClick`, `onClickHeader` and\n`isCollapsible` are type errors with `to` or `href`: the link is the card's\naction, and a collapse toggle is a button that cannot hold it.\n\n### Footer\n\nChildren in `footer` sit at the end of the bar. A `Space` placed directly in the footer grows to the footer's width, so `<Space justify=\"between\">` pushes a Cancel to the start and Save to the end; a Button directly in the footer stays at the end. A Space nested inside that Space does not grow. `Modal`'s footer behaves the same.\n### Corners\n\nThe corner follows depth: `radius.lg` on the page, `md` for a Card inside a\nCard, `sm` deeper. A Card provides the next depth to its header, body and\nfooter, so nested Cards step down and Buttons inside take the matching radius\nautomatically (8px in a Card on a Page). See [corners](../corners.md).\n`size=\"small\"` insets its body by only 1px, so its corner is `calc(radius.md + 1px)`\n(9px) on a page and `calc(radius.sm + 1px)` (5px) inside a Card: concentric with the `md`-cornered covers and rows flush inside it.\n\n## Do / don't\n\n- Do give each feature on a screen its own Card, stacked directly in `<Page>`.\n- Do put row actions that must not fire by accident in `footer` of a\n  collapsible card; they are unreachable while it is collapsed.\n- Don't nest Cards just to group content; use `Divider`. When you do nest, corners step down automatically.\n- Don't set `radius` on Buttons inside a Card: it follows depth, and an explicit `radius=\"card\"` would stay 8px inside a nested Card, breaking the concentric corners.\n- Don't expect `isCollapsible` cards to start open; pass `defaultCollapsed={false}`.\n- Do use the exported `CardProps` type when wrapping Card.\n- Do make a card that opens a page a link card (`to` or `href`), never `onClick` with `navigate()`, so middle-click and open-in-new-tab work.",
       "examples": [
         {
           "file": "src/component/card/examples/01-basic.tsx",
@@ -160,7 +160,7 @@
               "name": "title",
               "type": "string | ReactNode",
               "required": false,
-              "description": "Header title. Required with `to` or `href`, where it renders as the link."
+              "description": "Header title. Required with `to` or `href`, where it renders as the link; an empty one renders no link and logs a warning in development."
             },
             {
               "name": "to",
@@ -287,9 +287,19 @@
           "version": "0.10.0",
           "date": "2026-12-01",
           "tags": [
+            "Chip",
+            "Card",
+            "CardRow"
+          ],
+          "text": "**Breaking (TypeScript):** `ChipProps`, `CardProps` and `CardRowProps` are now union types (was an interface for Chip, object types for Card and CardRow), so `interface X extends ChipProps` no longer compiles (TS2312); write a `type` intersection instead (`type X = ChipProps & { … }`). Runtime behaviour is unchanged."
+        },
+        {
+          "version": "0.10.0",
+          "date": "2026-12-01",
+          "tags": [
             "Card"
           ],
-          "text": "New `to` and `href` (with `external`): the `title` renders as an `<a>` whose `::after` overlay covers the card, so a click anywhere follows it. Interactive elements inside are raised above the overlay (`position: relative`, `z-index: zIndex.base`) and keep their own clicks, and the card draws the focus ring on `:focus-within`. A link card requires `title` and excludes `onClick`, `onClickHeader`, `isCollapsible` and `defaultCollapsed` in the types. `CardProps` is now a union type."
+          "text": "New `to` and `href` (with `external`): the `title` renders as an `<a>` whose `::after` overlay covers the card, so a click anywhere follows it. Interactive elements inside are raised above the overlay (`position: relative`, `z-index: zIndex.base`) and keep their own clicks, and the card draws the focus ring while the link has keyboard focus. A link card requires `title` and excludes `onClick`, `onClickHeader`, `isCollapsible` and `defaultCollapsed` in the types. `CardProps` is now a union type. In development, a link card with an empty `title` (which renders no link) logs a console warning."
         },
         {
           "version": "0.9.0",
@@ -387,7 +397,7 @@
         "CardRowProps"
       ],
       "importLine": "import { CardRow, type CardRowProps } from '@korzun/design/component'",
-      "body": "A compact card-shell row (card background, border, stacked shadow, 6px\npadding) that sits on the page or in a Card, for a stack of list items. Optionally\nclickable, or a link (`to` or `href` with a `linkLabel`).\n\nUse something else for: a shaded row inside a `Card` body (a row built on\n`theme.recipe.row`), a section split (`Divider`), a key/value line\n(`MetaLine` with labelled pairs). Bookplate itself lists items with `<Card size=\"small\" onClick>`.\n\n## Usage\n\n### Styling\n\nNo `className`, no `ariaLabel`, no `role`.\n\n### Surprising behaviour\n\n- **Not keyboard-reachable.** With `onClick` it still gets no `role=\"button\"`\n  and no `tabIndex`, so it cannot be focused; the Enter/Space handler only\n  fires for keys bubbling from a focused child, and Space is not\n  `preventDefault`ed (the page scrolls). For a keyboard-accessible clickable\n  row, put a real control (`Button type=\"link\"`) inside it.\n- Bookplate itself does not use `CardRow`; it is the least-exercised layout\n  primitive here.\n\n### Link rows\n\n`to` (a route) or `href` (any other URL, `external` for a new tab) puts an `<a>`\nfirst in the row, with no visible text: `linkLabel` is its accessible name, and\nis a type error to leave out. The link's `::after` overlay covers the row, so a\nclick anywhere follows it, but the row is never wrapped in the `<a>`: controls\nin it are raised above the overlay (`position: relative`, `z-index:\nzIndex.base`) and keep their own clicks. Tab reaches the link first, then the\ncontrols. The focus ring is drawn on the whole row while anything in it has\nfocus (`:focus-within`). `onClick` is a type error with `to` or `href`.\n\n### Corners\n\nFollows depth: 16px (`radius.lg`) on the page, 8px (`md`) in a Card, `sm`\ndeeper. Content inside it steps down one level. See [corners](../corners.md).\n\n## Do / don't\n\n- Place it on the page or inside a `Card`; its corners follow.\n- Don't rely on `onClick` as the only way to reach an action from the keyboard.\n- Do make a row that opens a page a link row (`to` or `href`), never `onClick` with `navigate()`: it is focusable and middle-click works.",
+      "body": "A compact card-shell row (card background, border, stacked shadow, 6px\npadding) that sits on the page or in a Card, for a stack of list items. Optionally\nclickable, or a link (`to` or `href` with a `linkLabel`).\n\nUse something else for: a shaded row inside a `Card` body (a row built on\n`theme.recipe.row`), a section split (`Divider`), a key/value line\n(`MetaLine` with labelled pairs). Bookplate itself lists items with `<Card size=\"small\" onClick>`.\n\n## Usage\n\n### Styling\n\nNo `className`, no `ariaLabel`, no `role`.\n\n### Surprising behaviour\n\n- **Not keyboard-reachable.** With `onClick` it still gets no `role=\"button\"`\n  and no `tabIndex`, so it cannot be focused; the Enter/Space handler only\n  fires for keys bubbling from a focused child, and Space is not\n  `preventDefault`ed (the page scrolls). For a keyboard-accessible clickable\n  row, put a real control (`Button type=\"link\"`) inside it.\n- Bookplate itself does not use `CardRow`; it is the least-exercised layout\n  primitive here.\n\n### Link rows\n\n`to` (a route) or `href` (any other URL, `external` for a new tab) puts an `<a>`\nfirst in the row, with no visible text: `linkLabel` is its accessible name, and\nis a type error to leave out. The link's `::after` overlay covers the row, so a\nclick anywhere follows it, but the row is never wrapped in the `<a>`: controls\nin it are raised above the overlay (`position: relative`, `z-index:\nzIndex.base`) and keep their own clicks. Tab reaches the link first, then the\ncontrols. The focus ring is drawn on the whole row while the link has\nkeyboard focus (`:focus-within` where `:has()` is unsupported). `onClick` is a type error with `to` or `href`.\n\n### Corners\n\nFollows depth: 16px (`radius.lg`) on the page, 8px (`md`) in a Card, `sm`\ndeeper. Content inside it steps down one level. See [corners](../corners.md).\n\n## Do / don't\n\n- Place it on the page or inside a `Card`; its corners follow.\n- Don't rely on `onClick` as the only way to reach an action from the keyboard.\n- Do make a row that opens a page a link row (`to` or `href`), never `onClick` with `navigate()`: it is focusable and middle-click works.",
       "examples": [
         {
           "file": "src/component/card-row/examples/01-basic.tsx",
@@ -517,9 +527,19 @@
           "version": "0.10.0",
           "date": "2026-12-01",
           "tags": [
+            "Chip",
+            "Card",
             "CardRow"
           ],
-          "text": "New `to` and `href` (with `external`), plus `linkLabel`, required with either: an `<a>` named by `linkLabel` comes first in the row, its `::after` overlay covers the row, controls inside are raised above it and keep their own clicks, and the row draws the focus ring on `:focus-within`. Excludes `onClick` in the types. `CardRowProps` is now a union type."
+          "text": "**Breaking (TypeScript):** `ChipProps`, `CardProps` and `CardRowProps` are now union types (was an interface for Chip, object types for Card and CardRow), so `interface X extends ChipProps` no longer compiles (TS2312); write a `type` intersection instead (`type X = ChipProps & { … }`). Runtime behaviour is unchanged."
+        },
+        {
+          "version": "0.10.0",
+          "date": "2026-12-01",
+          "tags": [
+            "CardRow"
+          ],
+          "text": "New `to` and `href` (with `external`), plus `linkLabel`, required with either: an `<a>` named by `linkLabel` comes first in the row, its `::after` overlay covers the row, controls inside are raised above it and keep their own clicks, and the row draws the focus ring while the link has keyboard focus. Excludes `onClick` in the types. `CardRowProps` is now a union type."
         },
         {
           "version": "0.5.0",
@@ -12995,9 +13015,19 @@
           "version": "0.10.0",
           "date": "2026-12-01",
           "tags": [
+            "Chip",
+            "Card",
+            "CardRow"
+          ],
+          "text": "**Breaking (TypeScript):** `ChipProps`, `CardProps` and `CardRowProps` are now union types (was an interface for Chip, object types for Card and CardRow), so `interface X extends ChipProps` no longer compiles (TS2312); write a `type` intersection instead (`type X = ChipProps & { … }`). Runtime behaviour is unchanged."
+        },
+        {
+          "version": "0.10.0",
+          "date": "2026-12-01",
+          "tags": [
             "Chip"
           ],
-          "text": "New `to` (a router path) and `href` (with `external`, which adds `target=\"_blank\" rel=\"noopener noreferrer\"`): the chip renders an `<a>` with the clickable look (pointer, hover tint, focus ring). Both exclude `onClick` in the types. A plain click stops propagation; a modified click is left to the browser. With `onRemove`, the `<a>` and the × are siblings inside the chip's `<span>`."
+          "text": "New `to` (a router path) and `href` (with `external`, which adds `target=\"_blank\" rel=\"noopener noreferrer\"`): the chip renders an `<a>` with the clickable look (pointer, hover tint, focus ring). Both exclude `onClick` in the types. `ChipProps` is now a union type. A plain click stops propagation; a modified click is left to the browser. With `onRemove`, the `<a>` and the × are siblings inside the chip's `<span>`."
         },
         {
           "version": "0.9.0",
@@ -16973,9 +17003,19 @@
           "version": "0.10.0",
           "date": "2026-12-01",
           "tags": [
+            "Chip",
+            "Card",
+            "CardRow"
+          ],
+          "text": "**Breaking (TypeScript):** `ChipProps`, `CardProps` and `CardRowProps` are now union types (was an interface for Chip, object types for Card and CardRow), so `interface X extends ChipProps` no longer compiles (TS2312); write a `type` intersection instead (`type X = ChipProps & { … }`). Runtime behaviour is unchanged."
+        },
+        {
+          "version": "0.10.0",
+          "date": "2026-12-01",
+          "tags": [
             "Chip"
           ],
-          "text": "New `to` (a router path) and `href` (with `external`, which adds `target=\"_blank\" rel=\"noopener noreferrer\"`): the chip renders an `<a>` with the clickable look (pointer, hover tint, focus ring). Both exclude `onClick` in the types. A plain click stops propagation; a modified click is left to the browser. With `onRemove`, the `<a>` and the × are siblings inside the chip's `<span>`."
+          "text": "New `to` (a router path) and `href` (with `external`, which adds `target=\"_blank\" rel=\"noopener noreferrer\"`): the chip renders an `<a>` with the clickable look (pointer, hover tint, focus ring). Both exclude `onClick` in the types. `ChipProps` is now a union type. A plain click stops propagation; a modified click is left to the browser. With `onRemove`, the `<a>` and the × are siblings inside the chip's `<span>`."
         },
         {
           "version": "0.10.0",
@@ -16983,7 +17023,7 @@
           "tags": [
             "Card"
           ],
-          "text": "New `to` and `href` (with `external`): the `title` renders as an `<a>` whose `::after` overlay covers the card, so a click anywhere follows it. Interactive elements inside are raised above the overlay (`position: relative`, `z-index: zIndex.base`) and keep their own clicks, and the card draws the focus ring on `:focus-within`. A link card requires `title` and excludes `onClick`, `onClickHeader`, `isCollapsible` and `defaultCollapsed` in the types. `CardProps` is now a union type."
+          "text": "New `to` and `href` (with `external`): the `title` renders as an `<a>` whose `::after` overlay covers the card, so a click anywhere follows it. Interactive elements inside are raised above the overlay (`position: relative`, `z-index: zIndex.base`) and keep their own clicks, and the card draws the focus ring while the link has keyboard focus. A link card requires `title` and excludes `onClick`, `onClickHeader`, `isCollapsible` and `defaultCollapsed` in the types. `CardProps` is now a union type. In development, a link card with an empty `title` (which renders no link) logs a console warning."
         },
         {
           "version": "0.10.0",
@@ -16991,7 +17031,7 @@
           "tags": [
             "CardRow"
           ],
-          "text": "New `to` and `href` (with `external`), plus `linkLabel`, required with either: an `<a>` named by `linkLabel` comes first in the row, its `::after` overlay covers the row, controls inside are raised above it and keep their own clicks, and the row draws the focus ring on `:focus-within`. Excludes `onClick` in the types. `CardRowProps` is now a union type."
+          "text": "New `to` and `href` (with `external`), plus `linkLabel`, required with either: an `<a>` named by `linkLabel` comes first in the row, its `::after` overlay covers the row, controls inside are raised above it and keep their own clicks, and the row draws the focus ring while the link has keyboard focus. Excludes `onClick` in the types. `CardRowProps` is now a union type."
         }
       ]
     },

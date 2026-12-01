@@ -43,8 +43,8 @@ is a type error to leave out. The link's `::after` overlay covers the row, so a
 click anywhere follows it, but the row is never wrapped in the `<a>`: controls
 in it are raised above the overlay (`position: relative`, `z-index:
 zIndex.base`) and keep their own clicks. Tab reaches the link first, then the
-controls. The focus ring is drawn on the whole row while anything in it has
-focus (`:focus-within`). `onClick` is a type error with `to` or `href`.
+controls. The focus ring is drawn on the whole row while the link has
+keyboard focus (`:focus-within` where `:has()` is unsupported). `onClick` is a type error with `to` or `href`.
 
 ### Corners
 
@@ -193,7 +193,8 @@ A row is plain, clickable (`onClick`), or a link (`to` or `href`, which need a `
 
 ## Changelog
 
-- **0.10.0** (2026-12-01): New `to` and `href` (with `external`), plus `linkLabel`, required with either: an `<a>` named by `linkLabel` comes first in the row, its `::after` overlay covers the row, controls inside are raised above it and keep their own clicks, and the row draws the focus ring on `:focus-within`. Excludes `onClick` in the types. `CardRowProps` is now a union type.
+- **0.10.0** (2026-12-01): **Breaking (TypeScript):** `ChipProps`, `CardProps` and `CardRowProps` are now union types (was an interface for Chip, object types for Card and CardRow), so `interface X extends ChipProps` no longer compiles (TS2312); write a `type` intersection instead (`type X = ChipProps & { … }`). Runtime behaviour is unchanged.
+- **0.10.0** (2026-12-01): New `to` and `href` (with `external`), plus `linkLabel`, required with either: an `<a>` named by `linkLabel` comes first in the row, its `::after` overlay covers the row, controls inside are raised above it and keep their own clicks, and the row draws the focus ring while the link has keyboard focus. Excludes `onClick` in the types. `CardRowProps` is now a union type.
 - **0.5.0** (2026-11-24): Surface depth: corners are concentric site-wide with no radius props. `Page` provides depth 0, `Dialog` 1, and `Card`, `CardRow` and `Alert` each provide one level deeper than where they sit; `Popover` (so `Menu` and the `Select` list) provides a fixed 2. Depth 0 is `radius.lg`, 1 is `md`, 2 and deeper is `sm`. `Button`, `Select`, `Card`, `CardRow` and `Alert` follow it; an explicit `Button radius` or `Select surface` still wins. With no `Page`, `Dialog`, `Card`, `CardRow`, `Alert` or `Surface` above it, a component keeps its 0.4.0 look; a bare `Card` (no `Page`) still counts as depth 0 and gives its contents depth 1, so its Buttons and nested Cards change as below.
 - **0.5.0** (2026-11-24): **Visible changes:**
   - Buttons in a Card default to 8px (they were 16px unless `radius="card"` was set), and Buttons in a Dialog body are 8px.

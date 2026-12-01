@@ -1,14 +1,14 @@
 import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Route, Routes, useLocation } from 'react-router';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { Button } from '../../control/button/index.js';
 import { renderWithProviders } from '../../test-utils.js';
 import { lightTheme } from '../../theme/theme.js';
 import { Page } from '../page/index.js';
 import { Space } from '../space/index.js';
-import { Card } from './index.js';
+import { Card, resetEmptyLinkTitleWarning } from './index.js';
 
 describe('Card', () => {
   it('renders footer content when a footer is provided', () => {
@@ -241,17 +241,66 @@ describe('Card links', () => {
     expect(archive).toHaveFocus();
   });
 
-  it('draws the focus ring on the whole card while the link has focus (:focus-within)', () => {
+  it('rings the whole card only while the link has keyboard focus, :focus-within as the no-:has() fallback', () => {
     const { container } = renderAt(<Card title="Atlas" to="/projects/atlas" />);
-    const root = container.firstElementChild!;
-    const linked = classOf(root, 'linked');
-    expect(linked).toBeDefined();
-    expect(css()).toMatch(
+    const linked = classOf(container.firstElementChild!, 'linked');
+    const link = classOf(screen.getByRole('link', { name: 'Atlas' }), 'link');
+    const focus = lightTheme.color.border.focus;
+    const sheet = css();
+    // Its own rule (no selector list), so a browser without :has() drops only it.
+    expect(sheet).toMatch(
       new RegExp(
-        `\\.${linked}:focus-within\\s*\\{[^}]*outline-color:\\s*${lightTheme.color.border.focus}`,
+        `\\n\\.${linked}:has\\(\\.${link}:focus-visible\\)\\s*\\{[^}]*outline-color:\\s*${focus}`,
         'i'
       )
     );
+    // The bare :focus-within rule (an inner Button would ring the card) only applies without :has().
+    const fallback = sheet.slice(sheet.indexOf('@supports not selector(:has(*))'));
+    expect(sheet).toContain('@supports not selector(:has(*))');
+    expect(fallback).toMatch(
+      new RegExp(`\\.${linked}:focus-within\\s*\\{[^}]*outline-color:\\s*${focus}`, 'i')
+    );
+    const outside = sheet.slice(0, sheet.indexOf('@supports not selector(:has(*))'));
+    expect(outside).not.toMatch(new RegExp(`\\.${linked}:focus-within`));
+  });
+
+  describe('empty title', () => {
+    beforeEach(() => resetEmptyLinkTitleWarning());
+    afterEach(() => vi.restoreAllMocks());
+
+    it.each([
+      ['undefined', undefined],
+      ['null', null],
+      ['false', false],
+      ["''", ''],
+    ])(
+      'warns in development when a link card has a %s title, which renders no link',
+      (_n, title) => {
+        const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+        renderAt(<Card title={title} to="/projects/atlas" />);
+        expect(screen.queryByRole('link')).toBeNull();
+        expect(warn).toHaveBeenCalledOnce();
+        expect(warn.mock.calls[0][0]).toMatch(/Card: to or href with an empty title/);
+      }
+    );
+
+    it('warns once per session, and not for a titled link card or a plain card', () => {
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+      renderAt(
+        <>
+          <Card title="Atlas" to="/projects/atlas" />
+          <Card>plain</Card>
+        </>
+      );
+      expect(warn).not.toHaveBeenCalled();
+      renderAt(
+        <>
+          <Card title="" href="/a" />
+          <Card title="" href="/b" />
+        </>
+      );
+      expect(warn).toHaveBeenCalledOnce();
+    });
   });
 
   it('requires a title with to or href, and excludes the click and collapse props', () => {

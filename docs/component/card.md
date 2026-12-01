@@ -44,8 +44,8 @@ The link's `::after` overlay covers the card, so a click anywhere follows it,
 but the card is never wrapped in the `<a>`: controls in the `headerAction`, body
 and footer are raised above the overlay (`position: relative`,
 `z-index: zIndex.base`) and keep their own clicks. Tab reaches the link first,
-then the controls. The focus ring is drawn on the whole card while anything in
-it has focus (`:focus-within`). `onClick`, `onClickHeader` and
+then the controls. The focus ring is drawn on the whole card while the link has
+keyboard focus (`:focus-within` where `:has()` is unsupported). `onClick`, `onClickHeader` and
 `isCollapsible` are type errors with `to` or `href`: the link is the card's
 action, and a collapse toggle is a button that cannot hold it.
 
@@ -327,7 +327,7 @@ A card is plain, clickable (`onClick`, `onClickHeader`), collapsible, or a link 
 | `onClickHeader` | `() => void` |  | Header click. Ignored when `isCollapsible` (the header toggles instead); its presence renders a header. |
 | `size` | `'small' \| 'large'` | `'large'` | `'large'`: `space.xl` body padding. `'small'`: 1px body padding and a corner 1px over the next step down, for list rows; see [Corners](#corners). |
 | `subTitle` | `string` |  | Small faint text after the title. |
-| `title` | `string \| ReactNode` |  | Header title. Required with `to` or `href`, where it renders as the link. |
+| `title` | `string \| ReactNode` |  | Header title. Required with `to` or `href`, where it renders as the link; an empty one renders no link and logs a warning in development. |
 | `to` | `string` |  | Render the title as a react-router `<Link>` to this path whose overlay covers the card, so a click anywhere follows it. Needs a router above it. Controls inside stay above the overlay and keep their own clicks; Tab reaches the link first. |
 
 <!-- /generated:props -->
@@ -363,7 +363,8 @@ A card is plain, clickable (`onClick`, `onClickHeader`), collapsible, or a link 
 
 ## Changelog
 
-- **0.10.0** (2026-12-01): New `to` and `href` (with `external`): the `title` renders as an `<a>` whose `::after` overlay covers the card, so a click anywhere follows it. Interactive elements inside are raised above the overlay (`position: relative`, `z-index: zIndex.base`) and keep their own clicks, and the card draws the focus ring on `:focus-within`. A link card requires `title` and excludes `onClick`, `onClickHeader`, `isCollapsible` and `defaultCollapsed` in the types. `CardProps` is now a union type.
+- **0.10.0** (2026-12-01): **Breaking (TypeScript):** `ChipProps`, `CardProps` and `CardRowProps` are now union types (was an interface for Chip, object types for Card and CardRow), so `interface X extends ChipProps` no longer compiles (TS2312); write a `type` intersection instead (`type X = ChipProps & { … }`). Runtime behaviour is unchanged.
+- **0.10.0** (2026-12-01): New `to` and `href` (with `external`): the `title` renders as an `<a>` whose `::after` overlay covers the card, so a click anywhere follows it. Interactive elements inside are raised above the overlay (`position: relative`, `z-index: zIndex.base`) and keep their own clicks, and the card draws the focus ring while the link has keyboard focus. A link card requires `title` and excludes `onClick`, `onClickHeader`, `isCollapsible` and `defaultCollapsed` in the types. `CardProps` is now a union type. In development, a link card with an empty `title` (which renders no link) logs a console warning.
 - **0.9.0** (2026-11-30): A `Switch` in a Card's `headerAction` now defaults to `radius="pill"` (it was `inset` there, as anywhere); an explicit `radius` still wins. Card provides an internal header-slot context for it.
 - **0.9.0** (2026-11-30): A `Space` placed directly in a Card or Modal `footer` now grows to the footer's width (`flex: 1 1 auto`), so `<Space justify="between">` spreads its children; a Space nested inside it, and a Button directly in the footer, are unchanged. Internal footer-slot context; a Space resets it for its children.
 - **0.7.0** (2026-11-28): `CardDivider` is now `Divider` and works anywhere: directly in a Card or Dialog body it reaches the edges as before (cancelling `space.xl` in a large Card, 1px in a small one, `space.xxl` in a Dialog, where it used to overhang everything but a large Card), and on the page, in a `CardRow`, `Alert`, `Surface` or nested Card it spans its container. The new `bleed` prop overrides that. **Breaking:** the old names `CardDivider`, `CardDividerProps` and `CardDividerAlign` are removed; import `Divider`, `DividerProps` and `DividerAlign`.

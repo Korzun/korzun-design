@@ -108,7 +108,7 @@ describe('CardRow links', () => {
     expect(screen.getByTestId('where')).toHaveTextContent('/people/ada');
   });
 
-  it('`href` with `external` opens a new tab; the surface rings on :focus-within', () => {
+  it('`href` with `external` opens a new tab; the surface rings while the link has keyboard focus', () => {
     const { container } = renderWithProviders(
       <CardRow href="https://example.com" external linkLabel="Example site">
         site
@@ -121,12 +121,16 @@ describe('CardRow links', () => {
       c.startsWith('linked-')
     )!;
     expect(linked).toBeDefined();
-    expect(css()).toMatch(
+    const linkClass = [...link.classList].find((c) => c.startsWith('link-'))!;
+    const sheet = css();
+    expect(sheet).toMatch(
       new RegExp(
-        `\\.${linked}:focus-within\\s*\\{[^}]*outline-color:\\s*${lightTheme.color.border.focus}`,
+        `\\.${linked}:has\\(\\.${linkClass}:focus-visible\\)\\s*\\{[^}]*outline-color:\\s*${lightTheme.color.border.focus}`,
         'i'
       )
     );
+    const outside = sheet.slice(0, sheet.indexOf('@supports not selector(:has(*))'));
+    expect(outside).not.toMatch(new RegExp(`\\.${linked}:focus-within`));
   });
 
   it('requires linkLabel with to or href in the types', () => {

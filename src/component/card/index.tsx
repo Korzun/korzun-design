@@ -1,5 +1,5 @@
 import cx from 'classnames';
-import { MouseEvent, ReactNode, ReactElement, useCallback, useState } from 'react';
+import { MouseEvent, ReactNode, ReactElement, useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router';
 
 import { ChevronCircleIcon } from '../../icon/index.js';
@@ -10,6 +10,33 @@ import { FooterSlotProvider } from '../space/footer-slot-context.js';
 import { depthClass, SurfaceDepthProvider, useSurfaceDepth } from '../surface/index.js';
 import { CardHeaderActionProvider } from './header-action-context.js';
 import { useStyle } from './style.js';
+
+declare const process: { env: { NODE_ENV?: string } };
+
+/** Production build? The literal `process.env.NODE_ENV` stays so bundlers can replace it; where nothing does and `process` is absent it throws, so that counts as not production. */
+const isProduction = () => {
+  try {
+    return process.env.NODE_ENV === 'production';
+  } catch {
+    return false;
+  }
+};
+
+let warnedEmptyLinkTitle = false;
+
+/** Internal, for tests: forget that the empty-title warning was already logged. */
+export const resetEmptyLinkTitleWarning = () => {
+  warnedEmptyLinkTitle = false;
+};
+
+/** Development only: a link card with an empty `title` renders no link. Logged once per session. */
+const warnEmptyLinkTitle = () => {
+  if (isProduction() || warnedEmptyLinkTitle) return;
+  warnedEmptyLinkTitle = true;
+  console.warn(
+    'Card: to or href with an empty title renders no link, so the card cannot be followed. Pass a title; it becomes the link.'
+  );
+};
 
 type CardBaseProps = {
   /** Body. A collapsible card unmounts it while collapsed, so child state resets on reopen. */
@@ -53,14 +80,14 @@ export type CardProps = CardBaseProps &
         onClick?: () => void;
         /** Header click. Ignored when `isCollapsible` (the header toggles instead); its presence renders a header. */
         onClickHeader?: () => void;
-        /** Header title. Required with `to` or `href`, where it renders as the link. */
+        /** Header title. Required with `to` or `href`, where it renders as the link; an empty one renders no link and logs a warning in development. */
         title?: string | ReactNode;
         to?: never;
         href?: never;
         external?: never;
       }
     | (CardLinkExclusions & {
-        /** Header title. Required with `to` or `href`, where it renders as the link. */
+        /** Header title. Required with `to` or `href`, where it renders as the link; an empty one renders no link and logs a warning in development. */
         title: string | ReactNode;
         /** Render the title as a react-router `<Link>` to this path whose overlay covers the card, so a click anywhere follows it. Needs a router above it. Controls inside stay above the overlay and keep their own clicks; Tab reaches the link first. */
         to: string;
@@ -68,7 +95,7 @@ export type CardProps = CardBaseProps &
         external?: never;
       })
     | (CardLinkExclusions & {
-        /** Header title. Required with `to` or `href`, where it renders as the link. */
+        /** Header title. Required with `to` or `href`, where it renders as the link; an empty one renders no link and logs a warning in development. */
         title: string | ReactNode;
         /** Render the title as a plain `<a href>` whose overlay covers the card, for a URL outside the app's router. Works without a router. */
         href: string;
@@ -126,6 +153,12 @@ export const Card = ({
   const visibleChildren = isCollapsible ? (isExpanded ? children : null) : children;
 
   const linked = to !== undefined || href !== undefined;
+  const emptyLinkTitle =
+    linked && (title === undefined || title === null || title === false || title === '');
+  // In an effect, not during render, so a re-render or a discarded render never warns.
+  useEffect(() => {
+    if (emptyLinkTitle) warnEmptyLinkTitle();
+  }, [emptyLinkTitle]);
   // A plain click stops here, so a clickable ancestor does not fire too; a
   // modified one belongs to the browser and is left alone.
   const onLinkClick = (event: MouseEvent<HTMLAnchorElement>) => {

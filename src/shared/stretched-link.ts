@@ -9,7 +9,9 @@ import type { Theme } from '../theme/index.js';
  * wrapping its content in the `<a>`, so controls inside never nest in it:
  *
  * - `linked` on the surface: the containing block for the overlay, and the focus
- *   ring, drawn on the whole surface while anything in it has focus.
+ *   ring, drawn on the whole surface while the link has keyboard focus (not while a
+ *   control inside has focus). A browser without `:has()` falls back to
+ *   `:focus-within`.
  * - `link` on the `<a>`: its `::after` covers the surface, so a click anywhere
  *   follows it. It stays `position: static` so the overlay spans the surface,
  *   not the link text.
@@ -44,7 +46,11 @@ export const stretchedLinkStyles = (theme: Theme) => ({
   linked: {
     position: 'relative',
     ...theme.recipe.focusRing,
-    '&:focus-within': { outlineColor: theme.color.border.focus },
+    // A rule of its own: a browser without :has() drops the whole selector list.
+    '&:has($link:focus-visible)': { outlineColor: theme.color.border.focus },
+    '@supports not selector(:has(*))': {
+      '&:focus-within': { outlineColor: theme.color.border.focus },
+    },
     ...Object.fromEntries(
       raised.map((selector) => [
         `:where(&) :where(${selector})`,
