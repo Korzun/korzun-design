@@ -221,17 +221,17 @@ export default function InlinePassword() {
 
 ### Settings rows
 
-Inline rows are the quiet form: a small label, the value as plain mono text, then a bordered Copy button, all on one line (on a phone too, where the value shrinks first). `truncate="start"` keeps the end of a URL visible, and `prefix` adds a faint decorative icon before a value. Use the stacked layout for a secret you also download.
+Inline rows, aligned by a `CopyFieldList`, are the quiet form: a small label, the value as plain mono text, then a bordered Copy button, all on one line (on a phone too, where the value shrinks first). `truncate="start"` keeps the end of a URL visible, and `prefix` adds a faint decorative icon before a value. Use the stacked layout for a secret you also download.
 
 ```tsx
-import { Card, Space } from '@korzun/design/component';
-import { CopyField } from '@korzun/design/control';
+import { Card } from '@korzun/design/component';
+import { CopyField, CopyFieldList } from '@korzun/design/control';
 import { KeyIcon } from '@korzun/design/icon';
 
 export default function SettingsRows() {
   return (
     <Card title="Connections">
-      <Space direction="vertical" gap="md">
+      <CopyFieldList>
         <CopyField
           layout="inline"
           truncate="start"
@@ -251,10 +251,10 @@ export default function SettingsRows() {
           secret
           prefix={KeyIcon}
           label="API token"
-          value="tok_live_4eC39HqLyjWDarjtT1zdp7dc"
+          value="tok_live_example0000000000"
           copyLabel="Copy API token"
         />
-      </Space>
+      </CopyFieldList>
     </Card>
   );
 }
@@ -276,7 +276,7 @@ export default function SettingsRows() {
 | `layout` | `'stacked' \| 'inline'` | `'stacked'` | `'stacked'` (default) puts the label above the value and the actions below it; `'inline'` is one quiet row: a small label, the value on one line with an ellipsis, then the actions. The row never wraps, on a phone too: the value shrinks first. `multiline` is ignored inline. |
 | `multiline` | `boolean` | `false` | Keeps the line breaks of `value` in a `pre`, wrapping lines that are too long. |
 | `onCopy` | `() => void` |  | Called once after Copy has written to the clipboard, not when it fails. It fires even if the field unmounted while the write was pending, so a countdown or toast started from it can still end. |
-| `prefix` | `ComponentType<IconProps>` |  | A decorative icon before the value (`prefix={KeyIcon}`), an icon component, not an element. It is `text.faint`, the size of `TextInput`'s prefix, and hidden from screen readers, so name the field with `label`. |
+| `prefix` | `ComponentType<IconProps>` |  | A decorative icon before the value (`prefix={KeyIcon}`), an icon component, not an element. It sits left of the value box in the stacked layout, and before the value inline. It is `text.faint`, the size of `TextInput`'s prefix, and hidden from screen readers, so name the field with `label`. |
 | `ref` | `Ref<HTMLDivElement>` |  | Ref to the root `<div>`. |
 | `renderValue` | `(value: string) => ReactNode` |  | Draws the shown value, such as digits and symbols in different colours. Copy and Download still use `value`. Not called while a `secret` is hidden. |
 | `secret` | `boolean` | `false` | Shows a fixed row of dots instead of the value until the Show button is pressed. Copy and Download use the real value either way. |

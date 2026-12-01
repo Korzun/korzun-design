@@ -2,6 +2,7 @@
 
 ## 0.10.0 — 2026-12-01
 
+- [CopyFieldList] New `CopyFieldList` (control): wraps inline `CopyField`s in three shared columns (label, value, actions) so they line up. An unlabelled inline field keeps an empty label cell, and a stacked field spans every column. Without subgrid support the fields stack as ordinary rows.
 - [Chip] New `size="xs"`, a tag: `fontSize.xxs`, bold, uppercase with `letterSpacing.caps`, `radius.sm`, padding `1px` by `space.sm`, tight line height and a transparent border on every tone. For a kind or status label that leads a row, such as a Combobox option. Light-mode `entryType`, `success` and `danger` text is under 4.5:1 on `bg.card` at this size; their colours are unchanged.
 - [ThemeProvider] New token `letterSpacing.caps` (`0.06em`), the tracking for small uppercase text, in both modes and overridable through `extend`.
 - [Combobox] Group headers are a small caption: `fontSize.xxs`, bold, uppercase with `letterSpacing.caps`, in `text.muted` (`text.faint` is under 4.5:1 on `bg.card`), with tighter padding. The DOM text stays as written. Every group but the first has a `border.strong` hairline above it, the full width of the list.

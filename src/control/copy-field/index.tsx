@@ -30,7 +30,7 @@ export type CopyFieldProps = {
   variant?: 'box' | 'plain';
   /** The Button type of Copy, Show and Download: `'default'` is a bordered Button, and Copy then shows no icon while idle; `'text'` is a borderless Button, and Copy keeps its icon. Unset, inline is `'default'` and stacked is `'text'`, because a second outline under a box is noise. */
   copyButtonType?: 'text' | 'default';
-  /** A decorative icon before the value (`prefix={KeyIcon}`), an icon component, not an element. It is `text.faint`, the size of `TextInput`'s prefix, and hidden from screen readers, so name the field with `label`. */
+  /** A decorative icon before the value (`prefix={KeyIcon}`), an icon component, not an element. It sits left of the value box in the stacked layout, and before the value inline. It is `text.faint`, the size of `TextInput`'s prefix, and hidden from screen readers, so name the field with `label`. */
   prefix?: ComponentType<IconProps>;
   /** Inline only: which end of a long value is clipped. `'start'` keeps the end visible (a URL's path) and draws the ellipsis on the left. */
   truncate?: 'end' | 'start';
@@ -138,6 +138,7 @@ export const CopyField = ({
         className
       )}
     >
+      {!label && inline && inList && <span aria-hidden="true" className={styles.listLabel} />}
       {label &&
         (inline ? (
           <Text

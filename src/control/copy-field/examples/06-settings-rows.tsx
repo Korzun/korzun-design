@@ -1,14 +1,14 @@
 /** Settings rows
- * Inline rows are the quiet form: a small label, the value as plain mono text, then a bordered Copy button, all on one line (on a phone too, where the value shrinks first). `truncate="start"` keeps the end of a URL visible, and `prefix` adds a faint decorative icon before a value. Use the stacked layout for a secret you also download.
+ * Inline rows, aligned by a `CopyFieldList`, are the quiet form: a small label, the value as plain mono text, then a bordered Copy button, all on one line (on a phone too, where the value shrinks first). `truncate="start"` keeps the end of a URL visible, and `prefix` adds a faint decorative icon before a value. Use the stacked layout for a secret you also download.
  */
-import { Card, Space } from '@korzun/design/component';
-import { CopyField } from '@korzun/design/control';
+import { Card } from '@korzun/design/component';
+import { CopyField, CopyFieldList } from '@korzun/design/control';
 import { KeyIcon } from '@korzun/design/icon';
 
 export default function SettingsRows() {
   return (
     <Card title="Connections">
-      <Space direction="vertical" gap="md">
+      <CopyFieldList>
         <CopyField
           layout="inline"
           truncate="start"
@@ -28,10 +28,10 @@ export default function SettingsRows() {
           secret
           prefix={KeyIcon}
           label="API token"
-          value="tok_live_4eC39HqLyjWDarjtT1zdp7dc"
+          value="tok_live_example0000000000"
           copyLabel="Copy API token"
         />
-      </Space>
+      </CopyFieldList>
     </Card>
   );
 }

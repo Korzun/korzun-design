@@ -6618,8 +6618,8 @@
           "slug": "settings-rows",
           "order": 6,
           "title": "Settings rows",
-          "description": "Inline rows are the quiet form: a small label, the value as plain mono text, then a bordered Copy button, all on one line (on a phone too, where the value shrinks first). `truncate=\"start\"` keeps the end of a URL visible, and `prefix` adds a faint decorative icon before a value. Use the stacked layout for a secret you also download.",
-          "code": "import { Card, Space } from '@korzun/design/component';\nimport { CopyField } from '@korzun/design/control';\nimport { KeyIcon } from '@korzun/design/icon';\n\nexport default function SettingsRows() {\n  return (\n    <Card title=\"Connections\">\n      <Space direction=\"vertical\" gap=\"md\">\n        <CopyField\n          layout=\"inline\"\n          truncate=\"start\"\n          label=\"Default\"\n          value=\"https://projects.example.com/feeds/default/index.xml\"\n          copyLabel=\"Copy default URL\"\n        />\n        <CopyField\n          layout=\"inline\"\n          truncate=\"start\"\n          label=\"Staging\"\n          value=\"https://staging.example.com/feeds/team/index.xml\"\n          copyLabel=\"Copy staging URL\"\n        />\n        <CopyField\n          layout=\"inline\"\n          secret\n          prefix={KeyIcon}\n          label=\"API token\"\n          value=\"tok_live_4eC39HqLyjWDarjtT1zdp7dc\"\n          copyLabel=\"Copy API token\"\n        />\n      </Space>\n    </Card>\n  );\n}\n"
+          "description": "Inline rows, aligned by a `CopyFieldList`, are the quiet form: a small label, the value as plain mono text, then a bordered Copy button, all on one line (on a phone too, where the value shrinks first). `truncate=\"start\"` keeps the end of a URL visible, and `prefix` adds a faint decorative icon before a value. Use the stacked layout for a secret you also download.",
+          "code": "import { Card } from '@korzun/design/component';\nimport { CopyField, CopyFieldList } from '@korzun/design/control';\nimport { KeyIcon } from '@korzun/design/icon';\n\nexport default function SettingsRows() {\n  return (\n    <Card title=\"Connections\">\n      <CopyFieldList>\n        <CopyField\n          layout=\"inline\"\n          truncate=\"start\"\n          label=\"Default\"\n          value=\"https://projects.example.com/feeds/default/index.xml\"\n          copyLabel=\"Copy default URL\"\n        />\n        <CopyField\n          layout=\"inline\"\n          truncate=\"start\"\n          label=\"Staging\"\n          value=\"https://staging.example.com/feeds/team/index.xml\"\n          copyLabel=\"Copy staging URL\"\n        />\n        <CopyField\n          layout=\"inline\"\n          secret\n          prefix={KeyIcon}\n          label=\"API token\"\n          value=\"tok_live_example0000000000\"\n          copyLabel=\"Copy API token\"\n        />\n      </CopyFieldList>\n    </Card>\n  );\n}\n"
         }
       ],
       "preview": {
@@ -6690,7 +6690,7 @@
               "name": "prefix",
               "type": "ComponentType<IconProps>",
               "required": false,
-              "description": "A decorative icon before the value (`prefix={KeyIcon}`), an icon component, not an element. It is `text.faint`, the size of `TextInput`'s prefix, and hidden from screen readers, so name the field with `label`."
+              "description": "A decorative icon before the value (`prefix={KeyIcon}`), an icon component, not an element. It sits left of the value box in the stacked layout, and before the value inline. It is `text.faint`, the size of `TextInput`'s prefix, and hidden from screen readers, so name the field with `label`."
             },
             {
               "name": "ref",
@@ -6981,6 +6981,85 @@
             "CopyField"
           ],
           "text": "New `CopyField` (control): a `value` in a mono box with Copy (Copied for two seconds, announced in a status region), an optional `label` that names its group (no `label`, no group), `secret` (dots until a Show/Hide toggle whose text carries the state), a hairline ring on the box directly on a page in both schemes, `download` (`filename`, optional `type`) to save the value as a file, `multiline` to keep line breaks, and `copyLabel`. Takes a `ref` to the root."
+        }
+      ]
+    },
+    {
+      "id": "control/copy-field-list",
+      "slug": "copy-field-list",
+      "entry": "@korzun/design/control",
+      "docPath": "docs/control/copy-field-list.md",
+      "title": "CopyFieldList",
+      "description": "Aligns inline CopyFields in shared label, value and actions columns, so a list of settings rows reads as a table.",
+      "category": "Inputs",
+      "values": [
+        "CopyFieldList"
+      ],
+      "types": [
+        "CopyFieldListProps"
+      ],
+      "importLine": "import { CopyFieldList, type CopyFieldListProps } from '@korzun/design/control'",
+      "body": "`CopyFieldList` wraps `CopyField`s so that their inline rows share three\ncolumns: the labels, the values and the Copy buttons line up down the list, with\nthe label column as wide as the longest label. Use it for a settings card of feed\nURLs or keys.\n\nUse something else for: a single field (`CopyField` alone), or rows that edit\nvalues (`FieldList`).\n\n## Usage\n\n### Columns\n\nThe label column fits its longest label, the value takes the rest and shrinks\nwith an ellipsis, and the actions column fits the widest set of buttons. The\ngap between columns and rows is `space.md`.\n\n### Mixed children\n\nA stacked `CopyField` in the list spans all three columns, as a block. An inline\nfield with no `label` keeps an empty label cell (hidden from assistive tech), so\nits value and buttons stay in their columns.\n\n### Without subgrid\n\nIn a browser without CSS subgrid the list is a plain column of fields and each\ninline row sizes its own columns, so nothing breaks but the alignment.\n\n### Styling\n\n`className` lands on the root `<div>`, and `ref` is that element.\n\n## Do / don't\n\n- Do give every inline field a `label` unless the value stands alone.\n- Don't put anything but `CopyField`s in the list; other children land in the\n  grid's cells.",
+      "examples": [
+        {
+          "file": "src/control/copy-field-list/examples/01-basic.tsx",
+          "slug": "basic",
+          "order": 1,
+          "title": "Basic",
+          "description": "Inline `CopyField`s inside a `CopyFieldList` share three columns, so the labels, the values and the Copy buttons line up down the list. A field without a label keeps an empty label cell, and a stacked field spans every column.",
+          "code": "import { Card } from '@korzun/design/component';\nimport { CopyField, CopyFieldList } from '@korzun/design/control';\n\nexport default function Basic() {\n  return (\n    <Card title=\"Connections\">\n      <CopyFieldList>\n        <CopyField\n          layout=\"inline\"\n          truncate=\"start\"\n          label=\"Default\"\n          value=\"https://projects.example.com/feeds/default/index.xml\"\n          copyLabel=\"Copy default URL\"\n        />\n        <CopyField\n          layout=\"inline\"\n          truncate=\"start\"\n          label=\"Staging environment\"\n          value=\"https://staging.example.com/feeds/team/index.xml\"\n          copyLabel=\"Copy staging URL\"\n        />\n        <CopyField layout=\"inline\" value=\"project-7f3k92ma\" copyLabel=\"Copy project id\" />\n        <CopyField label=\"Webhook secret\" value=\"whsec_example0000000000\" copyLabel=\"Copy secret\" />\n      </CopyFieldList>\n    </Card>\n  );\n}\n"
+        }
+      ],
+      "preview": {
+        "file": "src/control/copy-field-list/examples/preview.tsx",
+        "slug": "preview",
+        "order": 0,
+        "title": "Preview",
+        "description": "",
+        "code": "import { CopyField, CopyFieldList } from '@korzun/design/control';\n\nexport default function Preview() {\n  return (\n    <CopyFieldList>\n      <CopyField layout=\"inline\" label=\"Default\" value=\"https://example.com/a\" />\n      <CopyField layout=\"inline\" label=\"Staging\" value=\"https://example.com/b\" />\n    </CopyFieldList>\n  );\n}\n"
+      },
+      "tables": [
+        {
+          "name": "CopyFieldListProps",
+          "kind": "props",
+          "rows": [
+            {
+              "name": "children",
+              "type": "ReactNode",
+              "required": true,
+              "description": "The `CopyField`s to align. Inline fields share three columns (label, value, actions); a stacked field spans all of them."
+            },
+            {
+              "name": "className",
+              "type": "string",
+              "required": false,
+              "description": "Extra class on the root, merged after the component's own."
+            },
+            {
+              "name": "ref",
+              "type": "Ref<HTMLDivElement>",
+              "required": false,
+              "description": "Ref to the root `<div>`."
+            }
+          ]
+        }
+      ],
+      "tokens": [
+        {
+          "path": "space.md",
+          "kind": "value",
+          "light": "0.5rem",
+          "dark": "0.5rem"
+        }
+      ],
+      "changelog": [
+        {
+          "version": "0.10.0",
+          "date": "2026-12-01",
+          "tags": [
+            "CopyFieldList"
+          ],
+          "text": "New `CopyFieldList` (control): wraps inline `CopyField`s in three shared columns (label, value, actions) so they line up. An unlabelled inline field keeps an empty label cell, and a stacked field spans every column. Without subgrid support the fields stack as ordinary rows."
         }
       ]
     },
@@ -16568,6 +16647,14 @@
           "version": "0.10.0",
           "date": "2026-12-01",
           "tags": [
+            "CopyFieldList"
+          ],
+          "text": "New `CopyFieldList` (control): wraps inline `CopyField`s in three shared columns (label, value, actions) so they line up. An unlabelled inline field keeps an empty label cell, and a stacked field spans every column. Without subgrid support the fields stack as ordinary rows."
+        },
+        {
+          "version": "0.10.0",
+          "date": "2026-12-01",
+          "tags": [
             "Chip"
           ],
           "text": "New `size=\"xs\"`, a tag: `fontSize.xxs`, bold, uppercase with `letterSpacing.caps`, `radius.sm`, padding `1px` by `space.sm`, tight line height and a transparent border on every tone. For a kind or status label that leads a row, such as a Combobox option. Light-mode `entryType`, `success` and `danger` text is under 4.5:1 on `bg.card` at this size; their colours are unchanged."
@@ -18358,6 +18445,7 @@
     "ComboboxProps": "combobox",
     "ComboboxOption": "combobox",
     "CopyFieldProps": "copy-field",
+    "CopyFieldListProps": "copy-field-list",
     "DateTimeInputProps": "date-time-input",
     "FieldListProps": "field-list",
     "ColumnDescriptor": "field-list",

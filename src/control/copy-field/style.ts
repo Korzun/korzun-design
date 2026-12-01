@@ -68,8 +68,13 @@ export const useStyle = createUseStyles((theme: Theme) => ({
   // joins them through subgrid (label, value, actions) and a stacked one stays
   // a block across all of them. `&&` beats Space's own `display: flex`.
   inList: { gridColumn: '1 / -1' },
+  // Without subgrid support the row goes back to Space's flex row: label, value, actions.
   inListInline: {
-    '&&': { display: 'grid', gridTemplateColumns: 'subgrid' },
+    '&&': {
+      display: 'grid',
+      gridTemplateColumns: 'subgrid',
+      '@supports not (grid-template-columns: subgrid)': { display: 'flex' },
+    },
   },
   listLabel: { gridColumn: 1 },
   listValue: { gridColumn: 2 },
