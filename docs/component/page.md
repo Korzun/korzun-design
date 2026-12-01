@@ -362,6 +362,40 @@ export default function Widths() {
 }
 ```
 
+### Form
+
+`type="form"` centres a `layout.formWidth` column in the viewport, for a sign-in
+or a set-password screen. `header` (a logo) sits above the children, with
+`space.xxxxl` between them and `space.xxl` between the children. There is no
+actions bar or back button: `headerActions`, `back` and `footerActions` are ignored.
+
+```tsx
+import { Card, Heading, Page, Space } from '@korzun/design/component';
+import { Button, TextInput } from '@korzun/design/control';
+import { useState } from 'react';
+
+export default function Form() {
+  const [email, setEmail] = useState<string | undefined>();
+  return (
+    <Page
+      type="form"
+      documentTitle="Reset password"
+      header={<Heading level={1}>Bookplate</Heading>}
+    >
+      <Card>
+        <Space as="form" direction="vertical" gap="xxl">
+          <TextInput name="email" placeholder="Email" value={email} onChange={setEmail} />
+          <Button type="primary" submit>
+            Send reset link
+          </Button>
+        </Space>
+      </Card>
+      <Button>Back to sign in</Button>
+    </Page>
+  );
+}
+```
+
 <!-- /generated:examples -->
 
 <!-- generated:props -->
@@ -376,15 +410,15 @@ export default function Widths() {
 | `bottomNav` | `boolean` | `false` | Mobile only: reserves space under the content for a floating `NavMobile`. |
 | `documentTitle` | `string` |  | Sets `document.title` when given. Under a [DocumentTitleProvider](./document-title.md) it is the page part of the app's title scheme, and a page without it shows the app name. The title is not restored on unmount. An empty string counts as not given. |
 | `footerActions` | [FooterAction](../control/page-footer-actions.md#footeraction)`[]` |  | Buttons in a row after the children (type from `@korzun/design/control`), rendered as a `PageFooterActions` row. Not sticky. |
-| `header` | `ReactNode` |  | Content for the header row, leading the desktop actions bar in the same row; ignored on `minimal`. See [Header slot](#header-slot). |
+| `header` | `ReactNode` |  | Content for the header row, leading the desktop actions bar in the same row; ignored on `minimal`. On `form` it sits above the children. See [Header slot](#header-slot). |
 | `headerActions` | [PageActionItem](../control/page-actions-menu.md#pageactionitem)`[]` |  | Page-level actions (type from `@korzun/design/control`). On desktop `primary` items are buttons and the rest sit in a "More…" menu; on mobile all of them sit in a floating menu next to the back button. |
-| `type` | `'default' \| 'minimal'` | `'default'` | `'minimal'` drops all layout styles (no width, margin, padding or gap) and the header row, for a screen with no chrome such as a sign-in. |
+| `type` | `'default' \| 'minimal' \| 'form'` | `'default'` | `'minimal'` drops all layout styles (no width, margin, padding or gap) and the header row, for a screen with no chrome such as a sign-in. `'form'` is a centred form column (the `layout.formWidth` token) in the middle of the viewport, with `header` above the children (a logo) and no actions bar or back button: `headerActions`, `back` and `footerActions` are ignored. See [Form](#form). |
 | `width` | `'default' \| 'wide' \| 'full'` | `'default'` | The width limit of the content column: `'wide'` suits tables and dashboards, `'full'` has no limit. Ignored on `minimal`. |
 
 ### Types
 
 ```ts
-type PageTypeValue = 'default' | 'minimal';
+type PageTypeValue = 'default' | 'minimal' | 'form';
 type PageWidthValue = 'default' | 'wide' | 'full';
 ```
 
@@ -400,6 +434,7 @@ type PageWidthValue = 'default' | 'wide' | 'full';
 | `theme.breakpoint.normal` | `@media (min-width: 641px)` | `@media (min-width: 641px)` |
 | `theme.fontSize.md` | `0.875rem` | `0.875rem` |
 | `theme.layout.floatingControlTopBase` | `max(1.25rem, calc(env(safe-area-inset-top) + 1.5rem))` | `max(1.25rem, calc(env(safe-area-inset-top) + 1.5rem))` |
+| `theme.layout.formWidth` | `400px` | `400px` |
 | `theme.layout.navHeightMobile` | `96px` | `96px` |
 | `theme.layout.pageWidth` | `800px` | `800px` |
 | `theme.layout.pageWidthWide` | `1400px` | `1400px` |
@@ -418,6 +453,7 @@ type PageWidthValue = 'default' | 'wide' | 'full';
 ## Changelog
 
 - **0.9.0** (2026-11-30): The default and `wide` column widths now come from the `layout.pageWidth` and `layout.pageWidthWide` tokens (same values by default), so `StickyBar` still lines up with `Page` after an `extend` override.
+- **0.9.0** (2026-11-30): New `type="form"`: a `layout.formWidth` column centred both ways in the viewport (`min-height: 100dvh`, side gutter `space.xxl`, a shrinkable grid track so it narrows on a phone), for sign-in and similar screens. `header` is drawn above the children with `space.xxxxl` between them, and the children are `space.xxl` apart. It has no actions bar or back button: `headerActions`, `back` and `footerActions` are ignored. Depth 0 and `documentTitle` apply as on any page. The Sign in recipe uses it instead of its own grid.
 - **0.9.0** (2026-11-30): `PageActionItem` takes `to` (a router path) like a `Menu` link item: a primary item in the bar renders a link Button, an overflow or menu item a menu link. `PageActionItem` is now `MenuActionItem | MenuLinkItem` plus the bar fields, so code that assumed `onClick` is always present on it needs a check.
 - **0.8.0** (2026-11-28): New `width` (`'default'` 800px, `'wide'` 1400px, `'full'` no limit); new `PageWidthValue` type export. Under a `DocumentTitleProvider`, `documentTitle` is the page part of the app's title; without one it still sets the tab to exactly that text. An empty `documentTitle` counts as none: the app name under a provider, the tab left alone without one.
 - **0.8.0** (2026-11-28): Reserves room under the content while a `StickyBar` inside it is open (an internal context; no new prop).

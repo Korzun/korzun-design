@@ -90,6 +90,67 @@ describe('Page', () => {
     expect(container.querySelector('header')).toBeNull();
   });
 
+  describe('type="form"', () => {
+    const renderForm = (extra: Partial<React.ComponentProps<typeof Page>> = {}) =>
+      renderWithProviders(
+        <Page type="form" header={<span>the logo</span>} {...extra}>
+          <p>first</p>
+          <p>second</p>
+        </Page>
+      );
+
+    it('draws the header slot before the children, in a form-width column', () => {
+      renderForm();
+      const main = screen.getByRole('main');
+      const header = screen.getByText('the logo');
+      const first = screen.getByText('first');
+      expect(header.compareDocumentPosition(first) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+      const column = main.firstElementChild as HTMLElement;
+      expect(column).toContainElement(header);
+      expect(column).toContainElement(first);
+      expect(getComputedStyle(column).width).toBe('400px');
+      expect(getComputedStyle(column).maxWidth).toBe('100%');
+    });
+
+    it('centres the column both ways in the viewport, with a shrinkable track', () => {
+      renderForm();
+      const style = getComputedStyle(screen.getByRole('main'));
+      expect(style.display).toBe('grid');
+      expect(style.placeItems).toMatch(/center/);
+      expect(style.minHeight).toBe('100dvh');
+      expect(style.gridTemplateColumns).toBe('minmax(0, 1fr)');
+    });
+
+    it('follows the formWidth token', () => {
+      renderWithProviders(
+        <ThemeProvider
+          extend={{
+            light: { layout: { formWidth: '320px' } },
+            dark: { layout: { formWidth: '320px' } },
+          }}
+        >
+          <Page type="form">x</Page>
+        </ThemeProvider>
+      );
+      expect(getComputedStyle(screen.getByRole('main').firstElementChild!).width).toBe('320px');
+    });
+
+    it('has no actions bar, back button or footer actions, and ignores those props', () => {
+      renderForm({
+        back: '/home',
+        headerActions: [{ label: 'Save', onClick: vi.fn(), primary: true }],
+        footerActions: [{ label: 'Done', onClick: vi.fn() }],
+      });
+      expect(screen.queryByRole('button')).not.toBeInTheDocument();
+      expect(screen.queryByRole('link')).not.toBeInTheDocument();
+    });
+
+    it('still sets the document title', () => {
+      renderForm({ documentTitle: 'Sign in' });
+      expect(document.title).toBe('Sign in');
+    });
+  });
+
   it('renders footer actions', () => {
     renderWithProviders(
       <Page footerActions={[{ label: 'Save', onClick: vi.fn(), emphasis: true }]}>content</Page>

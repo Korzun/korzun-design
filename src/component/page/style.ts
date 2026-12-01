@@ -3,11 +3,12 @@ import { createUseStyles, type Theme } from '../../theme/index.js';
 // Literals, with reasons:
 // - 2.25rem: the header row's measured floor, explained at `headerRow`.
 
-export type PageTypeValue = 'default' | 'minimal';
+export type PageTypeValue = 'default' | 'minimal' | 'form';
 export type PageWidthValue = 'default' | 'wide' | 'full';
 export enum PageType {
   default = 'default',
   minimal = 'minimal',
+  form = 'form',
 }
 
 export const useStyle = createUseStyles((theme: Theme) => ({
@@ -36,6 +37,30 @@ export const useStyle = createUseStyles((theme: Theme) => ({
     },
   },
   [PageType.minimal]: {},
+  // A centred form column: the `<main>` is a one-cell grid that centres the
+  // column both ways in the viewport (`dvh`, so a phone's URL bar does not
+  // push it off-centre).
+  [PageType.form]: {
+    display: 'grid',
+    placeItems: 'center',
+    // A shrinkable track, so the column's maxWidth holds on a narrow screen.
+    gridTemplateColumns: 'minmax(0, 1fr)',
+    minHeight: '100dvh',
+    boxSizing: 'border-box',
+    padding: `0 ${theme.space.xxl}`,
+  },
+  formColumn: {
+    width: theme.layout.formWidth,
+    maxWidth: '100%',
+    display: 'flex',
+    flexDirection: 'column',
+    gap: theme.space.xxxxl,
+  },
+  formBody: {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: theme.space.xxl,
+  },
   // Width variants. Declared after the page types so they win the cascade
   // over `maxWidth: 800` on the same `<main>`; `minimal` has no width to change.
   wide: { maxWidth: theme.layout.pageWidthWide },

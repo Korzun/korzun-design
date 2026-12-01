@@ -923,6 +923,15 @@
           "title": "Widths",
           "description": "`width` sets how wide the content column may grow: `'default'` is 800px,\n`'wide'` 1400px for tables and dashboards, `'full'` has no limit. Below the\nlimit the column is as wide as the screen allows.",
           "code": "import { Card, Page, Space, Text } from '@korzun/design/component';\nimport { SegmentedControl } from '@korzun/design/control';\nimport { useState } from 'react';\n\nconst WIDTHS = [\n  { value: 'default', label: 'Default' },\n  { value: 'wide', label: 'Wide' },\n  { value: 'full', label: 'Full' },\n] as const;\n\nexport default function Widths() {\n  const [width, setWidth] = useState<(typeof WIDTHS)[number]['value']>('wide');\n  return (\n    <Page width={width}>\n      <Card title=\"Content width\">\n        <Space direction=\"vertical\" align=\"start\">\n          <SegmentedControl label=\"Width\" options={WIDTHS} value={width} onChange={setWidth} />\n          <Text tone=\"muted\">Width: {width}</Text>\n        </Space>\n      </Card>\n    </Page>\n  );\n}\n"
+        },
+        {
+          "file": "src/component/page/examples/10-form.tsx",
+          "slug": "form",
+          "order": 10,
+          "title": "Form",
+          "description": "`type=\"form\"` centres a `layout.formWidth` column in the viewport, for a sign-in\nor a set-password screen. `header` (a logo) sits above the children, with\n`space.xxxxl` between them and `space.xxl` between the children. There is no\nactions bar or back button: `headerActions`, `back` and `footerActions` are ignored.",
+          "code": "import { Card, Heading, Page, Space } from '@korzun/design/component';\nimport { Button, TextInput } from '@korzun/design/control';\nimport { useState } from 'react';\n\nexport default function Form() {\n  const [email, setEmail] = useState<string | undefined>();\n  return (\n    <Page\n      type=\"form\"\n      documentTitle=\"Reset password\"\n      header={<Heading level={1}>Bookplate</Heading>}\n    >\n      <Card>\n        <Space as=\"form\" direction=\"vertical\" gap=\"xxl\">\n          <TextInput name=\"email\" placeholder=\"Email\" value={email} onChange={setEmail} />\n          <Button type=\"primary\" submit>\n            Send reset link\n          </Button>\n        </Space>\n      </Card>\n      <Button>Back to sign in</Button>\n    </Page>\n  );\n}\n",
+          "viewport": "screen"
         }
       ],
       "preview": {
@@ -980,7 +989,7 @@
               "name": "header",
               "type": "ReactNode",
               "required": false,
-              "description": "Content for the header row, leading the desktop actions bar in the same row; ignored on `minimal`. See [Header slot](#header-slot)."
+              "description": "Content for the header row, leading the desktop actions bar in the same row; ignored on `minimal`. On `form` it sits above the children. See [Header slot](#header-slot)."
             },
             {
               "name": "headerActions",
@@ -990,9 +999,9 @@
             },
             {
               "name": "type",
-              "type": "'default' | 'minimal'",
+              "type": "'default' | 'minimal' | 'form'",
               "required": false,
-              "description": "`'minimal'` drops all layout styles (no width, margin, padding or gap) and the header row, for a screen with no chrome such as a sign-in.",
+              "description": "`'minimal'` drops all layout styles (no width, margin, padding or gap) and the header row, for a screen with no chrome such as a sign-in. `'form'` is a centred form column (the `layout.formWidth` token) in the middle of the viewport, with `header` above the children (a logo) and no actions bar or back button: `headerActions`, `back` and `footerActions` are ignored. See [Form](#form).",
               "default": "'default'"
             },
             {
@@ -1008,7 +1017,7 @@
           "name": "PageTypeValue",
           "kind": "alias",
           "rows": [],
-          "text": "'default' | 'minimal'"
+          "text": "'default' | 'minimal' | 'form'"
         },
         {
           "name": "PageWidthValue",
@@ -1041,6 +1050,12 @@
           "kind": "value",
           "light": "max(1.25rem, calc(env(safe-area-inset-top) + 1.5rem))",
           "dark": "max(1.25rem, calc(env(safe-area-inset-top) + 1.5rem))"
+        },
+        {
+          "path": "layout.formWidth",
+          "kind": "value",
+          "light": "400px",
+          "dark": "400px"
         },
         {
           "path": "layout.navHeightMobile",
@@ -1112,6 +1127,14 @@
             "StickyBar"
           ],
           "text": "The default and `wide` column widths now come from the `layout.pageWidth` and `layout.pageWidthWide` tokens (same values by default), so `StickyBar` still lines up with `Page` after an `extend` override."
+        },
+        {
+          "version": "0.9.0",
+          "date": "2026-11-30",
+          "tags": [
+            "Page"
+          ],
+          "text": "New `type=\"form\"`: a `layout.formWidth` column centred both ways in the viewport (`min-height: 100dvh`, side gutter `space.xxl`, a shrinkable grid track so it narrows on a phone), for sign-in and similar screens. `header` is drawn above the children with `space.xxxxl` between them, and the children are `space.xxl` apart. It has no actions bar or back button: `headerActions`, `back` and `footerActions` are ignored. Depth 0 and `documentTitle` apply as on any page. The Sign in recipe uses it instead of its own grid."
         },
         {
           "version": "0.9.0",
@@ -16095,7 +16118,7 @@
       "docPath": "docs/recipes/login.md",
       "title": "Sign in",
       "description": "A centred sign-in card with the submit inside it and Forgot password? on the page below.",
-      "body": "A whole sign-in screen: a card with the two fields and a full-width submit,\nand a secondary action on the page below it. Copy the code, then replace the\nstubbed action with your auth call.\n\n## Why it's built this way\n\n- **One column, `formWidth` wide.** `theme.layout.formWidth` (`400px`) sets the\n  column; `maxWidth: '100%'` lets it shrink inside the page gutter on a phone.\n  The card and the button below it are both as wide as the column. See\n  [tokens](../tokens.md).\n- **Two gaps.** The fields sit `md` apart; Sign In sits `xxl` below them, and\n  the card sits `xxl` above Forgot password?. The larger gap separates the\n  action from what it acts on.\n- **The submit is inside the `<form>`.** It is `type=\"primary\" submit`, so Enter\n  in either field submits, and it shows its spinner by itself while the form\n  action runs; no `loading` state to manage.\n- **Forgot password? is outside the form and the card.** It can't submit, and on\n  the page background it is a secondary action, not part of the form.\n- **No radius props.** The card is on the page, so it takes the page radius;\n  Sign In is one level in, so it is a step squarer; Forgot password? is on the\n  page again and matches the card. See [corners](../corners.md).\n- **`autoComplete` on both fields.** `username` and `current-password` let\n  password managers fill the form; keep them when you adapt it.\n- **No label, placeholder only.** On a screen that does one thing the\n  placeholders are enough, as in Bookplate.\n\n## Wiring it up\n\n- Replace `signIn` with your auth call. It can read the fields from state, or\n  take the `FormData` the action receives (`formData.get('username')`).\n- Report failures with a toast (`useToast()`, type `error`): \"Invalid\n  credentials\", \"Too many attempts\", \"Network error\". See [toast](../toast.md).\n- Without email sign-in, use the placeholder `Username` and drop Forgot\n  password?.",
+      "body": "A whole sign-in screen: a card with the two fields and a full-width submit,\nand a secondary action on the page below it. Copy the code, then replace the\nstubbed action with your auth call.\n\n## Why it's built this way\n\n- **`Page type=\"form\"` is the whole layout.** It centres one\n  `theme.layout.formWidth` column (`400px`) both ways in the viewport, with a\n  `space.xxl` side gutter, and lets the column shrink on a phone. The card and\n  the button below it are both as wide as the column, and children are\n  `xxl` apart. There is no hand-written grid and no style sheet. A `header`\n  (a logo) would sit above the card; the form type has no actions bar or back\n  button. See [Page](../component/page.md) and [tokens](../tokens.md).\n- **Two gaps.** The fields sit `md` apart; Sign In sits `xxl` below them, and\n  the card sits `xxl` above Forgot password? (the Page's own child gap). The\n  larger gap separates the action from what it acts on.\n- **`documentTitle`** sets the tab title (\"Sign in\"); the form type still\n  applies it.\n- **The submit is inside the `<form>`.** It is `type=\"primary\" submit`, so Enter\n  in either field submits, and it shows its spinner by itself while the form\n  action runs; no `loading` state to manage.\n- **Forgot password? is outside the form and the card.** It can't submit, and on\n  the page background it is a secondary action, not part of the form.\n- **No radius props.** The card is on the page, so it takes the page radius;\n  Sign In is one level in, so it is a step squarer; Forgot password? is on the\n  page again and matches the card. See [corners](../corners.md).\n- **`autoComplete` on both fields.** `username` and `current-password` let\n  password managers fill the form; keep them when you adapt it.\n- **No label, placeholder only.** On a screen that does one thing the\n  placeholders are enough, as in Bookplate.\n\n## Wiring it up\n\n- Replace `signIn` with your auth call. It can read the fields from state, or\n  take the `FormData` the action receives (`formData.get('username')`).\n- Report failures with a toast (`useToast()`, type `error`): \"Invalid\n  credentials\", \"Too many attempts\", \"Network error\". See [toast](../toast.md).\n- Without email sign-in, use the placeholder `Username` and drop Forgot\n  password?.",
       "examples": [
         {
           "file": "recipes/login/01-sign-in.tsx",
@@ -16103,7 +16126,7 @@
           "order": 1,
           "title": "Sign in",
           "description": "A centred sign-in card with Forgot password? below it, on the page background.",
-          "code": "import { Card, Page, Space } from '@korzun/design/component';\nimport { Button, TextInput } from '@korzun/design/control';\nimport { createUseStyles, type Theme } from '@korzun/design/theme';\nimport { useToast } from '@korzun/design/toast';\nimport { useState } from 'react';\n\n// In your app this goes in a sibling style.ts.\nconst useStyle = createUseStyles((theme: Theme) => ({\n  // Centring a column in the viewport is the one layout Space can't express.\n  screen: {\n    display: 'grid',\n    placeItems: 'center',\n    // A shrinkable track, so the column's maxWidth holds on a narrow screen.\n    gridTemplateColumns: 'minmax(0, 1fr)',\n    minHeight: '100vh',\n    boxSizing: 'border-box',\n    padding: `0 ${theme.space.xxl}`,\n  },\n  column: {\n    width: theme.layout.formWidth,\n    maxWidth: '100%',\n  },\n}));\n\n// Stands in for your auth call.\nconst wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));\n\nexport default function SignIn() {\n  const styles = useStyle();\n  const toast = useToast();\n  const [username, setUsername] = useState<string | undefined>();\n  const [password, setPassword] = useState<string | undefined>();\n\n  // A form action: the submit Button shows its spinner while this runs.\n  const signIn = async () => {\n    await wait(600);\n    toast('Signed in', 'success');\n  };\n\n  return (\n    <Page type=\"minimal\">\n      <div className={styles.screen}>\n        <Space direction=\"vertical\" gap=\"xxl\" className={styles.column}>\n          <Card>\n            <form action={signIn}>\n              <Space direction=\"vertical\" gap=\"xxl\">\n                <Space direction=\"vertical\" gap=\"md\">\n                  <TextInput\n                    name=\"username\"\n                    placeholder=\"Username or email\"\n                    autoCapitalize=\"none\"\n                    autoComplete=\"username\"\n                    value={username}\n                    onChange={setUsername}\n                  />\n                  <TextInput\n                    name=\"password\"\n                    placeholder=\"Password\"\n                    password\n                    autoComplete=\"current-password\"\n                    value={password}\n                    onChange={setPassword}\n                  />\n                </Space>\n                <Button type=\"primary\" submit>\n                  Sign In\n                </Button>\n              </Space>\n            </form>\n          </Card>\n          <Button onClick={() => toast('Check your email for a reset link', 'info')}>\n            Forgot password?\n          </Button>\n        </Space>\n      </div>\n    </Page>\n  );\n}\n",
+          "code": "import { Card, Page, Space } from '@korzun/design/component';\nimport { Button, TextInput } from '@korzun/design/control';\nimport { useToast } from '@korzun/design/toast';\nimport { useState } from 'react';\n\n// Stands in for your auth call.\nconst wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));\n\nexport default function SignIn() {\n  const toast = useToast();\n  const [username, setUsername] = useState<string | undefined>();\n  const [password, setPassword] = useState<string | undefined>();\n\n  // A form action: the submit Button shows its spinner while this runs.\n  const signIn = async () => {\n    await wait(600);\n    toast('Signed in', 'success');\n  };\n\n  return (\n    <Page type=\"form\" documentTitle=\"Sign in\">\n      <Card>\n        <form action={signIn}>\n          <Space direction=\"vertical\" gap=\"xxl\">\n            <Space direction=\"vertical\" gap=\"md\">\n              <TextInput\n                name=\"username\"\n                placeholder=\"Username or email\"\n                autoCapitalize=\"none\"\n                autoComplete=\"username\"\n                value={username}\n                onChange={setUsername}\n              />\n              <TextInput\n                name=\"password\"\n                placeholder=\"Password\"\n                password\n                autoComplete=\"current-password\"\n                value={password}\n                onChange={setPassword}\n              />\n            </Space>\n            <Button type=\"primary\" submit>\n              Sign In\n            </Button>\n          </Space>\n        </form>\n      </Card>\n      <Button onClick={() => toast('Check your email for a reset link', 'info')}>\n        Forgot password?\n      </Button>\n    </Page>\n  );\n}\n",
           "viewport": "screen"
         }
       ]
@@ -16245,6 +16268,14 @@
             "Card"
           ],
           "text": "A `Switch` in a Card's `headerAction` now defaults to `radius=\"pill\"` (it was `inset` there, as anywhere); an explicit `radius` still wins. Card provides an internal header-slot context for it."
+        },
+        {
+          "version": "0.9.0",
+          "date": "2026-11-30",
+          "tags": [
+            "Page"
+          ],
+          "text": "New `type=\"form\"`: a `layout.formWidth` column centred both ways in the viewport (`min-height: 100dvh`, side gutter `space.xxl`, a shrinkable grid track so it narrows on a phone), for sign-in and similar screens. `header` is drawn above the children with `space.xxxxl` between them, and the children are `space.xxl` apart. It has no actions bar or back button: `headerActions`, `back` and `footerActions` are ignored. Depth 0 and `documentTitle` apply as on any page. The Sign in recipe uses it instead of its own grid."
         },
         {
           "version": "0.9.0",
