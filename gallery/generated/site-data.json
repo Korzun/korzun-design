@@ -14793,7 +14793,7 @@
         "ErrorMessageProps"
       ],
       "importLine": "import { ErrorMessage, type ErrorMessageProps } from '@korzun/design/component'",
-      "body": "A failure message the user must notice. It renders a `<p role=\"alert\">` in the\ndanger colour at `fontSize.sm`, with no margin or padding, so screen readers\nannounce it when it appears.\n\nUse something else for: static red copy that is always on screen\n(`<Text tone=\"danger\">`, which uses the darker chip red and no `role`), or a\nboxed message with a tone and an action (`Alert`).\n\n## Usage\n\n### Behaviour\n\n- Empty renders nothing, not an empty alert. Leave it mounted and pass the\n  error (or `undefined`) as children; an alert region that appears with text\n  is announced.\n- `0` is not empty and renders.\n- Space it from the field above with `Space` `gap`; it has no margin.\n- Every other HTML attribute (`id`, `aria-*`, `data-*`, event handlers) passes\n  through, and may override `role`.\n\n### Linking it to a field\n\nGive the message an `id` and set `aria-describedby` on a native control to\nthat `id`, so assistive tech reads the error with the field:\n\n```tsx\n<Space direction=\"vertical\" gap=\"sm\">\n  <input id=\"title\" aria-describedby=\"title-error\" aria-invalid={!!error} />\n  <ErrorMessage id=\"title-error\">{error}</ErrorMessage>\n</Space>\n```\n\n`TextInput` takes no `id` or `aria-*` props, so it cannot be linked this way;\nplace the message below it.\n\n### Styling\n\nThere is no `style` prop. Override with `className` at `'&&'` specificity,\nnever `!important`.\n\n## Do / don't\n\n- Do keep it mounted and pass `error` as children.\n- Do link it to a native field with `id` and `aria-describedby`.\n- Don't use it for permanent red copy; use `<Text tone=\"danger\">`.\n- Don't add margins to it; use `Space`.",
+      "body": "A failure message the user must notice. It renders a `<p role=\"alert\">` in the\ndanger colour at `fontSize.sm`, with no margin or padding, so screen readers\nannounce it when it appears.\n\nUse something else for: static red copy that is always on screen\n(`<Text tone=\"danger\">`, which uses the darker chip red and no `role`), or a\nboxed message with a tone and an action (`Alert`).\n\n## Usage\n\n### Behaviour\n\n- Empty renders nothing, not an empty alert. Leave it mounted and pass the\n  error (or `undefined`) as children; an alert region that appears with text\n  is announced.\n- `0` is not empty and renders.\n- Space it from the field above with `Space` `gap`; it has no margin.\n- Every other HTML attribute (`id`, `aria-*`, `data-*`, event handlers) passes\n  through, and may override `role`.\n\n### Linking it to a field\n\nGive the message an `id` and set `aria-describedby` on a native control to\nthat `id`, so assistive tech reads the error with the field:\n\n```tsx\n<Space direction=\"vertical\" gap=\"sm\">\n  <input id=\"title\" aria-describedby=\"title-error\" aria-invalid={!!error} />\n  <ErrorMessage id=\"title-error\">{error}</ErrorMessage>\n</Space>\n```\n\n`TextInput` takes no `id` or `aria-*` props, so it cannot be linked this way;\nplace the message below it.\n\n### Alignment\n\n`align` (`'start'`, `'center'`, `'end'`) sets `text-align`, as it does on `Text`.\nUse `center` under a centred title, such as on a sign-in screen. Unset, the\nmessage follows the text around it.\n\n### Styling\n\nThere is no `style` prop. Override with `className` at `'&&'` specificity,\nnever `!important`.\n\n## Do / don't\n\n- Do keep it mounted and pass `error` as children.\n- Do link it to a native field with `id` and `aria-describedby`.\n- Don't use it for permanent red copy; use `<Text tone=\"danger\">`.\n- Don't add margins to it; use `Space`.",
       "examples": [
         {
           "file": "src/component/error-message/examples/01-basic.tsx",
@@ -14826,6 +14826,14 @@
           "title": "What counts as empty",
           "description": "`undefined`, `null`, `false` and `''` render nothing, not an empty alert.\n`0` is not empty and renders.",
           "code": "import { ErrorMessage, Space, Text } from '@korzun/design/component';\n\nexport default function EmptyChildren() {\n  return (\n    <Space direction=\"vertical\" gap=\"sm\">\n      <Space>\n        <Text tone=\"muted\" size=\"sm\">\n          undefined:\n        </Text>\n        <ErrorMessage>{undefined}</ErrorMessage>\n      </Space>\n      <Space>\n        <Text tone=\"muted\" size=\"sm\">\n          null:\n        </Text>\n        <ErrorMessage>{null}</ErrorMessage>\n      </Space>\n      <Space>\n        <Text tone=\"muted\" size=\"sm\">\n          false:\n        </Text>\n        <ErrorMessage>{false}</ErrorMessage>\n      </Space>\n      <Space>\n        <Text tone=\"muted\" size=\"sm\">\n          empty string:\n        </Text>\n        <ErrorMessage>{''}</ErrorMessage>\n      </Space>\n      <Space>\n        <Text tone=\"muted\" size=\"sm\">\n          0:\n        </Text>\n        <ErrorMessage>{0}</ErrorMessage>\n      </Space>\n    </Space>\n  );\n}\n"
+        },
+        {
+          "file": "src/component/error-message/examples/05-align.tsx",
+          "slug": "align",
+          "order": 5,
+          "title": "Align",
+          "description": "`align` sets the text's horizontal alignment: `'start'`, `'center'` or `'end'`. Centre it under a centred form title, as on a sign-in screen.",
+          "code": "import { ErrorMessage, Space, Text } from '@korzun/design/component';\n\nexport default function Align() {\n  return (\n    <Space direction=\"vertical\" gap=\"md\">\n      {(['start', 'center', 'end'] as const).map((align) => (\n        <Space key={align} direction=\"vertical\" gap=\"xs\">\n          <Text tone=\"muted\" size=\"sm\">\n            {`align=\"${align}\"`}\n          </Text>\n          <ErrorMessage align={align}>Incorrect email or password.</ErrorMessage>\n        </Space>\n      ))}\n    </Space>\n  );\n}\n"
         }
       ],
       "preview": {
@@ -14846,6 +14854,12 @@
               "type": "ReactNode",
               "required": false,
               "description": "The error text. `null`, `undefined`, `false` and `''` render nothing; `0` renders."
+            },
+            {
+              "name": "align",
+              "type": "'start' | 'center' | 'end'",
+              "required": false,
+              "description": "Horizontal alignment of the text. Unset, it follows the surrounding text."
             },
             {
               "name": "as",
@@ -14887,6 +14901,14 @@
         }
       ],
       "changelog": [
+        {
+          "version": "0.10.0",
+          "date": "2026-12-01",
+          "tags": [
+            "ErrorMessage"
+          ],
+          "text": "New `align` (`'start' | 'center' | 'end'`), as `Text`'s: sets `text-align` on the message. Unset, it sets none."
+        },
         {
           "version": "0.3.0",
           "date": "2026-11-22",
@@ -17153,6 +17175,14 @@
             "TextLink"
           ],
           "text": "New action mode: `onClick` with no `to` or `href` renders `<button type=\"button\">` with the link's colour, tones and underline, `font: inherit` and the native button background, border and padding removed, for an action inside a sentence. It receives the click event and does not bubble to a clickable ancestor; `ref` is a button ref there. `TextLinkProps` gains a third union arm (`onClick` required, `to`, `href` and `external` excluded); the `to` and `href` arms are unchanged."
+        },
+        {
+          "version": "0.10.0",
+          "date": "2026-12-01",
+          "tags": [
+            "ErrorMessage"
+          ],
+          "text": "New `align` (`'start' | 'center' | 'end'`), as `Text`'s: sets `text-align` on the message. Unset, it sets none."
         },
         {
           "version": "0.10.0",
