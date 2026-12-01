@@ -43,8 +43,10 @@ and no `className`.
 
 `PageActionItem` is shared with `PageActionsBar`, so one array drives both. It is
 [`Menu`](menu.md)'s action item (`MenuActionItem`) plus `primary` and `align`,
-which only `PageActionsBar` uses; this menu ignores them. `to` is not allowed:
-page actions are actions, not links. The tables under Props list each field.
+which only `PageActionsBar` uses; this menu ignores them. An item with `to`
+(a router path) is a link, as a `Menu` link item: it needs a router above the
+menu. Navigate with `to`, never with an `onClick` that calls `navigate()`.
+The tables under Props list each field.
 
 ### Behaviour to know
 

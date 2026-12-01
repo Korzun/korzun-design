@@ -53,6 +53,41 @@ export const SettingsPage = () => (
 </Card>
 ```
 
+## A form spanning several cards
+
+When one form's fields span several cards, make the page's vertical stack the
+form: `<Space as="form" direction="vertical" id="…">` around the cards, so
+the form is the stack itself and needs no wrapper (never a `<form>` with
+`display: 'contents'`). The submit goes in `Page` `footerActions`, with
+`submit` and `form` set to that id, because the row sits outside the form.
+A Cancel that leaves the page is a link item with `to`.
+
+```tsx
+<Page
+  back="/books"
+  footerActions={[
+    { label: 'Cancel', to: `/books/${id}` },
+    { label: 'Save', submit: true, form: 'book-edit', onClick: () => {}, emphasis: true, loading: saving },
+  ]}
+>
+  <Space as="form" direction="vertical" id="book-edit" action={save}>
+    <Card title="Details">
+      <Space direction="vertical" gap="md">
+        <TextInput name="title" label="Title" value={title} onChange={setTitle} />
+      </Space>
+    </Card>
+    <Card title="Series">
+      <Space direction="vertical" gap="md">
+        <TextInput name="series" label="Series" value={series} onChange={setSeries} />
+      </Space>
+    </Card>
+  </Space>
+</Page>
+```
+
+See [space](component/space.md) and
+[page-footer-actions](control/page-footer-actions.md).
+
 ## A confirmation
 
 Use `ConfirmModal` for yes/no confirmations. Pass `loading` while the request
@@ -89,7 +124,8 @@ Button one step squarer again. No radius props anywhere.
 
 Use `Menu` for a list of actions or links behind a button. Spread the trigger
 props onto a `Button`; put a link first, and a destructive action last behind
-a separator.
+a separator. A link item takes `to`, never an `onClick` that calls
+`navigate()`.
 
 ```tsx
 <Menu
@@ -150,7 +186,9 @@ async function save(formData: FormData) {
 - A panel that loads on its own shows a `Spinner`:
   `<Space direction="vertical" align="center"><Spinner label="Loading books" /></Space>`.
 - Buttons in the footer get Modal's corners from depth; don't set `radius`.
-- `Modal` stays mounted: toggle `open`, never render it conditionally.
+- `Modal` stays mounted: toggle `open`, never render it conditionally
+  (`{open && <Modal>}` loses focus on close). For fresh state on every open,
+  pass `keepMounted={false}`; see [modal](control/modal.md).
 - Escape and backdrop clicks call `onClose`, unless `canDismiss` is false.
 - `Select` and `ChipsInput` work inside a `Modal`.
 - Only for a custom native `<dialog>` that `Modal` can't express, build on

@@ -49,6 +49,22 @@ it one level deeper. With no `Page`, `Modal`, `Card`, `CardRow`, `Alert` or
 
 `<Surface depth={0}>` sets an absolute depth instead of one level deeper, for a box that sits at page level whatever is above it (its controls then get the page radius, even with no `Page`).
 
+### Outside a Page
+
+App chrome that sits outside any `Page` (a top bar, a library switcher, a
+nav layout) has no depth above it, so its controls fall back to their own
+defaults. Wrap that chrome in `<Surface depth={0}>`: its `Select`s and
+`Button`s then take the page radius, and they need no `surface` or `radius`
+prop.
+
+```tsx
+<header className={classes.bar}>
+  <Surface depth={0}>
+    <Select name="library" label="Library" layout="inline" options={libraries} value={library} onChange={setLibrary} />
+  </Surface>
+</header>
+```
+
 Depth never goes below `sm`; deeper nesting stays at `sm`. Hand-drawn boxes are invisible to depth, so wrap their contents in `Surface`.
 
 ### Styling
@@ -59,6 +75,7 @@ Depth never goes below `sm`; deeper nesting stays at `sm`. Hand-drawn boxes are 
 
 - Do wrap the contents of a hand-made box that holds library controls in `Surface`.
 - Do take the box's own radius from `useSurfaceRadius()`, never a literal.
+- Do wrap chrome outside any `Page` in `<Surface depth={0}>` rather than passing `surface="page"` to each control.
 - Don't wrap library `Card`, `CardRow` or `Modal` in `Surface`.
 
 <!-- generated:examples -->

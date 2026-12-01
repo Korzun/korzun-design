@@ -55,6 +55,9 @@ An item is either an action or a link. TypeScript rejects an item with both
 `disabled`, `separatorBefore` and `intentProps`; actions add `onClick`, links add
 `to`. The tables under Props list each field.
 
+Navigation is `to`, never an `onClick` that calls `navigate()`: a link item
+renders a real `<a>`, so middle-click and open-in-new-tab work.
+
 ### Keyboard
 
 | Key                                  | Does                                                                                                                                                                                                                     |
