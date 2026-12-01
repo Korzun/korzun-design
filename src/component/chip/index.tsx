@@ -1,8 +1,10 @@
 import cx from 'classnames';
-import type { AriaAttributes } from 'react';
+import type { AriaAttributes, MouseEvent } from 'react';
 import { isValidElement, useEffect, useRef } from 'react';
+import { Link } from 'react-router';
 
 import { XIcon } from '../../icon/index.js';
+import { isModifiedClick } from '../../shared/modified-click.js';
 import { useDepthClassKey } from '../surface/index.js';
 import { type ChipTone, useStyle } from './style.js';
 
@@ -45,14 +47,12 @@ const warnMissingRemoveLabel = (children: React.ReactNode) => {
   console.warn(message);
 };
 
-export interface ChipProps extends AriaAttributes {
+interface ChipBaseProps extends AriaAttributes {
   /** Any `data-*` attribute, passed to the root element. */
   [key: `data-${string}`]: string | number | boolean | undefined;
   /** The label. */
   children: React.ReactNode;
-  /** Makes it a button: `role="button"`, focusable, pointer cursor, Enter/Space activate it, and hover deepens the tone. Receives no event. */
-  onClick?: () => void;
-  /** Adds a small × button after the label that calls this when pressed (click, Enter or Space). It does not trigger `onClick`. The button is named by `removeLabel`. Leave it off for a read-only chip, as `ChipsInput` does while disabled. */
+  /** Adds a small × button after the label that calls this when pressed (click, Enter or Space). It does not trigger `onClick` or follow the link. The button is named by `removeLabel`. Leave it off for a read-only chip, as `ChipsInput` does while disabled. */
   onRemove?: () => void;
   /** The remove button's accessible name. Defaults to `Remove <label>` when the children are a string; set it for any other children, or in a language other than English. In development a missing one logs a console warning naming the children, once per kind of children. */
   removeLabel?: string;
@@ -62,13 +62,46 @@ export interface ChipProps extends AriaAttributes {
   tone?: ChipTone;
 }
 
-/** A small coloured chip for a category, status, or value. Optionally clickable. */
+/**
+ * At most one of `onClick` (a button), `to` (a route in the app) or `href` (any
+ * other URL). A link chip is an `<a>` with the clickable look.
+ */
+export type ChipProps = ChipBaseProps &
+  (
+    | {
+        /** Makes it a button: `role="button"`, focusable, pointer cursor, Enter/Space activate it, and hover deepens the tone. Receives no event. Excluded with `to` and `href`. */
+        onClick?: () => void;
+        to?: never;
+        href?: never;
+        external?: never;
+      }
+    | {
+        /** Render a react-router `<Link>` to this path with the clickable look. Needs a router above it. A modified click (Ctrl, Cmd, Shift, Alt or a non-primary button) is left to the browser. */
+        to: string;
+        href?: never;
+        external?: never;
+        onClick?: never;
+      }
+    | {
+        /** Render a plain `<a href>` with the clickable look, for a URL outside the app's router (a file, another site). Works without a router. */
+        href: string;
+        /** With `href`: open in a new tab (`target="_blank"`, `rel="noopener noreferrer"`). */
+        external?: boolean;
+        to?: never;
+        onClick?: never;
+      }
+  );
+
+/** A small coloured chip for a category, status, or value. Optionally clickable, or a link. */
 export const Chip = ({
   children,
+  external = false,
+  href,
   onClick,
   onRemove,
   removeLabel,
   size = 'md',
+  to,
   tone = 'subject',
   ...rest
 }: ChipProps) => {
@@ -106,7 +139,8 @@ export const Chip = ({
           },
         }
       : undefined;
-  const clickable = onClick !== undefined;
+  const linked = to !== undefined || href !== undefined;
+  const clickable = onClick !== undefined || linked;
   const className = cx(
     style.root,
     style[`tone-${tone}`],
@@ -115,20 +149,45 @@ export const Chip = ({
     clickable && !removable && style.clickable,
     size !== 'xs' && depthKey && style[depthKey]
   );
+  // A plain click stops here, so a clickable Card or CardRow around the chip does
+  // not fire too; a modified one belongs to the browser and is left alone.
+  const onLinkClick = (event: MouseEvent<HTMLAnchorElement>) => {
+    if (!isModifiedClick(event)) event.stopPropagation();
+  };
+  const link = (linkProps: React.AnchorHTMLAttributes<HTMLAnchorElement>) =>
+    to !== undefined ? (
+      <Link {...linkProps} to={to} onClick={onLinkClick}>
+        {children}
+      </Link>
+    ) : (
+      <a
+        {...linkProps}
+        href={href}
+        onClick={onLinkClick}
+        {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+      >
+        {children}
+      </a>
+    );
   if (!removable) {
+    if (linked) return link({ ...rest, className: cx(className, style.link) });
     return (
       <span {...rest} className={className} {...buttonProps}>
         {children}
       </span>
     );
   }
-  // The chip is a plain wrapper; the label (a button when clickable) and the
-  // × are siblings, so no interactive control sits inside another.
+  // The chip is a plain wrapper; the label (a button when clickable, an <a> when
+  // a link) and the × are siblings, so no interactive control sits inside another.
   return (
     <span {...rest} className={className}>
-      <span className={cx(clickable && style.clickable, style.label)} {...buttonProps}>
-        {children}
-      </span>
+      {linked ? (
+        link({ className: cx(style.clickable, style.label, style.link) })
+      ) : (
+        <span className={cx(clickable && style.clickable, style.label)} {...buttonProps}>
+          {children}
+        </span>
+      )}
       <button type="button" className={style.remove} aria-label={removeName} onClick={onRemove}>
         <XIcon />
       </button>

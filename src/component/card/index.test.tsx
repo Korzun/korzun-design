@@ -1,5 +1,7 @@
 import { screen } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import userEvent from '@testing-library/user-event';
+import { Route, Routes, useLocation } from 'react-router';
+import { describe, expect, it, vi } from 'vitest';
 
 import { Button } from '../../control/button/index.js';
 import { renderWithProviders } from '../../test-utils.js';
@@ -153,5 +155,114 @@ describe('Card footer slot', () => {
       </Card>
     );
     expect(getComputedStyle(screen.getByTestId('body')).flexGrow).toBe('0');
+  });
+});
+
+describe('Card links', () => {
+  const Where = () => <span data-testid="where">{useLocation().pathname}</span>;
+  const renderAt = (ui: React.ReactElement) =>
+    renderWithProviders(
+      <>
+        {ui}
+        <Routes>
+          <Route path="*" element={<Where />} />
+        </Routes>
+      </>,
+      { initialEntries: ['/'] }
+    );
+  const css = () => [...document.querySelectorAll('style')].map((el) => el.textContent).join('');
+  const classOf = (el: Element, name: string) =>
+    [...el.classList].find((c) => c.startsWith(`${name}-`))!;
+
+  it('renders the title as a router <a> that stretches over the card, and a click navigates', async () => {
+    const user = userEvent.setup();
+    const { container } = renderAt(
+      <Card title="Atlas" to="/projects/atlas">
+        Body
+      </Card>
+    );
+    const link = screen.getByRole('link', { name: 'Atlas' });
+    expect(link).toHaveAttribute('href', '/projects/atlas');
+    const root = container.firstElementChild!;
+    expect(getComputedStyle(root).position).toBe('relative');
+    // The ::after overlay (jsdom cannot compute pseudo-elements, so read the sheet).
+    expect(css()).toMatch(
+      new RegExp(
+        `\\.${classOf(link, 'link')}::after\\s*\\{(?=[^}]*position: absolute)(?=[^}]*inset: 0)`
+      )
+    );
+    expect(screen.queryByRole('button')).toBeNull();
+    await user.click(link);
+    expect(screen.getByTestId('where')).toHaveTextContent('/projects/atlas');
+  });
+
+  it('renders `href` as a plain <a>; `external` opens a new tab', () => {
+    renderWithProviders(
+      <>
+        <Card title="Report" href="/files/report.pdf" />
+        <Card title="Site" href="https://example.com" external />
+      </>
+    );
+    expect(screen.getByRole('link', { name: 'Report' })).not.toHaveAttribute('target');
+    const site = screen.getByRole('link', { name: 'Site' });
+    expect(site).toHaveAttribute('target', '_blank');
+    expect(site).toHaveAttribute('rel', 'noopener noreferrer');
+  });
+
+  it('keeps a Button in the body working and above the overlay; Tab reaches the link first', async () => {
+    const user = userEvent.setup();
+    const onClick = vi.fn();
+    renderAt(
+      <Card
+        title="Atlas"
+        to="/projects/atlas"
+        headerAction={<Button onClick={onClick}>Star</Button>}
+      >
+        <Button onClick={onClick}>Archive</Button>
+      </Card>
+    );
+    const archive = screen.getByRole('button', { name: 'Archive' });
+    await user.click(archive);
+    await user.click(screen.getByRole('button', { name: 'Star' }));
+    expect(onClick).toHaveBeenCalledTimes(2);
+    expect(screen.getByTestId('where')).toHaveTextContent(/^\/$/);
+    for (const el of [archive, screen.getByRole('button', { name: 'Star' })]) {
+      expect(getComputedStyle(el).position).toBe('relative');
+      expect(getComputedStyle(el).zIndex).toBe(String(lightTheme.zIndex.base));
+    }
+    // The stretched link itself stays static, so its overlay spans the card.
+    expect(getComputedStyle(screen.getByRole('link', { name: 'Atlas' })).position).toBe('static');
+    (document.activeElement as HTMLElement).blur();
+    await user.tab();
+    expect(screen.getByRole('link', { name: 'Atlas' })).toHaveFocus();
+    await user.tab();
+    expect(screen.getByRole('button', { name: 'Star' })).toHaveFocus();
+    await user.tab();
+    expect(archive).toHaveFocus();
+  });
+
+  it('draws the focus ring on the whole card while the link has focus (:focus-within)', () => {
+    const { container } = renderAt(<Card title="Atlas" to="/projects/atlas" />);
+    const root = container.firstElementChild!;
+    const linked = classOf(root, 'linked');
+    expect(linked).toBeDefined();
+    expect(css()).toMatch(
+      new RegExp(
+        `\\.${linked}:focus-within\\s*\\{[^}]*outline-color:\\s*${lightTheme.color.border.focus}`,
+        'i'
+      )
+    );
+  });
+
+  it('requires a title with to or href, and excludes the click and collapse props', () => {
+    // @ts-expect-error a link card needs a title to render as the link
+    const a = <Card to="/a">A</Card>;
+    // @ts-expect-error onClick is excluded with to
+    const b = <Card title="B" to="/b" onClick={() => {}} />;
+    // @ts-expect-error a collapsible header is a button, so it cannot hold the link
+    const c = <Card title="C" href="/c" isCollapsible />;
+    // @ts-expect-error external needs href
+    const d = <Card title="D" to="/d" external />;
+    expect([a, b, c, d]).toHaveLength(4);
   });
 });

@@ -1,6 +1,6 @@
 ---
 title: Chip
-description: A small coloured chip for a category, status or value, optionally clickable or removable.
+description: A small coloured chip for a category, status or value, optionally clickable, a link, or removable.
 category: Data display
 ---
 # Chip
@@ -13,9 +13,11 @@ category: Data display
 
 A small coloured chip (an inline `<span>`) for a category, status, or value:
 an author, a subject, "Read only". Optionally clickable, in which case it
-becomes `role="button"` with `tabIndex=0` and Enter/Space. `onRemove` adds a
+becomes `role="button"` with `tabIndex=0` and Enter/Space. With `to` (a route)
+or `href` (any other URL, `external` for a new tab) it is an `<a>` with the
+same clickable look, so middle-click and open-in-new-tab work. `onRemove` adds a
 small × button after the label (named `Remove <label>`; set `removeLabel` for
-non-text children), and pressing it does not fire the chip's `onClick`. On a chip that has both, the pointer, hover tint and focus ring belong to the label alone and stop at the ×; the × click is a normal click event that bubbles (it only does not call `onClick`).
+non-text children), and pressing it does not fire the chip's `onClick`. On a chip that has both, the pointer, hover tint and focus ring belong to the label alone (the `<a>` on a link chip, a sibling of the ×) and stop at the ×; the × click is a normal click event that bubbles (it only does not call `onClick`).
 
 Use something else for: an editable list of chips (`ChipsInput` in
 `@korzun/design/control`, which builds on `onRemove`), an action (`Button`), a count on a nav tab
@@ -60,7 +62,7 @@ A consumer's theme can't add tones; the list is fixed by the `Theme` type.
 
 ### Styling
 
-No `className`, no `ariaLabel`. `data-*` and `aria-*` attributes are passed to the root `<span>`.
+No `className`, no `ariaLabel`. `data-*` and `aria-*` attributes are passed to the root element: the `<span>`, or the `<a>` of a link chip without `onRemove`.
 
 ### Corners
 
@@ -79,6 +81,7 @@ see [corners](../corners.md). `xs` keeps `sm` corners (4px) at every depth: a la
 - Don't use `info` to look like a link (it shares a hue with links; use
   `Button type="link"` for actions).
 - Don't use `status` (deprecated, use `stage`); and don't use `stage` for health: use a status tone.
+- Do navigate with `to` (or `href`), never `onClick` with `navigate()`, so the chip is a real link.
 - Don't nest a clickable Chip inside another clickable element (Button, a
   clickable Card); both would fire.
 
@@ -392,19 +395,65 @@ export default function Tag() {
 }
 ```
 
+### Links
+
+`to` makes a chip a router link and `href` a plain one; `external` opens it in a new tab. Either
+way it is an `<a>` with the clickable look, so middle-click and open-in-new-tab work. With
+`onRemove` the link and the × are siblings, never one inside the other.
+
+```tsx
+import { Chip, Space, Text } from '@korzun/design/component';
+import { useState } from 'react';
+
+const initial = ['Lisbon', 'Oslo', 'Kyoto'];
+
+export default function Links() {
+  const [cities, setCities] = useState(initial);
+  return (
+    <Space direction="vertical" gap="sm" align="start">
+      <Space wrap>
+        <Chip tone="user" to="/people/ada-lovelace">
+          Ada Lovelace
+        </Chip>
+        <Chip tone="neutral" href="https://example.com/brief.pdf" external>
+          brief.pdf
+        </Chip>
+      </Space>
+      <Space wrap>
+        {cities.map((city) => (
+          <Chip
+            key={city}
+            to={`/cities/${city.toLowerCase()}`}
+            onRemove={() => setCities(cities.filter((c) => c !== city))}
+          >
+            {city}
+          </Chip>
+        ))}
+      </Space>
+      <Text tone="muted">{cities.length === 0 ? 'All removed' : `${cities.length} cities`}</Text>
+    </Space>
+  );
+}
+```
+
 <!-- /generated:examples -->
 
 <!-- generated:props -->
 
 ## Props
 
+At most one of `onClick` (a button), `to` (a route in the app) or `href` (any other URL). A link chip is an `<a>` with the clickable look.
+
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `children` (required) | `ReactNode` |  | The label. |
-| `onClick` | `() => void` |  | Makes it a button: `role="button"`, focusable, pointer cursor, Enter/Space activate it, and hover deepens the tone. Receives no event. |
-| `onRemove` | `() => void` |  | Adds a small × button after the label that calls this when pressed (click, Enter or Space). It does not trigger `onClick`. The button is named by `removeLabel`. Leave it off for a read-only chip, as `ChipsInput` does while disabled. |
+| `external` | `boolean` | `false` | With `href`: open in a new tab (`target="_blank"`, `rel="noopener noreferrer"`). |
+| `href` | `string` |  | Render a plain `<a href>` with the clickable look, for a URL outside the app's router (a file, another site). Works without a router. |
+| `onClick` | `() => void` |  | Makes it a button: `role="button"`, focusable, pointer cursor, Enter/Space activate it, and hover deepens the tone. Receives no event. Excluded with `to` and `href`. |
+| `onRemove` | `() => void` |  | Adds a small × button after the label that calls this when pressed (click, Enter or Space). It does not trigger `onClick` or follow the link. The button is named by `removeLabel`. Leave it off for a read-only chip, as `ChipsInput` does while disabled. |
 | `removeLabel` | `string` |  | The remove button's accessible name. Defaults to `Remove <label>` when the children are a string; set it for any other children, or in a language other than English. In development a missing one logs a console warning naming the children, once per kind of children. |
 | `size` | `'xs' \| 'sm' \| 'md'` | `'md'` | `sm` is compact (tight line height) and fits inside a normal text line, so rows keep the same height with or without chips. `xs` is a tag: the smallest size, bold uppercase caps with a transparent border, for a kind or status label that leads a row (an option in a Combobox, say). |
+| `to` | `string` |  | Render a react-router `<Link>` to this path with the clickable look. Needs a router above it. A modified click (Ctrl, Cmd, Shift, Alt or a non-primary button) is left to the browser. |
 | `tone` | `'stage' \| 'status' \| 'author' \| 'series' \| 'subject' \| 'book' \| 'entryType' \| 'user' \| 'rating' \| 'neutral' \| 'success' \| 'warning' \| 'danger' \| 'info'` | `'subject'` | Colour, from the theme's `color.chip` tokens. Status tones report a state; label tones name a kind of thing. `stage` is the label tone for where an item is in a workflow the user moves it through (draft, in review, published); `status` is its deprecated alias, same colours, removed in 1.0. See [Choosing a tone](#choosing-a-tone). |
 
 Also accepts: `AriaAttributes`.
@@ -491,6 +540,7 @@ type ChipTone = 'stage' | 'status' | 'author' | 'series' | 'subject' | 'book' | 
 ## Changelog
 
 - **0.10.0** (2026-12-01): New `size="xs"`, a tag: `fontSize.xxs`, bold, uppercase with `letterSpacing.caps`, `radius.sm`, padding `1px` by `space.sm`, tight line height and a transparent border on every tone. For a kind or status label that leads a row, such as a Combobox option. Light-mode `entryType`, `success` and `danger` text is under 4.5:1 on `bg.card` at this size; their colours are unchanged.
+- **0.10.0** (2026-12-01): New `to` (a router path) and `href` (with `external`, which adds `target="_blank" rel="noopener noreferrer"`): the chip renders an `<a>` with the clickable look (pointer, hover tint, focus ring). Both exclude `onClick` in the types. A plain click stops propagation; a modified click is left to the browser. With `onRemove`, the `<a>` and the × are siblings inside the chip's `<span>`.
 - **0.9.0** (2026-11-30): Passes `data-*` and `aria-*` attributes to its root element. New tone `stage` (where an item is in a workflow the user moves it through: draft, in review, published), the same colours as `status`; `status` still works but is deprecated and goes in 1.0. New token `color.chip.stage`; `color.chip.status` is the same object.
 - **0.8.0** (2026-11-28): New `Chip` `onRemove` and `removeLabel`: a × button after the label, named `Remove <label>` for a text label (a development warning asks for `removeLabel` otherwise), with the theme focus ring and a larger touch target on touch screens. A removable chip is the same height and sits on the same baseline as a plain one, at both sizes and inside a line of text (a plain chip is unchanged), and on a touch screen its × has a 24x24px hit area that starts at the × and grows right into the chip's edge, so it never covers a clickable label. A chip with `onClick` shows the theme focus ring on keyboard focus; with `onRemove` too, the pointer, hover tint and ring belong to the label and stop at the ×. The development warning names the children (for example `<b>`) and is logged once per kind of children, from an effect. `ChipsInput` now draws its chips with it; they look and behave as before.
 - **0.7.0** (2026-11-28): **Breaking:** `Tag` is renamed `Chip` (`TagProps` → `ChipProps`, `TagTone` → `ChipTone`), so it shares a name with `ChipsInput` and the `color.chip` tokens it draws from. Props and look are unchanged.

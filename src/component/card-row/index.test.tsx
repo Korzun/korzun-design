@@ -1,4 +1,6 @@
 import { fireEvent, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { Route, Routes, useLocation } from 'react-router';
 import { describe, expect, it, vi } from 'vitest';
 
 import { Button } from '../../control/button/index.js';
@@ -67,5 +69,73 @@ describe('CardRow follows surface depth', () => {
       </Page>
     );
     expect(radiusOf(screen.getByRole('button', { name: 'Go' }))).toBe('4px');
+  });
+});
+
+describe('CardRow links', () => {
+  const Where = () => <span data-testid="where">{useLocation().pathname}</span>;
+  const css = () => [...document.querySelectorAll('style')].map((el) => el.textContent).join('');
+
+  it('renders a stretched router link named by linkLabel; a click navigates', async () => {
+    const user = userEvent.setup();
+    const { container } = renderWithProviders(
+      <>
+        <CardRow to="/people/ada" linkLabel="Open Ada Lovelace">
+          <span>Ada Lovelace</span>
+          <Button onClick={() => {}}>Message</Button>
+        </CardRow>
+        <Routes>
+          <Route path="*" element={<Where />} />
+        </Routes>
+      </>,
+      { initialEntries: ['/'] }
+    );
+    const link = screen.getByRole('link', { name: 'Open Ada Lovelace' });
+    expect(link).toHaveAttribute('href', '/people/ada');
+    expect(getComputedStyle(container.firstElementChild!).position).toBe('relative');
+    const linkClass = [...link.classList].find((c) => c.startsWith('link-'))!;
+    expect(css()).toMatch(new RegExp(`\\.${linkClass}::after\\s*\\{[^}]*inset: 0`));
+    const message = screen.getByRole('button', { name: 'Message' });
+    expect(getComputedStyle(message).position).toBe('relative');
+    expect(link.contains(message)).toBe(false);
+    await user.tab();
+    expect(link).toHaveFocus();
+    await user.tab();
+    expect(message).toHaveFocus();
+    await user.click(message);
+    expect(screen.getByTestId('where')).toHaveTextContent(/^\/$/);
+    await user.click(link);
+    expect(screen.getByTestId('where')).toHaveTextContent('/people/ada');
+  });
+
+  it('`href` with `external` opens a new tab; the surface rings on :focus-within', () => {
+    const { container } = renderWithProviders(
+      <CardRow href="https://example.com" external linkLabel="Example site">
+        site
+      </CardRow>
+    );
+    const link = screen.getByRole('link', { name: 'Example site' });
+    expect(link).toHaveAttribute('target', '_blank');
+    expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+    const linked = [...container.firstElementChild!.classList].find((c) =>
+      c.startsWith('linked-')
+    )!;
+    expect(linked).toBeDefined();
+    expect(css()).toMatch(
+      new RegExp(
+        `\\.${linked}:focus-within\\s*\\{[^}]*outline-color:\\s*${lightTheme.color.border.focus}`,
+        'i'
+      )
+    );
+  });
+
+  it('requires linkLabel with to or href in the types', () => {
+    // @ts-expect-error linkLabel is required with to
+    const a = <CardRow to="/a">A</CardRow>;
+    // @ts-expect-error linkLabel is required with href
+    const b = <CardRow href="/b">B</CardRow>;
+    // @ts-expect-error onClick is excluded with to
+    const c = <CardRow to="/c" linkLabel="C" onClick={() => {}} />;
+    expect([a, b, c]).toHaveLength(3);
   });
 });

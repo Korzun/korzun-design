@@ -1,3 +1,4 @@
+import { stretchedLinkStyles } from '../../shared/stretched-link.js';
 import { createUseStyles, type Theme } from '../../theme/index.js';
 
 export const useStyle = createUseStyles((theme: Theme) => ({
@@ -13,4 +14,6 @@ export const useStyle = createUseStyles((theme: Theme) => ({
   clickable: {
     cursor: 'pointer',
   },
+  // `to` or `href`: an <a> whose overlay covers the row.
+  ...stretchedLinkStyles(theme),
 }));

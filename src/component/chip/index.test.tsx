@@ -1,5 +1,6 @@
 import { fireEvent, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { Route, Routes, useLocation } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { contrast, renderWithProviders } from '../../test-utils.js';
@@ -479,5 +480,117 @@ describe('Chip', () => {
       );
       expect(warn).not.toHaveBeenCalled();
     });
+  });
+});
+
+describe('Chip links', () => {
+  const Where = () => <span data-testid="where">{useLocation().pathname}</span>;
+  const renderAt = (ui: React.ReactElement) =>
+    renderWithProviders(
+      <>
+        {ui}
+        <Routes>
+          <Route path="*" element={<Where />} />
+        </Routes>
+      </>,
+      { initialEntries: ['/'] }
+    );
+
+  it('renders `to` as a router <a href> with the clickable look, and a plain click navigates', async () => {
+    const user = userEvent.setup();
+    renderAt(
+      <>
+        <Chip onClick={() => {}}>Button</Chip>
+        <Chip to="/projects/atlas">Atlas</Chip>
+      </>
+    );
+    const link = screen.getByRole('link', { name: 'Atlas' });
+    expect(link.tagName).toBe('A');
+    expect(link).toHaveAttribute('href', '/projects/atlas');
+    const clickable = screen
+      .getByRole('button', { name: 'Button' })
+      .className.match(/clickable-[\w-]+/)![0];
+    expect(link.className).toContain(clickable);
+    expect(getComputedStyle(link).cursor).toBe('pointer');
+    expect(getComputedStyle(link).outlineStyle).toBe('solid');
+    expect(getComputedStyle(link).textDecorationLine).toBe('none');
+    await user.click(link);
+    expect(screen.getByTestId('where')).toHaveTextContent('/projects/atlas');
+  });
+
+  it('leaves a modified click to the browser (not prevented)', () => {
+    renderAt(
+      <>
+        <Chip to="/projects/atlas">Router</Chip>
+        <Chip href="#plain">Plain</Chip>
+      </>
+    );
+    for (const name of ['Router', 'Plain']) {
+      const notPrevented = fireEvent.click(screen.getByRole('link', { name }), { ctrlKey: true });
+      expect(notPrevented, name).toBe(true);
+    }
+    expect(screen.getByTestId('where')).toHaveTextContent(/^\/$/);
+  });
+
+  it('renders `href` as a plain <a>; `external` opens a new tab', () => {
+    renderWithProviders(
+      <>
+        <Chip href="/files/report.pdf">Report</Chip>
+        <Chip href="https://example.com" external>
+          Site
+        </Chip>
+      </>
+    );
+    const plain = screen.getByRole('link', { name: 'Report' });
+    expect(plain).toHaveAttribute('href', '/files/report.pdf');
+    expect(plain).not.toHaveAttribute('target');
+    const site = screen.getByRole('link', { name: 'Site' });
+    expect(site).toHaveAttribute('target', '_blank');
+    expect(site).toHaveAttribute('rel', 'noopener noreferrer');
+  });
+
+  it('with onRemove, the <a> and the remove <button> are siblings, never nested', () => {
+    renderAt(
+      <Chip to="/people/ada" onRemove={() => {}}>
+        Ada
+      </Chip>
+    );
+    const link = screen.getByRole('link', { name: 'Ada' });
+    const remove = screen.getByRole('button', { name: 'Remove Ada' });
+    expect(link.contains(remove)).toBe(false);
+    expect(remove.closest('a')).toBeNull();
+    expect(link.parentElement).toBe(remove.parentElement);
+    expect(link.parentElement!.tagName).toBe('SPAN');
+    // The label carries the clickable look; the wrapper does not.
+    expect(getComputedStyle(link).cursor).toBe('pointer');
+    expect(getComputedStyle(link.parentElement!).cursor).not.toBe('pointer');
+  });
+
+  it('rejects onClick alongside to or href in the types', () => {
+    const a = (
+      // @ts-expect-error onClick is excluded with to
+      <Chip to="/a" onClick={() => {}}>
+        A
+      </Chip>
+    );
+    const b = (
+      // @ts-expect-error onClick is excluded with href
+      <Chip href="/b" onClick={() => {}}>
+        B
+      </Chip>
+    );
+    const c = (
+      // @ts-expect-error to and href exclude each other
+      <Chip to="/a" href="/b">
+        C
+      </Chip>
+    );
+    const d = (
+      // @ts-expect-error external needs href
+      <Chip to="/a" external>
+        D
+      </Chip>
+    );
+    expect([a, b, c, d]).toHaveLength(4);
   });
 });

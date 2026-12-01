@@ -1,3 +1,4 @@
+import { stretchedLinkStyles } from '../../shared/stretched-link.js';
 import { createUseStyles, type Theme } from '../../theme/index.js';
 
 export const useStyle = createUseStyles((theme: Theme) => ({
@@ -73,6 +74,8 @@ export const useStyle = createUseStyles((theme: Theme) => ({
     transform: 'rotate(90deg)',
   },
   clickable: { cursor: 'pointer' },
+  // `to` or `href`: the title is an <a> whose overlay covers the card.
+  ...stretchedLinkStyles(theme),
   collapsed: {},
   danger: {},
   small: {},

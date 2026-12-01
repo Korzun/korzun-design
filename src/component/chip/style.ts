@@ -90,6 +90,13 @@ export const useStyle = createUseStyles((theme: Theme) => ({
       outlineColor: theme.color.border.focus,
     },
   },
+  // A link chip (`to` or `href`): an <a> with the chip look, never the browser's
+  // link underline or colour. The tone colour comes from the root, so a link label
+  // inside a removable chip inherits it.
+  link: {
+    textDecoration: 'none',
+    '&$label': { color: 'inherit' },
+  },
   // The label of a removable chip: an inline span, so the chip stays inline like
   // a plain one and has the same height and baseline.
   // Padding and an equal negative margin give the focus ring room around the text
