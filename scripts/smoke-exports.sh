@@ -66,7 +66,7 @@ JSON
 cat >"$tmp/app/index.ts" <<'TS'
 import { applyTransparency } from '@korzun/design';
 import { Space, DocumentTitleProvider, Alert, Code, Page, Surface, Table, CodeBlock, MetaLine, Timeline, StickyBar, Lightbox, useSurfaceRadius, type LightboxProps, type AlertProps, type AlertTone, type CardProps, type CodeBlockProps, type CodeProps, type ErrorMessageProps, type HeadingProps, type Gap, type SpaceProps, type MetaLineItem, type MetaLinePair, type TimelineItem, type StickyBarProps, type TimelineProps, type SpinnerProps, type TableColumn, type TableProps, type ChipTone, type TextProps, type DocumentTitleProviderProps, type PageProps, NavDesktop, NAV_DESKTOP_MOBILE_HEIGHT, type NavDesktopProps, type NavIconItem, type NavItem } from '@korzun/design/component';
-import { Anchor, Button, Checkbox, CheckboxGroup, Combobox, CopyField, FileDrop, Menu, Modal, RadioGroup, Slider, Tabs, TextLink, useModal, type AnchorItem, type AnchorProps, type ButtonProps, type CheckboxGroupProps, type CheckboxProps, type ChoiceOption, type ComboboxProps, type CopyFieldProps, type FileDropProps, type ModalProps, type MenuItem, type MenuProps, type PopoverSide, type RadioGroupProps, type SliderDetent, type SliderProps, type TabItem, type TabsProps, type TextLinkProps } from '@korzun/design/control';
+import { Anchor, Button, Checkbox, CheckboxGroup, Combobox, CopyField, FileDrop, defaultRejectionMessage, Menu, Modal, RadioGroup, Slider, Tabs, TextLink, useModal, type AnchorItem, type AnchorProps, type ButtonProps, type CheckboxGroupProps, type CheckboxProps, type ChoiceOption, type ComboboxProps, type CopyFieldProps, type FileDropProps, type FileRejectReason, type ModalProps, type MenuItem, type MenuProps, type PopoverSide, type RadioGroupProps, type SliderDetent, type SliderProps, type TabItem, type TabsProps, type TextLinkProps } from '@korzun/design/control';
 import { useIsStandalone, useToast as useToastFromHooks } from '@korzun/design/hooks';
 import { CheckIcon, CopyIcon, DownloadIcon, EyeIcon, EyeOffIcon } from '@korzun/design/icon';
 import { ThemeProvider, type SpaceValue, type Theme, type ThemeExtension } from '@korzun/design/theme';
@@ -88,7 +88,7 @@ export const sliderProbe: [SliderProps['step'], SliderDetent] = [null, { value: 
 export const choiceProbe: [ChoiceOption['value'], CheckboxGroupProps['direction'], RadioGroupProps['value'], CheckboxProps['indeterminate']] = ['a', 'horizontal', undefined, true];
 export const copyFieldProbe: [CopyFieldProps['multiline'], CopyFieldProps['download'], typeof CopyField] = [true, { filename: 'a.txt' }, CopyField];
 export const tabsProbe: [TabItem['key'], TabsProps['ariaLabel'], typeof Tabs] = ['a', 'Sections', Tabs];
-export const fileDropProbe: [FileDropProps['accept'], FileDropProps['maxSize'], typeof FileDrop] = ['.epub', 1024, FileDrop];
+export const fileDropProbe: [FileDropProps['accept'], FileDropProps['maxSize'], FileRejectReason, string, typeof FileDrop] = ['.epub', 1024, 'count', defaultRejectionMessage('size', { maxSize: 1024 }), FileDrop];
 export const comboboxProbe: [ComboboxProps['emptyText'], ComboboxProps['loading'], typeof Combobox] = ['No results', true, Combobox];
 export const menuProbe: [MenuItem, MenuProps['surface']] = [{ label: 'Open', to: '/x' }, 'glass'];
 export const anchorProbe: [AnchorProps['variant'], AnchorItem['level'], typeof Anchor] = ['minimap', 2, Anchor];

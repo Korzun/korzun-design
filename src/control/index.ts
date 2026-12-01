@@ -24,7 +24,12 @@ export {
   type FieldListProps,
   type FieldRow,
 } from './field-list/index.js';
-export { FileDrop, type FileDropProps } from './file-drop/index.js';
+export {
+  FileDrop,
+  defaultRejectionMessage,
+  type FileDropProps,
+  type FileRejectReason,
+} from './file-drop/index.js';
 export {
   Menu,
   type MenuActionItem,

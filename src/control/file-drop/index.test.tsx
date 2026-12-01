@@ -6,7 +6,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { SurfaceDepthProvider } from '../../component/surface/index.js';
 import { renderWithProviders } from '../../test-utils.js';
 import { lightTheme } from '../../theme/index.js';
-import { FileDrop } from './index.js';
+import { FileDrop, defaultRejectionMessage } from './index.js';
 
 const file = (name: string, type: string, size = 1) =>
   new File([new Uint8Array(size)], name, { type });
@@ -438,5 +438,195 @@ describe('FileDrop corners follow surface depth', () => {
       )
     );
     expect(getComputedStyle(screen.getByRole('button', { name: 'Z' })).borderRadius).toBe(px);
+  });
+});
+
+describe('FileDrop takeFirst', () => {
+  it('passes the first valid file and rejects invalid ones by reason and the other valid ones as count', () => {
+    const { zone, onFiles, onReject } = setup({ accept: '.epub', takeFirst: true });
+    const bad = png();
+    const first = file('one.epub', '');
+    const second = file('two.epub', '');
+    drop(zone, [bad, first, second]);
+    expect(onFiles).toHaveBeenCalledTimes(1);
+    expect(onFiles).toHaveBeenCalledWith([first]);
+    expect(onReject).toHaveBeenCalledTimes(2);
+    expect(onReject).toHaveBeenNthCalledWith(1, [bad], 'type');
+    expect(onReject).toHaveBeenNthCalledWith(2, [second], 'count');
+  });
+
+  it('rejects size before count, and passes nothing when no file is valid', () => {
+    const { zone, onFiles, onReject } = setup({ accept: '.epub', maxSize: 10, takeFirst: true });
+    const bad = png();
+    const big = file('big.epub', '', 11);
+    drop(zone, [bad, big]);
+    expect(onFiles).not.toHaveBeenCalled();
+    expect(onReject).toHaveBeenNthCalledWith(1, [bad], 'type');
+    expect(onReject).toHaveBeenNthCalledWith(2, [big], 'size');
+    expect(onReject).toHaveBeenCalledTimes(2);
+  });
+
+  it('applies to picks too', () => {
+    const { container, onFiles, onReject } = setup({ takeFirst: true });
+    const a = epub();
+    const b = png();
+    fireEvent.change(inputOf(container), { target: { files: [a, b] } });
+    expect(onFiles).toHaveBeenCalledWith([a]);
+    expect(onReject).toHaveBeenCalledWith([b], 'count');
+  });
+
+  it('is ignored with multiple', () => {
+    const { zone, onFiles, onReject } = setup({ multiple: true, takeFirst: true });
+    const both = [epub(), png()];
+    drop(zone, both);
+    expect(onFiles).toHaveBeenCalledWith(both);
+    expect(onReject).not.toHaveBeenCalled();
+  });
+});
+
+describe('FileDrop showRejections', () => {
+  it('shows nothing unless asked', () => {
+    const { zone } = setup({ accept: '.epub' });
+    drop(zone, [png()]);
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
+
+  it('shows the message under the zone, linked by aria-describedby beside the hint, and clears it on the next accepted file', () => {
+    const { zone } = setup({ accept: '.epub', hint: 'EPUB only', showRejections: true });
+    drop(zone, [png()]);
+    const alert = screen.getByRole('alert');
+    expect(alert).toHaveTextContent('Only .epub files can be added.');
+    expect(zone).toHaveAccessibleDescription('EPUB only Only .epub files can be added.');
+    drop(zone, [epub()]);
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(zone).toHaveAccessibleDescription('EPUB only');
+  });
+
+  it('shows the first reason of a drop with several', () => {
+    const { zone } = setup({ accept: '.epub', maxSize: 10, multiple: true, showRejections: true });
+    drop(zone, [file('big.epub', '', 11), png()]);
+    expect(screen.getByRole('alert')).toHaveTextContent('Only .epub files can be added.');
+  });
+
+  it('uses rejectionMessages over the defaults', () => {
+    const { zone } = setup({
+      showRejections: true,
+      rejectionMessages: { count: 'One book at a time, please.' },
+    });
+    drop(zone, [epub(), png()]);
+    expect(screen.getByRole('alert')).toHaveTextContent('One book at a time, please.');
+  });
+});
+
+describe('defaultRejectionMessage', () => {
+  it('builds the type message from accept', () => {
+    expect(defaultRejectionMessage('type', { accept: '.epub' })).toBe(
+      'Only .epub files can be added.'
+    );
+    expect(defaultRejectionMessage('type', { accept: 'image/*' })).toBe(
+      'Only image files can be added.'
+    );
+    expect(defaultRejectionMessage('type', { accept: '.epub, application/pdf, image/*' })).toBe(
+      'Only .epub, application/pdf or image files can be added.'
+    );
+    expect(defaultRejectionMessage('type', {})).toBe("This file type can't be added.");
+  });
+
+  it('builds the size message in MB, or KB under 1 MB', () => {
+    expect(defaultRejectionMessage('size', { maxSize: 20 * 1024 * 1024 })).toBe(
+      'Files must be 20 MB or smaller.'
+    );
+    expect(defaultRejectionMessage('size', { maxSize: 1.5 * 1024 * 1024 })).toBe(
+      'Files must be 1.5 MB or smaller.'
+    );
+    expect(defaultRejectionMessage('size', { maxSize: 512 * 1024 })).toBe(
+      'Files must be 512 KB or smaller.'
+    );
+  });
+
+  it('builds the count message', () => {
+    expect(defaultRejectionMessage('count', {})).toBe('Choose one file at a time.');
+  });
+});
+
+describe('FileDrop variant="button"', () => {
+  const setupButton = (props: Partial<React.ComponentProps<typeof FileDrop>> = {}) =>
+    setup({
+      variant: 'button',
+      hint: 'Ignored hint',
+      children: <span>Ignored child</span>,
+      ...props,
+    });
+
+  it('renders a Button named by the label that opens the picker, without hint or children', async () => {
+    const user = userEvent.setup();
+    const { container, zone } = setupButton();
+    expect(screen.getAllByRole('button')).toHaveLength(1);
+    expect(container).not.toHaveTextContent('Ignored hint');
+    expect(container).not.toHaveTextContent('Ignored child');
+    const click = vi.spyOn(inputOf(container), 'click');
+    await user.click(zone);
+    expect(click).toHaveBeenCalledTimes(1);
+  });
+
+  it('accepts a drop on the button and highlights while dragging', () => {
+    const { zone, onFiles } = setupButton();
+    const wrapper = zone.parentElement!;
+    fireEvent.dragEnter(zone);
+    expect(wrapper).toHaveAttribute('data-dragging');
+    const a = epub();
+    drop(zone, [a]);
+    expect(wrapper).not.toHaveAttribute('data-dragging');
+    expect(onFiles).toHaveBeenCalledWith([a]);
+  });
+
+  it('shares the checks and the rejection message with the zone', () => {
+    const { zone, onReject } = setupButton({ accept: '.epub', showRejections: true });
+    const p = png();
+    drop(zone, [p]);
+    expect(onReject).toHaveBeenCalledWith([p], 'type');
+    expect(zone).toHaveAccessibleDescription('Only .epub files can be added.');
+  });
+
+  it('opens no picker and ignores drops while disabled', async () => {
+    const user = userEvent.setup();
+    const { container, zone, onFiles } = setupButton({ disabled: true });
+    const click = vi.spyOn(inputOf(container), 'click');
+    await user.click(zone);
+    expect(click).not.toHaveBeenCalled();
+    fireEvent.dragEnter(zone);
+    expect(zone.parentElement).not.toHaveAttribute('data-dragging');
+    drop(zone, [epub()]);
+    expect(onFiles).not.toHaveBeenCalled();
+  });
+
+  it('takes the Button type', () => {
+    setupButton({ buttonType: 'primary' });
+    expect(screen.getByRole('button', { name: 'Drop books here' })).toBeInTheDocument();
+  });
+});
+
+describe('FileDrop test hook', () => {
+  it('marks the hidden input with data-testid and resets it after a pick', async () => {
+    const user = userEvent.setup();
+    const { onFiles } = setup();
+    const input = screen.getByTestId<HTMLInputElement>('file-drop-input');
+    const a = epub();
+    await user.upload(input, a);
+    expect(onFiles).toHaveBeenCalledWith([a]);
+    expect(input.value).toBe('');
+    await user.upload(input, a);
+    expect(onFiles).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe('FileDrop variant="button" drag ring', () => {
+  it('rings the Button in the focus outline colour while a drag is over it', () => {
+    renderWithProviders(<FileDrop variant="button" label="Upload" onFiles={vi.fn()} />);
+    const button = screen.getByRole('button', { name: 'Upload' });
+    fireEvent.dragEnter(button);
+    expect(channels(getComputedStyle(button).outlineColor)).toEqual(
+      channels(lightTheme.color.brand.outline)
+    );
   });
 });
