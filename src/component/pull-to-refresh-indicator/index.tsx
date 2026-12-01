@@ -42,7 +42,7 @@ export const PullToRefreshIndicator = ({
         className={cx(style.disc, following ? style.follow : style.settle)}
         data-testid="pull-disc"
         style={
-          // The one sanctioned dynamic value: the disc follows the pull.
+          // One of the few sanctioned dynamic values: the disc follows the pull.
           {
             '--pull-offset': `${shown}px`,
             '--pull-opacity': idle ? 0 : Math.min(1, offset / PULL_THRESHOLD),

@@ -6,7 +6,9 @@ import { renderWithProviders } from '../../test-utils.js';
 import { lightTheme } from '../../theme/theme.js';
 import { Page } from '../page/index.js';
 import type { ProgressCircleTone } from '../progress-circle/index.js';
+import { Space } from '../space/index.js';
 import { Surface } from '../surface/index.js';
+import { Text } from '../text/index.js';
 import { ProgressBar } from './index.js';
 
 const bar = () => screen.getByRole('progressbar');
@@ -169,5 +171,31 @@ describe('radius follows surface depth', () => {
     );
     expect(radiusOf()).toBe(lightTheme.radius.sm);
     expect(getComputedStyle(fill()).borderRadius).toBe(lightTheme.radius.sm);
+  });
+});
+
+// jsdom does no layout, so these check the rules that keep the bar visible
+// where nothing stretches it: a row beside a label, or a column aligned to start.
+describe('sizing outside a stretching column', () => {
+  it('grows to fill a row Space beside a label, with a track that cannot collapse', () => {
+    renderWithProviders(
+      <Space>
+        <Text>Uploading</Text>
+        <ProgressBar value={0.5} ariaLabel="Progress" label="none" />
+      </Space>
+    );
+    const root = bar().parentElement!;
+    expect(getComputedStyle(root).flexGrow).toBe('1');
+    // A token-based floor (jsdom folds the calc), never 0.
+    expect(getComputedStyle(bar()).minWidth).toMatch(/[1-9][\d.]*rem/);
+  });
+
+  it('stretches across a column aligned to start', () => {
+    renderWithProviders(
+      <Space direction="vertical" align="start">
+        <ProgressBar value={0.5} ariaLabel="Progress" />
+      </Space>
+    );
+    expect(getComputedStyle(bar().parentElement!).alignSelf).toBe('stretch');
   });
 });

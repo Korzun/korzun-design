@@ -2,19 +2,23 @@ import { createUseStyles, type Theme } from '../../theme/index.js';
 import { type ProgressCircleTone, toneColour } from '../progress-circle/style.js';
 
 // Literals, each with its reason:
-// - `100%` fill and track widths: the track spans the row beside its label and
-//   the fill's width is set inline from the value (the one dynamic value);
-// - `0` min-width: lets the track shrink inside a narrow flex row;
+// - `1 1 auto` flex and `stretch` self-alignment on the root: the bar fills the
+//   rest of a row beside a label, and the width of a column aligned to start,
+//   instead of collapsing to its content (the track has no width of its own);
+// - `100%` fill height, and the fill's width set inline from the value (one
+//   of the few sanctioned dynamic values);
+// - `* 2` on the track's min-width: a floor of two `space.xxxxxl`, so in a row
+//   too narrow to grow into, the track still shows next to its label;
 // - `hidden` overflow and `inherit` radius: the fill is clipped to, and takes,
 //   the track's corner.
 // Corners follow surface depth like a field: md with no surface and in a card,
 // lg on the page, sm two levels in.
 
 export const useStyle = createUseStyles((theme: Theme) => ({
-  root: {},
+  root: { flex: '1 1 auto', alignSelf: 'stretch' },
   track: {
     flex: '1 1 auto',
-    minWidth: 0,
+    minWidth: `calc(${theme.space.xxxxxl} * 2)`,
     height: theme.space.md,
     overflow: 'hidden',
     backgroundColor: theme.color.border.light,

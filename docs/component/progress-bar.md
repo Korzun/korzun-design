@@ -35,6 +35,10 @@ an indeterminate wait (`Spinner`, or `loading` on a `Button`).
   field) counts as 0.
 - `label="none"` hides the text only visually: screen readers still hear
   `aria-valuetext`.
+- The bar takes its width from where it sits: it grows to fill the rest of a
+  row (`<Space><Text>…</Text><ProgressBar … /></Space>`) and stretches across a
+  column, even one with `align="start"`. In a row with no room left, the track
+  keeps a floor of two `space.xxxxxl` rather than collapsing.
 
 ### Styling
 
@@ -42,9 +46,9 @@ Takes `className`, merged last onto the row that holds the bar and its label.
 Colour comes from `tone`. The track is `border.light` and `space.md` tall; its
 corners follow surface depth and the fill takes the track's radius.
 
-The fill's width is set with an inline `style={{ width: '42%' }}`. That is the
-one sanctioned dynamic value in the library: a width that follows data cannot
-be a class. The width animates with `transition.medium`, and does not under
+The fill's width is set with an inline `style={{ width: '42%' }}`. That is one
+of the few sanctioned dynamic values: a width that follows data cannot be a
+class. The width animates with `transition.medium`, and does not under
 `prefers-reduced-motion`.
 
 ## Do / don't
@@ -137,6 +141,29 @@ export default function Tones() {
 }
 ```
 
+### In a row, or a column aligned to start
+
+The bar has no width of its own: beside a label in a row it grows to fill what is left, and in a column it stretches across even when the column aligns its children to the start.
+
+```tsx
+import { ProgressBar, Space, Text } from '@korzun/design/component';
+
+export default function InARow() {
+  return (
+    <Space direction="vertical" gap="md">
+      <Space align="center">
+        <Text>report.pdf</Text>
+        <ProgressBar value={0.35} ariaLabel="Uploading report.pdf" />
+      </Space>
+      <Space direction="vertical" align="start" gap="xs">
+        <Text>Setup</Text>
+        <ProgressBar value={2} max={5} unit=" of 5" ariaLabel="Setup steps done" />
+      </Space>
+    </Space>
+  );
+}
+```
+
 <!-- /generated:examples -->
 
 <!-- generated:props -->
@@ -178,6 +205,7 @@ export default function Tones() {
 | `theme.radius.sm` | `4px` | `4px` |
 | `theme.space.md` | `0.5rem` | `0.5rem` |
 | `theme.space.xs` | `0.25rem` | `0.25rem` |
+| `theme.space.xxxxxl` | `2rem` | `2rem` |
 | `theme.transition.medium` | `0.2s ease-in` | `0.2s ease-in` |
 
 <!-- /generated:tokens -->
@@ -186,6 +214,6 @@ export default function Tones() {
 
 ## Changelog
 
-- **0.9.0** (2026-11-30): New `ProgressBar` (component): the linear counterpart of ProgressCircle. `value`, `max` (default 1), `ariaLabel`, `tone` (`ProgressCircleTone`), `label` (`'outside'` after the bar, or `'none'`), `unit`, `className` and `ref`. A `role="progressbar"` with `aria-valuenow` as the raw clamped value and the same `aria-valuetext` as ProgressCircle. The track is `border.light` and `space.md` tall with corners that follow surface depth; the fill takes the track's radius, animates its width, and does not under `prefers-reduced-motion`.
+- **0.9.0** (2026-11-30): New `ProgressBar` (component): the linear counterpart of ProgressCircle. `value`, `max` (default 1), `ariaLabel`, `tone` (`ProgressCircleTone`), `label` (`'outside'` after the bar, or `'none'`), `unit`, `className` and `ref`. A `role="progressbar"` with `aria-valuenow` as the raw clamped value and the same `aria-valuetext` as ProgressCircle. The track is `border.light` and `space.md` tall with corners that follow surface depth; the fill takes the track's radius, animates its width, and does not under `prefers-reduced-motion`. The bar grows to fill a row beside a label and stretches across a column, with a track floor of two `space.xxxxxl` so it never collapses.
 
 <!-- /generated:changelog -->

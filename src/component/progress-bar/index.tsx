@@ -59,7 +59,7 @@ export const ProgressBar = ({
         <div
           className={cx(style.fill, style[`tone-${tone}`])}
           data-testid="progress-fill"
-          // The one sanctioned dynamic value: the width follows the value.
+          // One of the few sanctioned dynamic values: the width follows the value.
           style={{ width: `${fraction * 100}%` }}
         />
       </div>

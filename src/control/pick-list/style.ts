@@ -10,7 +10,7 @@ import { createUseStyles, type Theme } from '../../theme/index.js';
 // The list clips its rows to its own corners, which follow surface depth like a
 // field (md with no surface and in a card, lg on the page, sm two levels in);
 // the rows themselves are square, so they sit flush against the clip.
-// `maxHeight` is the one dynamic value, set inline by `index.tsx`; the
+// `maxHeight` is one of the few sanctioned dynamic values, set inline by `index.tsx`; the
 // `overflow-y: auto` that makes it scroll lives here.
 
 export const useStyle = createUseStyles((theme: Theme) => ({

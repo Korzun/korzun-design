@@ -11,7 +11,7 @@ import { createUseStyles, type Theme } from '../../theme/index.js';
 //   text: the standard visually-hidden recipe (the theme has none), so the
 //   announcement is read by screen readers and never drawn.
 // The disc's position and opacity come from `--pull-offset` and `--pull-opacity`,
-// set inline from the pull (the one sanctioned dynamic value).
+// set inline from the pull (one of the few sanctioned dynamic values).
 
 export const useStyle = createUseStyles((theme: Theme) => ({
   root: {

@@ -48,8 +48,8 @@ pointer events and is hidden at `theme.breakpoint.normal` and up, where there is
 no pull gesture.
 
 The disc's position and opacity are set inline as the CSS custom properties
-`--pull-offset` and `--pull-opacity`. That is the one sanctioned dynamic value
-here: a value that follows the finger cannot be a class. While `pulling` or
+`--pull-offset` and `--pull-opacity`. That is one of the few sanctioned dynamic
+values: a value that follows the finger cannot be a class. While `pulling` or
 `armed` there is no transition; in the other phases it eases back with
 `transition.medium`, and never under `prefers-reduced-motion`.
 
