@@ -4,6 +4,12 @@
 
 - [Chip] New `size="xs"`, a tag: `fontSize.xxs`, bold, uppercase with `letterSpacing.caps`, `radius.sm`, padding `1px` by `space.sm`, tight line height and a transparent border on every tone. For a kind or status label that leads a row, such as a Combobox option. Light-mode `entryType`, `success` and `danger` text is under 4.5:1 on `bg.card` at this size; their colours are unchanged.
 - [ThemeProvider] New token `letterSpacing.caps` (`0.06em`), the tracking for small uppercase text, in both modes and overridable through `extend`.
+- [Combobox] Group headers are a small caption: `fontSize.xxs`, bold, uppercase with `letterSpacing.caps`, in `text.muted` (`text.faint` is under 4.5:1 on `bg.card`), with tighter padding. The DOM text stays as written. Every group but the first has a `border.strong` hairline above it, the full width of the list.
+- [Combobox] The active option takes `bg.hover`, the same as hover, in place of `brand.light`: a suggestion list is a set of actions, not a selection. Select keeps `brand.light`.
+- [Combobox] New `size` (`'md' | 'sm'`, default `'md'`). `sm` is a dense search list: `fontSize.sm` rows padded `space.sm` by `space.lg`, `fontSize.xs` descriptions, no list inset and square rows that run edge to edge.
+- [Combobox] New `maxHeight`: the list's cap, a CSS length or `'none'`, applied inline as `max-height`. Unset, it stays `12.5rem`.
+- [Combobox] New option fields: `lead` (content before the icon and the label, such as a `Chip size="xs"` tag, part of the accessible name), `match` (`{ start, length }[]` ranges of the label to bold in place of the text match; clipped to the label, overlaps merged, `[]` marks nothing) and `data` (any value, handed back to `onSelect`). `ComboboxOption<T = unknown>` and `ComboboxProps<T = unknown>` are generic, and `Combobox` infers `T` from `options`; existing code compiles unchanged.
+- [Combobox, Select] The search match is bold with no background, in place of the `bg.selected` tinted box.
 
 ## 0.9.0 — 2026-11-30
 

@@ -21,6 +21,7 @@ export const listboxRules = (theme: Theme) => ({
     display: 'flex',
     flexDirection: 'column',
     gap: theme.space.xxs,
+    // The default cap; Combobox's `maxHeight` overrides it inline.
     maxHeight: '12.5rem',
     overflowY: 'auto',
   },
@@ -58,20 +59,24 @@ export const listboxRules = (theme: Theme) => ({
     color: theme.color.text.secondary,
     whiteSpace: 'normal',
   },
+  // Bold, no box: it reads at every size and in both modes.
   matchHighlight: {
-    backgroundColor: theme.color.bg.selected,
-    borderRadius: theme.radius.sm,
-    padding: '0 1px',
+    fontWeight: theme.fontWeight.bold,
   },
   // A run of grouped options (Combobox `group`): the header, then a nested list
   // laid out as the outer one, so the options keep their gap and padding.
+  // The header is a small uppercase caption. Its DOM text stays as written, so
+  // the group's accessible name is not read letter by letter. It is
+  // `text.muted`, not `text.faint`: faint is under 4.5:1 on `bg.card`.
   groupHeader: {
     fontFamily: theme.fontFamily.body,
-    fontSize: theme.fontSize.sm,
-    fontWeight: theme.fontWeight.semibold,
+    fontSize: theme.fontSize.xxs,
+    fontWeight: theme.fontWeight.bold,
+    textTransform: 'uppercase',
+    letterSpacing: theme.letterSpacing.caps,
     color: theme.color.text.muted,
     // The option's left padding, so the header lines up with the labels.
-    padding: `${theme.space.md} calc(${theme.space.lg} + 1px) ${theme.space.xs}`,
+    padding: `${theme.space.xs} calc(${theme.space.lg} + 1px) ${theme.space.xxxs}`,
     cursor: 'default',
     userSelect: 'none',
   },

@@ -595,6 +595,32 @@ describe('option list matches Menu', () => {
       'rgba(0, 0, 0, 0)'
     );
   });
+
+  it('keeps brand.light on the keyboard-highlighted option (Combobox alone moved to bg.hover)', async () => {
+    const user = await open();
+    await user.keyboard('{ArrowDown}');
+    const highlighted = screen
+      .getAllByRole('option')
+      .find((el) => el.className.includes('highlighted')) as HTMLElement;
+    expect(channels(getComputedStyle(highlighted).backgroundColor)).toEqual(
+      channels(lightTheme.color.brand.light)
+    );
+  });
+
+  it('marks the search match in bold, with no background', async () => {
+    const user = userEvent.setup();
+    renderWithProviders(
+      <Select name="genre" options={options} value={undefined} placeholder="Pick…" />
+    );
+    await user.click(screen.getByRole('button', { name: 'Pick…' }));
+    await user.type(screen.getByRole('textbox', { name: 'Search' }), 'sci');
+    const mark = screen.getByText('Sci');
+    expect(mark.className).toMatch(/matchHighlight/);
+    expect(getComputedStyle(mark).fontWeight).toBe(String(lightTheme.fontWeight.bold));
+    expect(['', 'rgba(0, 0, 0, 0)', 'transparent']).toContain(
+      getComputedStyle(mark).backgroundColor
+    );
+  });
 });
 
 /** A colour's red, green and blue channels, from hex or rgb() alike. */
