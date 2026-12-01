@@ -51,7 +51,7 @@ export const SECTIONS = Object.freeze([
   { name: 'Data display', modules: ['chip', 'code-block', 'meta-line', 'table', 'timeline'] },
   {
     name: 'Feedback',
-    modules: ['alert', 'empty-state', 'error-message', 'progress-bar', 'progress-circle', 'spinner', 'toast'],
+    modules: ['alert', 'empty-state', 'error-message', 'progress-bar', 'progress-circle', 'pull-to-refresh-indicator', 'spinner', 'toast'],
   },
   { name: 'Foundations', modules: ['icon', 'theme', 'theme-setting'] },
   {

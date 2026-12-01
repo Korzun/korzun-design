@@ -14598,6 +14598,151 @@
       ]
     },
     {
+      "id": "component/pull-to-refresh-indicator",
+      "slug": "pull-to-refresh-indicator",
+      "entry": "@korzun/design/component",
+      "docPath": "docs/component/pull-to-refresh-indicator.md",
+      "title": "PullToRefreshIndicator",
+      "description": "The glass disc that shows a pull-down-to-refresh gesture; the visual for usePullToRefresh.",
+      "category": "Feedback",
+      "values": [
+        "PullToRefreshIndicator"
+      ],
+      "types": [
+        "PullToRefreshIndicatorProps"
+      ],
+      "importLine": "import { PullToRefreshIndicator, type PullToRefreshIndicatorProps } from '@korzun/design/component'",
+      "body": "The glass disc that shows a pull-down-to-refresh gesture. It is fixed under the\ntop safe area, follows the pull by `offset`, fades in as the pull nears the\nthreshold, shows a chevron that flips when a release will refresh, and spins a\n`Spinner` while the refresh runs. Pass it `phase` and `offset` straight from\n[usePullToRefresh](../hooks/use-pull-to-refresh.md); the hook draws nothing.\n\nUse something else for: a load that is not a gesture (`Spinner`), a load with a\nknown fraction ([ProgressCircle](progress-circle.md), [ProgressBar](progress-bar.md)).\n\n## Usage\n\n### Phases\n\n- `idle`: parked above its rest line and transparent, with `aria-hidden` on the\n  root. It stays in the DOM so it can slide out instead of vanishing.\n- `pulling`: the disc sits `offset` pixels lower and its opacity is\n  `offset / PULL_THRESHOLD`, capped at 1. It follows the finger with no\n  transition.\n- `armed`: the same, with the chevron turned to point up: a release now\n  refreshes.\n- `refreshing`: a spinner replaces the chevron, and the disc eases to the held\n  offset.\n\n### Screen readers\n\nA status region in the root holds `label` while the phase is `refreshing` and\nnothing before, so the refresh is announced once, when it starts. The chevron\nand spinner are hidden from assistive tech.\n\n### Styling\n\nTakes `className`, merged last onto the fixed rail that spans the viewport at\n`env(safe-area-inset-top)`, above the page at `zIndex.sticky`. The rail ignores\npointer events and is hidden at `theme.breakpoint.normal` and up, where there is\nno pull gesture.\n\nThe disc's position and opacity are set inline as the CSS custom properties\n`--pull-offset` and `--pull-opacity`. That is the one sanctioned dynamic value\nhere: a value that follows the finger cannot be a class. While `pulling` or\n`armed` there is no transition; in the other phases it eases back with\n`transition.medium`, and never under `prefers-reduced-motion`.\n\n### Showing it in a demo\n\nThe hook only reacts to a real touch overscroll, so to see a phase without a\ndevice render the component with a fixed `phase` and `offset`, as the first\nexample does.\n\n## Do / don't\n\n- Do render it once, near the root of the screen that refreshes.\n- Do pass the hook's `phase` and `offset` unchanged.\n- Don't render it only while the phase is not `idle`: it needs to stay mounted\n  to slide out.\n- Don't add your own \"Refreshing\" text beside it; set `label`.",
+      "examples": [
+        {
+          "file": "src/component/pull-to-refresh-indicator/examples/01-phases.tsx",
+          "slug": "phases",
+          "order": 1,
+          "title": "Phases",
+          "description": "One disc fixed under the top safe area, driven by `phase` and `offset`. Pick a phase to hold it: `pulling` follows `offset`\nand fades in as it nears the threshold, `armed` flips the chevron (a release now refreshes), and `refreshing` swaps it for a\nspinner and announces `label`. `idle` parks it above its rest line, transparent and `aria-hidden`, so it can slide out.",
+          "code": "import { PullToRefreshIndicator, Space, Text } from '@korzun/design/component';\nimport { SegmentedControl, Slider } from '@korzun/design/control';\nimport { PULL_THRESHOLD, type PullPhase } from '@korzun/design/hooks';\nimport { useState } from 'react';\n\nconst PHASES = [\n  { value: 'idle', label: 'Idle' },\n  { value: 'pulling', label: 'Pulling' },\n  { value: 'armed', label: 'Armed' },\n  { value: 'refreshing', label: 'Refreshing' },\n] as const;\n\nexport default function Phases() {\n  const [phase, setPhase] = useState<PullPhase>('pulling');\n  const [offset, setOffset] = useState(PULL_THRESHOLD / 2);\n  return (\n    <>\n      <PullToRefreshIndicator phase={phase} offset={offset} />\n      <Space direction=\"vertical\" align=\"start\">\n        <SegmentedControl label=\"Phase\" options={PHASES} value={phase} onChange={setPhase} />\n        <Slider\n          ariaLabel=\"Offset\"\n          value={offset}\n          onChange={setOffset}\n          min={0}\n          max={PULL_THRESHOLD * 1.5}\n          step={1}\n        />\n        <Text tone=\"muted\">\n          Phase: {phase}, offset: {offset}px\n        </Text>\n      </Space>\n    </>\n  );\n}\n",
+          "viewport": "mobile"
+        },
+        {
+          "file": "src/component/pull-to-refresh-indicator/examples/02-with-hook.tsx",
+          "slug": "with-hook",
+          "order": 2,
+          "title": "With usePullToRefresh",
+          "description": "Pass the hook's `phase` and `offset` straight through. The hook reads the page's rubber-band overscroll, so only a touch pull\npast the top on iOS moves it; with a mouse the phase stays `idle` and the disc stays out of sight. Releasing while `armed` runs\n`onRefresh`, and the indicator spins until its promise settles.",
+          "code": "import { PullToRefreshIndicator, Space, Text } from '@korzun/design/component';\nimport { usePullToRefresh } from '@korzun/design/hooks';\nimport { useState } from 'react';\n\nexport default function WithHook() {\n  const [refreshes, setRefreshes] = useState(0);\n  const { phase, offset } = usePullToRefresh(async () => {\n    await new Promise((resolve) => setTimeout(resolve, 800));\n    setRefreshes((n) => n + 1);\n  });\n  return (\n    <>\n      <PullToRefreshIndicator phase={phase} offset={offset} label=\"Refreshing the library\" />\n      <Space direction=\"vertical\" align=\"start\">\n        <Text>\n          Phase: {phase}, offset: {Math.round(offset)}px\n        </Text>\n        <Text tone=\"muted\">Refreshed {refreshes} times</Text>\n      </Space>\n    </>\n  );\n}\n",
+          "viewport": "mobile"
+        }
+      ],
+      "preview": {
+        "file": "src/component/pull-to-refresh-indicator/examples/preview.tsx",
+        "slug": "preview",
+        "order": 0,
+        "title": "Preview",
+        "description": "",
+        "code": "import { PullToRefreshIndicator } from '@korzun/design/component';\n\nexport default function Preview() {\n  return <PullToRefreshIndicator phase=\"armed\" offset={80} />;\n}\n",
+        "viewport": "mobile"
+      },
+      "tables": [
+        {
+          "name": "PullToRefreshIndicatorProps",
+          "kind": "props",
+          "rows": [
+            {
+              "name": "className",
+              "type": "string",
+              "required": false,
+              "description": "Merged last onto the fixed rail that holds the disc."
+            },
+            {
+              "name": "label",
+              "type": "string",
+              "required": false,
+              "description": "Announced in a status region once, when the phase becomes `refreshing`.",
+              "default": "'Refreshing'"
+            },
+            {
+              "name": "offset",
+              "type": "number",
+              "required": true,
+              "description": "Pixels pulled past the top, straight from `usePullToRefresh`. Moves the disc down by that many pixels and fades it in up to the pull threshold. Ignored while `idle`."
+            },
+            {
+              "name": "phase",
+              "type": "'idle' | 'pulling' | 'armed' | 'refreshing'",
+              "required": true,
+              "description": "Where the pull is, straight from `usePullToRefresh`. `idle` hides the indicator (`aria-hidden`, transparent, parked above its rest line) so it can slide out; `pulling` and `armed` follow `offset` with no transition; `refreshing` shows a spinner."
+            }
+          ]
+        }
+      ],
+      "tokens": [
+        {
+          "path": "breakpoint.normal",
+          "kind": "value",
+          "light": "@media (min-width: 641px)",
+          "dark": "@media (min-width: 641px)"
+        },
+        {
+          "path": "color.text.primary",
+          "kind": "color",
+          "light": "#111",
+          "dark": "#F5F5F7"
+        },
+        {
+          "path": "layout.controlHeight",
+          "kind": "value",
+          "light": "2.0625rem",
+          "dark": "2.0625rem"
+        },
+        {
+          "path": "radius.circle",
+          "kind": "value",
+          "light": "50%",
+          "dark": "50%"
+        },
+        {
+          "path": "recipe.glass",
+          "kind": "recipe",
+          "light": null,
+          "dark": null
+        },
+        {
+          "path": "space.md",
+          "kind": "value",
+          "light": "0.5rem",
+          "dark": "0.5rem"
+        },
+        {
+          "path": "transition.fast",
+          "kind": "value",
+          "light": "0.1s ease-in",
+          "dark": "0.1s ease-in"
+        },
+        {
+          "path": "transition.medium",
+          "kind": "value",
+          "light": "0.2s ease-in",
+          "dark": "0.2s ease-in"
+        },
+        {
+          "path": "zIndex.sticky",
+          "kind": "value",
+          "light": "1000",
+          "dark": "1000"
+        }
+      ],
+      "changelog": [
+        {
+          "version": "0.9.0",
+          "date": "2026-11-30",
+          "tags": [
+            "PullToRefreshIndicator"
+          ],
+          "text": "New `PullToRefreshIndicator` (component, also exported from `hooks`): the visual for `usePullToRefresh`. `phase` and `offset` come straight from the hook, `label` (`'Refreshing'`) is announced in a status region once the refresh starts, `className`. A glass disc fixed under the top safe area that follows the pull (inline `--pull-offset` and `--pull-opacity`, the one dynamic value), fades in up to `PULL_THRESHOLD`, flips its chevron when armed, and shows a spinner while refreshing. `idle` renders it `aria-hidden` and transparent so it slides out; it has no transition while following the finger, none under `prefers-reduced-motion`, and is hidden at the wide breakpoint."
+        }
+      ]
+    },
+    {
       "id": "component/spinner",
       "slug": "spinner",
       "entry": "@korzun/design/component",
@@ -15987,6 +16132,14 @@
             "ProgressBar"
           ],
           "text": "New `ProgressBar` (component): the linear counterpart of ProgressCircle. `value`, `max` (default 1), `ariaLabel`, `tone` (`ProgressCircleTone`), `label` (`'outside'` after the bar, or `'none'`), `unit` and `className`. A `role=\"progressbar\"` with `aria-valuenow` as the raw clamped value and the same `aria-valuetext` as ProgressCircle. The track is `border.light` and `space.md` tall with corners that follow surface depth; the fill takes the track's radius, animates its width, and does not under `prefers-reduced-motion`."
+        },
+        {
+          "version": "0.9.0",
+          "date": "2026-11-30",
+          "tags": [
+            "PullToRefreshIndicator"
+          ],
+          "text": "New `PullToRefreshIndicator` (component, also exported from `hooks`): the visual for `usePullToRefresh`. `phase` and `offset` come straight from the hook, `label` (`'Refreshing'`) is announced in a status region once the refresh starts, `className`. A glass disc fixed under the top safe area that follows the pull (inline `--pull-offset` and `--pull-opacity`, the one dynamic value), fades in up to `PULL_THRESHOLD`, flips its chevron when armed, and shows a spinner while refreshing. `idle` renders it `aria-hidden` and transparent so it slides out; it has no transition while following the finger, none under `prefers-reduced-motion`, and is hidden at the wide breakpoint."
         },
         {
           "version": "0.9.0",
@@ -17675,6 +17828,7 @@
     "ProgressBarProps": "progress-bar",
     "ProgressCircleProps": "progress-circle",
     "ProgressCircleTone": "progress-circle",
+    "PullToRefreshIndicatorProps": "pull-to-refresh-indicator",
     "SpinnerProps": "spinner",
     "ToastProviderProps": "toast",
     "IconProps": "icon",

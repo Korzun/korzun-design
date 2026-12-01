@@ -65,9 +65,9 @@ JSON
 
 cat >"$tmp/app/index.ts" <<'TS'
 import { applyTransparency } from '@korzun/design';
-import { Space, DocumentTitleProvider, Alert, Code, Page, Surface, Table, CodeBlock, MetaLine, Timeline, StickyBar, Lightbox, ProgressBar, useSurfaceRadius, type ProgressBarProps, type LightboxProps, type AlertProps, type AlertTone, type CardProps, type CodeBlockProps, type CodeProps, type ErrorMessageProps, type HeadingProps, type Gap, type SpaceProps, type MetaLineItem, type MetaLinePair, type TimelineItem, type StickyBarProps, type TimelineProps, type SpinnerProps, type TableColumn, type TableProps, type ChipTone, type TextProps, type DocumentTitleProviderProps, type PageProps, NavDesktop, NAV_DESKTOP_MOBILE_HEIGHT, type NavDesktopProps, type NavIconItem, type NavItem } from '@korzun/design/component';
+import { Space, DocumentTitleProvider, Alert, Code, Page, Surface, Table, CodeBlock, MetaLine, Timeline, StickyBar, Lightbox, ProgressBar, PullToRefreshIndicator, useSurfaceRadius, type ProgressBarProps, type PullToRefreshIndicatorProps, type LightboxProps, type AlertProps, type AlertTone, type CardProps, type CodeBlockProps, type CodeProps, type ErrorMessageProps, type HeadingProps, type Gap, type SpaceProps, type MetaLineItem, type MetaLinePair, type TimelineItem, type StickyBarProps, type TimelineProps, type SpinnerProps, type TableColumn, type TableProps, type ChipTone, type TextProps, type DocumentTitleProviderProps, type PageProps, NavDesktop, NAV_DESKTOP_MOBILE_HEIGHT, type NavDesktopProps, type NavIconItem, type NavItem } from '@korzun/design/component';
 import { Anchor, Button, Checkbox, CheckboxGroup, Combobox, CopyField, FileDrop, defaultRejectionMessage, Menu, Modal, PickList, RadioGroup, Slider, Tabs, TextLink, useModal, type AnchorItem, type AnchorProps, type ButtonProps, type CheckboxGroupProps, type CheckboxProps, type ChoiceOption, type ComboboxProps, type CopyFieldProps, type FileDropProps, type FileRejectReason, type ModalProps, type MenuItem, type MenuProps, type PickListItem, type PickListProps, type PopoverSide, type RadioGroupProps, type SliderDetent, type SliderProps, type TabItem, type TabsProps, type TextLinkProps } from '@korzun/design/control';
-import { useIsStandalone, useToast as useToastFromHooks } from '@korzun/design/hooks';
+import { PullToRefreshIndicator as PullToRefreshIndicatorFromHooks, useIsStandalone, useToast as useToastFromHooks } from '@korzun/design/hooks';
 import { CheckIcon, CopyIcon, DownloadIcon, EyeIcon, EyeOffIcon } from '@korzun/design/icon';
 import { ThemeProvider, type SpaceValue, type Theme, type ThemeExtension } from '@korzun/design/theme';
 import { useToast } from '@korzun/design/toast';
@@ -95,11 +95,12 @@ export const anchorProbe: [AnchorProps['variant'], AnchorItem['level'], typeof A
 export const pickListProbe: [PickListItem['key'], PickListProps['maxHeight'], typeof PickList] = ['a', '12rem', PickList];
 export const textLinkProbe: [TextLinkProps['tone'], typeof TextLink] = ['inherit', TextLink];
 export const progressBarProbe: [ProgressBarProps['tone'], ProgressBarProps['label'], typeof ProgressBar] = ['success', 'none', ProgressBar];
+export const pullIndicatorProbe: [PullToRefreshIndicatorProps['phase'], PullToRefreshIndicatorProps['label'], typeof PullToRefreshIndicator, typeof PullToRefreshIndicatorFromHooks] = ['armed', 'Syncing', PullToRefreshIndicator, PullToRefreshIndicatorFromHooks];
 export const surfaceProbe: [AlertTone, AlertProps['title'], SpaceValue, Theme['space']['sm']] = ['warning', 'Overdue', '1rem', '0.5rem'];
 export const extendProbe: ThemeExtension = { color: { brand: { default: '#000' } } };
 export const pageProbe: [PageProps['width'], DocumentTitleProviderProps['appName']] = ['wide', 'Bookplate'];
 export const navProbe: [NavDesktopProps['variant'], NavDesktopProps['mobile'], NavItem['active'], NavIconItem['Icon'], string, typeof NavDesktop] = ['links', 'scroll', 'section', CheckIcon, NAV_DESKTOP_MOBILE_HEIGHT, NavDesktop];
-export const probe = [Alert, Code, CodeBlock, Surface, Table, Timeline, StickyBar, Lightbox, ProgressBar, useSurfaceRadius, ThemeProvider, Anchor, Button, Checkbox, CheckboxGroup, Combobox, CopyField, FileDrop, Menu, Modal, PickList, RadioGroup, Slider, Tabs, TextLink, useModal, Page, DocumentTitleProvider, CheckIcon, CopyIcon, DownloadIcon, EyeIcon, EyeOffIcon, useToast, useToastFromHooks, useIsStandalone, applyTransparency];
+export const probe = [Alert, Code, CodeBlock, Surface, Table, Timeline, StickyBar, Lightbox, ProgressBar, PullToRefreshIndicator, useSurfaceRadius, ThemeProvider, Anchor, Button, Checkbox, CheckboxGroup, Combobox, CopyField, FileDrop, Menu, Modal, PickList, RadioGroup, Slider, Tabs, TextLink, useModal, Page, DocumentTitleProvider, CheckIcon, CopyIcon, DownloadIcon, EyeIcon, EyeOffIcon, useToast, useToastFromHooks, useIsStandalone, applyTransparency];
 TS
 
 cd "$tmp/app"
