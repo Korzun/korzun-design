@@ -37,6 +37,7 @@ export const SECTIONS = Object.freeze([
       'field-list',
       'file-drop',
       'number-input',
+      'pick-list',
       'radio-group',
       'segmented-control',
       'select',

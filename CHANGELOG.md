@@ -2,6 +2,7 @@
 
 ## 0.9.0 — 2026-11-30
 
+- [PickList] New `PickList` (control): a keyboard-navigable list where choosing a row calls `onPick(key)` at once. `items` (`{ key, title, description?, disabled? }`, exported as `PickListItem`), `onPick`, `ariaLabel`, `maxHeight` (a CSS length; the list scrolls beyond it, applied inline as `max-height`), `empty`, `className`, `ref`. A `role="listbox"` with roving focus: one Tab stop, Up, Down, Home and End move and skip disabled rows, Enter, Space or a click picks; arrow keys never pick. Rows have a hairline between them, `bg.hover` on hover and focus, and the list's corners follow surface depth.
 - [TextLink] New `TextLink` (control): an inline `<a>` that inherits the surrounding font size, weight and line height. `to` (router) or `href` (with `external`), `tone` (`brand` is the text-grade `brand.active`, `inherit` takes the text colour); both are underlined at rest in a softened colour, full on hover, so a link is not told apart by colour alone, `onClick`, `ariaLabel`, `className`, `ref`; a modified click is left to the browser, as for a link Button.
 - [CopyField] New `layout="inline"`: one row with the label as text before the value box, the value on one line with an ellipsis, then the actions, which wrap under the value on a phone (`multiline` is ignored inline). The box has the full value as its `title`, except while a secret is hidden.
 - [CopyField] New `truncate="start"` (inline): clips from the left so the end of a URL stays visible, with `direction: rtl` on the box and the value in a `<bdi dir="ltr">`.

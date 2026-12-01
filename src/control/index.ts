@@ -53,6 +53,7 @@ export {
   type FooterAction,
   type PageFooterActionsProps,
 } from './page-footer-actions/index.js';
+export { PickList, type PickListItem, type PickListProps } from './pick-list/index.js';
 export {
   Popover,
   type PopoverAlign,

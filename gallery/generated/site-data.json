@@ -7633,6 +7633,233 @@
       ]
     },
     {
+      "id": "control/pick-list",
+      "slug": "pick-list",
+      "entry": "@korzun/design/control",
+      "docPath": "docs/control/pick-list.md",
+      "title": "PickList",
+      "description": "A keyboard-navigable list where choosing a row acts at once, for picking one thing to link, assign or open.",
+      "category": "Inputs",
+      "values": [
+        "PickList"
+      ],
+      "types": [
+        "PickListItem",
+        "PickListProps"
+      ],
+      "importLine": "import { PickList, type PickListItem, type PickListProps } from '@korzun/design/control'",
+      "body": "`PickList` is a list of rows where choosing one calls `onPick(key)` straight\naway: click it, or press Enter or Space on it. Each row has a `title` and an\noptional muted `description`. Nothing stays selected, so the list has no value.\n\nUse something else for: a choice that is kept and submitted (`RadioGroup`,\n`Select`), a menu of actions (`Menu`), a field with a typeahead (`Combobox`),\na few short labels that switch a view (`SegmentedControl`). Search, loading and\n\"Load more\" stay the caller's, above and below the list.\n\n## Usage\n\n### Behaviour\n\n- `onPick` receives the row's `key`, once per click, Enter or Space. A disabled\n  row never calls it.\n- The arrow keys only move focus; they never call `onPick`. That is what sets it\n  apart from `RadioGroup`, which chooses as the arrows move.\n- Rows are `role=\"option\"` in a `role=\"listbox\"` named by `ariaLabel`, each with\n  `aria-selected=\"false\"` because nothing stays selected. A disabled row has\n  `aria-disabled`.\n- `empty` shows in place of the rows when `items` is empty.\n\n### Keyboard\n\nOne Tab stop: Tab enters the list at the row last focused, or at the first\nenabled row, and the next Tab leaves it. ArrowDown and ArrowUp move to the next\nand previous enabled row, wrapping at the ends; Home and End jump to the first\nand last enabled row; Enter and Space pick. Disabled rows are skipped. When\n`items` change and the focused row is gone, the first enabled row becomes the\nTab stop.\n\n### Long lists\n\n`maxHeight` is a CSS length (`'20rem'`, `'50vh'`). The list grows to it and then\nscrolls, with `overflow-y: auto` in the style sheet. It is applied inline as\n`max-height`: the one sanctioned dynamic style value in the library, because a\nlength from props cannot be a class. Unset, the list is as tall as its rows.\n\n### Styling\n\nA hairline (`border.light`) separates the rows. `bg.hover` fills a row on hover\nand on keyboard focus; keyboard focus also draws the focus ring, inset so the\nlist's scroll box does not clip it. `className` lands on the `<ul>`, last.\n\n### Corners\n\nThe list clips its rows to its own corners, which follow surface depth like a\nfield: `lg` on the page, `md` in a card, `sm` two levels in. The rows are square\nand sit flush against the clip. See [corners](../corners.md).\n\n## Do / don't\n\n- Do give the list an `ariaLabel` that says what is being picked.\n- Do keep `title` to one short line and use `description` to tell similar rows apart.\n- Don't use it for a value the user edits and submits; use `RadioGroup` or `Select`.\n- Don't put controls inside a row; the whole row is the target.",
+      "examples": [
+        {
+          "file": "src/control/pick-list/examples/01-basic.tsx",
+          "slug": "basic",
+          "order": 1,
+          "title": "Basic",
+          "description": "Choosing a row acts at once: click it, or press Enter or Space on it, and `onPick` gets its `key`. Tab enters the list at one row; Up, Down, Home and End move between rows without picking.",
+          "code": "import { Space, Text } from '@korzun/design/component';\nimport { PickList } from '@korzun/design/control';\nimport { useState } from 'react';\n\nconst PROJECTS = [\n  { key: 'website', title: 'Website redesign' },\n  { key: 'mobile', title: 'Mobile app' },\n  { key: 'docs', title: 'Documentation' },\n];\n\nexport default function Basic() {\n  const [linked, setLinked] = useState<string | undefined>();\n  return (\n    <Space direction=\"vertical\" align=\"stretch\">\n      <PickList items={PROJECTS} ariaLabel=\"Projects to link\" onPick={setLinked} />\n      <Text tone=\"muted\">{linked ? `Linked to: ${linked}` : 'Pick a project to link'}</Text>\n    </Space>\n  );\n}\n"
+        },
+        {
+          "file": "src/control/pick-list/examples/02-descriptions.tsx",
+          "slug": "descriptions",
+          "order": 2,
+          "title": "Descriptions",
+          "description": "A row's `description` is a muted second line under its title, for telling similar rows apart.",
+          "code": "import { Space, Text } from '@korzun/design/component';\nimport { PickList } from '@korzun/design/control';\nimport { useState } from 'react';\n\nconst PEOPLE = [\n  { key: 'ada', title: 'Ada Lovelace', description: 'ada@example.com' },\n  { key: 'grace', title: 'Grace Hopper', description: 'grace@example.com' },\n  { key: 'alan', title: 'Alan Turing', description: 'alan@example.com' },\n];\n\nexport default function Descriptions() {\n  const [person, setPerson] = useState<string | undefined>();\n  return (\n    <Space direction=\"vertical\" align=\"stretch\">\n      <PickList items={PEOPLE} ariaLabel=\"People\" onPick={setPerson} />\n      <Text tone=\"muted\">{person ? `Assigned to ${person}` : 'Pick a person'}</Text>\n    </Space>\n  );\n}\n"
+        },
+        {
+          "file": "src/control/pick-list/examples/03-disabled.tsx",
+          "slug": "disabled",
+          "order": 3,
+          "title": "Disabled rows",
+          "description": "A disabled row is faded, cannot be picked and is skipped by the arrow keys, Home and End.",
+          "code": "import { Space, Text } from '@korzun/design/component';\nimport { PickList } from '@korzun/design/control';\nimport { useState } from 'react';\n\nconst PROJECTS = [\n  { key: 'website', title: 'Website redesign' },\n  { key: 'archive', title: 'Archived project', description: 'Already closed', disabled: true },\n  { key: 'mobile', title: 'Mobile app' },\n];\n\nexport default function DisabledRows() {\n  const [linked, setLinked] = useState<string | undefined>();\n  return (\n    <Space direction=\"vertical\" align=\"stretch\">\n      <PickList items={PROJECTS} ariaLabel=\"Projects to link\" onPick={setLinked} />\n      <Text tone=\"muted\">{linked ? `Linked to: ${linked}` : 'Pick a project to link'}</Text>\n    </Space>\n  );\n}\n"
+        },
+        {
+          "file": "src/control/pick-list/examples/04-scroll.tsx",
+          "slug": "scroll",
+          "order": 4,
+          "title": "Long list",
+          "description": "`maxHeight` is a CSS length: the list grows to it, then scrolls. It is the one value applied inline, as `max-height`. Keyboard focus scrolls the focused row into view.",
+          "code": "import { Space, Text } from '@korzun/design/component';\nimport { PickList } from '@korzun/design/control';\nimport { useState } from 'react';\n\nconst PEOPLE = Array.from({ length: 30 }, (_, index) => ({\n  key: `person-${index + 1}`,\n  title: `Person ${index + 1}`,\n  description: `person${index + 1}@example.com`,\n}));\n\nexport default function Scroll() {\n  const [person, setPerson] = useState<string | undefined>();\n  return (\n    <Space direction=\"vertical\" align=\"stretch\">\n      <PickList items={PEOPLE} ariaLabel=\"People\" maxHeight=\"14rem\" onPick={setPerson} />\n      <Text tone=\"muted\">{person ? `Picked ${person}` : 'Pick a person'}</Text>\n    </Space>\n  );\n}\n"
+        },
+        {
+          "file": "src/control/pick-list/examples/05-empty.tsx",
+          "slug": "empty",
+          "order": 5,
+          "title": "Empty",
+          "description": "With no `items`, `empty` shows in place of the rows. Search and filtering stay the caller's, above the list.",
+          "code": "import { Space } from '@korzun/design/component';\nimport { PickList, TextInput } from '@korzun/design/control';\nimport { useState } from 'react';\n\nconst PROJECTS = [\n  { key: 'website', title: 'Website redesign' },\n  { key: 'mobile', title: 'Mobile app' },\n  { key: 'docs', title: 'Documentation' },\n];\n\nexport default function Empty() {\n  const [query, setQuery] = useState('zzz');\n  const items = PROJECTS.filter((project) =>\n    project.title.toLowerCase().includes(query.trim().toLowerCase())\n  );\n  return (\n    <Space direction=\"vertical\" align=\"stretch\">\n      <TextInput\n        name=\"search\"\n        label=\"Search projects\"\n        value={query}\n        onChange={(next) => setQuery(next ?? '')}\n      />\n      <PickList\n        items={items}\n        ariaLabel=\"Projects to link\"\n        empty=\"No projects match.\"\n        onPick={() => {}}\n      />\n    </Space>\n  );\n}\n"
+        }
+      ],
+      "preview": {
+        "file": "src/control/pick-list/examples/preview.tsx",
+        "slug": "preview",
+        "order": 0,
+        "title": "Preview",
+        "description": "",
+        "code": "import { PickList } from '@korzun/design/control';\n\nconst PEOPLE = [\n  { key: 'ada', title: 'Ada Lovelace', description: 'ada@example.com' },\n  { key: 'grace', title: 'Grace Hopper', description: 'grace@example.com' },\n  { key: 'alan', title: 'Alan Turing', description: 'alan@example.com' },\n];\n\nexport default function Preview() {\n  return <PickList items={PEOPLE} ariaLabel=\"People\" onPick={() => {}} />;\n}\n"
+      },
+      "tables": [
+        {
+          "name": "PickListProps",
+          "kind": "props",
+          "rows": [
+            {
+              "name": "ariaLabel",
+              "type": "string",
+              "required": true,
+              "description": "The list's accessible name, announced on entering it."
+            },
+            {
+              "name": "className",
+              "type": "string",
+              "required": false,
+              "description": "Extra class on the `<ul>`, added last. Override with `'&&'` specificity, never `!important`."
+            },
+            {
+              "name": "empty",
+              "type": "ReactNode",
+              "required": false,
+              "description": "Shown in place of the rows when `items` is empty."
+            },
+            {
+              "name": "items",
+              "type": "PickListItem[]",
+              "required": true,
+              "description": "The rows, in display order."
+            },
+            {
+              "name": "maxHeight",
+              "type": "string",
+              "required": false,
+              "description": "A CSS length such as `'20rem'`: the list grows to this height, then scrolls. It is applied inline as `max-height`, the one dynamic style value in the library. Unset, the list is as tall as its rows."
+            },
+            {
+              "name": "onPick",
+              "type": "(key: string) => void",
+              "required": true,
+              "description": "Called with the row's `key` when the user clicks it or presses Enter or Space on it. Arrow keys only move focus and never call it. Not called for a disabled row."
+            },
+            {
+              "name": "ref",
+              "type": "Ref<HTMLUListElement>",
+              "required": false,
+              "description": "Ref to the `<ul>` element."
+            }
+          ]
+        },
+        {
+          "name": "PickListItem",
+          "kind": "object",
+          "rows": [
+            {
+              "name": "description",
+              "type": "ReactNode",
+              "required": false,
+              "description": "A second, muted line under the title."
+            },
+            {
+              "name": "disabled",
+              "type": "boolean",
+              "required": false,
+              "description": "Skips the row for the keyboard and blocks picking it."
+            },
+            {
+              "name": "key",
+              "type": "string",
+              "required": true,
+              "description": "Identifies the row; `onPick` receives it. Unique within the list."
+            },
+            {
+              "name": "title",
+              "type": "ReactNode",
+              "required": true,
+              "description": "The row's main text."
+            }
+          ],
+          "description": "One row of a `PickList`."
+        }
+      ],
+      "tokens": [
+        {
+          "path": "color.bg.card",
+          "kind": "color",
+          "light": "#FCFCFC",
+          "dark": "#1A1B1E"
+        },
+        {
+          "path": "color.bg.hover",
+          "kind": "color",
+          "light": "rgba(0, 0, 0, 0.07)",
+          "dark": "rgba(255, 255, 255, 0.12)"
+        },
+        {
+          "path": "color.border.focus",
+          "kind": "color",
+          "light": "#0758d9",
+          "dark": "#3696fe"
+        },
+        {
+          "path": "color.border.light",
+          "kind": "color",
+          "light": "#e5e7eb",
+          "dark": "#333439"
+        },
+        {
+          "path": "radius.lg",
+          "kind": "value",
+          "light": "16px",
+          "dark": "16px"
+        },
+        {
+          "path": "radius.md",
+          "kind": "value",
+          "light": "8px",
+          "dark": "8px"
+        },
+        {
+          "path": "radius.sm",
+          "kind": "value",
+          "light": "4px",
+          "dark": "4px"
+        },
+        {
+          "path": "recipe.focusRing",
+          "kind": "recipe",
+          "light": null,
+          "dark": null
+        },
+        {
+          "path": "space.lg",
+          "kind": "value",
+          "light": "0.625rem",
+          "dark": "0.625rem"
+        },
+        {
+          "path": "space.md",
+          "kind": "value",
+          "light": "0.5rem",
+          "dark": "0.5rem"
+        },
+        {
+          "path": "transition.fast",
+          "kind": "value",
+          "light": "0.1s ease-in",
+          "dark": "0.1s ease-in"
+        }
+      ],
+      "changelog": [
+        {
+          "version": "0.9.0",
+          "date": "2026-11-30",
+          "tags": [
+            "PickList"
+          ],
+          "text": "New `PickList` (control): a keyboard-navigable list where choosing a row calls `onPick(key)` at once. `items` (`{ key, title, description?, disabled? }`, exported as `PickListItem`), `onPick`, `ariaLabel`, `maxHeight` (a CSS length; the list scrolls beyond it, applied inline as `max-height`), `empty`, `className`, `ref`. A `role=\"listbox\"` with roving focus: one Tab stop, Up, Down, Home and End move and skip disabled rows, Enter, Space or a click picks; arrow keys never pick. Rows have a hairline between them, `bg.hover` on hover and focus, and the list's corners follow surface depth."
+        }
+      ]
+    },
+    {
       "id": "control/radio-group",
       "slug": "radio-group",
       "entry": "@korzun/design/control",
@@ -15538,6 +15765,14 @@
           "version": "0.9.0",
           "date": "2026-11-30",
           "tags": [
+            "PickList"
+          ],
+          "text": "New `PickList` (control): a keyboard-navigable list where choosing a row calls `onPick(key)` at once. `items` (`{ key, title, description?, disabled? }`, exported as `PickListItem`), `onPick`, `ariaLabel`, `maxHeight` (a CSS length; the list scrolls beyond it, applied inline as `max-height`), `empty`, `className`, `ref`. A `role=\"listbox\"` with roving focus: one Tab stop, Up, Down, Home and End move and skip disabled rows, Enter, Space or a click picks; arrow keys never pick. Rows have a hairline between them, `bg.hover` on hover and focus, and the list's corners follow surface depth."
+        },
+        {
+          "version": "0.9.0",
+          "date": "2026-11-30",
+          "tags": [
             "TextLink"
           ],
           "text": "New `TextLink` (control): an inline `<a>` that inherits the surrounding font size, weight and line height. `to` (router) or `href` (with `external`), `tone` (`brand` is the text-grade `brand.active`, `inherit` takes the text colour); both are underlined at rest in a softened colour, full on hover, so a link is not told apart by colour alone, `onClick`, `ariaLabel`, `className`, `ref`; a modified click is left to the browser, as for a link Button."
@@ -17168,6 +17403,8 @@
     "FileDropProps": "file-drop",
     "FileRejectReason": "file-drop",
     "NumberInputProps": "number-input",
+    "PickListProps": "pick-list",
+    "PickListItem": "pick-list",
     "RadioGroupProps": "radio-group",
     "SegmentedControlProps": "segmented-control",
     "SegmentedOption": "segmented-control",
