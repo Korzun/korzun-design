@@ -43,6 +43,10 @@ not. Enter and Space activate it, as for any button. `ref` is then a button ref.
 It cannot also have `to` or `href` (a type error); use `Button` with `type="link"`
 for an action in a row of actions.
 
+Keep the label short, a word or two ("Details", "Undo"). The action stays a
+native `<button>`, which is an inline block: unlike an `<a>`, it does not break
+across lines mid-label, so a long label moves to the next line whole.
+
 ### Choosing a tone
 
 - `brand` (the default): the link colour, `brand.active` (4.5:1 on cards and pages in both modes, as `Text`'s brand tone), underlined at rest in a softer shade that goes full on hover.
@@ -208,7 +212,7 @@ Exactly one of `to` (a route in the app), `href` (any other URL), or `onClick` a
 | `className` | `string` |  | Extra class on the `<a>`; win specificity with `'&&'` in your sheet, never `!important`. |
 | `external` | `boolean` | `false` | With `href`: open in a new tab (`target="_blank"`, `rel="noopener noreferrer"`). |
 | `href` | `string` |  | Render a plain `<a href>`, for a URL outside the app's router (a file, another site, a `#section`). Works without a router. |
-| `onClick` | `(() => void) \| ((event: MouseEvent<HTMLButtonElement>) => void)` |  | Called on a click, and also on a modified click (Ctrl, Cmd, Shift, Alt or a non-primary button), which is otherwise left entirely to the browser. Receives no event. For something the page should do alongside following the link; never navigate from here, use `to`. With neither `to` nor `href`, `onClick` instead makes the link an action button and receives the click event. An action in running text, not a destination: with no `to` or `href`, renders a `<button type="button">` that looks like the link and inherits the font. Receives the click event. |
+| `onClick` | `(() => void) \| ((event: MouseEvent<HTMLButtonElement>) => void)` |  | Called on a click, and also on a modified click (Ctrl, Cmd, Shift, Alt or a non-primary button), which is otherwise left entirely to the browser. Receives no event. For something the page should do alongside following the link; never navigate from here, use `to`. With neither `to` nor `href`, `onClick` instead makes the link an action button and receives the click event. An action in running text, not a destination: with no `to` or `href`, renders a `<button type="button">` that looks like the link and inherits the font. Receives the click event. For short in-text actions ("Details", "Undo"): a button does not break across lines mid-label the way an `<a>` does. |
 | `ref` | `Ref<HTMLAnchorElement> \| Ref<HTMLButtonElement>` |  | Ref to the `<a>`, e.g. to `.focus()` it; a `<button>` ref in action mode. A plain prop; no `forwardRef`. |
 | `to` | `string` |  | Render a react-router `<Link>` to this path. Needs a router above it. |
 | `tone` | `'brand' \| 'inherit'` | `'brand'` | `'brand'` is the link colour (`brand.active`). `'inherit'` takes the surrounding text colour, for a link in coloured or muted text. Both are underlined at rest in a softened colour, fully on hover. |
@@ -232,7 +236,7 @@ Exactly one of `to` (a route in the app), `href` (any other URL), or `onClick` a
 
 ## Changelog
 
-- **0.10.0** (2026-12-01): New action mode: `onClick` with no `to` or `href` renders `<button type="button">` with the link's colour, tones and underline, `font: inherit` and the native button background, border and padding removed, for an action inside a sentence. It receives the click event and does not bubble to a clickable ancestor; `ref` is a button ref there. `TextLinkProps` gains a third union arm (`onClick` required, `to`, `href` and `external` excluded); the `to` and `href` arms are unchanged.
+- **0.10.0** (2026-12-01): New action mode: `onClick` with no `to` or `href` renders `<button type="button">` with the link's colour, tones and underline, `font: inherit` and the native button background, border and padding removed, for a short action inside a sentence ("Details", "Undo"): a button does not break across lines mid-label the way an `<a>` does. It receives the click event and does not bubble to a clickable ancestor; `ref` is a button ref there. `TextLinkProps` gains a third union arm (`onClick` required, `to`, `href` and `external` excluded); the `to` and `href` arms are unchanged.
 - **0.9.0** (2026-11-30): New `TextLink` (control): an inline `<a>` that inherits the surrounding font size, weight and line height. `to` (router) or `href` (with `external`), `tone` (`brand` is the text-grade `brand.active`, `inherit` takes the text colour); both are underlined at rest in a softened colour, full on hover, so a link is not told apart by colour alone, `onClick`, `ariaLabel`, `className`, `ref`; a modified click is left to the browser, as for a link Button.
 
 <!-- /generated:changelog -->

@@ -53,7 +53,7 @@ export type TextLinkProps = TextLinkBaseProps &
         ref?: Ref<HTMLAnchorElement>;
       }
     | {
-        /** An action in running text, not a destination: with no `to` or `href`, renders a `<button type="button">` that looks like the link and inherits the font. Receives the click event. */
+        /** An action in running text, not a destination: with no `to` or `href`, renders a `<button type="button">` that looks like the link and inherits the font. Receives the click event. For short in-text actions ("Details", "Undo"): a button does not break across lines mid-label the way an `<a>` does. */
         onClick: (event: MouseEvent<HTMLButtonElement>) => void;
         to?: never;
         href?: never;
