@@ -15,8 +15,7 @@ export const useStyle = createUseStyles((theme: Theme) => ({
   more: {
     display: 'inline-flex',
   },
-  // Native button styled to match the default Button variant, so it can carry
-  // aria-haspopup / aria-expanded (the Button primitive is a role="button" div).
+  // Native button styled to match the default Button variant.
   moreTrigger: {
     display: 'flex',
     alignItems: 'center',

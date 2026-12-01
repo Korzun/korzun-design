@@ -104,7 +104,7 @@ describe('ConfirmModal', () => {
       </>
     );
     const radiusOf = (name: string) =>
-      getComputedStyle(screen.getByText(name).closest('[role="button"]')!).borderRadius;
+      getComputedStyle(screen.getByText(name).closest('button')!).borderRadius;
     expect(radiusOf('Cancel')).toBe(radiusOf('Standalone'));
   });
 });

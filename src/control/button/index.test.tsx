@@ -1,9 +1,11 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { createRef } from 'react';
+import { createRef, type ReactNode } from 'react';
 import { Route, Routes, useLocation } from 'react-router';
 import { describe, expect, it, vi } from 'vitest';
 
+import { CardRow } from '../../component/card-row/index.js';
+import { Card } from '../../component/card/index.js';
 import { Page } from '../../component/page/index.js';
 import { Surface } from '../../component/surface/index.js';
 import { SearchIcon } from '../../icon/index.js';
@@ -64,15 +66,117 @@ describe('Button', () => {
     expect(onClick).not.toHaveBeenCalled();
   });
 
-  it('Enter and Space activate it and preventDefault the keydown', () => {
+  it('renders a native <button type="button"> in action mode', () => {
+    renderWithProviders(<Button>Save</Button>);
+    const button = screen.getByRole('button', { name: 'Save' });
+    expect(button.tagName).toBe('BUTTON');
+    expect(button).toHaveAttribute('type', 'button');
+    expect(button).not.toHaveAttribute('role');
+    expect(button).not.toHaveAttribute('disabled');
+  });
+
+  it('drops the native button background in action mode', () => {
+    renderWithProviders(<Button type="text">Go</Button>);
+    const button = screen.getByRole('button', { name: 'Go' });
+    expect(getComputedStyle(button).backgroundColor).toBe('rgba(0, 0, 0, 0)');
+  });
+
+  it('does not submit an enclosing form when clicked', async () => {
+    const user = userEvent.setup();
+    const onSubmit = vi.fn((event: React.FormEvent) => event.preventDefault());
+    const onClick = vi.fn();
+    renderWithProviders(
+      <form onSubmit={onSubmit}>
+        <Button onClick={onClick}>Add row</Button>
+      </form>
+    );
+    await user.click(screen.getByRole('button', { name: 'Add row' }));
+    expect(onClick).toHaveBeenCalledOnce();
+    expect(onSubmit).not.toHaveBeenCalled();
+  });
+
+  it('a disabled Button keeps focus, is not natively disabled, and a click does nothing', async () => {
+    const user = userEvent.setup();
+    const onClick = vi.fn();
+    renderWithProviders(
+      <Button disabled onClick={onClick}>
+        Save
+      </Button>
+    );
+    const button = screen.getByRole('button', { name: 'Save' });
+    expect(button).not.toHaveAttribute('disabled');
+    button.focus();
+    expect(document.activeElement).toBe(button);
+    await user.click(button);
+    expect(onClick).not.toHaveBeenCalled();
+  });
+
+  it('Enter activates it once and preventDefaults the keydown', async () => {
     const onClick = vi.fn();
     renderWithProviders(<Button onClick={onClick}>Save</Button>);
     const button = screen.getByRole('button', { name: 'Save' });
     // fireEvent returns false when the event was preventDefaulted.
     expect(fireEvent.keyDown(button, { key: 'Enter' })).toBe(false);
-    expect(fireEvent.keyDown(button, { key: ' ' })).toBe(false);
+    expect(onClick).toHaveBeenCalledTimes(1);
     expect(fireEvent.keyDown(button, { key: 'a' })).toBe(true);
-    expect(onClick).toHaveBeenCalledTimes(2);
+    expect(onClick).toHaveBeenCalledTimes(1);
+
+    const user = userEvent.setup();
+    onClick.mockClear();
+    button.focus();
+    await user.keyboard('{Enter}');
+    expect(onClick).toHaveBeenCalledTimes(1);
+  });
+
+  it('Space activates it once, natively (the click on keyup)', async () => {
+    const user = userEvent.setup();
+    const onClick = vi.fn();
+    renderWithProviders(<Button onClick={onClick}>Save</Button>);
+    const button = screen.getByRole('button', { name: 'Save' });
+    button.focus();
+    await user.keyboard(' ');
+    expect(onClick).toHaveBeenCalledTimes(1);
+  });
+
+  describe('inside a clickable Card or CardRow', () => {
+    const cases = [
+      [
+        'Card',
+        (onClick: () => void, children: ReactNode) => <Card onClick={onClick}>{children}</Card>,
+      ],
+      [
+        'CardRow',
+        (onClick: () => void, children: ReactNode) => (
+          <CardRow onClick={onClick}>{children}</CardRow>
+        ),
+      ],
+    ] as const;
+    for (const [name, wrap] of cases) {
+      for (const [label, key] of [
+        ['Enter', '{Enter}'],
+        ['Space', ' '],
+      ] as const) {
+        it(`${label} on the Button calls its onClick once and the ${name}'s never`, async () => {
+          const user = userEvent.setup();
+          const onButton = vi.fn();
+          const onOuter = vi.fn();
+          renderWithProviders(wrap(onOuter, <Button onClick={onButton}>Remove</Button>));
+          screen.getByRole('button', { name: 'Remove' }).focus();
+          await user.keyboard(key);
+          expect(onButton).toHaveBeenCalledTimes(1);
+          expect(onOuter).not.toHaveBeenCalled();
+        });
+      }
+      it(`a click on the Button calls its onClick once and the ${name}'s never`, async () => {
+        const user = userEvent.setup();
+        const onButton = vi.fn();
+        const onOuter = vi.fn();
+        renderWithProviders(wrap(onOuter, <Button onClick={onButton}>Remove</Button>));
+        await user.click(screen.getByRole('button', { name: 'Remove' }));
+        expect(onButton).toHaveBeenCalledTimes(1);
+        expect(onOuter).not.toHaveBeenCalled();
+      });
+    }
   });
 
   it('honors the incoming tabIndex when interactive', () => {

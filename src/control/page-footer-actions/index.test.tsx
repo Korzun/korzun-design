@@ -79,6 +79,7 @@ describe('PageFooterActions', () => {
     expect(save).toHaveAttribute('form', 'edit-form');
 
     const cancel = screen.getByRole('button', { name: 'Cancel' });
-    expect(cancel.tagName).toBe('DIV'); // non-submit stays the div button
+    expect(cancel.tagName).toBe('BUTTON');
+    expect(cancel).toHaveAttribute('type', 'button'); // non-submit never submits
   });
 });

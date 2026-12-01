@@ -25,7 +25,7 @@ const cancel = (container: HTMLElement) =>
   fireEvent(container.querySelector('dialog')!, new Event('cancel', { cancelable: true }));
 
 const radiusOf = (name: string) =>
-  getComputedStyle(screen.getByText(name).closest('[role="button"]')!).borderRadius;
+  getComputedStyle(screen.getByText(name).closest('button')!).borderRadius;
 
 describe('Modal', () => {
   it('calls showModal when mounted open', () => {

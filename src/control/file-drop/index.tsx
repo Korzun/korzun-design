@@ -55,7 +55,7 @@ export type FileDropProps = {
   children?: ReactNode;
   /** Extra class on the root (the zone, or the element around the `'button'` variant's Button), added last. */
   className?: string;
-  /** Ref to the zone's root `<button>`. In the `'button'` variant it gets the Button's root, a `<div role="button">`, though typed as a button. */
+  /** Ref to the zone's root `<button>`. In the `'button'` variant it gets the Button's root, also a `<button>`. */
   ref?: Ref<HTMLButtonElement>;
 };
 
@@ -305,8 +305,7 @@ export const FileDrop = ({
           {...dragHandlers}
         >
           <Button
-            // The Button's root is a `div role="button"`, not a <button>; see `ref`.
-            ref={ref as Ref<HTMLElement>}
+            ref={ref}
             ariaDescribedBy={describedBy}
             type={buttonType}
             prefix={prefix}
