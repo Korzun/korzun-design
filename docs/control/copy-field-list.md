@@ -114,6 +114,6 @@ export default function Basic() {
 
 ## Changelog
 
-- **0.10.0** (2026-12-01): New `CopyFieldList` (control): wraps inline `CopyField`s in three shared columns (label, value, actions) so they line up. An unlabelled inline field keeps an empty label cell, and a stacked field spans every column. Without subgrid support the fields stack as ordinary rows.
+- **0.10.0** (2026-12-01): New `CopyFieldList` (control): wraps inline `CopyField`s in three shared columns (label, value, actions) so they line up, with each row's buttons at the end of the actions column. An unlabelled inline field keeps an empty label cell, and a stacked field spans every column. Without subgrid support the fields stack as ordinary rows.
 
 <!-- /generated:changelog -->

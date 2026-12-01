@@ -11,7 +11,8 @@ import { createUseStyles, type Theme } from '../../theme/index.js';
 // - `0` reset values;
 // - `nowrap`, `hidden`, `ellipsis`, `rtl`, `left`: the inline value's one line,
 //   its ellipsis and start truncation;
-// - `1 / -1`, `1`, `2`, `3`, `subgrid`: grid lines and tracks of a CopyFieldList.
+// - `1 / -1`, `1`, `2`, `3`, `subgrid`, `end`: grid lines, tracks and the
+//   actions' alignment in a CopyFieldList.
 // The value box draws a text surface, so it sets font family, size and text
 // colour from the theme tokens, which the skill normally leaves to `Text`.
 export const useStyle = createUseStyles((theme: Theme) => ({
@@ -78,5 +79,6 @@ export const useStyle = createUseStyles((theme: Theme) => ({
   },
   listLabel: { gridColumn: 1 },
   listValue: { gridColumn: 2 },
-  listActions: { gridColumn: 3 },
+  // `end`: a row with one button lines it up with the last button of a wider row.
+  listActions: { gridColumn: 3, justifySelf: 'end' },
 }));

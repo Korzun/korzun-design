@@ -592,6 +592,16 @@ describe('CopyField', () => {
         expect(style.gridColumn).toBe('1 / -1');
       });
 
+      it('the actions sit at the end of their column, so Copy buttons line up', () => {
+        renderWithProviders(
+          <CopyFieldListContext value={{ inList: true }}>
+            <CopyField layout="inline" label="URL" value="abc" />
+          </CopyFieldListContext>
+        );
+        const actions = screen.getByRole('button', { name: /copy/i }).parentElement!;
+        expect(getComputedStyle(actions).justifySelf).toBe('end');
+      });
+
       it('a stacked field only spans the columns', () => {
         renderWithProviders(
           <CopyFieldListContext value={{ inList: true }}>
