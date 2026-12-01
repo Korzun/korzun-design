@@ -11,7 +11,7 @@ export type PullToRefreshIndicatorProps = {
   phase: PullPhase;
   /** Pixels pulled past the top, straight from `usePullToRefresh`. Moves the disc down by that many pixels and fades it in up to the pull threshold. Ignored while `idle`. */
   offset: number;
-  /** Announced in a status region once, when the phase becomes `refreshing`. */
+  /** Announced in a status region once, when the phase becomes `refreshing`; it is also the region's accessible name in every phase. */
   label?: string;
   /** Merged last onto the fixed rail that holds the disc. */
   className?: string;
@@ -64,7 +64,7 @@ export const PullToRefreshIndicator = ({
           </span>
         )}
       </div>
-      <span role="status" className={style.status}>
+      <span role="status" aria-label={label} className={style.status}>
         {phase === 'refreshing' ? label : null}
       </span>
     </div>

@@ -26,6 +26,7 @@
 - [PickList] New `selectedKey`: the row with that `key` is drawn selected (`brand.light`, kept under hover and focus; `text.primary` and `text.muted` keep 4.5:1 on it in both modes) with `aria-selected="true"`, the others stay `"false"`, and the Tab stop starts there. `onPick` still fires for every choice, so set `selectedKey` from it for pick-then-confirm. A missing or disabled key selects nothing. Unset, the list behaves as before.
 - [TextLink] New action mode: `onClick` with no `to` or `href` renders `<button type="button">` with the link's colour, tones and underline, `font: inherit` and the native button background, border and padding removed, for an action inside a sentence. It receives the click event and does not bubble to a clickable ancestor; `ref` is a button ref there. `TextLinkProps` gains a third union arm (`onClick` required, `to`, `href` and `external` excluded); the `to` and `href` arms are unchanged.
 - [ErrorMessage] New `align` (`'start' | 'center' | 'end'`), as `Text`'s: sets `text-align` on the message. Unset, it sets none.
+- [PullToRefreshIndicator] The status region now has `aria-label={label}`, so it has an accessible name in every phase, not only while refreshing (`getByRole('status', { name: 'Refreshing' })`). The doc gains a Testing section listing the `data-testid`s `pull-indicator`, `pull-disc` and `pull-chevron`.
 - [Modal] Docs: a "Which state resets" section says `keepMounted={false}` is for state in the body, `useOpenKey` for state shared with the footer, and that reset effects are not the way.
 
 ## 0.9.0 — 2026-11-30
