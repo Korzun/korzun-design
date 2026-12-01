@@ -1,7 +1,8 @@
 import { createUseStyles, type Theme } from '../../theme/index.js';
 
 // Literals: `1px` borders and the `1`/`50%` clip rules for the visually hidden
-// header and caption, moved unchanged from the docs site's props table. This
+// header and caption, moved unchanged from the docs site's props table, and
+// `static`, `0` for the tiles' caption and head padding (see `tiles`). This
 // module draws a text surface, so it sets fontSize, lineHeight, fontWeight and
 // text colours, which the skill normally forbids.
 /** The rounded ends of each body tile: the first and last cell of a row. */
@@ -61,6 +62,10 @@ export const useStyle = createUseStyles((theme: Theme) => ({
     '& th, & td': { padding: `${theme.space.md} ${theme.space.sm}`, borderBottom: 0 },
     '& th:first-child, & td:first-child': { paddingLeft: theme.space.sm },
     '& th:last-child, & td:last-child': { paddingRight: theme.space.lg },
+    // Chromium adds a second border spacing after the head when the hidden
+    // caption is absolutely positioned; a static caption of no height keeps it
+    // hidden and out of the grid, so the head and the first tile are one gap apart.
+    '& > caption': { position: 'static', height: 0 },
     // No bottom padding: the `space.sm` border spacing alone separates the
     // headings from the first tile, as in production.
     '& thead th': {

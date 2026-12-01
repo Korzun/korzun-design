@@ -389,6 +389,24 @@ describe('Table', () => {
       expect(css().borderSpacing).toBe(`0px ${lightTheme.space.sm}`);
     });
 
+    it('keeps the hidden caption static and of no height, so Chromium adds no second gap', () => {
+      renderWithProviders(<Page>{tiles({ ariaLabel: 'Notification settings' })}</Page>);
+      const caption = getComputedStyle(screen.getByText('Notification settings'));
+      expect(caption.position).toBe('static');
+      expect(caption.height).toBe('0px');
+      expect(caption.overflow).toBe('hidden');
+      expect(screen.getByRole('table', { name: 'Notification settings' })).toBeInTheDocument();
+    });
+
+    it('a grid table keeps its absolutely positioned caption', () => {
+      renderWithProviders(
+        <Page>
+          <Table columns={columns} rows={books} rowKey="id" ariaLabel="Books" />
+        </Page>
+      );
+      expect(getComputedStyle(screen.getByText('Books')).position).toBe('absolute');
+    });
+
     describe('tile corners follow depth', () => {
       const firstCellRadius = () =>
         getComputedStyle(screen.getAllByRole('cell')[0]!).borderTopLeftRadius;
