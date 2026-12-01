@@ -51,12 +51,12 @@ Every component exports its props type as `<Name>Props` (`ButtonProps`,
    and `Combobox`, `minWidth` on `Table`) are fed from tokens through
    `useTheme()`, as ``maxHeight={`calc(${theme.layout.controlHeight} * 7)`}``;
    they are the only sanctioned lengths in JSX, and a literal `'20rem'` is not.
-   See [theme](docs/theme.md). **Tags that report
-   state use a status tone**; label tones (`subject`, `author`, …) name
-   things. For health use `success`/`warning`/`danger`/`info`, or `neutral`
-   when it carries no meaning; for where an item is in a workflow the user
-   moves it through (draft, in review, published) use the `stage` label tone, never
-   the deprecated `status`; see [chip](docs/component/chip.md). Lay out with
+   See [theme](docs/theme.md). **Tags that report state use a status tone**;
+   label tones (`subject`, `author`, …) name things. For health use
+   `success`/`warning`/`danger`/`info`, or `neutral` when it carries no
+   meaning; for where an item is in a workflow the user moves it through
+   (draft, in review, published) use the `stage` label tone, never the
+   deprecated `status`; see [chip](docs/component/chip.md). Lay out with
    `Space` and set text with `Text`/`Heading`. Don't write `display: 'flex'`,
    `gap`, `fontSize`, `fontWeight`, or text `color` in style files for that.
    Style files are for padding, borders, backgrounds, and one-offs.
