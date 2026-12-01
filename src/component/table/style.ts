@@ -4,6 +4,19 @@ import { createUseStyles, type Theme } from '../../theme/index.js';
 // header and caption, moved unchanged from the docs site's props table. This
 // module draws a text surface, so it sets fontSize, lineHeight, fontWeight and
 // text colours, which the skill normally forbids.
+/** The rounded ends of each body tile: the first and last cell of a row. */
+const tileCorners = (radius: string) => ({
+  '& tbody td:first-child, & tbody th:first-child': {
+    borderTopLeftRadius: radius,
+    borderBottomLeftRadius: radius,
+  },
+  '& tbody td:last-child, & tbody th:last-child': {
+    borderTopRightRadius: radius,
+    borderBottomRightRadius: radius,
+  },
+  '& tbody td:only-child, & tbody th:only-child': { borderRadius: radius },
+});
+
 export const useStyle = createUseStyles((theme: Theme) => ({
   // A wide table scrolls inside its own box instead of widening the page. Bare by
   // default: a table in a card sits on the card's own surface.
@@ -48,7 +61,10 @@ export const useStyle = createUseStyles((theme: Theme) => ({
     '& th, & td': { padding: `${theme.space.md} ${theme.space.sm}`, borderBottom: 0 },
     '& th:first-child, & td:first-child': { paddingLeft: theme.space.sm },
     '& th:last-child, & td:last-child': { paddingRight: theme.space.lg },
+    // No bottom padding: the `space.sm` border spacing alone separates the
+    // headings from the first tile, as in production.
     '& thead th': {
+      paddingBottom: 0,
       backgroundColor: 'transparent',
       fontSize: theme.fontSize.sm,
       fontWeight: theme.fontWeight.medium,
@@ -60,16 +76,11 @@ export const useStyle = createUseStyles((theme: Theme) => ({
       fontSize: theme.fontSize.md,
       color: theme.color.text.muted,
     },
-    '& tbody td:first-child, & tbody th:first-child': {
-      borderTopLeftRadius: theme.radius.md,
-      borderBottomLeftRadius: theme.radius.md,
-    },
-    '& tbody td:last-child, & tbody th:last-child': {
-      borderTopRightRadius: theme.radius.md,
-      borderBottomRightRadius: theme.radius.md,
-    },
-    '& tbody td:only-child, & tbody th:only-child': { borderRadius: theme.radius.md },
+    ...tileCorners(theme.radius.md),
   },
+  // A tile's corners follow depth: `md` at depth 0 and 1 (a row on the page or
+  // in a card), `sm` two levels in and deeper. Listed after `tiles`, so it wins.
+  tilesDeep: tileCorners(theme.radius.sm),
   // On a phone each row stacks instead of scrolling: the short cells share a
   // line and the `wide` cell takes the full width below. The headings stay for
   // screen readers only, and a cell's `data-label` names it in their place.

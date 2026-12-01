@@ -42,7 +42,7 @@ export type TableProps<Row> = {
   stack?: boolean;
   /** Draws the box: a `border.default` hairline, `bg.card` and corners that follow depth. Defaults to on the page and off inside a Card, Modal or Surface, where the table sits on the surface around it; `framed` brings the frame back there. Ignored by `variant="tiles"`, which is never framed. */
   framed?: boolean;
-  /** `'grid'` is a ruled table. `'tiles'` draws each row as a shaded tile with a gap between, for a settings matrix of toggles: quiet column headings, no frame, and it never stacks, so `stack` is ignored and the header row stays on a phone (the table scrolls sideways when it must). @default 'grid' */
+  /** `'grid'` is a ruled table. `'tiles'` draws each row as a shaded tile with a gap between, for a settings matrix of toggles: tile corners that follow depth (`md` on the page or in a card, `sm` deeper), quiet column headings close over the first tile, no frame, and it never stacks, so `stack` is ignored and the header row stays on a phone (the table scrolls sideways when it must). @default 'grid' */
   variant?: 'grid' | 'tiles';
   /** Extra class on the scrolling box, merged after the component's own. */
   className?: string;
@@ -89,6 +89,7 @@ export const Table = <Row,>({
         className={cx(
           styles.table,
           tiles && styles.tiles,
+          tiles && depth >= 2 && styles.tilesDeep,
           stack && !tiles ? styles.stack : styles.fixed
         )}
         style={tableStyle}

@@ -69,9 +69,11 @@ table. See [corners](../corners.md).
 
 ### Tiles
 
-`variant="tiles"` draws each row as a shaded tile (`bg.cardHeader`, `radius.md`,
-the padding of a Switch row) with `space.sm` between them, and quiet column
-headings with no shade. It is for a settings matrix of toggles: use
+`variant="tiles"` draws each row as a shaded tile (`bg.cardHeader`, the padding
+of a Switch row) with `space.sm` between them, and quiet column headings with
+no shade, sitting `space.sm` over the first tile. A tile's corners follow
+depth ([corners](../corners.md)): `radius.md` on the page or in a card, `sm`
+two levels in and deeper. It is for a settings matrix of toggles: use
 `rowHeader` on the column naming the row, `align: 'end'` on the toggle
 columns, and give each Switch an `ariaLabel` of "row (column)". Tiles are
 never framed (`framed` is ignored) and never stack: `stack` is ignored, the
@@ -322,7 +324,7 @@ export default function SettingsMatrix() {
 | `rowKey` (required) | `keyof Row \| ((row: Row, index: number) => string)` |  | What identifies a row: one of its fields, or a function returning a unique string. |
 | `rows` (required) | `readonly Row[]` |  | The data, one row each. |
 | `stack` | `boolean` | `true` | Stack each row on a phone (the default). `false` keeps the grid and the visible header row on a phone and scrolls sideways when it must, for a matrix of toggles. @default true |
-| `variant` | `'grid' \| 'tiles'` | `'grid'` | `'grid'` is a ruled table. `'tiles'` draws each row as a shaded tile with a gap between, for a settings matrix of toggles: quiet column headings, no frame, and it never stacks, so `stack` is ignored and the header row stays on a phone (the table scrolls sideways when it must). @default 'grid' |
+| `variant` | `'grid' \| 'tiles'` | `'grid'` | `'grid'` is a ruled table. `'tiles'` draws each row as a shaded tile with a gap between, for a settings matrix of toggles: tile corners that follow depth (`md` on the page or in a card, `sm` deeper), quiet column headings close over the first tile, no frame, and it never stacks, so `stack` is ignored and the header row stays on a phone (the table scrolls sideways when it must). @default 'grid' |
 
 ### TableColumn
 
@@ -376,7 +378,7 @@ export default function SettingsMatrix() {
 ## Changelog
 
 - **0.10.0** (2026-12-01): **Breaking:** the frame follows depth. Before, every Table drew a `border.default` border, `bg.card` and rounded corners. Now it does only on the page (no surface above, or depth 0); inside a Card, Modal or Surface it has no border, no background and `border-radius: 0`. New `framed` (`boolean`, default `depth === 0`): `framed` restores the frame inside a surface and `framed={false}` removes it on the page.
-- **0.10.0** (2026-12-01): New `variant` (`'grid' | 'tiles'`, default `'grid'`). `tiles` draws each row as a `bg.cardHeader` tile with `radius.md` ends, `space.sm` apart, and quiet column headings (`fontSize.sm`, `text.secondary`, medium weight, no background) with the same horizontal padding as the cells, for a settings matrix of Switches. A `rowHeader` cell takes the label recipe's size and colour. Tiles are never framed and never stack, so `stack` is ignored.
+- **0.10.0** (2026-12-01): New `variant` (`'grid' | 'tiles'`, default `'grid'`). `tiles` draws each row as a `bg.cardHeader` tile, `space.sm` apart, whose ends follow depth (`radius.md` at depth 0 and 1, `sm` deeper), and quiet column headings (`fontSize.sm`, `text.secondary`, medium weight, no background, no bottom padding, so they sit `space.sm` over the first tile) with the same horizontal padding as the cells, for a settings matrix of Switches. A `rowHeader` cell takes the label recipe's size and colour. Tiles are never framed and never stack, so `stack` is ignored.
 - **0.9.0** (2026-11-30): New `stack` (default `true`): `stack={false}` keeps the grid and the visible header row on a phone and scrolls sideways when it must, for a settings matrix, instead of stacking each row. New `TableColumn.rowHeader`: that column's cells render as `<th scope="row">`, so a control in another column is announced with its row and column. Existing tables are unchanged.
 - **0.7.0** (2026-11-28): New `Table` (component): a generic data table. `columns` name a row field or `render` a cell, `rowKey` is a field name or a function, and `empty` shows one full-width row when there are no rows. It scrolls inside its own bordered box on a wide screen (`minWidth` sets a minimum width there only), and on a phone each row stacks with every value labelled by its column title (`label`, `wide`). `nowrap`, `align: 'end'` and `width` shape the cells. Its corners follow surface depth, and a control in a cell sits one level deeper. Falsy values (`0`, `false`, `''`) show as themselves; only `null` and `undefined` show a dash.
 

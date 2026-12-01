@@ -381,6 +381,58 @@ describe('Table', () => {
       expect(heads[1]!.paddingRight).toBe(last!.paddingRight);
     });
 
+    it('sits the headings close over the first tile: no bottom padding, only the tile gap', () => {
+      renderWithProviders(<Page>{tiles()}</Page>);
+      const head = getComputedStyle(screen.getAllByRole('columnheader')[0]!);
+      expect(head.paddingBottom).toBe('0px');
+      expect(head.paddingTop).toBe(lightTheme.space.md);
+      expect(css().borderSpacing).toBe(`0px ${lightTheme.space.sm}`);
+    });
+
+    describe('tile corners follow depth', () => {
+      const firstCellRadius = () =>
+        getComputedStyle(screen.getAllByRole('cell')[0]!).borderTopLeftRadius;
+      const lastCellRadius = () =>
+        getComputedStyle(screen.getAllByRole('cell')[1]!).borderBottomRightRadius;
+
+      it('are md on the page (depth 0)', () => {
+        renderWithProviders(<Page>{tiles()}</Page>);
+        expect(firstCellRadius()).toBe(lightTheme.radius.md);
+        expect(lastCellRadius()).toBe(lightTheme.radius.md);
+      });
+
+      it('are md in a card (depth 1)', () => {
+        renderWithProviders(
+          <Page>
+            <Surface>{tiles()}</Surface>
+          </Page>
+        );
+        expect(firstCellRadius()).toBe(lightTheme.radius.md);
+        expect(lastCellRadius()).toBe(lightTheme.radius.md);
+      });
+
+      it.each([2, 3])('are sm at depth %i', (levels) => {
+        let ui = tiles();
+        for (let i = 0; i < levels; i += 1) ui = <Surface>{ui}</Surface>;
+        renderWithProviders(<Page>{ui}</Page>);
+        expect(firstCellRadius()).toBe(lightTheme.radius.sm);
+        expect(lastCellRadius()).toBe(lightTheme.radius.sm);
+      });
+
+      it('a single-column tile is rounded all round at depth 2', () => {
+        renderWithProviders(
+          <Page>
+            <Surface>
+              <Surface>
+                <Table columns={[columns[0]!]} rows={books} rowKey="id" variant="tiles" />
+              </Surface>
+            </Surface>
+          </Page>
+        );
+        expect(firstCellRadius()).toBe(lightTheme.radius.sm);
+      });
+    });
+
     it('draws the column headings quiet, with no background', () => {
       renderWithProviders(<Page>{tiles()}</Page>);
       const head = getComputedStyle(screen.getAllByRole('columnheader')[0]!);
