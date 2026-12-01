@@ -1,4 +1,5 @@
 import { screen } from '@testing-library/react';
+import { createRef } from 'react';
 import { describe, expect, it } from 'vitest';
 
 import { PULL_THRESHOLD } from '../../hooks/use-pull-to-refresh/index.js';
@@ -92,5 +93,11 @@ describe('PullToRefreshIndicator', () => {
   it('merges className last onto the root', () => {
     renderWithProviders(<PullToRefreshIndicator phase="idle" offset={0} className="extra" />);
     expect(root().className.split(' ').pop()).toBe('extra');
+  });
+
+  it('ref is the root rail', () => {
+    const ref = createRef<HTMLDivElement>();
+    renderWithProviders(<PullToRefreshIndicator phase="idle" offset={0} ref={ref} />);
+    expect(ref.current).toBe(root());
   });
 });

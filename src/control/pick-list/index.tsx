@@ -23,7 +23,7 @@ export type PickListItem = {
 export type PickListProps = {
   /** The rows, in display order. */
   items: PickListItem[];
-  /** Called with the row's `key` when the user clicks it or presses Enter or Space on it. Arrow keys only move focus and never call it. Not called for a disabled row. */
+  /** Called with the row's `key` when the user clicks it or presses Enter or Space on it, once per press (a held key's auto-repeat is ignored). Arrow keys only move focus and never call it. Not called for a disabled row. */
   onPick: (key: string) => void;
   /** The list's accessible name, announced on entering it. */
   ariaLabel: string;
@@ -88,7 +88,8 @@ export const PickList = ({
       case 'Enter':
       case ' ':
         event.preventDefault();
-        if (!items[index].disabled) onPick(items[index].key);
+        // A held key auto-repeats; pick once per press.
+        if (!event.repeat && !items[index].disabled) onPick(items[index].key);
         return;
     }
   };

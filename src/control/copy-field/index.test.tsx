@@ -272,6 +272,17 @@ describe('CopyField', () => {
       expect(onCopy).not.toHaveBeenCalled();
       Reflect.deleteProperty(document, 'execCommand');
     });
+
+    it('still fires when the field unmounted while the write was pending', async () => {
+      let resolve: () => void = () => {};
+      writeText.mockReturnValue(new Promise<void>((r) => (resolve = r)));
+      const onCopy = vi.fn();
+      const { unmount } = renderWithProviders(<CopyField value="v" onCopy={onCopy} />);
+      await press('Copy');
+      unmount();
+      await act(async () => resolve());
+      expect(onCopy).toHaveBeenCalledTimes(1);
+    });
   });
 
   describe('renderValue', () => {

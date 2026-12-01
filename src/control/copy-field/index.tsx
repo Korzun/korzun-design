@@ -26,7 +26,7 @@ export type CopyFieldProps = {
   layout?: 'stacked' | 'inline';
   /** Inline only: which end of a long value is clipped. `'start'` keeps the end visible (a URL's path) and draws the ellipsis on the left. */
   truncate?: 'end' | 'start';
-  /** Called once after Copy has written to the clipboard, not when it fails. */
+  /** Called once after Copy has written to the clipboard, not when it fails. It fires even if the field unmounted while the write was pending, so a countdown or toast started from it can still end. */
   onCopy?: () => void;
   /** Draws the shown value, such as digits and symbols in different colours. Copy and Download still use `value`. Not called while a `secret` is hidden. */
   renderValue?: (value: string) => ReactNode;

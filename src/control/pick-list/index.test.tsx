@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react';
+import { fireEvent, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createRef } from 'react';
 import { describe, expect, it, vi } from 'vitest';
@@ -77,6 +77,17 @@ describe('PickList', () => {
     await user.click(option('Delta'));
     expect(onPick).toHaveBeenCalledTimes(3);
     expect(onPick).toHaveBeenLastCalledWith('d');
+  });
+
+  it('ignores auto-repeat: holding Enter or Space picks once', async () => {
+    const user = userEvent.setup();
+    const { onPick } = setup();
+    await user.tab();
+    const row = option('Alpha');
+    fireEvent.keyDown(row, { key: 'Enter' });
+    fireEvent.keyDown(row, { key: 'Enter', repeat: true });
+    fireEvent.keyDown(row, { key: ' ', repeat: true });
+    expect(onPick).toHaveBeenCalledTimes(1);
   });
 
   it('does not pick a disabled row', async () => {

@@ -1,5 +1,5 @@
 import cx from 'classnames';
-import type { CSSProperties } from 'react';
+import type { CSSProperties, Ref } from 'react';
 
 import { PULL_THRESHOLD, type PullPhase } from '../../hooks/use-pull-to-refresh/index.js';
 import { ChevronIcon } from '../../icon/index.js';
@@ -15,6 +15,8 @@ export type PullToRefreshIndicatorProps = {
   label?: string;
   /** Merged last onto the fixed rail that holds the disc. */
   className?: string;
+  /** Ref to the root element, the fixed rail that holds the disc. A plain prop; no `forwardRef`. */
+  ref?: Ref<HTMLDivElement>;
 };
 
 /**
@@ -27,6 +29,7 @@ export const PullToRefreshIndicator = ({
   offset,
   label = 'Refreshing',
   className,
+  ref,
 }: PullToRefreshIndicatorProps) => {
   const style = useStyle();
   const idle = phase === 'idle';
@@ -34,6 +37,7 @@ export const PullToRefreshIndicator = ({
   const shown = idle ? 0 : offset;
   return (
     <div
+      ref={ref}
       className={cx(style.root, className)}
       data-testid="pull-indicator"
       aria-hidden={idle ? true : undefined}
