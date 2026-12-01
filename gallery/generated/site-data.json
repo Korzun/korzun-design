@@ -6721,7 +6721,7 @@
         "CopyFieldProps"
       ],
       "importLine": "import { CopyField, type CopyFieldProps } from '@korzun/design/control'",
-      "body": "`CopyField` shows a value in a mono box with a Copy button under it: an API key,\na token, a list of recovery codes. With `layout=\"inline\"` it is one quiet row\nfor a settings page. A `secret` value starts as dots with a Show\nbutton, and `download` adds a button that saves the value as a file.\n\nUse something else for: a value the user edits (`TextInput`, `TextArea`), code\nwith highlighting (`CodeBlock`), a short name or expression inside a sentence\n(`Code`).\n\n## Usage\n\n### Copy\n\nCopy tries the clipboard API and falls back to the legacy copy command where the\nAPI is missing (a page on plain HTTP), the same as `CodeBlock`. The button reads\nCopied for two seconds, or Could not copy, and a status region announces the\nresult. `copyLabel` is the idle button's accessible name; give it a name that\nsays what is copied (\"Copy API key\") when a page holds several fields.\n\n### Secrets\n\n`secret` hides the value behind a fixed row of dots, so its length is not shown.\nThe Show button reads Hide while the value is visible; its text carries the\nstate, so it sets no `aria-pressed`. Copy and Download use the real value in either state.\n\nThis is a display convenience, not protection: the value is still in the page's\nmemory and in the props while it is hidden (not in the DOM until shown), and\nanyone with the page open can read it. Never pass a server secret you would not\nshow the user.\n\n### Multiline\n\nWith `multiline` the value sits in a `pre` that keeps its line breaks. A line\nthat is too long wraps inside the box, and a single-line value with no spaces\nbreaks anywhere, so a long token never widens the page.\n\n### Download\n\n`download` makes a Blob of the value, clicks a temporary anchor with the given\n`filename` and revokes the blob URL. The file type is plain text unless\n`download.type` says otherwise.\n\n### Forms\n\n`CopyField` shows a value; it is not a form field and submits nothing. Use an\ninput for a value the user edits.\n\n### Stacked and inline\n\nStacked (the default) puts the label above a filled box and the actions below it,\nwith borderless text buttons: the form for an API key or recovery codes.\n\n`layout=\"inline\"` is one row: a small `text.secondary` label, the value as plain\nmono text, then bordered Copy (and Show, Download) buttons. Copy reads \"Copy\" with\nno icon, then \"Copied\" with a check. `variant=\"box\"` puts the filled box back on an\ninline value, `variant=\"plain\"` takes it off a stacked one, and\n`copyButtonType=\"text\"` gives an inline row the borderless buttons and the Copy\nicon (`\"default\"` does the opposite for a stacked one). `prefix` draws a faint\ndecorative icon before the value in either layout (`prefix={KeyIcon}`), so name the\nfield with `label`. See the Settings rows example.\n\n### On a phone\n\nAn inline row never wraps: the label, the value and the buttons stay on one line\nand the value shrinks first, ending in an ellipsis (on the left with\n`truncate=\"start\"`). With Show, Download and Copy together the value gets short,\nso use the stacked layout for a secret you also download. Each action keeps its\n44px hit area.\n\n### Styling\n\n`className` lands on the root, which is a `group` named by `label` (with no\n`label` there is no group). A boxed value uses the `cardHeader` background with corners\nthat follow surface depth ([corners](../corners.md)), and a hairline ring in both\nschemes directly on a page, since the box is barely distinct from the page there. On a phone each action has a 44px hit area.\n\n## Do / don't\n\n- Do give each field on a page a `label` and a specific `copyLabel`.\n- Do use `multiline` for a list, one item per line, with `download` when the user\n  will want to keep it.\n- Don't rely on `secret` to protect a value that the page should not hold.",
+      "body": "`CopyField` shows a value in a mono box with a Copy button under it: an API key,\na token, a list of recovery codes. With `layout=\"inline\"` it is one quiet row\nfor a settings page. A `secret` value starts as dots with a Show\nbutton, and `download` adds a button that saves the value as a file.\n\nUse something else for: a value the user edits (`TextInput`, `TextArea`), code\nwith highlighting (`CodeBlock`), a short name or expression inside a sentence\n(`Code`).\n\n## Usage\n\n### Copy\n\nCopy tries the clipboard API and falls back to the legacy copy command where the\nAPI is missing (a page on plain HTTP), the same as `CodeBlock`. The button reads\nCopied for two seconds, or Could not copy, and a status region announces the\nresult. `copyLabel` is the idle button's accessible name; give it a name that\nsays what is copied (\"Copy API key\") when a page holds several fields.\n\n### Secrets\n\n`secret` hides the value behind a fixed row of dots, so its length is not shown.\nThe Show button reads Hide while the value is visible; its text carries the\nstate, so it sets no `aria-pressed`. Copy and Download use the real value in either state.\n\nThis is a display convenience, not protection: the value is still in the page's\nmemory and in the props while it is hidden (not in the DOM until shown), and\nanyone with the page open can read it. Never pass a server secret you would not\nshow the user.\n\n### Multiline\n\nWith `multiline` the value sits in a `pre` that keeps its line breaks. A line\nthat is too long wraps inside the box, and a single-line value with no spaces\nbreaks anywhere, so a long token never widens the page.\n\n### Download\n\n`download` makes a Blob of the value, clicks a temporary anchor with the given\n`filename` and revokes the blob URL. The file type is plain text unless\n`download.type` says otherwise.\n\n### Forms\n\n`CopyField` shows a value; it is not a form field and submits nothing. Use an\ninput for a value the user edits.\n\n### Stacked and inline\n\nStacked (the default) puts the label above a filled box and the actions below it,\nwith borderless text buttons: the form for an API key or recovery codes.\n\n`layout=\"inline\"` is one row: a small `text.secondary` label, the value as plain\nmono text, then bordered Copy (and Show, Download) buttons. Copy reads \"Copy\" with\nno icon, then \"Copied\" with a check. `variant=\"box\"` puts the filled box back on an\ninline value, `variant=\"plain\"` takes it off a stacked one, and\n`copyButtonType=\"text\"` gives an inline row the borderless buttons and the Copy\nicon (`\"default\"` does the opposite for a stacked one). `prefix` draws a faint\ndecorative icon before the value in either layout (`prefix={KeyIcon}`), so name the\nfield with `label`; a stacked box beside it still fills the row. See the Settings\nrows and Stacked with a prefix examples.\n\n### On a phone\n\nAn inline row never wraps: the label, the value and the buttons stay on one line\nand the value shrinks first, ending in an ellipsis (on the left with\n`truncate=\"start\"`). If the row is still too tight, the label shrinks next and\nends in an ellipsis, with its full text in a `title`; it still names the group in\nfull for assistive tech. The buttons never shrink. With Show, Download and Copy together the value gets short,\nso use the stacked layout for a secret you also download. Each action keeps its\n44px hit area.\n\n### Styling\n\n`className` lands on the root, which is a `group` named by `label` (with no\n`label` there is no group). A boxed value uses the `cardHeader` background with corners\nthat follow surface depth ([corners](../corners.md)), and a hairline ring in both\nschemes directly on a page, since the box is barely distinct from the page there. On a phone each action has a 44px hit area.\n\n## Do / don't\n\n- Do give each field on a page a `label` and a specific `copyLabel`.\n- Do use `multiline` for a list, one item per line, with `download` when the user\n  will want to keep it.\n- Don't rely on `secret` to protect a value that the page should not hold.",
       "examples": [
         {
           "file": "src/control/copy-field/examples/01-basic.tsx",
@@ -6770,6 +6770,14 @@
           "title": "Settings rows",
           "description": "Inline rows, aligned by a `CopyFieldList`, are the quiet form: a small label, the value as plain mono text, then a bordered Copy button, all on one line (on a phone too, where the value shrinks first). `truncate=\"start\"` keeps the end of a URL visible, and `prefix` adds a faint decorative icon before a value. Use the stacked layout for a secret you also download.",
           "code": "import { Card } from '@korzun/design/component';\nimport { CopyField, CopyFieldList } from '@korzun/design/control';\nimport { KeyIcon } from '@korzun/design/icon';\n\nexport default function SettingsRows() {\n  return (\n    <Card title=\"Connections\">\n      <CopyFieldList>\n        <CopyField\n          layout=\"inline\"\n          truncate=\"start\"\n          label=\"Default\"\n          value=\"https://projects.example.com/feeds/default/index.xml\"\n          copyLabel=\"Copy default URL\"\n        />\n        <CopyField\n          layout=\"inline\"\n          truncate=\"start\"\n          label=\"Staging\"\n          value=\"https://staging.example.com/feeds/team/index.xml\"\n          copyLabel=\"Copy staging URL\"\n        />\n        <CopyField\n          layout=\"inline\"\n          secret\n          prefix={KeyIcon}\n          label=\"API token\"\n          value=\"tok_live_example0000000000\"\n          copyLabel=\"Copy API token\"\n        />\n      </CopyFieldList>\n    </Card>\n  );\n}\n"
+        },
+        {
+          "file": "src/control/copy-field/examples/07-stacked-prefix.tsx",
+          "slug": "stacked-prefix",
+          "order": 7,
+          "title": "Stacked with a prefix",
+          "description": "`prefix` puts a faint decorative icon left of the value box in the stacked layout too. The box still fills the row, however short the value, so a column of keys lines up.",
+          "code": "import { Space } from '@korzun/design/component';\nimport { CopyField } from '@korzun/design/control';\nimport { KeyIcon } from '@korzun/design/icon';\n\nexport default function StackedPrefix() {\n  return (\n    <Space direction=\"vertical\" gap=\"lg\">\n      <CopyField\n        prefix={KeyIcon}\n        label=\"Publishable key\"\n        value=\"pk_live_51Hx\"\n        copyLabel=\"Copy publishable key\"\n      />\n      <CopyField\n        prefix={KeyIcon}\n        secret\n        label=\"Secret key\"\n        value=\"demo_secret_4Rk9Qx7Lm0Zk3VnPcR5yT2b\"\n        copyLabel=\"Copy secret key\"\n      />\n    </Space>\n  );\n}\n"
         }
       ],
       "preview": {
@@ -6814,13 +6822,13 @@
               "name": "label",
               "type": "string",
               "required": false,
-              "description": "Visible label above the value. It names the field's group for assistive tech; without one there is no group."
+              "description": "Visible label above the value (before it, inline). It names the field's group for assistive tech; without one there is no group. Inline, a label that does not fit ends in an ellipsis once the value has shrunk, with the full text in its `title`."
             },
             {
               "name": "layout",
               "type": "'stacked' | 'inline'",
               "required": false,
-              "description": "`'stacked'` (default) puts the label above the value and the actions below it; `'inline'` is one quiet row: a small label, the value on one line with an ellipsis, then the actions. The row never wraps, on a phone too: the value shrinks first. `multiline` is ignored inline.",
+              "description": "`'stacked'` (default) puts the label above the value and the actions below it; `'inline'` is one quiet row: a small label, the value on one line with an ellipsis, then the actions. The row never wraps, on a phone too: the value shrinks first, then the label, each with an ellipsis. `multiline` is ignored inline.",
               "default": "'stacked'"
             },
             {
@@ -6840,7 +6848,7 @@
               "name": "prefix",
               "type": "ComponentType<IconProps>",
               "required": false,
-              "description": "A decorative icon before the value (`prefix={KeyIcon}`), an icon component, not an element. It sits left of the value box in the stacked layout, and before the value inline. It is `text.faint`, the size of `TextInput`'s prefix, and hidden from screen readers, so name the field with `label`."
+              "description": "A decorative icon before the value (`prefix={KeyIcon}`), an icon component, not an element. It sits left of the value box in the stacked layout, where the box still fills the row, and before the value inline. It is `text.faint`, the size of `TextInput`'s prefix, and hidden from screen readers, so name the field with `label`."
             },
             {
               "name": "ref",
@@ -7090,7 +7098,7 @@
           "tags": [
             "CopyField"
           ],
-          "text": "An inline row no longer wraps on a phone. Before, the value took a full line and the actions wrapped under it; now the label, value and actions stay on one line and the value shrinks first, with its ellipsis. For a secret you also download, use the stacked layout. The 44px tap targets stay."
+          "text": "An inline row no longer wraps on a phone. Before, the value took a full line and the actions wrapped under it; now the label, value and actions stay on one line and the value shrinks first, with its ellipsis, then the label, which ends in an ellipsis too and keeps its full text in a `title` (the group's accessible name is unchanged). The buttons never shrink. For a secret you also download, use the stacked layout. The 44px tap targets stay."
         },
         {
           "version": "0.10.0",
@@ -7098,7 +7106,7 @@
           "tags": [
             "CopyField"
           ],
-          "text": "New `prefix` (an icon component, such as `KeyIcon`): a decorative `text.faint` icon before the value, `aria-hidden`, the size of `TextInput`'s prefix, in both layouts."
+          "text": "New `prefix` (an icon component, such as `KeyIcon`): a decorative `text.faint` icon before the value, `aria-hidden`, the size of `TextInput`'s prefix, in both layouts. A stacked value box beside it still fills the row."
         },
         {
           "version": "0.9.0",
@@ -7149,7 +7157,7 @@
         "CopyFieldListProps"
       ],
       "importLine": "import { CopyFieldList, type CopyFieldListProps } from '@korzun/design/control'",
-      "body": "`CopyFieldList` wraps `CopyField`s so that their inline rows share three\ncolumns: the labels, the values and the Copy buttons line up down the list, with\nthe label column as wide as the longest label. Use it for a settings card of feed\nURLs or keys.\n\nUse something else for: a single field (`CopyField` alone), or rows that edit\nvalues (`FieldList`).\n\n## Usage\n\n### Columns\n\nThe label column fits its longest label, the value takes the rest and shrinks\nwith an ellipsis, and the actions column fits the widest set of buttons. The\ngap between columns and rows is `space.md`.\n\n### Mixed children\n\nA stacked `CopyField` in the list spans all three columns, as a block. An inline\nfield with no `label` keeps an empty label cell (hidden from assistive tech), so\nits value and buttons stay in their columns.\n\n### Without subgrid\n\nIn a browser without CSS subgrid the list is a plain column of fields and each\ninline row sizes its own columns, so nothing breaks but the alignment.\n\n### Styling\n\n`className` lands on the root `<div>`, and `ref` is that element.\n\n## Do / don't\n\n- Do give every inline field a `label` unless the value stands alone.\n- Don't put anything but `CopyField`s in the list; other children land in the\n  grid's cells.",
+      "body": "`CopyFieldList` wraps `CopyField`s so that their inline rows share three\ncolumns: the labels, the values and the Copy buttons line up down the list, with\nthe label column as wide as the longest label. Use it for a settings card of feed\nURLs or keys.\n\nUse something else for: a single field (`CopyField` alone), or rows that edit\nvalues (`FieldList`).\n\n## Usage\n\n### Columns\n\nThe label column fits its longest label, the value takes the rest and shrinks\nwith an ellipsis, and the actions column fits the widest set of buttons, with\neach row's buttons at its end. The gap between columns and rows is `space.md`.\n\nOn a narrow screen the value shrinks first, then the label column, whose labels\nend in an ellipsis (each keeps its full text in a `title`). The actions column\nnever shrinks, so the buttons never overlap a label.\n\n### Mixed children\n\nA stacked `CopyField` in the list spans all three columns, as a block. An inline\nfield with no `label` keeps an empty label cell (hidden from assistive tech), so\nits value and buttons stay in their columns.\n\n### Without subgrid\n\nIn a browser without CSS subgrid the list is a plain column of fields and each\ninline row sizes its own columns, so nothing breaks but the alignment.\n\n### Styling\n\n`className` lands on the root `<div>`, and `ref` is that element.\n\n## Do / don't\n\n- Do give every inline field a `label` unless the value stands alone.\n- Don't put anything but `CopyField`s in the list; other children land in the\n  grid's cells.",
       "examples": [
         {
           "file": "src/control/copy-field-list/examples/01-basic.tsx",
@@ -7209,7 +7217,7 @@
           "tags": [
             "CopyFieldList"
           ],
-          "text": "New `CopyFieldList` (control): wraps inline `CopyField`s in three shared columns (label, value, actions) so they line up, with each row's buttons at the end of the actions column. An unlabelled inline field keeps an empty label cell, and a stacked field spans every column. Without subgrid support the fields stack as ordinary rows."
+          "text": "New `CopyFieldList` (control): wraps inline `CopyField`s in three shared columns (label, value, actions) so they line up, with each row's buttons at the end of the actions column. On a narrow screen the value shrinks first, then the label column (its labels end in an ellipsis); the actions column always holds its buttons, so they never overlap a label. An unlabelled inline field keeps an empty label cell, and a stacked field spans every column. Without subgrid support the fields stack as ordinary rows."
         }
       ]
     },
@@ -17070,7 +17078,7 @@
           "tags": [
             "CopyField"
           ],
-          "text": "An inline row no longer wraps on a phone. Before, the value took a full line and the actions wrapped under it; now the label, value and actions stay on one line and the value shrinks first, with its ellipsis. For a secret you also download, use the stacked layout. The 44px tap targets stay."
+          "text": "An inline row no longer wraps on a phone. Before, the value took a full line and the actions wrapped under it; now the label, value and actions stay on one line and the value shrinks first, with its ellipsis, then the label, which ends in an ellipsis too and keeps its full text in a `title` (the group's accessible name is unchanged). The buttons never shrink. For a secret you also download, use the stacked layout. The 44px tap targets stay."
         },
         {
           "version": "0.10.0",
@@ -17078,7 +17086,7 @@
           "tags": [
             "CopyFieldList"
           ],
-          "text": "New `CopyFieldList` (control): wraps inline `CopyField`s in three shared columns (label, value, actions) so they line up, with each row's buttons at the end of the actions column. An unlabelled inline field keeps an empty label cell, and a stacked field spans every column. Without subgrid support the fields stack as ordinary rows."
+          "text": "New `CopyFieldList` (control): wraps inline `CopyField`s in three shared columns (label, value, actions) so they line up, with each row's buttons at the end of the actions column. On a narrow screen the value shrinks first, then the label column (its labels end in an ellipsis); the actions column always holds its buttons, so they never overlap a label. An unlabelled inline field keeps an empty label cell, and a stacked field spans every column. Without subgrid support the fields stack as ordinary rows."
         },
         {
           "version": "0.10.0",
@@ -17126,7 +17134,7 @@
           "tags": [
             "CopyField"
           ],
-          "text": "New `prefix` (an icon component, such as `KeyIcon`): a decorative `text.faint` icon before the value, `aria-hidden`, the size of `TextInput`'s prefix, in both layouts."
+          "text": "New `prefix` (an icon component, such as `KeyIcon`): a decorative `text.faint` icon before the value, `aria-hidden`, the size of `TextInput`'s prefix, in both layouts. A stacked value box beside it still fills the row."
         },
         {
           "version": "0.10.0",

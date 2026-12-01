@@ -570,6 +570,55 @@ describe('CopyField', () => {
         renderWithProviders(<CopyField layout="inline" value="abc" />);
         expect(document.querySelector('[aria-hidden="true"]')).toBeNull();
       });
+
+      it('a stacked box grows to fill its row, not the width of its text', () => {
+        renderWithProviders(<CopyField prefix={KeyIcon} value="abc" />);
+        const style = getComputedStyle(screen.getByText('abc'));
+        expect(style.flexGrow).toBe('1');
+        expect(style.flexShrink).toBe('1');
+        expect(style.flexBasis).toBe('auto');
+        expect(style.minWidth).toBe('0px');
+      });
+
+      it('a stacked box without a prefix is not a flex item that grows', () => {
+        renderWithProviders(<CopyField value="abc" />);
+        expect(getComputedStyle(screen.getByText('abc')).flexGrow).not.toBe('1');
+      });
+    });
+
+    describe('tight row', () => {
+      it('the label shrinks after the value, to an ellipsis', () => {
+        inline();
+        const label = getComputedStyle(screen.getByText('URL'));
+        expect(label.flexGrow).toBe('0');
+        expect(label.flexShrink).toBe('1');
+        expect(label.flexBasis).toBe('auto');
+        expect(label.minWidth).toBe('0px');
+        expect(label.overflow).toBe('hidden');
+        expect(label.textOverflow).toBe('ellipsis');
+        expect(label.whiteSpace).toBe('nowrap');
+        // The value's basis is 0, so it gives up its width before the label does.
+        // jsdom drops a unitless `0` basis, so read the value's own rule.
+        const rules = [...css().matchAll(/([^{}]+)\{([^{}]*)\}/g)];
+        const valueRule = rules
+          .filter(([, selector]) =>
+            [...valueOf().classList].some((name) => selector!.trim() === `.${name}`)
+          )
+          .map(([, , body]) => body)
+          .join('');
+        expect(valueRule).toContain('flex: 1 1 0;');
+      });
+
+      it('the label carries its full text as a title and still names the group', () => {
+        inline();
+        expect(screen.getByText('URL')).toHaveAttribute('title', 'URL');
+        expect(screen.getByRole('group', { name: 'URL' })).toBeInTheDocument();
+      });
+
+      it('the stacked label has no title', () => {
+        renderWithProviders(<CopyField label="Key" value="abc" />);
+        expect(screen.getByText('Key')).not.toHaveAttribute('title');
+      });
     });
 
     it.each([

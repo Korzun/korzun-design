@@ -14,7 +14,7 @@ import { useStyle } from './style.js';
 export type CopyFieldProps = {
   /** The text shown, copied and downloaded. */
   value: string;
-  /** Visible label above the value. It names the field's group for assistive tech; without one there is no group. */
+  /** Visible label above the value (before it, inline). It names the field's group for assistive tech; without one there is no group. Inline, a label that does not fit ends in an ellipsis once the value has shrunk, with the full text in its `title`. */
   label?: string;
   /** Shows a fixed row of dots instead of the value until the Show button is pressed. Copy and Download use the real value either way. */
   secret?: boolean;
@@ -24,13 +24,13 @@ export type CopyFieldProps = {
   multiline?: boolean;
   /** The Copy button's accessible name while idle; its visible text stays "Copy". */
   copyLabel?: string;
-  /** `'stacked'` (default) puts the label above the value and the actions below it; `'inline'` is one quiet row: a small label, the value on one line with an ellipsis, then the actions. The row never wraps, on a phone too: the value shrinks first. `multiline` is ignored inline. */
+  /** `'stacked'` (default) puts the label above the value and the actions below it; `'inline'` is one quiet row: a small label, the value on one line with an ellipsis, then the actions. The row never wraps, on a phone too: the value shrinks first, then the label, each with an ellipsis. `multiline` is ignored inline. */
   layout?: 'stacked' | 'inline';
   /** `'box'` draws the value in a filled box; `'plain'` draws it as mono text with no box and no padding. Unset, inline is `'plain'` and stacked is `'box'`. */
   variant?: 'box' | 'plain';
   /** The Button type of Copy, Show and Download: `'default'` is a bordered Button, and Copy then shows no icon while idle; `'text'` is a borderless Button, and Copy keeps its icon. Unset, inline is `'default'` and stacked is `'text'`, because a second outline under a box is noise. */
   copyButtonType?: 'text' | 'default';
-  /** A decorative icon before the value (`prefix={KeyIcon}`), an icon component, not an element. It sits left of the value box in the stacked layout, and before the value inline. It is `text.faint`, the size of `TextInput`'s prefix, and hidden from screen readers, so name the field with `label`. */
+  /** A decorative icon before the value (`prefix={KeyIcon}`), an icon component, not an element. It sits left of the value box in the stacked layout, where the box still fills the row, and before the value inline. It is `text.faint`, the size of `TextInput`'s prefix, and hidden from screen readers, so name the field with `label`. */
   prefix?: ComponentType<IconProps>;
   /** Inline only: which end of a long value is clipped. `'start'` keeps the end visible (a URL's path) and draws the ellipsis on the left. */
   truncate?: 'end' | 'start';
@@ -102,7 +102,8 @@ export const CopyField = ({
     multi && styles.multiline,
     inline && styles.inlineValue,
     inline && inList && !Prefix && styles.listValue,
-    inline && truncate === 'start' && !hidden && styles.truncateStart
+    inline && truncate === 'start' && !hidden && styles.truncateStart,
+    !inline && Prefix && styles.stackedPrefixValue
   );
   const shown = hidden ? (
     <span role="img" aria-label="Hidden value">
@@ -147,6 +148,8 @@ export const CopyField = ({
             size="sm"
             tone="secondary"
             weight="medium"
+            // A tight row ellipsises the label; the title holds the full text.
+            title={label}
             className={cx(styles.inlineLabel, inList && styles.listLabel)}
           >
             {label}

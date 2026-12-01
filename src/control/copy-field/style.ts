@@ -11,8 +11,10 @@ import { createUseStyles, type Theme } from '../../theme/index.js';
 // - `0` reset values;
 // - `nowrap`, `hidden`, `ellipsis`, `rtl`, `left`: the inline value's one line,
 //   its ellipsis and start truncation;
-// - `1 / -1`, `1`, `2`, `3`, `subgrid`, `end`: grid lines, tracks and the
-//   actions' alignment in a CopyFieldList.
+// - `1 / -1`, `1`, `2`, `3`, `subgrid`, `end`, `max-content`: grid lines,
+//   tracks, and the actions' alignment and width in a CopyFieldList;
+// - `0 1 auto`, `1 1 auto`: the inline label shrinks after the value, and a
+//   stacked prefixed box grows to fill its row.
 // The value box draws a text surface, so it sets font family, size and text
 // colour from the theme tokens, which the skill normally leaves to `Text`.
 export const useStyle = createUseStyles((theme: Theme) => ({
@@ -43,7 +45,14 @@ export const useStyle = createUseStyles((theme: Theme) => ({
     textOverflow: 'ellipsis',
     overflowWrap: 'normal',
   },
-  inlineLabel: { flexShrink: 0 },
+  // The label shrinks only once the value (basis 0) has, ending in an ellipsis.
+  inlineLabel: {
+    flex: '0 1 auto',
+    minWidth: 0,
+    overflow: 'hidden',
+    textOverflow: 'ellipsis',
+    whiteSpace: 'nowrap',
+  },
   // The ellipsis then sits at the left; the bdi keeps the text's own order.
   truncateStart: { direction: 'rtl', textAlign: 'left' },
   multiline: { whiteSpace: 'pre-wrap' },
@@ -55,6 +64,8 @@ export const useStyle = createUseStyles((theme: Theme) => ({
     minWidth: 0,
   },
   inlineValueRow: { flex: '1 1 0' },
+  // Stacked with a prefix: the box fills the rest of the row, not its text's width.
+  stackedPrefixValue: { flex: '1 1 auto', minWidth: 0 },
   prefix: { display: 'flex', flexShrink: 0, color: theme.color.text.faint },
   // Corners follow the depth the field sits at (lg, md, sm).
   depth0: { borderRadius: theme.radius.lg },
@@ -80,5 +91,6 @@ export const useStyle = createUseStyles((theme: Theme) => ({
   listLabel: { gridColumn: 1 },
   listValue: { gridColumn: 2 },
   // `end`: a row with one button lines it up with the last button of a wider row.
-  listActions: { gridColumn: 3, justifySelf: 'end' },
+  // `max-content`: the buttons never squeeze into the label's column.
+  listActions: { gridColumn: 3, justifySelf: 'end', minWidth: 'max-content' },
 }));

@@ -7,7 +7,7 @@ import { CopyField } from '../copy-field/index.js';
 import { CopyFieldList } from './index.js';
 
 describe('CopyFieldList', () => {
-  it('lays out three columns with a medium gap', () => {
+  it('lays out three columns with a medium gap: label shrinks after the value, actions never', () => {
     const ref = createRef<HTMLDivElement>();
     renderWithProviders(
       <CopyFieldList ref={ref}>
@@ -16,7 +16,7 @@ describe('CopyFieldList', () => {
     );
     const style = getComputedStyle(ref.current!);
     expect(style.display).toBe('grid');
-    expect(style.gridTemplateColumns).toBe('max-content minmax(0, 1fr) auto');
+    expect(style.gridTemplateColumns).toBe('minmax(0, max-content) minmax(0, 1fr) max-content');
     expect(style.columnGap).toBe(style.rowGap);
     expect(style.columnGap).not.toBe('');
   });
@@ -78,6 +78,23 @@ describe('CopyFieldList', () => {
     );
     expect(screen.getByText('listed').parentElement!.querySelector('[aria-hidden]')).toBeNull();
     expect(screen.getByText('loose').parentElement!.querySelector('[aria-hidden]')).toBeNull();
+  });
+
+  it('on a phone the label ellipsises and the actions keep their width, so buttons never overlap it', () => {
+    renderWithProviders(
+      <CopyFieldList>
+        <CopyField layout="inline" secret label="API token" value="tok" />
+      </CopyFieldList>
+    );
+    const label = getComputedStyle(screen.getByText('API token'));
+    expect(label.minWidth).toBe('0px');
+    expect(label.overflow).toBe('hidden');
+    expect(label.textOverflow).toBe('ellipsis');
+    expect(label.whiteSpace).toBe('nowrap');
+    const actions = screen.getByRole('button', { name: 'Show' }).parentElement!;
+    expect(actions).toContainElement(screen.getByRole('button', { name: 'Copy' }));
+    expect(getComputedStyle(actions).minWidth).toBe('max-content');
+    expect(getComputedStyle(actions).justifySelf).toBe('end');
   });
 
   it('merges className and forwards ref to the root div', () => {

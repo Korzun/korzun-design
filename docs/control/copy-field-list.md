@@ -24,8 +24,12 @@ values (`FieldList`).
 ### Columns
 
 The label column fits its longest label, the value takes the rest and shrinks
-with an ellipsis, and the actions column fits the widest set of buttons. The
-gap between columns and rows is `space.md`.
+with an ellipsis, and the actions column fits the widest set of buttons, with
+each row's buttons at its end. The gap between columns and rows is `space.md`.
+
+On a narrow screen the value shrinks first, then the label column, whose labels
+end in an ellipsis (each keeps its full text in a `title`). The actions column
+never shrinks, so the buttons never overlap a label.
 
 ### Mixed children
 
@@ -114,6 +118,6 @@ export default function Basic() {
 
 ## Changelog
 
-- **0.10.0** (2026-12-01): New `CopyFieldList` (control): wraps inline `CopyField`s in three shared columns (label, value, actions) so they line up, with each row's buttons at the end of the actions column. An unlabelled inline field keeps an empty label cell, and a stacked field spans every column. Without subgrid support the fields stack as ordinary rows.
+- **0.10.0** (2026-12-01): New `CopyFieldList` (control): wraps inline `CopyField`s in three shared columns (label, value, actions) so they line up, with each row's buttons at the end of the actions column. On a narrow screen the value shrinks first, then the label column (its labels end in an ellipsis); the actions column always holds its buttons, so they never overlap a label. An unlabelled inline field keeps an empty label cell, and a stacked field spans every column. Without subgrid support the fields stack as ordinary rows.
 
 <!-- /generated:changelog -->

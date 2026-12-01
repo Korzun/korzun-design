@@ -70,13 +70,16 @@ inline value, `variant="plain"` takes it off a stacked one, and
 `copyButtonType="text"` gives an inline row the borderless buttons and the Copy
 icon (`"default"` does the opposite for a stacked one). `prefix` draws a faint
 decorative icon before the value in either layout (`prefix={KeyIcon}`), so name the
-field with `label`. See the Settings rows example.
+field with `label`; a stacked box beside it still fills the row. See the Settings
+rows and Stacked with a prefix examples.
 
 ### On a phone
 
 An inline row never wraps: the label, the value and the buttons stay on one line
 and the value shrinks first, ending in an ellipsis (on the left with
-`truncate="start"`). With Show, Download and Copy together the value gets short,
+`truncate="start"`). If the row is still too tight, the label shrinks next and
+ends in an ellipsis, with its full text in a `title`; it still names the group in
+full for assistive tech. The buttons never shrink. With Show, Download and Copy together the value gets short,
 so use the stacked layout for a secret you also download. Each action keeps its
 44px hit area.
 
@@ -260,6 +263,36 @@ export default function SettingsRows() {
 }
 ```
 
+### Stacked with a prefix
+
+`prefix` puts a faint decorative icon left of the value box in the stacked layout too. The box still fills the row, however short the value, so a column of keys lines up.
+
+```tsx
+import { Space } from '@korzun/design/component';
+import { CopyField } from '@korzun/design/control';
+import { KeyIcon } from '@korzun/design/icon';
+
+export default function StackedPrefix() {
+  return (
+    <Space direction="vertical" gap="lg">
+      <CopyField
+        prefix={KeyIcon}
+        label="Publishable key"
+        value="pk_live_51Hx"
+        copyLabel="Copy publishable key"
+      />
+      <CopyField
+        prefix={KeyIcon}
+        secret
+        label="Secret key"
+        value="demo_secret_4Rk9Qx7Lm0Zk3VnPcR5yT2b"
+        copyLabel="Copy secret key"
+      />
+    </Space>
+  );
+}
+```
+
 <!-- /generated:examples -->
 
 <!-- generated:props -->
@@ -272,11 +305,11 @@ export default function SettingsRows() {
 | `copyButtonType` | `'text' \| 'default'` |  | The Button type of Copy, Show and Download: `'default'` is a bordered Button, and Copy then shows no icon while idle; `'text'` is a borderless Button, and Copy keeps its icon. Unset, inline is `'default'` and stacked is `'text'`, because a second outline under a box is noise. |
 | `copyLabel` | `string` | `'Copy'` | The Copy button's accessible name while idle; its visible text stays "Copy". |
 | `download` | `{ filename: string; type?: string; }` |  | Adds a Download button that saves `value` as a file named `filename`, of MIME `type` (plain text unless set). |
-| `label` | `string` |  | Visible label above the value. It names the field's group for assistive tech; without one there is no group. |
-| `layout` | `'stacked' \| 'inline'` | `'stacked'` | `'stacked'` (default) puts the label above the value and the actions below it; `'inline'` is one quiet row: a small label, the value on one line with an ellipsis, then the actions. The row never wraps, on a phone too: the value shrinks first. `multiline` is ignored inline. |
+| `label` | `string` |  | Visible label above the value (before it, inline). It names the field's group for assistive tech; without one there is no group. Inline, a label that does not fit ends in an ellipsis once the value has shrunk, with the full text in its `title`. |
+| `layout` | `'stacked' \| 'inline'` | `'stacked'` | `'stacked'` (default) puts the label above the value and the actions below it; `'inline'` is one quiet row: a small label, the value on one line with an ellipsis, then the actions. The row never wraps, on a phone too: the value shrinks first, then the label, each with an ellipsis. `multiline` is ignored inline. |
 | `multiline` | `boolean` | `false` | Keeps the line breaks of `value` in a `pre`, wrapping lines that are too long. |
 | `onCopy` | `() => void` |  | Called once after Copy has written to the clipboard, not when it fails. It fires even if the field unmounted while the write was pending, so a countdown or toast started from it can still end. |
-| `prefix` | `ComponentType<IconProps>` |  | A decorative icon before the value (`prefix={KeyIcon}`), an icon component, not an element. It sits left of the value box in the stacked layout, and before the value inline. It is `text.faint`, the size of `TextInput`'s prefix, and hidden from screen readers, so name the field with `label`. |
+| `prefix` | `ComponentType<IconProps>` |  | A decorative icon before the value (`prefix={KeyIcon}`), an icon component, not an element. It sits left of the value box in the stacked layout, where the box still fills the row, and before the value inline. It is `text.faint`, the size of `TextInput`'s prefix, and hidden from screen readers, so name the field with `label`. |
 | `ref` | `Ref<HTMLDivElement>` |  | Ref to the root `<div>`. |
 | `renderValue` | `(value: string) => ReactNode` |  | Draws the shown value, such as digits and symbols in different colours. Copy and Download still use `value`. Not called while a `secret` is hidden. |
 | `secret` | `boolean` | `false` | Shows a fixed row of dots instead of the value until the Show button is pressed. Copy and Download use the real value either way. |
@@ -331,8 +364,8 @@ export default function SettingsRows() {
 - **0.10.0** (2026-12-01): The inline value is plain mono text. Before, `layout="inline"` drew the value in a filled `bg.cardHeader` box; now it has no box and no padding. New `variant` (`'box' | 'plain'`) sets it either way: `variant="box"` restores the inline box, and a stacked field with `variant="plain"` loses its box. Stacked is unchanged.
 - **0.10.0** (2026-12-01): The inline label is small and quiet. Before it was body size and semibold; now it is `fontSize.sm`, `text.secondary` and `fontWeight.medium`. It still names the group. The stacked label is unchanged.
 - **0.10.0** (2026-12-01): The inline Copy, Show and Download buttons are bordered. Before they were text buttons and Copy showed a copy icon; now they are default Buttons and Copy shows no icon while idle, then "Copied" with a check. New `copyButtonType` (`'text' | 'default'`): `copyButtonType="text"` restores the old inline look, and a stacked field with `'default'` gets the bordered buttons. Stacked keeps text buttons and the icon.
-- **0.10.0** (2026-12-01): An inline row no longer wraps on a phone. Before, the value took a full line and the actions wrapped under it; now the label, value and actions stay on one line and the value shrinks first, with its ellipsis. For a secret you also download, use the stacked layout. The 44px tap targets stay.
-- **0.10.0** (2026-12-01): New `prefix` (an icon component, such as `KeyIcon`): a decorative `text.faint` icon before the value, `aria-hidden`, the size of `TextInput`'s prefix, in both layouts.
+- **0.10.0** (2026-12-01): An inline row no longer wraps on a phone. Before, the value took a full line and the actions wrapped under it; now the label, value and actions stay on one line and the value shrinks first, with its ellipsis, then the label, which ends in an ellipsis too and keeps its full text in a `title` (the group's accessible name is unchanged). The buttons never shrink. For a secret you also download, use the stacked layout. The 44px tap targets stay.
+- **0.10.0** (2026-12-01): New `prefix` (an icon component, such as `KeyIcon`): a decorative `text.faint` icon before the value, `aria-hidden`, the size of `TextInput`'s prefix, in both layouts. A stacked value box beside it still fills the row.
 - **0.9.0** (2026-11-30): New `layout="inline"`: one row with the label as text before the value box, the value on one line with an ellipsis, then the actions, which wrap under the value on a phone (`multiline` is ignored inline). The box has the full value as its `title`, except while a secret is hidden.
 - **0.9.0** (2026-11-30): New `truncate="start"` (inline): clips from the left so the end of a URL stays visible, with `direction: rtl` on the box and the value in a `<bdi dir="ltr">`.
 - **0.9.0** (2026-11-30): New `onCopy`, called once after the clipboard write succeeds (never on failure) and `renderValue`, which draws the shown value (for example coloured digits and symbols) while Copy and Download use the raw value; it is not called while a secret is hidden.
