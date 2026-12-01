@@ -13336,7 +13336,7 @@
         "TableProps"
       ],
       "importLine": "import { Table, type TableColumn, type TableProps } from '@korzun/design/component'",
-      "body": "A generic data table: pass `columns` and `rows` and it draws a bordered box\nwith a header row and a row per item. On a wide screen it scrolls sideways\ninside its own box when it is too wide; on a phone each row stacks, with every\nvalue labelled by its column title.\n\nUse something else for: a short list of items with actions (`CardRow`), a\nlist of name and value pairs (`MetaLine`), a layout grid (`Space`). A table is for data with the same fields in every row.\n\n## Usage\n\n### Columns and rows\n\nEach column has a `key` and a `title`. By default a cell shows the row's field\nnamed by `key`; `render(row, index)` draws it instead, for a `Chip` or a\n`Button`. A missing value (`null` or `undefined`) shows a dash; `0`, `false`\nand `''` show as themselves. Type the table with its row type\n(`<Table<Book> … />`) to check `render` and `rowKey`.\n\n### `rowKey`\n\nName the field that identifies a row (`rowKey=\"id\"`), or pass a function that\nreturns a unique string (`rowKey={(row, i) => row.isbn}`). It must be unique\nand stable, as a React key is.\n\n### Phone layout, `label` and `wide`\n\nBelow the mobile breakpoint the header is hidden for sighted users and each\nrow becomes a block: short cells share a line, each prefixed by its column\n`title` and a colon. `label` renames that prefix, and `label: false` shows the\nvalue bare (for a button). `wide: true` gives a cell the full width of the\nstacked row, for a long description. Pass `ariaLabel` to name the table for\nscreen readers.\n\n### Empty\n\nWith no rows the header stays. `empty` fills one row across all columns; omit\nit and the table shows the header only.\n\n### Scrolling and `minWidth`\n\nThe table never widens the page: it scrolls inside its box. `minWidth`\n(`'40rem'`) keeps columns readable by making the table that wide on a wide\nscreen before it scrolls. A phone ignores it, because rows stack there.\n`width` on a column sets its heading's width, `nowrap` keeps a value on one\nline and `align: 'end'` right-aligns numbers.\n\n### Corners\n\nThe box's corners follow where it sits: `radius.lg` on the page, `md` in a\nCard, `sm` deeper, and a control in a cell sits one level deeper still. See\n[corners](../corners.md).\n\n## Do / don't\n\n- Do use one table per dataset, with the same fields in every row.\n- Do right-align numeric columns with `align: 'end'`.\n- Don't use a table for layout; use `Space`.",
+      "body": "A generic data table: pass `columns` and `rows` and it draws a box\nwith a header row and a row per item. On a wide screen it scrolls sideways\ninside its own box when it is too wide; on a phone each row stacks, with every\nvalue labelled by its column title.\n\nUse something else for: a short list of items with actions (`CardRow`), a\nlist of name and value pairs (`MetaLine`), a layout grid (`Space`). A table is for data with the same fields in every row.\n\n## Usage\n\n### Columns and rows\n\nEach column has a `key` and a `title`. By default a cell shows the row's field\nnamed by `key`; `render(row, index)` draws it instead, for a `Chip` or a\n`Button`. A missing value (`null` or `undefined`) shows a dash; `0`, `false`\nand `''` show as themselves. Type the table with its row type\n(`<Table<Book> … />`) to check `render` and `rowKey`.\n\n### `rowKey`\n\nName the field that identifies a row (`rowKey=\"id\"`), or pass a function that\nreturns a unique string (`rowKey={(row, i) => row.isbn}`). It must be unique\nand stable, as a React key is.\n\n### Phone layout, `label` and `wide`\n\nBelow the mobile breakpoint the header is hidden for sighted users and each\nrow becomes a block: short cells share a line, each prefixed by its column\n`title` and a colon. `label` renames that prefix, and `label: false` shows the\nvalue bare (for a button). `wide: true` gives a cell the full width of the\nstacked row, for a long description. Pass `ariaLabel` to name the table for\nscreen readers.\n\n### Empty\n\nWith no rows the header stays. `empty` fills one row across all columns; omit\nit and the table shows the header only.\n\n### Scrolling and `minWidth`\n\nThe table never widens the page: it scrolls inside its box. `minWidth`\n(`'40rem'`) keeps columns readable by making the table that wide on a wide\nscreen before it scrolls. A phone ignores it, because rows stack there.\n`width` on a column sets its heading's width, `nowrap` keeps a value on one\nline and `align: 'end'` right-aligns numbers.\n\n### Frame and corners\n\nOn the page the table is framed: a `border.default` hairline, `bg.card` and\ncorners that follow where it sits (`radius.lg` on the page, `md` in a\nSurface, `sm` deeper). Inside a Card, Modal or other surface it is bare: no\nborder, no background, square corners, so the card is the only box. `framed`\noverrides either way: `framed` draws the frame in a Card, `framed={false}`\nremoves it on the page. A control in a cell sits one level deeper than the\ntable. See [corners](../corners.md).\n\n### Tiles\n\n`variant=\"tiles\"` draws each row as a shaded tile (`bg.cardHeader`, `radius.md`,\nthe padding of a Switch row) with `space.sm` between them, and quiet column\nheadings with no shade. It is for a settings matrix of toggles: use\n`rowHeader` on the column naming the row, `align: 'end'` on the toggle\ncolumns, and give each Switch an `ariaLabel` of \"row (column)\". Tiles are\nnever framed (`framed` is ignored) and never stack: `stack` is ignored, the\nheader row stays on a phone and the table scrolls sideways when it must.\n\n## Do / don't\n\n- Do use one table per dataset, with the same fields in every row.\n- Do right-align numeric columns with `align: 'end'`.\n- Don't use a table for layout; use `Space`.",
       "examples": [
         {
           "file": "src/component/table/examples/01-basic.tsx",
@@ -13363,12 +13363,12 @@
           "code": "import { Table } from '@korzun/design/component';\n\ntype Book = { id: number; title: string; author: string };\n\nexport default function Empty() {\n  return (\n    <Table<Book>\n      ariaLabel=\"Books\"\n      rowKey=\"id\"\n      rows={[]}\n      empty=\"No books yet. Upload an EPUB to start your library.\"\n      columns={[\n        { key: 'title', title: 'Title' },\n        { key: 'author', title: 'Author' },\n      ]}\n    />\n  );\n}\n"
         },
         {
-          "file": "src/component/table/examples/04-in-a-card.tsx",
-          "slug": "in-a-card",
+          "file": "src/component/table/examples/04-inside-a-card.tsx",
+          "slug": "inside-a-card",
           "order": 4,
-          "title": "In a card",
-          "description": "A table inside a `Card` sits one level deeper than one on the page, so its corners are `md` (8px) instead of `lg` (16px).",
-          "code": "import { Card, Table } from '@korzun/design/component';\n\nconst books = [\n  { id: 1, title: 'Middlemarch', author: 'George Eliot' },\n  { id: 2, title: 'Persuasion', author: 'Jane Austen' },\n];\n\nexport default function InACard() {\n  return (\n    <Card title=\"Recently added\">\n      <Table\n        ariaLabel=\"Recently added\"\n        rowKey=\"id\"\n        rows={books}\n        columns={[\n          { key: 'title', title: 'Title' },\n          { key: 'author', title: 'Author' },\n        ]}\n      />\n    </Card>\n  );\n}\n"
+          "title": "Inside a card",
+          "description": "A table in a `Card` has no frame of its own: it sits on the card's surface with no border, no background and square corners, so the card is the only box. Pass `framed` to draw the frame again, with corners one step down (`md`).",
+          "code": "import { Card, Space, Table } from '@korzun/design/component';\n\nconst projects = [\n  { id: 1, name: 'Website redesign', owner: 'Ada Lovelace' },\n  { id: 2, name: 'Mobile app', owner: 'Grace Hopper' },\n];\n\nconst columns = [\n  { key: 'name', title: 'Project' },\n  { key: 'owner', title: 'Owner' },\n];\n\nexport default function InsideACard() {\n  return (\n    <Space direction=\"vertical\">\n      <Card title=\"Active projects\">\n        <Table ariaLabel=\"Active projects\" rowKey=\"id\" rows={projects} columns={columns} />\n      </Card>\n      <Card title=\"Framed\">\n        <Table ariaLabel=\"Framed projects\" rowKey=\"id\" rows={projects} columns={columns} framed />\n      </Card>\n    </Space>\n  );\n}\n"
         },
         {
           "file": "src/component/table/examples/05-numbers.tsx",
@@ -13383,8 +13383,8 @@
           "slug": "settings-matrix",
           "order": 6,
           "title": "Settings matrix",
-          "description": "`stack={false}` keeps the grid and the visible header row on a phone, and the table scrolls sideways if it must, so a toggle is still under its channel. `rowHeader` makes the first column `<th scope=\"row\">`, and each Switch is named \"event (channel)\", so a screen reader hears both.",
-          "code": "import { Table } from '@korzun/design/component';\nimport { Switch } from '@korzun/design/control';\nimport { useState } from 'react';\n\nconst events = ['New comment', 'Mention', 'Weekly digest'] as const;\nconst channels = ['Email', 'Push', 'SMS'] as const;\ntype Event = (typeof events)[number];\ntype Channel = (typeof channels)[number];\ntype Row = { event: Event };\n\nexport default function SettingsMatrix() {\n  const [on, setOn] = useState<Record<string, boolean>>({\n    'New comment:Email': true,\n    'New comment:Push': true,\n    'Mention:Push': true,\n    'Weekly digest:Email': true,\n  });\n  const toggle = (event: Event, channel: Channel, value: boolean) =>\n    setOn((prev) => ({ ...prev, [`${event}:${channel}`]: value }));\n\n  return (\n    <Table<Row>\n      ariaLabel=\"Notification settings\"\n      stack={false}\n      minWidth=\"28rem\"\n      rowKey=\"event\"\n      rows={events.map((event) => ({ event }))}\n      columns={[\n        { key: 'event', title: 'Event', rowHeader: true },\n        ...channels.map((channel) => ({\n          key: channel,\n          title: channel,\n          align: 'end' as const,\n          render: ({ event }: Row) => (\n            <Switch\n              name={`${event}-${channel}`}\n              ariaLabel={`${event} (${channel})`}\n              checked={on[`${event}:${channel}`] ?? false}\n              onChange={(value) => toggle(event, channel, value)}\n            />\n          ),\n        })),\n      ]}\n    />\n  );\n}\n"
+          "description": "`variant=\"tiles\"` draws each row as a shaded tile with a gap between, the way a Switch sits in a card, and quiet column headings above. It has no frame and never stacks, so the headings stay over their toggles on a phone and the table scrolls sideways if it must. `rowHeader` makes the event column `<th scope=\"row\">`, `align: 'end'` puts the headings over the toggles, and each Switch is named \"event (channel)\", so a screen reader hears both.",
+          "code": "import { Card, Table } from '@korzun/design/component';\nimport { Switch } from '@korzun/design/control';\nimport { useState } from 'react';\n\nconst events = ['Comment on my post', 'New follower', 'Weekly digest'] as const;\nconst channels = ['Email', 'Push'] as const;\ntype Event = (typeof events)[number];\ntype Channel = (typeof channels)[number];\ntype Row = { event: Event };\n\nexport default function SettingsMatrix() {\n  const [on, setOn] = useState<Record<string, boolean>>({\n    'Comment on my post:Email': true,\n    'Comment on my post:Push': true,\n    'New follower:Push': true,\n    'Weekly digest:Email': true,\n  });\n  const toggle = (event: Event, channel: Channel, value: boolean) =>\n    setOn((prev) => ({ ...prev, [`${event}:${channel}`]: value }));\n\n  return (\n    <Card title=\"Notifications\">\n      <Table<Row>\n        ariaLabel=\"Notification settings\"\n        variant=\"tiles\"\n        minWidth=\"22rem\"\n        rowKey=\"event\"\n        rows={events.map((event) => ({ event }))}\n        columns={[\n          { key: 'event', title: 'Event', rowHeader: true },\n          ...channels.map((channel) => ({\n            key: channel,\n            title: channel,\n            align: 'end' as const,\n            render: ({ event }: Row) => (\n              <Switch\n                name={`${event}-${channel}`}\n                ariaLabel={`${event} (${channel})`}\n                checked={on[`${event}:${channel}`] ?? false}\n                onChange={(value) => toggle(event, channel, value)}\n              />\n            ),\n          })),\n        ]}\n      />\n    </Card>\n  );\n}\n"
         }
       ],
       "preview": {
@@ -13425,6 +13425,12 @@
               "description": "Shown in one full-width row when `rows` is empty. Without it the table shows its header only."
             },
             {
+              "name": "framed",
+              "type": "boolean",
+              "required": false,
+              "description": "Draws the box: a `border.default` hairline, `bg.card` and corners that follow depth. Defaults to on the page and off inside a Card, Modal or Surface, where the table sits on the surface around it; `framed` brings the frame back there. Ignored by `variant=\"tiles\"`, which is never framed."
+            },
+            {
               "name": "minWidth",
               "type": "string",
               "required": false,
@@ -13448,6 +13454,13 @@
               "required": false,
               "description": "Stack each row on a phone (the default). `false` keeps the grid and the visible header row on a phone and scrolls sideways when it must, for a matrix of toggles. @default true",
               "default": "true"
+            },
+            {
+              "name": "variant",
+              "type": "'grid' | 'tiles'",
+              "required": false,
+              "description": "`'grid'` is a ruled table. `'tiles'` draws each row as a shaded tile with a gap between, for a settings matrix of toggles: quiet column headings, no frame, and it never stacks, so `stack` is ignored and the header row stays on a phone (the table scrolls sideways when it must). @default 'grid'",
+              "default": "'grid'"
             }
           ]
         },
@@ -13574,6 +13587,18 @@
           "dark": "0.875rem"
         },
         {
+          "path": "fontSize.sm",
+          "kind": "value",
+          "light": "0.75rem",
+          "dark": "0.75rem"
+        },
+        {
+          "path": "fontWeight.medium",
+          "kind": "value",
+          "light": "500",
+          "dark": "500"
+        },
+        {
           "path": "fontWeight.semibold",
           "kind": "value",
           "light": "600",
@@ -13610,6 +13635,12 @@
           "dark": "0.625rem"
         },
         {
+          "path": "space.md",
+          "kind": "value",
+          "light": "0.5rem",
+          "dark": "0.5rem"
+        },
+        {
           "path": "space.sm",
           "kind": "value",
           "light": "0.375rem",
@@ -13629,6 +13660,22 @@
         }
       ],
       "changelog": [
+        {
+          "version": "0.10.0",
+          "date": "2026-12-01",
+          "tags": [
+            "Table"
+          ],
+          "text": "**Breaking:** the frame follows depth. Before, every Table drew a `border.default` border, `bg.card` and rounded corners. Now it does only on the page (no surface above, or depth 0); inside a Card, Modal or Surface it has no border, no background and `border-radius: 0`. New `framed` (`boolean`, default `depth === 0`): `framed` restores the frame inside a surface and `framed={false}` removes it on the page."
+        },
+        {
+          "version": "0.10.0",
+          "date": "2026-12-01",
+          "tags": [
+            "Table"
+          ],
+          "text": "New `variant` (`'grid' | 'tiles'`, default `'grid'`). `tiles` draws each row as a `bg.cardHeader` tile with `radius.md` ends, `space.sm` apart, and quiet column headings (`fontSize.sm`, `text.secondary`, medium weight, no background) with the same horizontal padding as the cells, for a settings matrix of Switches. A `rowHeader` cell takes the label recipe's size and colour. Tiles are never framed and never stack, so `stack` is ignored."
+        },
         {
           "version": "0.9.0",
           "date": "2026-11-30",
@@ -16755,6 +16802,22 @@
             "CopyField"
           ],
           "text": "New `prefix` (an icon component, such as `KeyIcon`): a decorative `text.faint` icon before the value, `aria-hidden`, the size of `TextInput`'s prefix, in both layouts."
+        },
+        {
+          "version": "0.10.0",
+          "date": "2026-12-01",
+          "tags": [
+            "Table"
+          ],
+          "text": "**Breaking:** the frame follows depth. Before, every Table drew a `border.default` border, `bg.card` and rounded corners. Now it does only on the page (no surface above, or depth 0); inside a Card, Modal or Surface it has no border, no background and `border-radius: 0`. New `framed` (`boolean`, default `depth === 0`): `framed` restores the frame inside a surface and `framed={false}` removes it on the page."
+        },
+        {
+          "version": "0.10.0",
+          "date": "2026-12-01",
+          "tags": [
+            "Table"
+          ],
+          "text": "New `variant` (`'grid' | 'tiles'`, default `'grid'`). `tiles` draws each row as a `bg.cardHeader` tile with `radius.md` ends, `space.sm` apart, and quiet column headings (`fontSize.sm`, `text.secondary`, medium weight, no background) with the same horizontal padding as the cells, for a settings matrix of Switches. A `rowHeader` cell takes the label recipe's size and colour. Tiles are never framed and never stack, so `stack` is ignored."
         }
       ]
     },

@@ -40,6 +40,10 @@ export type TableProps<Row> = {
   minWidth?: string;
   /** Stack each row on a phone (the default). `false` keeps the grid and the visible header row on a phone and scrolls sideways when it must, for a matrix of toggles. @default true */
   stack?: boolean;
+  /** Draws the box: a `border.default` hairline, `bg.card` and corners that follow depth. Defaults to on the page and off inside a Card, Modal or Surface, where the table sits on the surface around it; `framed` brings the frame back there. Ignored by `variant="tiles"`, which is never framed. */
+  framed?: boolean;
+  /** `'grid'` is a ruled table. `'tiles'` draws each row as a shaded tile with a gap between, for a settings matrix of toggles: quiet column headings, no frame, and it never stacks, so `stack` is ignored and the header row stays on a phone (the table scrolls sideways when it must). @default 'grid' */
+  variant?: 'grid' | 'tiles';
   /** Extra class on the scrolling box, merged after the component's own. */
   className?: string;
 };
@@ -48,9 +52,10 @@ const cellValue = (value: unknown): ReactNode =>
   value === null || value === undefined ? '–' : String(value);
 
 /**
- * A data table that scrolls inside its own bordered box on a wide screen and
- * stacks each row on a phone (unless `stack={false}`). Its corners follow where it sits, and a control
- * in a cell sits one level deeper.
+ * A data table that scrolls inside its own box on a wide screen and stacks each
+ * row on a phone (unless `stack={false}`). On the page it is framed, with corners that follow
+ * where it sits; inside a Card it is bare (`framed` restores the frame). `variant="tiles"`
+ * draws shaded row tiles for a settings matrix. A control in a cell sits one level deeper.
  */
 export const Table = <Row,>({
   columns,
@@ -60,17 +65,34 @@ export const Table = <Row,>({
   empty,
   minWidth,
   stack = true,
+  framed,
+  variant = 'grid',
   className,
 }: TableProps<Row>) => {
   const styles = useStyle();
   const depth = useSurfaceDepth() ?? 0;
+  const tiles = variant === 'tiles';
+  const isFramed = !tiles && (framed ?? depth === 0);
   const keyOf = (row: Row, index: number): string =>
     typeof rowKey === 'function' ? rowKey(row, index) : String(row[rowKey]);
   const tableStyle = minWidth ? ({ '--table-min-width': minWidth } as CSSProperties) : undefined;
 
   return (
-    <div className={cx(styles.root, styles[`depth${depthClass(depth)}`], className)}>
-      <table className={cx(styles.table, stack ? styles.stack : styles.fixed)} style={tableStyle}>
+    <div
+      className={cx(
+        styles.root,
+        isFramed && [styles.framed, styles[`depth${depthClass(depth)}`]],
+        className
+      )}
+    >
+      <table
+        className={cx(
+          styles.table,
+          tiles && styles.tiles,
+          stack && !tiles ? styles.stack : styles.fixed
+        )}
+        style={tableStyle}
+      >
         {ariaLabel && <caption className={styles.caption}>{ariaLabel}</caption>}
         <thead>
           <tr>

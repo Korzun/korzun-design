@@ -5,13 +5,15 @@ import { createUseStyles, type Theme } from '../../theme/index.js';
 // module draws a text surface, so it sets fontSize, lineHeight, fontWeight and
 // text colours, which the skill normally forbids.
 export const useStyle = createUseStyles((theme: Theme) => ({
-  // A wide table scrolls inside its own box instead of widening the page.
-  root: {
-    overflowX: 'auto',
+  // A wide table scrolls inside its own box instead of widening the page. Bare by
+  // default: a table in a card sits on the card's own surface.
+  root: { overflowX: 'auto', borderRadius: 0 },
+  // The frame, on the page or with `framed`.
+  framed: {
     border: `1px solid ${theme.color.border.default}`,
     backgroundColor: theme.color.bg.card,
   },
-  // Corners follow the depth the table sits at (lg, md, sm).
+  // Corners of a framed table follow the depth it sits at (lg, md, sm).
   depth0: { borderRadius: theme.radius.lg },
   depth1: { borderRadius: theme.radius.md },
   depth2: { borderRadius: theme.radius.sm },
@@ -36,6 +38,37 @@ export const useStyle = createUseStyles((theme: Theme) => ({
       whiteSpace: 'nowrap',
     },
     '& tbody th[scope=row]': { backgroundColor: 'transparent', color: 'inherit' },
+  },
+  // `variant="tiles"`: each row a shaded tile (`recipe.row`'s shade, corners and
+  // padding, split across the first and last cell) with a gap between, and quiet
+  // column headings with no shade. Never stacks, so the headings stay over the toggles.
+  tiles: {
+    borderCollapse: 'separate',
+    borderSpacing: `0 ${theme.space.sm}`,
+    '& th, & td': { padding: `${theme.space.md} ${theme.space.sm}`, borderBottom: 0 },
+    '& th:first-child, & td:first-child': { paddingLeft: theme.space.sm },
+    '& th:last-child, & td:last-child': { paddingRight: theme.space.lg },
+    '& thead th': {
+      backgroundColor: 'transparent',
+      fontSize: theme.fontSize.sm,
+      fontWeight: theme.fontWeight.medium,
+      color: theme.color.text.secondary,
+    },
+    '& tbody th, & tbody td': { backgroundColor: theme.color.bg.cardHeader },
+    '& tbody th[scope=row]': {
+      backgroundColor: theme.color.bg.cardHeader,
+      fontSize: theme.fontSize.md,
+      color: theme.color.text.muted,
+    },
+    '& tbody td:first-child, & tbody th:first-child': {
+      borderTopLeftRadius: theme.radius.md,
+      borderBottomLeftRadius: theme.radius.md,
+    },
+    '& tbody td:last-child, & tbody th:last-child': {
+      borderTopRightRadius: theme.radius.md,
+      borderBottomRightRadius: theme.radius.md,
+    },
+    '& tbody td:only-child, & tbody th:only-child': { borderRadius: theme.radius.md },
   },
   // On a phone each row stacks instead of scrolling: the short cells share a
   // line and the `wide` cell takes the full width below. The headings stay for
