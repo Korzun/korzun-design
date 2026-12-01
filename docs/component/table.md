@@ -281,7 +281,6 @@ export default function SettingsMatrix() {
       <Table<Row>
         ariaLabel="Notification settings"
         variant="tiles"
-        minWidth="22rem"
         rowKey="event"
         rows={events.map((event) => ({ event }))}
         columns={[
