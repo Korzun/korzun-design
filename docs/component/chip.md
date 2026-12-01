@@ -171,11 +171,11 @@ const TONES = [
   { tone: 'author', label: 'George Eliot', note: 'a person who wrote something' },
   { tone: 'series', label: 'Discworld', note: 'a series name' },
   { tone: 'subject', label: 'Fiction', note: 'a subject, genre or keyword' },
-  { tone: 'book', label: 'Middlemarch', note: 'a book or title' },
+  { tone: 'book', label: 'Annual report', note: 'a document or title' },
   { tone: 'entryType', label: 'Essay', note: 'the kind of an entry or record' },
   { tone: 'user', label: 'simon', note: 'an app user or account' },
   { tone: 'rating', label: '4.5', note: 'a rating value' },
-  { tone: 'stage', label: 'Reading', note: 'where an item is in a workflow' },
+  { tone: 'stage', label: 'In review', note: 'where an item is in a workflow' },
 ] as const;
 
 export default function LabelTones() {

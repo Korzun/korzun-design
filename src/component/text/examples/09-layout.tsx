@@ -4,8 +4,15 @@
  * struck-out old value.
  */
 import { Space, Text } from '@korzun/design/component';
+import { createUseStyles, type Theme } from '@korzun/design/theme';
+
+// A narrow box, so the long unbroken string has to wrap.
+const useStyles = createUseStyles((theme: Theme) => ({
+  narrow: { maxWidth: `calc(${theme.space.xxxxxl} * 5)` },
+}));
 
 export default function Layout() {
+  const styles = useStyles();
   return (
     <Space direction="vertical" gap="sm">
       <Text as="div" align="center">
@@ -20,9 +27,9 @@ export default function Layout() {
       <Text as="div" mono>
         mono: 3f2a-91bc-0d44
       </Text>
-      <div style={{ width: 160 }}>
+      <div className={styles.narrow}>
         <Text as="div" breakWords mono>
-          breakWords: a-very-long-unbroken-file-name-without-spaces.epub
+          breakWords: a-very-long-unbroken-file-name-without-spaces.pdf
         </Text>
       </div>
       <Text as="div">

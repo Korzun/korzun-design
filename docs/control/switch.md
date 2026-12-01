@@ -169,30 +169,30 @@ import { Switch } from '@korzun/design/control';
 import { useState } from 'react';
 
 export default function InACard() {
-  const [isSeries, setIsSeries] = useState(false);
-  const [bwCover, setBwCover] = useState(true);
+  const [isShared, setIsShared] = useState(false);
+  const [comments, setComments] = useState(true);
   return (
     <Card
-      title="Series"
+      title="Sharing"
       headerAction={
         <Switch
-          name="isSeries"
-          ariaLabel="Part of a series"
-          checked={isSeries}
-          onChange={setIsSeries}
+          name="isShared"
+          ariaLabel="Share with the team"
+          checked={isShared}
+          onChange={setIsShared}
         />
       }
     >
       <Space direction="vertical">
         <Switch
-          name="bwCover"
-          label="Grayscale"
+          name="comments"
+          label="Comments"
           layout="horizontal"
-          description="Convert the cover to grayscale for monochrome screens."
-          checked={bwCover}
-          onChange={setBwCover}
+          description="Let people with access leave comments on the document."
+          checked={comments}
+          onChange={setComments}
         />
-        <Text tone="muted">Part of a series: {isSeries ? 'yes' : 'no'}</Text>
+        <Text tone="muted">Shared with the team: {isShared ? 'yes' : 'no'}</Text>
       </Space>
     </Card>
   );

@@ -219,7 +219,7 @@ export default function LinkItem() {
   return (
     <PageFooterActions
       items={[
-        { label: 'Cancel', to: '/books', align: 'leading' },
+        { label: 'Cancel', to: '/documents', align: 'leading' },
         { label: 'Save', onClick: () => {}, emphasis: true },
       ]}
     />

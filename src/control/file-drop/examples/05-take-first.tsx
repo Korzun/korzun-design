@@ -10,13 +10,13 @@ export default function TakeFirst() {
   return (
     <Space direction="vertical" align="stretch">
       <FileDrop
-        label="Drop an EPUB here or click to browse"
-        hint="One EPUB, up to 20 MB"
-        accept=".epub"
+        label="Drop a PDF here or click to browse"
+        hint="One PDF, up to 20 MB"
+        accept=".pdf"
         maxSize={20 * 1024 * 1024}
         takeFirst
         showRejections
-        rejectionMessages={{ count: 'Only the first book was kept: drop one at a time.' }}
+        rejectionMessages={{ count: 'Only the first file was kept: drop one at a time.' }}
         onFiles={([file]) => setName(file.name)}
       />
       <Text tone="muted">{name ? `Kept: ${name}` : 'Nothing kept yet'}</Text>

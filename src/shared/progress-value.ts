@@ -1,4 +1,4 @@
-/** One decimal at most, so 2.5 chapters shows "2.5" and 3 shows "3". */
+/** One decimal at most, so 2.5 sections shows "2.5" and 3 shows "3". */
 const formatValue = (n: number) => String(Math.round(n * 10) / 10);
 
 /**

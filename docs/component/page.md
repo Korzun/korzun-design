@@ -380,13 +380,19 @@ export default function Form() {
     <Page type="form" documentTitle="Reset password" header={<Heading level={1}>Acme</Heading>}>
       <Card>
         <Space as="form" direction="vertical" gap="xxl">
-          <TextInput name="email" placeholder="Email" value={email} onChange={setEmail} />
+          <TextInput
+            name="email"
+            ariaLabel="Email"
+            placeholder="Email"
+            value={email}
+            onChange={setEmail}
+          />
           <Button type="primary" submit>
             Send reset link
           </Button>
         </Space>
       </Card>
-      <Button>Back to sign in</Button>
+      <Button to="/sign-in">Back to sign in</Button>
     </Page>
   );
 }

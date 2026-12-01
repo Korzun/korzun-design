@@ -25,7 +25,7 @@ export type FileRejectReason = 'type' | 'size' | 'count';
 export type FileDropProps = {
   /** Receives the files that passed `accept`, `maxSize` and `multiple`, from a drop or the picker. Not called when none passed. With a mixed drop, only the valid files arrive here. */
   onFiles: (files: File[]) => void;
-  /** Which files are allowed, as the native `accept` attribute: comma-separated extensions (`.epub`, matched case-insensitively), MIME types (`application/pdf`) and wildcards (`image/*`). The browser only filters the picker with it, so `FileDrop` checks dropped and picked files itself. Unset, any file passes. */
+  /** Which files are allowed, as the native `accept` attribute: comma-separated extensions (`.pdf`, matched case-insensitively), MIME types (`application/pdf`) and wildcards (`image/*`). The browser only filters the picker with it, so `FileDrop` checks dropped and picked files itself. Unset, any file passes. */
   accept?: string;
   /** Allows several files at once. Without it, a drop or pick of two or more files is rejected whole with reason `'count'`, unless `takeFirst` is set. */
   multiple?: boolean;
@@ -47,7 +47,7 @@ export type FileDropProps = {
   buttonType?: ButtonTypeValue;
   /** Icon component shown before the label in the `'button'` variant (`prefix={UploadIcon}`), not an element. Ignored by the zone. */
   prefix?: ComponentType<IconProps>;
-  /** The zone's accessible name and its main line of text, e.g. "Drop books here or click to browse". In the `'button'` variant, the button's label. */
+  /** The zone's accessible name and its main line of text, e.g. "Drop files here or click to browse". In the `'button'` variant, the button's label. */
   label: ReactNode;
   /** A secondary line under the label, read as the zone's description: the accepted types or the size limit. Ignored in the `'button'` variant. */
   hint?: ReactNode;
@@ -88,7 +88,7 @@ const listOf = (items: string[]): string =>
 
 /**
  * The English message for a rejection, built from the same `accept` and
- * `maxSize` the `FileDrop` takes: "Only .epub files can be added.", "Files
+ * `maxSize` the `FileDrop` takes: "Only .pdf files can be added.", "Files
  * must be 20 MB or smaller.", "Choose one file at a time.". `showRejections`
  * shows it; call it yourself when you render your own message from `onReject`.
  */

@@ -34,12 +34,12 @@ the user types (`TextInput`).
 
 The browser's `accept` only filters the picker, and not even that when the user
 picks "All files", so `FileDrop` checks every file itself, whether dropped or
-picked. `accept` is the native syntax: extensions (`.epub`, matched in any
+picked. `accept` is the native syntax: extensions (`.pdf`, matched in any
 case), MIME types (`application/pdf`) and wildcards (`image/*`), separated by
 commas. A file passes if it matches any entry. Spaces after the commas are
 fine, and an empty `accept` accepts everything.
 
-Give both the extension and the MIME type for a format (`.epub,application/epub+zip`):
+Give both the extension and the MIME type for a format (`.pdf,application/pdf`):
 `file.type` is empty for some files on some operating systems, so a MIME-only
 entry can reject a good file, and an extension-only entry misses a file with no
 extension.
@@ -60,8 +60,8 @@ Without `multiple`, `takeFirst` turns a drop of several files into a drop of
 one instead of a refusal. Every file is checked against `accept` and
 `maxSize` first; the first file that passes goes to `onFiles`, the files that
 failed are rejected with their own reason, and the other valid files with
-`'count'`. A drop of [a .png, a.epub, b.epub] with `accept=".epub"` sends
-`[a.epub]` to `onFiles` and rejects `[a.png]` as `'type'` and `[b.epub]` as
+`'count'`. A drop of [a.png, a.pdf, b.pdf] with `accept=".pdf"` sends
+`[a.pdf]` to `onFiles` and rejects `[a.png]` as `'type'` and `[b.pdf]` as
 `'count'`. `takeFirst` is ignored with `multiple`.
 
 ### Mixed drops
@@ -86,7 +86,7 @@ and `maxSize`:
 
 | Reason    | Default text                                                                                                                                                                               |
 | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `'type'`  | "Only .epub files can be added.": the `accept` entries as given, a wildcard by its family (`image/*` reads "image"), joined with "or". With no `accept`, "This file type can't be added." |
+| `'type'`  | "Only .pdf files can be added.": the `accept` entries as given, a wildcard by its family (`image/*` reads "image"), joined with "or". With no `accept`, "This file type can't be added." |
 | `'size'`  | "Files must be 20 MB or smaller.": `maxSize` in MB with up to one decimal, in KB below 1 MB.                                                                                               |
 | `'count'` | "Choose one file at a time."                                                                                                                                                               |
 
@@ -191,7 +191,7 @@ import { FileDrop } from '@korzun/design/control';
 import { useState } from 'react';
 
 const REASONS = {
-  type: 'is not an EPUB',
+  type: 'is not a PDF',
   size: 'is over 1 KB',
   count: 'was one of several files; drop one at a time',
 };
@@ -202,9 +202,9 @@ export default function AcceptAndReject() {
   return (
     <Space direction="vertical" align="stretch">
       <FileDrop
-        label="Drop EPUB files here or click to browse"
-        hint="EPUB, up to 1 KB each"
-        accept=".epub,application/epub+zip"
+        label="Drop PDF files here or click to browse"
+        hint="PDF, up to 1 KB each"
+        accept=".pdf,application/pdf"
         maxSize={1024}
         multiple
         onFiles={(files) => {
@@ -306,13 +306,13 @@ export default function TakeFirst() {
   return (
     <Space direction="vertical" align="stretch">
       <FileDrop
-        label="Drop an EPUB here or click to browse"
-        hint="One EPUB, up to 20 MB"
-        accept=".epub"
+        label="Drop a PDF here or click to browse"
+        hint="One PDF, up to 20 MB"
+        accept=".pdf"
         maxSize={20 * 1024 * 1024}
         takeFirst
         showRejections
-        rejectionMessages={{ count: 'Only the first book was kept: drop one at a time.' }}
+        rejectionMessages={{ count: 'Only the first file was kept: drop one at a time.' }}
         onFiles={([file]) => setName(file.name)}
       />
       <Text tone="muted">{name ? `Kept: ${name}` : 'Nothing kept yet'}</Text>
@@ -338,9 +338,9 @@ export default function ButtonVariant() {
       <Space align="start">
         <FileDrop
           variant="button"
-          label="Upload a book"
+          label="Upload a document"
           prefix={UploadIcon}
-          accept=".epub"
+          accept=".pdf"
           showRejections
           onFiles={([file]) => setName(file.name)}
         />
@@ -348,7 +348,7 @@ export default function ButtonVariant() {
           variant="button"
           buttonType="primary"
           label="Replace file"
-          accept=".epub"
+          accept=".pdf"
           showRejections
           onFiles={([file]) => setName(file.name)}
         />
@@ -368,12 +368,12 @@ export default function ButtonVariant() {
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `children` | `ReactNode` |  | Extra content under the hint, such as a preview of the chosen file. It sits inside the button, so keep it non-interactive. Ignored in the `'button'` variant. |
-| `accept` | `string` |  | Which files are allowed, as the native `accept` attribute: comma-separated extensions (`.epub`, matched case-insensitively), MIME types (`application/pdf`) and wildcards (`image/*`). The browser only filters the picker with it, so `FileDrop` checks dropped and picked files itself. Unset, any file passes. |
+| `accept` | `string` |  | Which files are allowed, as the native `accept` attribute: comma-separated extensions (`.pdf`, matched case-insensitively), MIME types (`application/pdf`) and wildcards (`image/*`). The browser only filters the picker with it, so `FileDrop` checks dropped and picked files itself. Unset, any file passes. |
 | `buttonType` | `'default' \| 'primary' \| 'text' \| 'link' \| 'dashed'` | `'default'` | The `Button` type of the `'button'` variant. Ignored by the zone. |
 | `className` | `string` |  | Extra class on the root (the zone, or the element around the `'button'` variant's Button), added last. |
 | `disabled` | `boolean` | `false` | Fades the zone and blocks the picker and drops. It stays `aria-disabled` and leaves the tab order (`tabIndex` `-1`), so a focused zone keeps focus. |
 | `hint` | `ReactNode` |  | A secondary line under the label, read as the zone's description: the accepted types or the size limit. Ignored in the `'button'` variant. |
-| `label` (required) | `ReactNode` |  | The zone's accessible name and its main line of text, e.g. "Drop books here or click to browse". In the `'button'` variant, the button's label. |
+| `label` (required) | `ReactNode` |  | The zone's accessible name and its main line of text, e.g. "Drop files here or click to browse". In the `'button'` variant, the button's label. |
 | `maxSize` | `number` |  | The largest allowed file, in bytes. A larger file is rejected with reason `'size'`. |
 | `multiple` | `boolean` | `false` | Allows several files at once. Without it, a drop or pick of two or more files is rejected whole with reason `'count'`, unless `takeFirst` is set. |
 | `onFiles` (required) | `(files: File[]) => void` |  | Receives the files that passed `accept`, `maxSize` and `multiple`, from a drop or the picker. Not called when none passed. With a mixed drop, only the valid files arrive here. |
@@ -422,7 +422,7 @@ type FileRejectReason = 'type' | 'size' | 'count';
 ## Changelog
 
 - **0.9.0** (2026-11-30): New `takeFirst` (without `multiple`): a drop or pick of several files sends the first file that passes `accept` and `maxSize` to `onFiles`, rejects the invalid ones with their own reason and the other valid ones with `'count'`, instead of rejecting the whole drop. `onReject` reasons now come in the order `'type'`, `'size'`, `'count'`.
-- **0.9.0** (2026-11-30): New `showRejections` (default `false`): the last rejection shows as an `ErrorMessage` under the zone, linked with `aria-describedby` beside the hint, until the next accepted file; `rejectionMessages` overrides its text per reason. New exports `defaultRejectionMessage(reason, { accept, maxSize })` (the English defaults: "Only .epub files can be added.", "Files must be 20 MB or smaller.", "Choose one file at a time.") and `type FileRejectReason`.
+- **0.9.0** (2026-11-30): New `showRejections` (default `false`): the last rejection shows as an `ErrorMessage` under the zone, linked with `aria-describedby` beside the hint, until the next accepted file; `rejectionMessages` overrides its text per reason. New exports `defaultRejectionMessage(reason, { accept, maxSize })` (the English defaults: "Only .pdf files can be added.", "Files must be 20 MB or smaller.", "Choose one file at a time.") and `type FileRejectReason`.
 - **0.9.0** (2026-11-30): New `variant="button"`: a `Button` (`buttonType`, `prefix`, labelled by `label`) that opens the picker and still accepts drops, ringed in the focus outline colour while a drag is over it; `hint` and `children` are ignored there, and `ref` gets the Button's root (a `<button>`). The rejection message is linked through the Button's new `ariaDescribedBy`. The hidden input now carries `data-testid="file-drop-input"` for `userEvent.upload` in tests.
 - **0.8.0** (2026-11-28): New `FileDrop` (control): a dashed drop zone that is a button, opening the file picker on click, Enter or Space. Takes `onFiles`, `accept` (extensions, MIME types and `image/*`, checked on drops and picks, not only by the browser), `multiple`, `maxSize` and `disabled`, with `label`, `hint` and `children` inside the zone. `onReject(files, reason)` reports `'type'`, `'size'` or `'count'`; a mixed drop passes the valid files on and rejects the rest.
 - **0.8.0** (2026-11-28): The disabled rule is now one rule (see the disabled guide): fields use native `disabled`; actions are `aria-disabled` with `tabIndex` `-1`, so a focused action keeps focus while it turns disabled or loading. A `submit` Button (so `ConfirmModal`'s Confirm in form mode) was a natively disabled `<button>`; it is now `aria-disabled`, off the tab order and blocks its own click, so Enter in a form field still never submits through it. A disabled `FileDrop` leaves the tab order.

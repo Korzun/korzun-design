@@ -13,9 +13,9 @@ export default function ButtonVariant() {
       <Space align="start">
         <FileDrop
           variant="button"
-          label="Upload a book"
+          label="Upload a document"
           prefix={UploadIcon}
-          accept=".epub"
+          accept=".pdf"
           showRejections
           onFiles={([file]) => setName(file.name)}
         />
@@ -23,7 +23,7 @@ export default function ButtonVariant() {
           variant="button"
           buttonType="primary"
           label="Replace file"
-          accept=".epub"
+          accept=".pdf"
           showRejections
           onFiles={([file]) => setName(file.name)}
         />

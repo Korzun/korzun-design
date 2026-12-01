@@ -165,7 +165,7 @@ export interface Theme {
       link: string;
     };
     chip: {
-      /** Label tone for where an item is in a workflow the user moves it through (to read, reading, read). */
+      /** Label tone for where an item is in a workflow the user moves it through (draft, in review, published). */
       stage: { text: string; bg: string; border: string };
       /** @deprecated Use `stage`: the same object. Removed in 1.0. */
       status: { text: string; bg: string; border: string };

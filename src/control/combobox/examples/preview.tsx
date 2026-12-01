@@ -7,7 +7,7 @@ export default function Preview() {
     <Combobox
       name="q"
       ariaLabel="Search"
-      placeholder="Search books…"
+      placeholder="Search documents…"
       prefix={SearchIcon}
       value=""
       options={[]}

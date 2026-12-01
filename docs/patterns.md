@@ -97,7 +97,7 @@ is in flight; it disables Cancel and blocks Escape and backdrop dismissal.
 ```tsx
 <ConfirmModal
   isOpen={confirming}
-  title="Delete book?"
+  title="Delete document?"
   confirmText="Delete"
   danger
   loading={deleting}
@@ -132,10 +132,10 @@ a separator. A link item takes `to`, never an `onClick` that calls
 <Menu
   align="end"
   items={[
-    { label: 'Open reader', to: `/books/${id}/read`, Icon: BookIcon },
+    { label: 'Open', to: `/documents/${id}`, Icon: EyeIcon },
     { label: 'Delete', onClick: () => setConfirming(true), danger: true, separatorBefore: true },
   ]}
-  trigger={(p) => <Button {...p} ariaLabel="Book actions">Actions</Button>}
+  trigger={(p) => <Button {...p} ariaLabel="Document actions">Actions</Button>}
 />
 ```
 
@@ -185,7 +185,7 @@ async function save(formData: FormData) {
 ```
 
 - A panel that loads on its own shows a `Spinner`:
-  `<Space direction="vertical" align="center"><Spinner label="Loading books" /></Space>`.
+  `<Space direction="vertical" align="center"><Spinner label="Loading documents" /></Space>`.
 - Buttons in the footer get Modal's corners from depth; don't set `radius`.
 - `Modal` stays mounted: toggle `open`, never render it conditionally
   (`{open && <Modal>}` loses focus on close). For fresh state on every open,

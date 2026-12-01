@@ -6,23 +6,23 @@ import { Space, Text } from '@korzun/design/component';
 import { Button, Modal } from '@korzun/design/control';
 import { useState } from 'react';
 
-const CHAPTERS = Array.from({ length: 40 }, (_, i) => `Chapter ${i + 1}`);
+const SECTIONS = Array.from({ length: 40 }, (_, i) => `Section ${i + 1}`);
 
 export default function LongBody() {
   const [open, setOpen] = useState(false);
   const [kept, setKept] = useState(0);
   const keep = () => {
-    setKept(CHAPTERS.length);
+    setKept(SECTIONS.length);
     setOpen(false);
   };
   return (
     <Space direction="vertical" align="start">
-      <Button onClick={() => setOpen(true)}>Review chapters</Button>
+      <Button onClick={() => setOpen(true)}>Review sections</Button>
       <Text tone="muted">Kept: {kept}</Text>
       <Modal
         open={open}
         onClose={() => setOpen(false)}
-        title="Detected chapters"
+        title="Detected sections"
         footer={
           <>
             <Button type="text" onClick={() => setOpen(false)}>
@@ -35,8 +35,8 @@ export default function LongBody() {
         }
       >
         <Space direction="vertical">
-          {CHAPTERS.map((chapter) => (
-            <Text key={chapter}>{chapter}</Text>
+          {SECTIONS.map((section) => (
+            <Text key={section}>{section}</Text>
           ))}
         </Space>
       </Modal>

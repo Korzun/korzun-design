@@ -16,7 +16,7 @@ export default function WithHook() {
   });
   return (
     <>
-      <PullToRefreshIndicator phase={phase} offset={offset} label="Refreshing the library" />
+      <PullToRefreshIndicator phase={phase} offset={offset} label="Refreshing the workspace" />
       <Space direction="vertical" align="start">
         <Text>
           Phase: {phase}, offset: {Math.round(offset)}px

@@ -277,7 +277,7 @@ function Acknowledge({ onChange }: { onChange: (ticked: boolean) => void }) {
     setTicked(value);
     onChange(value);
   };
-  return <Checkbox checked={ticked} onChange={toggle} label="I have a backup of this book" />;
+  return <Checkbox checked={ticked} onChange={toggle} label="I have a backup of this project" />;
 }
 
 export default function FreshOnOpen() {
@@ -294,12 +294,12 @@ export default function FreshOnOpen() {
   };
   return (
     <Space direction="vertical" align="start">
-      <Button onClick={open}>Remove book</Button>
+      <Button onClick={open}>Remove project</Button>
       <Text tone="muted">Removed: {removed}</Text>
       <ConfirmModal
         isOpen={isOpen}
         keepMounted={false}
-        title="Remove this book?"
+        title="Remove this project?"
         confirmText="Remove"
         danger
         confirmDisabled={!acknowledged}
