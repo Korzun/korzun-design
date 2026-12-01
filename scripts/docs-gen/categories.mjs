@@ -57,7 +57,7 @@ export const SECTIONS = Object.freeze([
   { name: 'Foundations', modules: ['icon', 'theme', 'theme-setting'] },
   {
     name: 'Hooks',
-    modules: ['use-is-standalone', 'use-minimize-on-scroll', 'use-modal', 'use-pull-to-refresh'],
+    modules: ['use-is-standalone', 'use-minimize-on-scroll', 'use-modal', 'use-open-key', 'use-pull-to-refresh'],
   },
 ]);
 

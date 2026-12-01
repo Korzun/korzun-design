@@ -11871,7 +11871,7 @@
         "ModalProps"
       ],
       "importLine": "import { Modal, type ModalProps } from '@korzun/design/control'",
-      "body": "A modal on a native `<dialog>` (via [`useModal`](use-modal.md)): a title, a body\n(`children`), and an optional `footer` for actions. It is always mounted and\nfully controlled by `open`. The title names the dialog for assistive tech.\nIts height is capped to the viewport: a long body scrolls between a fixed\ntitle and footer.\n\nUse something else for: a yes/no question ([`ConfirmModal`](confirm-modal.md)),\na non-blocking notice (toast).\n\n## Usage\n\n### Behaviour to know\n\n- Escape and a backdrop press-and-release both call `onClose`; it is the\n  single dismissal path. `canDismiss={false}` blocks both.\n- Escape goes to the innermost open layer first: a `Select` list or other\n  popover open inside the dialog closes before the dialog, and a dialog opened\n  over a still-open popover closes before that popover.\n- Always mounted: toggle `open`, don't render it conditionally. Unmounting an\n  open dialog skips `close()`, and Chromium then drops focus to `<body>`\n  instead of the button that opened it.\n- Focus is native: `showModal()` moves focus into the dialog and `close()`\n  restores it to the opener.\n- Height: the dialog stops `150px` short of the viewport on desktop (its\n  `100px` top and `50px` bottom margins) and inside the safe-area margins on a\n  phone. The title and footer keep their size; only the body scrolls.\n- Clicks inside the dialog do not bubble to clickable ancestors.\n- Content is one surface level in: Buttons in the body, header and `footer`\n  (including nested ones inside a `Space`) default to 8px. An explicit\n  `radius` on a Button still wins.\n\n### Fresh state on every open\n\nThe body stays mounted while closed, so a form inside keeps what was typed and\na query in a child runs before the first open. When each open should start\nfresh, pass `keepMounted={false}`: the `<dialog>` stays mounted (so focus\nstill returns to the opener), but its title, body and footer render only while\n`open`. State inside them starts fresh on every open, and a query in a child\nstarts when the modal opens. This is the way to get what\n`{open && <Modal open />}` was meant for.\n\nFor a confirm on each row of a long list, render one modal for the list and\nopen it for a target row (`const [target, setTarget] = useState<Row>()`,\n`open={target !== undefined}`) rather than one modal per row.\n\n### Testing\n\nIn jsdom, which has no `showModal()` or `close()`, the modal sets and removes\nthe `open` attribute itself and gives focus back to the opener on close. Tests\nneed no `HTMLDialogElement` stubs: query an open modal by role\n(`getByRole('dialog', { name: 'Title' })`) with no `hidden: true`.\n\n## Do / don't\n\n- Do use [`ConfirmModal`](confirm-modal.md) for yes/no questions.\n- Do pass `canDismiss={!loading}` while a request runs.\n- Don't set `radius` on Buttons inside a Modal by hand; the depth does it.\n- Don't write your own modal style files; build on `Modal`.\n- Don't render it conditionally (`{open && <Modal …/>}`): focus is lost on\n  close. Toggle `open`, and pass `keepMounted={false}` for fresh state on\n  every open.\n- Don't cap the body's height yourself (`maxHeight: '60vh'`,\n  `overflow: 'scroll'`); the modal already scrolls a long body.\n- Don't stub `showModal` / `close` in tests.",
+      "body": "A modal on a native `<dialog>` (via [`useModal`](use-modal.md)): a title, a body\n(`children`), and an optional `footer` for actions. It is always mounted and\nfully controlled by `open`. The title names the dialog for assistive tech.\nIts height is capped to the viewport: a long body scrolls between a fixed\ntitle and footer.\n\nUse something else for: a yes/no question ([`ConfirmModal`](confirm-modal.md)),\na non-blocking notice (toast).\n\n## Usage\n\n### Behaviour to know\n\n- Escape and a backdrop press-and-release both call `onClose`; it is the\n  single dismissal path. `canDismiss={false}` blocks both.\n- Escape goes to the innermost open layer first: a `Select` list or other\n  popover open inside the dialog closes before the dialog, and a dialog opened\n  over a still-open popover closes before that popover.\n- Always mounted: toggle `open`, don't render it conditionally. Unmounting an\n  open dialog skips `close()`, and Chromium then drops focus to `<body>`\n  instead of the button that opened it.\n- Focus is native: `showModal()` moves focus into the dialog and `close()`\n  restores it to the opener.\n- Height: the dialog stops `150px` short of the viewport on desktop (its\n  `100px` top and `50px` bottom margins) and inside the safe-area margins on a\n  phone. The title and footer keep their size; only the body scrolls.\n- Clicks inside the dialog do not bubble to clickable ancestors.\n- Content is one surface level in: Buttons in the body, header and `footer`\n  (including nested ones inside a `Space`) default to 8px. An explicit\n  `radius` on a Button still wins.\n\n### Fresh state on every open\n\nThe body stays mounted while closed, so a form inside keeps what was typed and\na query in a child runs before the first open. When each open should start\nfresh, pass `keepMounted={false}`: the `<dialog>` stays mounted (so focus\nstill returns to the opener), but its title, body and footer render only while\n`open`. State inside them starts fresh on every open, and a query in a child\nstarts when the modal opens. This is the way to get what\n`{open && <Modal open />}` was meant for.\n\nFor a confirm on each row of a long list, render one modal for the list and\nopen it for a target row (`const [target, setTarget] = useState<Row>()`,\n`open={target !== undefined}`) rather than one modal per row.\n\n### Which state resets\n\nWhere the state lives decides how to reset it.\n\n- **State inside the Modal's children** (a form in the body): pass\n  `keepMounted={false}`. Only the Modal's children remount, which is all the\n  state there is.\n- **State the body shares with the footer** (a field in the body, a Save button\n  in the footer that reads it): this state lives in the component that renders\n  `<Modal>`, and that component stays mounted, so `keepMounted={false}` does\n  not reach it. Keep all the dialog's state in one component that renders the\n  `<Modal>`, and key it per open with\n  [`useOpenKey`](../hooks/use-open-key.md):\n\n  ```tsx\n  const key = useOpenKey(open);\n  return <EditDialog key={key} open={open} onClose={close} />;\n  ```\n\n  Close still goes through `open`, so focus returns to the opener.\n- **No reset effects.** Don't clear state in a `useEffect` that watches `open`:\n  it paints one frame of the old state first, and it has to be repeated for\n  every field.\n\n### Testing\n\nIn jsdom, which has no `showModal()` or `close()`, the modal sets and removes\nthe `open` attribute itself and gives focus back to the opener on close. Tests\nneed no `HTMLDialogElement` stubs: query an open modal by role\n(`getByRole('dialog', { name: 'Title' })`) with no `hidden: true`.\n\n## Do / don't\n\n- Do use [`ConfirmModal`](confirm-modal.md) for yes/no questions.\n- Do pass `canDismiss={!loading}` while a request runs.\n- Don't set `radius` on Buttons inside a Modal by hand; the depth does it.\n- Don't write your own modal style files; build on `Modal`.\n- Don't render it conditionally (`{open && <Modal …/>}`): focus is lost on\n  close. Toggle `open`, and pass `keepMounted={false}` for fresh state on\n  every open.\n- Don't cap the body's height yourself (`maxHeight: '60vh'`,\n  `overflow: 'scroll'`); the modal already scrolls a long body.\n- Don't stub `showModal` / `close` in tests.",
       "examples": [
         {
           "file": "src/control/modal/examples/01-basic.tsx",
@@ -12033,6 +12033,14 @@
         }
       ],
       "changelog": [
+        {
+          "version": "0.10.0",
+          "date": "2026-12-01",
+          "tags": [
+            "Modal"
+          ],
+          "text": "Docs: a \"Which state resets\" section says `keepMounted={false}` is for state in the body, `useOpenKey` for state shared with the footer, and that reset effects are not the way."
+        },
         {
           "version": "0.9.0",
           "date": "2026-11-30",
@@ -16689,6 +16697,51 @@
       ]
     },
     {
+      "id": "hooks/use-open-key",
+      "slug": "use-open-key",
+      "entry": "@korzun/design/hooks",
+      "docPath": "docs/hooks/use-open-key.md",
+      "title": "useOpenKey",
+      "description": "A counter that goes up each time `open` turns true; key a dialog's state holder by it so every open starts fresh.",
+      "category": "Hooks",
+      "values": [
+        "useOpenKey"
+      ],
+      "types": [],
+      "importLine": "import { useOpenKey } from '@korzun/design/hooks'",
+      "body": "A counter that goes up each time `open` turns true. Keyed on the component that\nholds a dialog's state, it gives every open fresh state, including state the\nbody shares with the footer. See [Modal](../control/modal.md#which-state-resets)\nfor when to use it instead of `keepMounted={false}`.\n\n## Usage\n\n### `useOpenKey(open)`\n\n```ts\nuseOpenKey(open: boolean): number\n```\n\nStarts at `0` and adds `1` on each `false → true` change of `open`. It stays\nthe same while `open` stays true and after it turns false, so the dialog does\nnot remount as it closes. A hook that mounts with `open` already true starts at\n`1`. It is computed while rendering (the previous `open` is kept in state), so\nthere is no effect and no render at the old key.\n\n```tsx\nconst key = useOpenKey(open);\nreturn <EditDialog key={key} open={open} onClose={close} />;\n```\n\n`EditDialog` keeps all the dialog's state and renders the `<Modal>`; the new\nkey remounts it, so every `useState` in it starts again. Close still goes\nthrough the Modal's `open` prop, so focus returns to the opener.\n\nA hook: call it at the top of a component, not in a condition or callback.\n\n## Do / don't\n\n- Do key the component that renders `<Modal>` and holds the state, not the `<Modal>` itself.\n- Don't reset state with an effect on `open`; it paints one frame of the old state first.\n- Don't use it when all the state is in the body: `keepMounted={false}` alone is simpler.",
+      "examples": [
+        {
+          "file": "src/hooks/use-open-key/examples/01-use-open-key.tsx",
+          "slug": "use-open-key",
+          "order": 1,
+          "title": "useOpenKey",
+          "description": "The dialog's state lives in `EditDialog`, which renders both the body and the footer.\nKeyed by `useOpenKey(open)`, it starts empty on every open, and focus still returns to\nAdd task on close. Type something, close and open again.",
+          "code": "import { Space, Text } from '@korzun/design/component';\nimport { Button, Modal, TextInput } from '@korzun/design/control';\nimport { useOpenKey } from '@korzun/design/hooks';\nimport { useState } from 'react';\n\nfunction EditDialog({ open, onClose }: { open: boolean; onClose: () => void }) {\n  const [task, setTask] = useState<string | undefined>('');\n  return (\n    <Modal\n      open={open}\n      onClose={onClose}\n      title=\"Add a task\"\n      footer={\n        <Button type=\"primary\" disabled={!task} onClick={onClose}>\n          Add “{task}”\n        </Button>\n      }\n    >\n      <TextInput name=\"task\" label=\"Task\" layout=\"vertical\" value={task} onChange={setTask} />\n    </Modal>\n  );\n}\n\nexport default function UseOpenKey() {\n  const [open, setOpen] = useState(false);\n  const key = useOpenKey(open);\n  return (\n    <Space direction=\"vertical\" align=\"start\">\n      <Button onClick={() => setOpen(true)}>Add task</Button>\n      <Text tone=\"muted\">Opened {key} times</Text>\n      <EditDialog key={key} open={open} onClose={() => setOpen(false)} />\n    </Space>\n  );\n}\n"
+        }
+      ],
+      "preview": {
+        "file": "src/hooks/use-open-key/examples/preview.tsx",
+        "slug": "preview",
+        "order": 0,
+        "title": "Preview",
+        "description": "",
+        "code": "import { Space } from '@korzun/design/component';\nimport { Button } from '@korzun/design/control';\nimport { useOpenKey } from '@korzun/design/hooks';\nimport { useState } from 'react';\n\n// The counter the hook returns, bumped by each open.\nexport default function Preview() {\n  const [open, setOpen] = useState(false);\n  const key = useOpenKey(open);\n  return (\n    <Space>\n      <Button onClick={() => setOpen(!open)}>{open ? 'Close' : 'Open'}</Button>\n      <code>key = {key}</code>\n    </Space>\n  );\n}\n"
+      },
+      "tables": [],
+      "tokens": [],
+      "changelog": [
+        {
+          "version": "0.10.0",
+          "date": "2026-12-01",
+          "tags": [
+            "useOpenKey"
+          ],
+          "text": "New `useOpenKey(open)` (hook, `@korzun/design/hooks`): a counter that starts at 0 and goes up by one each time `open` turns true. Key the component that holds a dialog's state by it (`<EditDialog key={useOpenKey(open)} … />`) so state the body shares with the footer starts fresh on every open, which `keepMounted={false}` cannot reach. Computed while rendering, with no effect."
+        }
+      ]
+    },
+    {
       "id": "hooks/use-pull-to-refresh",
       "slug": "use-pull-to-refresh",
       "entry": "@korzun/design/hooks",
@@ -17032,6 +17085,22 @@
             "CardRow"
           ],
           "text": "New `to` and `href` (with `external`), plus `linkLabel`, required with either: an `<a>` named by `linkLabel` comes first in the row, its `::after` overlay covers the row, controls inside are raised above it and keep their own clicks, and the row draws the focus ring while the link has keyboard focus. Excludes `onClick` in the types. `CardRowProps` is now a union type."
+        },
+        {
+          "version": "0.10.0",
+          "date": "2026-12-01",
+          "tags": [
+            "useOpenKey"
+          ],
+          "text": "New `useOpenKey(open)` (hook, `@korzun/design/hooks`): a counter that starts at 0 and goes up by one each time `open` turns true. Key the component that holds a dialog's state by it (`<EditDialog key={useOpenKey(open)} … />`) so state the body shares with the footer starts fresh on every open, which `keepMounted={false}` cannot reach. Computed while rendering, with no effect."
+        },
+        {
+          "version": "0.10.0",
+          "date": "2026-12-01",
+          "tags": [
+            "Modal"
+          ],
+          "text": "Docs: a \"Which state resets\" section says `keepMounted={false}` is for state in the body, `useOpenKey` for state shared with the footer, and that reset effects are not the way."
         }
       ]
     },

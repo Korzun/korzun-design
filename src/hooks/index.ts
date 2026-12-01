@@ -1,3 +1,4 @@
+export { useOpenKey } from './use-open-key/index.js';
 export { useIsStandalone } from './use-is-standalone/index.js';
 export {
   EXPAND_AFTER,
