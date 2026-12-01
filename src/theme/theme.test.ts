@@ -489,3 +489,10 @@ describe('code styles', () => {
     }
   });
 });
+
+describe('letterSpacing', () => {
+  it('has the caps tracking in both modes', () => {
+    expect(lightTheme.letterSpacing.caps).toBe('0.06em');
+    expect(darkTheme.letterSpacing.caps).toBe('0.06em');
+  });
+});

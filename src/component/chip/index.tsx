@@ -56,8 +56,8 @@ export interface ChipProps extends AriaAttributes {
   onRemove?: () => void;
   /** The remove button's accessible name. Defaults to `Remove <label>` when the children are a string; set it for any other children, or in a language other than English. In development a missing one logs a console warning naming the children, once per kind of children. */
   removeLabel?: string;
-  /** `sm` is compact (tight line height) and fits inside a normal text line, so rows keep the same height with or without chips. */
-  size?: 'sm' | 'md';
+  /** `sm` is compact (tight line height) and fits inside a normal text line, so rows keep the same height with or without chips. `xs` is a tag: the smallest size, bold uppercase caps with a transparent border, for a kind or status label that leads a row (an option in a Combobox, say). */
+  size?: 'xs' | 'sm' | 'md';
   /** Colour, from the theme's `color.chip` tokens. Status tones report a state; label tones name a kind of thing. `stage` is the label tone for where an item is in a workflow the user moves it through (draft, in review, published); `status` is its deprecated alias, same colours, removed in 1.0. See [Choosing a tone](#choosing-a-tone). */
   tone?: ChipTone;
 }
@@ -111,6 +111,7 @@ export const Chip = ({
     style.root,
     style[`tone-${tone}`],
     size === 'sm' && style.sm,
+    size === 'xs' && style.xs,
     clickable && !removable && style.clickable,
     depthKey && style[depthKey]
   );

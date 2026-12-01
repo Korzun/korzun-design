@@ -64,7 +64,7 @@ No `className`, no `ariaLabel`. `data-*` and `aria-*` attributes are passed to t
 
 ### Corners
 
-At both sizes the corners follow surface depth: `md` in a Card or modal, `lg`
+At every size the corners follow surface depth: `md` in a Card or modal, `lg`
 directly on a `Page`, `sm` one more level in (a `CardRow` in a Card, a Popover);
 see [corners](../corners.md).
 
@@ -359,6 +359,39 @@ export default function ClickableRemovable() {
 }
 ```
 
+### Tag
+
+`size="xs"` is a tag: the smallest chip, in bold capitals with no visible border. Use it for the kind or status that leads a row, such as the type of each result.
+
+```tsx
+import { Space, Chip, Text } from '@korzun/design/component';
+
+export default function Tag() {
+  return (
+    <Space direction="vertical" gap="sm" align="start">
+      <Space>
+        <Chip size="xs" tone="series">
+          Series
+        </Chip>
+        <Text>The Dispossessed</Text>
+      </Space>
+      <Space>
+        <Chip size="xs" tone="author">
+          Author
+        </Chip>
+        <Text>Ursula K. Le Guin</Text>
+      </Space>
+      <Space>
+        <Chip size="xs" tone="stage">
+          Draft
+        </Chip>
+        <Text>Chapter 12</Text>
+      </Space>
+    </Space>
+  );
+}
+```
+
 <!-- /generated:examples -->
 
 <!-- generated:props -->
@@ -371,7 +404,7 @@ export default function ClickableRemovable() {
 | `onClick` | `() => void` |  | Makes it a button: `role="button"`, focusable, pointer cursor, Enter/Space activate it, and hover deepens the tone. Receives no event. |
 | `onRemove` | `() => void` |  | Adds a small × button after the label that calls this when pressed (click, Enter or Space). It does not trigger `onClick`. The button is named by `removeLabel`. Leave it off for a read-only chip, as `ChipsInput` does while disabled. |
 | `removeLabel` | `string` |  | The remove button's accessible name. Defaults to `Remove <label>` when the children are a string; set it for any other children, or in a language other than English. In development a missing one logs a console warning naming the children, once per kind of children. |
-| `size` | `'sm' \| 'md'` | `'md'` | `sm` is compact (tight line height) and fits inside a normal text line, so rows keep the same height with or without chips. |
+| `size` | `'xs' \| 'sm' \| 'md'` | `'md'` | `sm` is compact (tight line height) and fits inside a normal text line, so rows keep the same height with or without chips. `xs` is a tag: the smallest size, bold uppercase caps with a transparent border, for a kind or status label that leads a row (an option in a Combobox, say). |
 | `tone` | `'stage' \| 'status' \| 'author' \| 'series' \| 'subject' \| 'book' \| 'entryType' \| 'user' \| 'rating' \| 'neutral' \| 'success' \| 'warning' \| 'danger' \| 'info'` | `'subject'` | Colour, from the theme's `color.chip` tokens. Status tones report a state; label tones name a kind of thing. `stage` is the label tone for where an item is in a workflow the user moves it through (draft, in review, published); `status` is its deprecated alias, same colours, removed in 1.0. See [Choosing a tone](#choosing-a-tone). |
 
 Also accepts: `AriaAttributes`.
@@ -436,7 +469,10 @@ type ChipTone = 'stage' | 'status' | 'author' | 'series' | 'subject' | 'book' | 
 | `theme.color.danger.default` | `#FF4D4F` | `#FF4D4F` |
 | `theme.fontSize.sm` | `0.75rem` | `0.75rem` |
 | `theme.fontSize.xs` | `0.7rem` | `0.7rem` |
+| `theme.fontSize.xxs` | `0.6rem` | `0.6rem` |
+| `theme.fontWeight.bold` | `700` | `700` |
 | `theme.fontWeight.medium` | `500` | `500` |
+| `theme.letterSpacing.caps` | `0.06em` | `0.06em` |
 | `theme.lineHeight.tight` | `1` | `1` |
 | `theme.radius.lg` | `16px` | `16px` |
 | `theme.radius.md` | `8px` | `8px` |
@@ -454,6 +490,7 @@ type ChipTone = 'stage' | 'status' | 'author' | 'series' | 'subject' | 'book' | 
 
 ## Changelog
 
+- **0.10.0** (2026-12-01): New `size="xs"`, a tag: `fontSize.xxs`, bold, uppercase with `letterSpacing.caps`, `radius.sm`, padding `1px` by `space.sm`, tight line height and a transparent border on every tone. For a kind or status label that leads a row, such as a Combobox option. Light-mode `entryType`, `success` and `danger` text is under 4.5:1 on `bg.card` at this size; their colours are unchanged.
 - **0.9.0** (2026-11-30): Passes `data-*` and `aria-*` attributes to its root element. New tone `stage` (where an item is in a workflow the user moves it through: draft, in review, published), the same colours as `status`; `status` still works but is deprecated and goes in 1.0. New token `color.chip.stage`; `color.chip.status` is the same object.
 - **0.8.0** (2026-11-28): New `Chip` `onRemove` and `removeLabel`: a × button after the label, named `Remove <label>` for a text label (a development warning asks for `removeLabel` otherwise), with the theme focus ring and a larger touch target on touch screens. A removable chip is the same height and sits on the same baseline as a plain one, at both sizes and inside a line of text (a plain chip is unchanged), and on a touch screen its × has a 24x24px hit area that starts at the × and grows right into the chip's edge, so it never covers a clickable label. A chip with `onClick` shows the theme focus ring on keyboard focus; with `onRemove` too, the pointer, hover tint and ring belong to the label and stop at the ×. The development warning names the children (for example `<b>`) and is logged once per kind of children, from an effect. `ChipsInput` now draws its chips with it; they look and behave as before.
 - **0.7.0** (2026-11-28): **Breaking:** `Tag` is renamed `Chip` (`TagProps` → `ChipProps`, `TagTone` → `ChipTone`), so it shares a name with `ChipsInput` and the `color.chip` tokens it draws from. Props and look are unchanged.

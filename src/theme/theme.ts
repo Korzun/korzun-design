@@ -235,6 +235,8 @@ export interface Theme {
     extrabold: number;
   };
   lineHeight: { tight: number; body: number };
+  /** Tracking for small uppercase text, such as a `Chip` with `size="xs"`. */
+  letterSpacing: { caps: string };
   shadow: {
     card: string;
     cardStack: string;
@@ -631,6 +633,7 @@ function buildTheme(mode: ThemeMode): Theme {
     extrabold: 800,
   };
   const lineHeight: Theme['lineHeight'] = { tight: 1, body: 1.3 };
+  const letterSpacing: Theme['letterSpacing'] = { caps: '0.06em' };
 
   const lightShadow: Theme['shadow'] = {
     card: '0 1px 3px rgba(0,0,0,0.07)',
@@ -881,6 +884,7 @@ function buildTheme(mode: ThemeMode): Theme {
     fontFamily,
     fontWeight,
     lineHeight,
+    letterSpacing,
     shadow,
     transition,
     zIndex,

@@ -8,6 +8,8 @@ export type ChipTone = keyof Theme['color']['chip'];
 //                        2.5.8 minimum), drawn as an invisible overlay so the chip does not grow
 //   '(pointer: coarse)' — gates that overlay to touch devices
 //   '50%' / 'translateY(-50%)' — centres the overlay on the icon
+//   '1px'              — the xs tag's vertical padding, a hairline under the smallest space step
+//   'uppercase'        — the xs tag's text-transform
 //   '0.5' / 1          — the remove icon's resting and hover opacity
 //   '""'               — the overlay's empty content
 
@@ -54,6 +56,25 @@ export const useStyle = createUseStyles((theme: Theme) => ({
     padding: `${theme.space.xxxs} ${theme.space.sm}`,
     fontSize: theme.fontSize.xs,
     lineHeight: theme.lineHeight.tight,
+  },
+  // A tag: the smallest chip, for a kind or status label that leads a row (a
+  // Combobox option's tag). Small bold caps with no visible border, so it reads as
+  // a label rather than a control; the border stays transparent so the box keeps
+  // the same size as a bordered chip.
+  xs: {
+    padding: `1px ${theme.space.sm}`,
+    borderRadius: theme.radius.sm,
+    fontSize: theme.fontSize.xxs,
+    fontWeight: theme.fontWeight.bold,
+    lineHeight: theme.lineHeight.tight,
+    letterSpacing: theme.letterSpacing.caps,
+    textTransform: 'uppercase',
+    ...Object.fromEntries(
+      (Object.keys(theme.color.chip) as ChipTone[]).map((tone) => [
+        `&$tone-${tone}`,
+        { borderColor: 'transparent' },
+      ])
+    ),
   },
   // On a plain chip the root; on a removable one only the label, so the pointer,
   // hover highlight and focus ring never cover the ×. (The root still deepens

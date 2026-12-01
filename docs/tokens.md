@@ -41,6 +41,10 @@ Intrinsic sizes of chrome that other elements must lay out around. They are meas
 
 The type scale: `xxs xs sm md lg xl xxl` (`0.6rem` up to `1.75rem`).
 
+## letterSpacing
+
+Tracking for small uppercase text: `caps` (`0.06em`). `Chip` with `size="xs"` uses it; spread it on any other all-caps label.
+
 ## fontFamily
 
 Two stacks: `body` (`system-ui, sans-serif`) and `mono`.
