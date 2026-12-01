@@ -1,6 +1,6 @@
 import { fireEvent, renderHook, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { useEffect, useState } from 'react';
+import { StrictMode, useEffect, useState } from 'react';
 import { describe, expect, it } from 'vitest';
 
 import { Modal } from '../../control/modal/index.js';
@@ -19,6 +19,19 @@ describe('useOpenKey', () => {
     expect(result.current).toBe(1);
     rerender({ open: false });
     expect(result.current).toBe(1);
+    rerender({ open: true });
+    expect(result.current).toBe(2);
+  });
+
+  it('counts once per open under StrictMode, which renders twice', () => {
+    const { result, rerender } = renderHook(({ open }) => useOpenKey(open), {
+      initialProps: { open: false },
+      wrapper: StrictMode,
+    });
+    expect(result.current).toBe(0);
+    rerender({ open: true });
+    expect(result.current).toBe(1);
+    rerender({ open: false });
     rerender({ open: true });
     expect(result.current).toBe(2);
   });

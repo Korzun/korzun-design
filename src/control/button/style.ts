@@ -1,3 +1,4 @@
+import { nativeButtonReset } from '../../shared/native-button-reset.js';
 import { createUseStyles, type Theme } from '../../theme/index.js';
 import { applyTransparency } from '../../utils.js';
 
@@ -43,9 +44,7 @@ export const useStyle = createUseStyles((theme: Theme) => ({
     // transparent background is only a floor — every `type` below is declared
     // later in this sheet, so any type that paints a background still wins.
     fontFamily: theme.fontFamily.body,
-    backgroundColor: 'transparent',
-    appearance: 'none',
-    '-webkit-appearance': 'none',
+    ...nativeButtonReset,
     borderColor: 'transparent',
     borderStyle: 'solid',
     borderWidth: '1px',

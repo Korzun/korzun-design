@@ -59,6 +59,9 @@ describe('TextLink action mode', () => {
     expect(rules).toMatch(/border: (0|none)/);
     expect(rules).toContain('padding: 0');
     expect(rules).toContain('appearance: none');
+    for (const p of ['letter-spacing', 'text-transform', 'word-spacing']) {
+      expect(rules).toContain(`${p}: inherit`);
+    }
   });
 
   it('is activated by click, Enter and Space, each once, with the event', async () => {

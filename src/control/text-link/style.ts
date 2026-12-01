@@ -1,3 +1,4 @@
+import { nativeButtonReset } from '../../shared/native-button-reset.js';
 import { createUseStyles, type Theme } from '../../theme/index.js';
 import { applyTransparency } from '../../utils.js';
 
@@ -28,15 +29,16 @@ export const useStyle = createUseStyles((theme: Theme) => ({
     },
   },
   // The action arm is a native <button>, which the UA styles rather than letting
-  // it inherit. Reset what Button's root resets (its `appearance`, border and
-  // background; Button's own block in `control/button/style.ts` is not shared),
-  // and take the surrounding font whole with `font: inherit`, so it sits in a
+  // it inherit. Drop the chrome Button drops (the shared `nativeButtonReset`),
+  // remove the border and padding Button keeps, and take the surrounding font whole with `font: inherit`, so it sits in a
   // sentence like the <a>.
   action: {
+    ...nativeButtonReset,
     font: 'inherit',
-    appearance: 'none',
-    '-webkit-appearance': 'none',
-    backgroundColor: 'transparent',
+    // `font` does not cover these, and a neighbouring <a> inherits them.
+    letterSpacing: 'inherit',
+    textTransform: 'inherit',
+    wordSpacing: 'inherit',
     border: 0,
     margin: 0,
     padding: 0,
