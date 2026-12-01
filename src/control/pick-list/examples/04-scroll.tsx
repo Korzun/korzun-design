@@ -1,5 +1,5 @@
 /** Long list
- * `maxHeight` is a CSS length: the list grows to it, then scrolls. It is the one value applied inline, as `max-height`. Keyboard focus scrolls the focused row into view.
+ * `maxHeight` is a CSS length: the list grows to it, then scrolls. It is applied inline as `max-height`, one of the few sanctioned dynamic values. Keyboard focus scrolls the focused row into view.
  */
 import { Space, Text } from '@korzun/design/component';
 import { PickList } from '@korzun/design/control';
