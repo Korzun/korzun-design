@@ -5,6 +5,7 @@ import { Link } from 'react-router';
 
 import { depthClass, useSurfaceDepth } from '../../component/surface/index.js';
 import { IconProps, SpinnerIcon } from '../../icon/index.js';
+import { isModifiedClick } from '../../shared/modified-click.js';
 import { ButtonType, ButtonTypeValue, ButtonRadius, ButtonRadiusValue, useStyle } from './style.js';
 
 type ButtonBaseProps = React.PropsWithChildren<{
@@ -244,9 +245,7 @@ export const Button = ({
       // A modified or non-primary click (open in a new tab or window, download)
       // belongs to the browser: leave the event alone, as react-router's Link
       // does. onClick still runs.
-      const modified =
-        event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0;
-      if (!modified) event.stopPropagation();
+      if (!isModifiedClick(event)) event.stopPropagation();
       onClick();
     };
     if (to !== undefined) {

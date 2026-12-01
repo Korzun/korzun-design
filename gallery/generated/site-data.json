@@ -2455,7 +2455,7 @@
         "AnchorProps"
       ],
       "importLine": "import { Anchor, type AnchorItem, type AnchorProps } from '@korzun/design/control'",
-      "body": "A page outline that marks the section in view and scrolls to a section on\nclick, as a list of titles or a minimap of dashes. You pass the sections as\n`items` (`{ id, title, level }`); it does not read headings from the page. It\nrenders a `nav` with a list of `<a href=\"#id\">` links, so a link can still be\ncopied or opened in a new tab.\n\nUse something else for: moving between screens (`NavDesktop`, `NavMobile`),\ngoing up a level (`BackButton`), actions (`Menu`).\n\n## Usage\n\n### Choosing a look\n\n- `variant=\"list\"`: an indented list of titles, each level past 1 indented a\n  step. The current one is blue with a bar on its left edge. Use it where a\n  side column has room for the titles, as in a docs page.\n- `variant=\"minimap\"`: a slim column of dashes, one per item, 16px, 12px or\n  8px wide by level. The current dash is blue. Hovering the dashes, or moving\n  focus into them, opens the list in a card beside them, on their left, so\n  keyboard users see the titles as they tab. It closes when the pointer and\n  focus have both left; Escape closes one the pointer opened. Use it at the edge of a reading page, where a\n  list would crowd the text, as Notion does. Clicking a dash scrolls to its\n  section too.\n\nBoth looks are the same `nav` and the same links: the minimap only hides the\ntitles until it opens.\n\n### The current section\n\nThe current section is the last item whose element's top is at or above\n`offset + 1` px from the top of the window. Above the first item it is the\nfirst; scrolled to the bottom of the page it is the last, so a short last\nsection can still be current. The link gets `aria-current=\"location\"`. It is\nrecomputed on scroll and resize, at most once a frame.\n\nAn item whose `id` is not on the page is still listed, and clicking it does\nnothing, but it is never current.\n\n### Scrolling and focus\n\nA click scrolls the window so the section's top sits `offset` px below the top\nof the window: smoothly, or at once under `prefers-reduced-motion`. It then\nmoves focus to the section's element, adding `tabindex=\"-1\"` if the element\nhas no `tabindex`, so the next Tab continues from there.\n\nIt never changes the URL: the click is handled in place of the browser's jump\nto `#id`, because an app with hash routing (this docs site) would read the hash\nas a route. A click with Ctrl, Cmd, Shift or Alt is left to the browser.\n\nIt scrolls the window only, not a scrolling element inside the page.\n\n### Offset\n\n`offset` is the height in px of sticky chrome above the content, such as a\nsticky header. It is used both for where a click lands and for when a section\ncounts as current, so a section turns current as it passes under the header.\nMeasure the header rather than guess (the Placement example does).\n\n### Placement and phones\n\nAnchor never positions itself. Place it yourself:\n\n- **Sticky in a side column**, beside the article: wrap it in an element with\n  `position: sticky` and a `top`. This suits the list.\n- **Fixed at the right edge**, vertically centred: wrap it in an element with\n  `position: fixed`. This suits the minimap; its panel opens to the left,\n  toward the page.\n\nOn phones there is usually no room beside the text: hide it with\n`theme.breakpoint.mobile` (`display: 'none'`), as the Placement example does.\n\n### Keyboard\n\nTab moves through the links, in both looks. Enter scrolls to the section and\nmoves focus to it. In the minimap, focus on a link opens the panel, and it\nstays open while focus is inside, so the focused link stays visible: Tab past\nthe last link or Shift+Tab before the first to close it. Escape closes a panel\nthe pointer opened.\n\n### Corners\n\nThe links' focus ring has a fixed `sm` radius, as Menu items do; the\nminimap's panel is a `md` card, as a Popover is (see\n[corners](../corners.md)).\n\n### Styling\n\nTakes `className` on the `nav`.\n\n## Do / don't\n\n- Do give every target element a unique `id` and pass items in page order.\n- Do pass `offset` when a sticky header covers the top of the page, or clicks\n  land under it.\n- Don't put it in an element that scrolls on its own: it tracks and scrolls the\n  window.",
+      "body": "A page outline, not a text link; for a link inside text use [TextLink](text-link.md).\n\nA page outline that marks the section in view and scrolls to a section on\nclick, as a list of titles or a minimap of dashes. You pass the sections as\n`items` (`{ id, title, level }`); it does not read headings from the page. It\nrenders a `nav` with a list of `<a href=\"#id\">` links, so a link can still be\ncopied or opened in a new tab.\n\nUse something else for: moving between screens (`NavDesktop`, `NavMobile`),\ngoing up a level (`BackButton`), actions (`Menu`).\n\n## Usage\n\n### Choosing a look\n\n- `variant=\"list\"`: an indented list of titles, each level past 1 indented a\n  step. The current one is blue with a bar on its left edge. Use it where a\n  side column has room for the titles, as in a docs page.\n- `variant=\"minimap\"`: a slim column of dashes, one per item, 16px, 12px or\n  8px wide by level. The current dash is blue. Hovering the dashes, or moving\n  focus into them, opens the list in a card beside them, on their left, so\n  keyboard users see the titles as they tab. It closes when the pointer and\n  focus have both left; Escape closes one the pointer opened. Use it at the edge of a reading page, where a\n  list would crowd the text, as Notion does. Clicking a dash scrolls to its\n  section too.\n\nBoth looks are the same `nav` and the same links: the minimap only hides the\ntitles until it opens.\n\n### The current section\n\nThe current section is the last item whose element's top is at or above\n`offset + 1` px from the top of the window. Above the first item it is the\nfirst; scrolled to the bottom of the page it is the last, so a short last\nsection can still be current. The link gets `aria-current=\"location\"`. It is\nrecomputed on scroll and resize, at most once a frame.\n\nAn item whose `id` is not on the page is still listed, and clicking it does\nnothing, but it is never current.\n\n### Scrolling and focus\n\nA click scrolls the window so the section's top sits `offset` px below the top\nof the window: smoothly, or at once under `prefers-reduced-motion`. It then\nmoves focus to the section's element, adding `tabindex=\"-1\"` if the element\nhas no `tabindex`, so the next Tab continues from there.\n\nIt never changes the URL: the click is handled in place of the browser's jump\nto `#id`, because an app with hash routing (this docs site) would read the hash\nas a route. A click with Ctrl, Cmd, Shift or Alt is left to the browser.\n\nIt scrolls the window only, not a scrolling element inside the page.\n\n### Offset\n\n`offset` is the height in px of sticky chrome above the content, such as a\nsticky header. It is used both for where a click lands and for when a section\ncounts as current, so a section turns current as it passes under the header.\nMeasure the header rather than guess (the Placement example does).\n\n### Placement and phones\n\nAnchor never positions itself. Place it yourself:\n\n- **Sticky in a side column**, beside the article: wrap it in an element with\n  `position: sticky` and a `top`. This suits the list.\n- **Fixed at the right edge**, vertically centred: wrap it in an element with\n  `position: fixed`. This suits the minimap; its panel opens to the left,\n  toward the page.\n\nOn phones there is usually no room beside the text: hide it with\n`theme.breakpoint.mobile` (`display: 'none'`), as the Placement example does.\n\n### Keyboard\n\nTab moves through the links, in both looks. Enter scrolls to the section and\nmoves focus to it. In the minimap, focus on a link opens the panel, and it\nstays open while focus is inside, so the focused link stays visible: Tab past\nthe last link or Shift+Tab before the first to close it. Escape closes a panel\nthe pointer opened.\n\n### Corners\n\nThe links' focus ring has a fixed `sm` radius, as Menu items do; the\nminimap's panel is a `md` card, as a Popover is (see\n[corners](../corners.md)).\n\n### Styling\n\nTakes `className` on the `nav`.\n\n## Do / don't\n\n- Do give every target element a unique `id` and pass items in page order.\n- Do pass `offset` when a sticky header covers the top of the page, or clicks\n  land under it.\n- Don't put it in an element that scrolls on its own: it tracks and scrolls the\n  window.",
       "examples": [
         {
           "file": "src/control/anchor/examples/01-list.tsx",
@@ -3651,6 +3651,178 @@
             "Tabs"
           ],
           "text": "New `Tabs` (control): an underlined, sideways-scrolling tab row from `items` (`key`, `label`, optional `badge`, `disabled`, `content`), with `value`, `onChange` and `ariaLabel`. With `content` it renders the current panel and activates on arrow keys; without it (route tabs) arrows only move focus and Enter or Space activates, and the focused tab is the Tab stop while focus is in the row. A `value` naming a disabled item still shows its panel and marks it selected. The panel is a Tab stop only when its content holds nothing focusable (a hidden, `inert`, `display: none` or disabled element does not count). A tab that was focused when it was disabled or removed does not become the Tab stop again when it returns. The focus ring sits above the 2px underline instead of covering it. New `TabItem` type export."
+        }
+      ]
+    },
+    {
+      "id": "control/text-link",
+      "slug": "text-link",
+      "entry": "@korzun/design/control",
+      "docPath": "docs/control/text-link.md",
+      "title": "TextLink",
+      "description": "An inline link that inherits the size of the text around it, for a link in a sentence or a heading line.",
+      "category": "Navigation",
+      "values": [
+        "TextLink"
+      ],
+      "types": [
+        "TextLinkProps"
+      ],
+      "importLine": "import { TextLink, type TextLinkProps } from '@korzun/design/control'",
+      "body": "An inline link that inherits the font size, weight and line height of the text\naround it. It is always a real `<a>`: `to` renders a react-router `Link` and\n`href` a plain anchor (with `external` for a new tab), so right-click, copy\naddress and a modified click all work.\n\nUse something else for: a link that looks like a button (`Button` with `to` or\n`href`), a page outline (`Anchor`), going back (`BackButton`), a link in a tab\nbar or nav (`Tabs`, the navs).\n\n## Usage\n\n### Navigating\n\nNavigation is `to` (or `href`), never `onClick` with `navigate()`, so the link\nis an `<a>` that opens in a new tab. `onClick` is for something the page does\nalongside following the link; it runs on a modified click too, which is\notherwise left entirely to the browser (the same rule as a `Button` link).\n\n### Choosing a tone\n\n- `brand` (the default): the link colour, with an underline on hover.\n- `inherit`: the surrounding text colour, always underlined. Use it in muted or\n  coloured text, where the brand colour would clash or lose contrast.\n\n### Size\n\nA `TextLink` sets no font size, weight or line height. Put it inside `Text` or\n`Heading` and it follows. A link `Button` sets its own size, so it cannot sit\nin a sentence or a heading line.\n\n### No disabled state\n\nA link that does nothing should be plain text, so there is no `disabled`.\n\n### Keyboard\n\nTab focuses it and Enter follows it, as for any link. `:focus-visible` draws a\n2px ring (`border.focus`) offset from the text, which `:hover` never does.\n\n### Styling\n\n`className` lands on the `<a>`. The link is inline text with no box, so it has no\ncorner radius to follow ([corners](../corners.md)).\n\n## Do / don't\n\n- Do give a vague link text (\"here\") an `ariaLabel` that says where it goes.\n- Do use `external` for another site, so it opens in a new tab safely.\n- Don't navigate with `onClick`; use `to` or `href`.\n- Don't use a link `Button` inside a sentence.",
+      "examples": [
+        {
+          "file": "src/control/text-link/examples/01-basic.tsx",
+          "slug": "basic",
+          "order": 1,
+          "title": "In a sentence",
+          "description": "A link takes the size, weight and line height of the text around it, so it sits in a\nsentence like any other word. It is the brand colour and gains an underline on hover.\n`to` is a route in the app; the gallery link points at the page you are on.",
+          "code": "import { Text } from '@korzun/design/component';\nimport { TextLink } from '@korzun/design/control';\n\nexport default function Basic() {\n  return (\n    <Text as=\"p\">\n      Your files are kept for 30 days. Read the <TextLink to=\"\">retention policy</TextLink> for what\n      happens after that.\n    </Text>\n  );\n}\n"
+        },
+        {
+          "file": "src/control/text-link/examples/02-heading.tsx",
+          "slug": "heading",
+          "order": 2,
+          "title": "In a heading line",
+          "description": "Unlike a link-style Button, which sets its own size, a TextLink follows the heading it sits\nin, and the small text beside it.",
+          "code": "import { Heading, Space, Text } from '@korzun/design/component';\nimport { TextLink } from '@korzun/design/control';\n\nexport default function InHeading() {\n  return (\n    <Space direction=\"vertical\" gap=\"md\">\n      <Heading level={2}>\n        <TextLink to=\"\">Release notes</TextLink>\n      </Heading>\n      <Text size=\"xs\" as=\"p\">\n        Posted by the team. <TextLink to=\"\">See all posts</TextLink>\n      </Text>\n    </Space>\n  );\n}\n"
+        },
+        {
+          "file": "src/control/text-link/examples/03-external.tsx",
+          "slug": "external",
+          "order": 3,
+          "title": "External",
+          "description": "`href` renders a plain anchor, and `external` opens it in a new tab with\n`rel=\"noopener noreferrer\"`. A Ctrl, Cmd, Shift or middle click is left to the browser, so\n\"open in a new tab\" works on every link here.",
+          "code": "import { Text } from '@korzun/design/component';\nimport { TextLink } from '@korzun/design/control';\n\nexport default function External() {\n  return (\n    <Text as=\"p\">\n      The source is on{' '}\n      <TextLink href=\"https://github.com/Korzun/korzun-design\" external>\n        GitHub\n      </TextLink>\n      , and the page you are on is <TextLink href=\"#top\">linked by href</TextLink> too.\n    </Text>\n  );\n}\n"
+        },
+        {
+          "file": "src/control/text-link/examples/04-inherit.tsx",
+          "slug": "inherit",
+          "order": 4,
+          "title": "Inherited colour",
+          "description": "`tone=\"inherit\"` takes the colour of the text around it and is always underlined, so a link\nin muted or coloured text keeps that text's contrast.",
+          "code": "import { Text } from '@korzun/design/component';\nimport { TextLink } from '@korzun/design/control';\n\nexport default function Inherit() {\n  return (\n    <Text as=\"p\" tone=\"muted\">\n      Changes are saved as you type.{' '}\n      <TextLink to=\"\" tone=\"inherit\">\n        Undo the last change\n      </TextLink>\n    </Text>\n  );\n}\n"
+        }
+      ],
+      "preview": {
+        "file": "src/control/text-link/examples/preview.tsx",
+        "slug": "preview",
+        "order": 0,
+        "title": "Preview",
+        "description": "",
+        "code": "import { Text } from '@korzun/design/component';\nimport { TextLink } from '@korzun/design/control';\n\nexport default function Preview() {\n  return (\n    <Text as=\"p\">\n      Read the <TextLink to=\"\">docs</TextLink> first.\n    </Text>\n  );\n}\n"
+      },
+      "tables": [
+        {
+          "name": "TextLinkProps",
+          "kind": "props",
+          "rows": [
+            {
+              "name": "children",
+              "type": "ReactNode",
+              "required": true,
+              "description": "The link text."
+            },
+            {
+              "name": "ariaLabel",
+              "type": "string",
+              "required": false,
+              "description": "Accessible name when the visible text is not distinguishing on its own (\"here\", \"Read more\")."
+            },
+            {
+              "name": "className",
+              "type": "string",
+              "required": false,
+              "description": "Extra class on the `<a>`; win specificity with `'&&'` in your sheet, never `!important`."
+            },
+            {
+              "name": "external",
+              "type": "boolean",
+              "required": false,
+              "description": "With `href`: open in a new tab (`target=\"_blank\"`, `rel=\"noopener noreferrer\"`).",
+              "default": "false"
+            },
+            {
+              "name": "href",
+              "type": "string",
+              "required": false,
+              "description": "Render a plain `<a href>`, for a URL outside the app's router (a file, another site, a `#section`). Works without a router."
+            },
+            {
+              "name": "onClick",
+              "type": "() => void",
+              "required": false,
+              "description": "Called on a click, and also on a modified click (Ctrl, Cmd, Shift, Alt or a non-primary button), which is otherwise left entirely to the browser. Receives no event. For something the page should do alongside following the link; never navigate from here, use `to`."
+            },
+            {
+              "name": "ref",
+              "type": "Ref<HTMLAnchorElement>",
+              "required": false,
+              "description": "Ref to the `<a>`, e.g. to `.focus()` it. A plain prop; no `forwardRef`."
+            },
+            {
+              "name": "to",
+              "type": "string",
+              "required": false,
+              "description": "Render a react-router `<Link>` to this path. Needs a router above it."
+            },
+            {
+              "name": "tone",
+              "type": "'brand' | 'inherit'",
+              "required": false,
+              "description": "`'brand'` is the link colour, underlined on hover. `'inherit'` takes the surrounding text colour and is always underlined, for a link in coloured or muted text.",
+              "default": "'brand'"
+            }
+          ],
+          "description": "Exactly one of `to` (a route in the app) or `href` (any other URL)."
+        }
+      ],
+      "tokens": [
+        {
+          "path": "color.border.focus",
+          "kind": "color",
+          "light": "#0758d9",
+          "dark": "#3696fe"
+        },
+        {
+          "path": "color.brand.active",
+          "kind": "color",
+          "light": "#0758d9",
+          "dark": "#91CAFF"
+        },
+        {
+          "path": "color.brand.default",
+          "kind": "color",
+          "light": "#1777FF",
+          "dark": "#3696fe"
+        },
+        {
+          "path": "color.brand.hover",
+          "kind": "color",
+          "light": "#3696fe",
+          "dark": "#87BAFF"
+        },
+        {
+          "path": "recipe.focusRing",
+          "kind": "recipe",
+          "light": null,
+          "dark": null
+        },
+        {
+          "path": "transition.fast",
+          "kind": "value",
+          "light": "0.1s ease-in",
+          "dark": "0.1s ease-in"
+        }
+      ],
+      "changelog": [
+        {
+          "version": "0.9.0",
+          "date": "2026-11-30",
+          "tags": [
+            "TextLink"
+          ],
+          "text": "New `TextLink` (control): an inline `<a>` that inherits the surrounding font size, weight and line height. `to` (router) or `href` (with `external`), `tone` (`brand` underlines on hover, `inherit` takes the text colour and is always underlined), `onClick`, `ariaLabel`, `className`, `ref`; a modified click is left to the browser, as for a link Button."
         }
       ]
     },
@@ -15263,6 +15435,14 @@
           "version": "0.9.0",
           "date": "2026-11-30",
           "tags": [
+            "TextLink"
+          ],
+          "text": "New `TextLink` (control): an inline `<a>` that inherits the surrounding font size, weight and line height. `to` (router) or `href` (with `external`), `tone` (`brand` underlines on hover, `inherit` takes the text colour and is always underlined), `onClick`, `ariaLabel`, `className`, `ref`; a modified click is left to the browser, as for a link Button."
+        },
+        {
+          "version": "0.9.0",
+          "date": "2026-11-30",
+          "tags": [
             "CopyField"
           ],
           "text": "New `layout=\"inline\"`: one row with the label as text before the value box, the value on one line with an ellipsis, then the actions, which wrap under the value on a phone (`multiline` is ignored inline). The box has the full value as its `title`, except while a secret is hidden."
@@ -16832,6 +17012,7 @@
     "NavPill": "nav-mobile",
     "TabsProps": "tabs",
     "TabItem": "tabs",
+    "TextLinkProps": "text-link",
     "CodeProps": "code",
     "HeadingProps": "heading",
     "TextProps": "text",
