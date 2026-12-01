@@ -2,6 +2,7 @@ import { screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { Button } from '../../control/button/index.js';
+import { Switch } from '../../control/switch/index.js';
 import { renderWithProviders } from '../../test-utils.js';
 import { lightTheme } from '../../theme/index.js';
 import { Page } from '../page/index.js';
@@ -209,5 +210,58 @@ describe('Table', () => {
       );
       expect(getComputedStyle(screen.getByRole('button', { name: 'Go' })).borderRadius).toBe('8px');
     });
+  });
+
+  it('stacks on phones by default, with the phone styles on the table', () => {
+    renderWithProviders(<Table columns={columns} rows={books} rowKey="id" />);
+    expect(screen.getByRole('table').className).toMatch(/stack/);
+  });
+
+  it('stack={false} omits the stacking class and keeps the visible thead', () => {
+    renderWithProviders(<Table columns={columns} rows={books} rowKey="id" stack={false} />);
+    const table = screen.getByRole('table');
+    expect(table.className).not.toMatch(/stack/);
+    expect(getComputedStyle(table.querySelector('thead')!).position).not.toBe('absolute');
+    expect(getComputedStyle(table.parentElement!).overflowX).toBe('auto');
+  });
+
+  it('rowHeader renders that column as th scope=row, others as td', () => {
+    renderWithProviders(
+      <Table
+        columns={[{ key: 'title', title: 'Title', rowHeader: true }, columns[1]!]}
+        rows={books}
+        rowKey="id"
+      />
+    );
+    const headers = screen.getAllByRole('rowheader');
+    expect(headers.map((h) => h.textContent)).toEqual(['Middlemarch', 'Persuasion']);
+    headers.forEach((h) => {
+      expect(h.tagName).toBe('TH');
+      expect(h).toHaveAttribute('scope', 'row');
+    });
+    expect(screen.getAllByRole('cell').map((c) => c.textContent)).toEqual(['Eliot', 'Austen']);
+  });
+
+  it('a settings matrix names each switch with its row and column', () => {
+    renderWithProviders(
+      <Table
+        stack={false}
+        rowKey="id"
+        rows={[{ id: 'c', event: 'New comment' }]}
+        columns={[
+          { key: 'event', title: 'Event', rowHeader: true },
+          {
+            key: 'email',
+            title: 'Email',
+            render: (row) => (
+              <Switch name="e" ariaLabel={`${row.event} (Email)`} checked onChange={() => {}} />
+            ),
+          },
+        ]}
+      />
+    );
+    expect(screen.getByRole('rowheader', { name: 'New comment' })).toBeInTheDocument();
+    expect(screen.getByRole('switch', { name: 'New comment (Email)' })).toBeInTheDocument();
+    expect(screen.getByRole('columnheader', { name: 'Email' })).toBeInTheDocument();
   });
 });

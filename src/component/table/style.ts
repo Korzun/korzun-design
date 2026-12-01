@@ -35,9 +35,13 @@ export const useStyle = createUseStyles((theme: Theme) => ({
       backgroundColor: theme.color.bg.cardHeader,
       whiteSpace: 'nowrap',
     },
-    // On a phone each row stacks instead of scrolling: the short cells share a
-    // line and the `wide` cell takes the full width below. The headings stay for
-    // screen readers only, and a cell's `data-label` names it in their place.
+    '& tbody th[scope=row]': { backgroundColor: 'transparent', color: 'inherit' },
+  },
+  // On a phone each row stacks instead of scrolling: the short cells share a
+  // line and the `wide` cell takes the full width below. The headings stay for
+  // screen readers only, and a cell's `data-label` names it in their place.
+  // Off with `stack={false}`, which keeps the grid and scrolls sideways.
+  stack: {
     [theme.breakpoint.mobile]: {
       '& thead': {
         position: 'absolute',

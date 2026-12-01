@@ -19,6 +19,8 @@ export type TableColumn<Row> = {
   wide?: boolean;
   /** Keeps the cell's text on one line. */
   nowrap?: boolean;
+  /** Renders this column's cells as `<th scope="row">`, so a control in another column is announced with its row. Use on one column, the one naming the row. */
+  rowHeader?: boolean;
   /** Where the cell's content sits; `'end'` right-aligns numbers. Defaults to `'start'`. */
   align?: 'start' | 'end';
 };
@@ -36,6 +38,8 @@ export type TableProps<Row> = {
   empty?: ReactNode;
   /** A CSS minimum width for the table on a wide screen (`'40rem'`); it scrolls inside its box when narrower. A phone ignores it. */
   minWidth?: string;
+  /** Stack each row on a phone (the default). `false` keeps the grid and the visible header row on a phone and scrolls sideways when it must, for a matrix of toggles. @default true */
+  stack?: boolean;
   /** Extra class on the scrolling box, merged after the component's own. */
   className?: string;
 };
@@ -45,7 +49,7 @@ const cellValue = (value: unknown): ReactNode =>
 
 /**
  * A data table that scrolls inside its own bordered box on a wide screen and
- * stacks each row on a phone. Its corners follow where it sits, and a control
+ * stacks each row on a phone (unless `stack={false}`). Its corners follow where it sits, and a control
  * in a cell sits one level deeper.
  */
 export const Table = <Row,>({
@@ -55,6 +59,7 @@ export const Table = <Row,>({
   ariaLabel,
   empty,
   minWidth,
+  stack = true,
   className,
 }: TableProps<Row>) => {
   const styles = useStyle();
@@ -65,7 +70,7 @@ export const Table = <Row,>({
 
   return (
     <div className={cx(styles.root, styles[`depth${depthClass(depth)}`], className)}>
-      <table className={styles.table} style={tableStyle}>
+      <table className={cx(styles.table, stack && styles.stack)} style={tableStyle}>
         {ariaLabel && <caption className={styles.caption}>{ariaLabel}</caption>}
         <thead>
           <tr>
@@ -94,9 +99,11 @@ export const Table = <Row,>({
                 <tr key={keyOf(row, index)}>
                   {columns.map((col) => {
                     const label = col.label === undefined ? col.title : col.label;
+                    const Cell = col.rowHeader ? 'th' : 'td';
                     return (
-                      <td
+                      <Cell
                         key={col.key}
+                        scope={col.rowHeader ? 'row' : undefined}
                         data-label={label === false ? undefined : label}
                         className={cx(
                           col.wide && styles.wide,
@@ -107,7 +114,7 @@ export const Table = <Row,>({
                         {col.render
                           ? col.render(row, index)
                           : cellValue((row as Record<string, unknown>)[col.key])}
-                      </td>
+                      </Cell>
                     );
                   })}
                 </tr>

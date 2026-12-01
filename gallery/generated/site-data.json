@@ -12958,6 +12958,14 @@
           "title": "Numbers",
           "description": "`align: 'end'` right-aligns a numeric column, header included, so digits line up. `nowrap` keeps a value on one line.",
           "code": "import { Table } from '@korzun/design/component';\n\nconst books = [\n  { id: 1, title: 'Middlemarch', pages: 880, chapters: 86 },\n  { id: 2, title: 'Persuasion', pages: 249, chapters: 24 },\n  { id: 3, title: 'Villette', pages: 560, chapters: 42 },\n];\n\nexport default function Numbers() {\n  return (\n    <Table\n      ariaLabel=\"Book lengths\"\n      rowKey=\"id\"\n      rows={books}\n      columns={[\n        { key: 'title', title: 'Title', wide: true },\n        { key: 'pages', title: 'Pages', align: 'end', nowrap: true },\n        { key: 'chapters', title: 'Chapters', align: 'end', nowrap: true },\n      ]}\n    />\n  );\n}\n"
+        },
+        {
+          "file": "src/component/table/examples/06-settings-matrix.tsx",
+          "slug": "settings-matrix",
+          "order": 6,
+          "title": "Settings matrix",
+          "description": "`stack={false}` keeps the grid and the visible header row on a phone, and the table scrolls sideways if it must, so a toggle is still under its channel. `rowHeader` makes the first column `<th scope=\"row\">`, and each Switch is named \"event (channel)\", so a screen reader hears both.",
+          "code": "import { Table } from '@korzun/design/component';\nimport { Switch } from '@korzun/design/control';\nimport { useState } from 'react';\n\nconst events = ['New comment', 'Mention', 'Weekly digest'] as const;\nconst channels = ['Email', 'Push', 'SMS'] as const;\ntype Event = (typeof events)[number];\ntype Channel = (typeof channels)[number];\ntype Row = { event: Event };\n\nexport default function SettingsMatrix() {\n  const [on, setOn] = useState<Record<string, boolean>>({\n    'New comment:Email': true,\n    'New comment:Push': true,\n    'Mention:Push': true,\n    'Weekly digest:Email': true,\n  });\n  const toggle = (event: Event, channel: Channel, value: boolean) =>\n    setOn((prev) => ({ ...prev, [`${event}:${channel}`]: value }));\n\n  return (\n    <Table<Row>\n      ariaLabel=\"Notification settings\"\n      stack={false}\n      minWidth=\"28rem\"\n      rowKey=\"event\"\n      rows={events.map((event) => ({ event }))}\n      columns={[\n        { key: 'event', title: 'Event', rowHeader: true },\n        ...channels.map((channel) => ({\n          key: channel,\n          title: channel,\n          align: 'end' as const,\n          render: ({ event }: Row) => (\n            <Switch\n              name={`${event}-${channel}`}\n              ariaLabel={`${event} (${channel})`}\n              checked={on[`${event}:${channel}`] ?? false}\n              onChange={(value) => toggle(event, channel, value)}\n            />\n          ),\n        })),\n      ]}\n    />\n  );\n}\n"
         }
       ],
       "preview": {
@@ -13014,6 +13022,13 @@
               "type": "readonly Row[]",
               "required": true,
               "description": "The data, one row each."
+            },
+            {
+              "name": "stack",
+              "type": "boolean",
+              "required": false,
+              "description": "Stack each row on a phone (the default). `false` keeps the grid and the visible header row on a phone and scrolls sideways when it must, for a matrix of toggles. @default true",
+              "default": "true"
             }
           ]
         },
@@ -13050,6 +13065,12 @@
               "type": "(row: Row, index: number) => ReactNode",
               "required": false,
               "description": "Draws the cell instead of the row's `key` field. Receives the row and its index."
+            },
+            {
+              "name": "rowHeader",
+              "type": "boolean",
+              "required": false,
+              "description": "Renders this column's cells as `<th scope=\"row\">`, so a control in another column is announced with its row. Use on one column, the one naming the row."
             },
             {
               "name": "title",
@@ -13189,6 +13210,14 @@
         }
       ],
       "changelog": [
+        {
+          "version": "0.9.0",
+          "date": "2026-11-30",
+          "tags": [
+            "Table"
+          ],
+          "text": "New `stack` (default `true`): `stack={false}` keeps the grid and the visible header row on a phone and scrolls sideways when it must, for a settings matrix, instead of stacking each row. New `TableColumn.rowHeader`: that column's cells render as `<th scope=\"row\">`, so a control in another column is announced with its row and column. Existing tables are unchanged."
+        },
         {
           "version": "0.7.0",
           "date": "2026-11-28",
@@ -16276,6 +16305,14 @@
             "Page"
           ],
           "text": "New `type=\"form\"`: a `layout.formWidth` column centred both ways in the viewport (`min-height: 100dvh`, side gutter `space.xxl`, a shrinkable grid track so it narrows on a phone), for sign-in and similar screens. `header` is drawn above the children with `space.xxxxl` between them, and the children are `space.xxl` apart. It has no actions bar or back button: `headerActions`, `back` and `footerActions` are ignored. Depth 0 and `documentTitle` apply as on any page. The Sign in recipe uses it instead of its own grid."
+        },
+        {
+          "version": "0.9.0",
+          "date": "2026-11-30",
+          "tags": [
+            "Table"
+          ],
+          "text": "New `stack` (default `true`): `stack={false}` keeps the grid and the visible header row on a phone and scrolls sideways when it must, for a settings matrix, instead of stacking each row. New `TableColumn.rowHeader`: that column's cells render as `<th scope=\"row\">`, so a control in another column is announced with its row and column. Existing tables are unchanged."
         },
         {
           "version": "0.9.0",
