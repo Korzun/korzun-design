@@ -31,9 +31,9 @@ otherwise left entirely to the browser (the same rule as a `Button` link).
 
 ### Choosing a tone
 
-- `brand` (the default): the link colour, with an underline on hover.
-- `inherit`: the surrounding text colour, always underlined. Use it in muted or
-  coloured text, where the brand colour would clash or lose contrast.
+- `brand` (the default): the link colour, `brand.active` (4.5:1 on cards and pages in both modes, as `Text`'s brand tone), underlined at rest in a softer shade that goes full on hover.
+- `inherit`: the surrounding text colour, underlined the same way. Use it in muted or
+  coloured text, where the brand colour would clash.
 
 ### Size
 
@@ -69,7 +69,7 @@ corner radius to follow ([corners](../corners.md)).
 ### In a sentence
 
 A link takes the size, weight and line height of the text around it, so it sits in a
-sentence like any other word. It is the brand colour and gains an underline on hover.
+sentence like any other word. It is the brand colour, underlined softly at rest and fully on hover.
 `to` is a route in the app; the gallery link points at the page you are on.
 
 ```tsx
@@ -134,7 +134,7 @@ export default function External() {
 
 ### Inherited colour
 
-`tone="inherit"` takes the colour of the text around it and is always underlined, so a link
+`tone="inherit"` takes the colour of the text around it and is underlined like the brand tone, so a link
 in muted or coloured text keeps that text's contrast.
 
 ```tsx
@@ -183,8 +183,6 @@ Exactly one of `to` (a route in the app) or `href` (any other URL).
 | --- | --- | --- |
 | `theme.color.border.focus` | `#0758d9` | `#3696fe` |
 | `theme.color.brand.active` | `#0758d9` | `#91CAFF` |
-| `theme.color.brand.default` | `#1777FF` | `#3696fe` |
-| `theme.color.brand.hover` | `#3696fe` | `#87BAFF` |
 | `theme.recipe.focusRing` | [recipe](../tokens.md#recipe) | [recipe](../tokens.md#recipe) |
 | `theme.transition.fast` | `0.1s ease-in` | `0.1s ease-in` |
 
@@ -194,6 +192,6 @@ Exactly one of `to` (a route in the app) or `href` (any other URL).
 
 ## Changelog
 
-- **0.9.0** (2026-11-30): New `TextLink` (control): an inline `<a>` that inherits the surrounding font size, weight and line height. `to` (router) or `href` (with `external`), `tone` (`brand` underlines on hover, `inherit` takes the text colour and is always underlined), `onClick`, `ariaLabel`, `className`, `ref`; a modified click is left to the browser, as for a link Button.
+- **0.9.0** (2026-11-30): New `TextLink` (control): an inline `<a>` that inherits the surrounding font size, weight and line height. `to` (router) or `href` (with `external`), `tone` (`brand` is the text-grade `brand.active`, `inherit` takes the text colour); both are underlined at rest in a softened colour, full on hover, so a link is not told apart by colour alone, `onClick`, `ariaLabel`, `className`, `ref`; a modified click is left to the browser, as for a link Button.
 
 <!-- /generated:changelog -->

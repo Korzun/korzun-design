@@ -4,8 +4,9 @@ import { createRef } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { Text } from '../../component/text/index.js';
+import { contrast } from '../../contrast.js';
 import { renderWithProviders } from '../../test-utils.js';
-import { lightTheme } from '../../theme/theme.js';
+import { darkTheme, lightTheme } from '../../theme/theme.js';
 import { TextLink } from './index.js';
 
 const rulesFor = (el: Element, pseudo = ''): string[] => {
@@ -125,15 +126,17 @@ describe('TextLink', () => {
     expect(link.className).not.toMatch(/size/);
   });
 
-  it('brand tone uses the brand colour and underlines on hover only', () => {
+  it('brand tone uses the text-grade brand colour, underlined at rest in a softer colour', () => {
     renderWithProviders(<TextLink href="#x">Go</TextLink>);
     const link = screen.getByRole('link', { name: 'Go' });
-    expect(rulesFor(link).join(' ')).toContain(`color: ${lightTheme.color.brand.default}`);
-    expect(rulesFor(link).join(' ')).toContain('text-decoration: none');
-    expect(rulesFor(link, ':hover').join(' ')).toContain('text-decoration: underline');
+    const rules = rulesFor(link).join(' ');
+    expect(rules).toContain(`color: ${lightTheme.color.brand.active}`);
+    expect(rules).toContain('text-decoration: underline');
+    expect(rules).toContain('text-decoration-color: rgba(');
+    expect(rulesFor(link, ':hover').join(' ')).toContain('text-decoration-color: currentColor');
   });
 
-  it('tone="inherit" sets color: inherit and is always underlined', () => {
+  it('tone="inherit" sets color: inherit and is underlined at rest', () => {
     renderWithProviders(
       <TextLink href="#x" tone="inherit">
         Go
@@ -142,6 +145,29 @@ describe('TextLink', () => {
     const rules = rulesFor(screen.getByRole('link', { name: 'Go' })).join(' ');
     expect(rules).toContain('color: inherit');
     expect(rules).toContain('text-decoration: underline');
+  });
+
+  it.each([
+    ['light', lightTheme],
+    ['dark', darkTheme],
+  ] as const)(
+    '%s mode: link colour is 4.5:1 on bg.card and bg.page, rest and hover',
+    (_m, theme) => {
+      // Hover and active keep the rest colour (only the underline changes), so one colour covers all.
+      for (const surface of ['card', 'page'] as const) {
+        expect(
+          contrast(theme.color.brand.active, theme.color.bg[surface]),
+          surface
+        ).toBeGreaterThanOrEqual(4.5);
+      }
+    }
+  );
+
+  it('hover and active do not change the colour', () => {
+    renderWithProviders(<TextLink href="#x">Go</TextLink>);
+    const link = screen.getByRole('link', { name: 'Go' });
+    expect(rulesFor(link, ':hover').join(' ')).not.toMatch(/(^|[^-])color:/);
+    expect(rulesFor(link, ':active')).toEqual([]);
   });
 
   it('draws a focus ring on :focus-visible, with its own colour', () => {

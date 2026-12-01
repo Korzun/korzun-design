@@ -1,5 +1,5 @@
 /** Inherited colour
- * `tone="inherit"` takes the colour of the text around it and is always underlined, so a link
+ * `tone="inherit"` takes the colour of the text around it and is underlined like the brand tone, so a link
  * in muted or coloured text keeps that text's contrast.
  */
 import { Text } from '@korzun/design/component';

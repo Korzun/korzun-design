@@ -1,6 +1,6 @@
 /** In a sentence
  * A link takes the size, weight and line height of the text around it, so it sits in a
- * sentence like any other word. It is the brand colour and gains an underline on hover.
+ * sentence like any other word. It is the brand colour, underlined softly at rest and fully on hover.
  * `to` is a route in the app; the gallery link points at the page you are on.
  */
 import { Text } from '@korzun/design/component';

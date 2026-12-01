@@ -2,7 +2,7 @@
 
 ## 0.9.0 — 2026-11-30
 
-- [TextLink] New `TextLink` (control): an inline `<a>` that inherits the surrounding font size, weight and line height. `to` (router) or `href` (with `external`), `tone` (`brand` underlines on hover, `inherit` takes the text colour and is always underlined), `onClick`, `ariaLabel`, `className`, `ref`; a modified click is left to the browser, as for a link Button.
+- [TextLink] New `TextLink` (control): an inline `<a>` that inherits the surrounding font size, weight and line height. `to` (router) or `href` (with `external`), `tone` (`brand` is the text-grade `brand.active`, `inherit` takes the text colour); both are underlined at rest in a softened colour, full on hover, so a link is not told apart by colour alone, `onClick`, `ariaLabel`, `className`, `ref`; a modified click is left to the browser, as for a link Button.
 - [CopyField] New `layout="inline"`: one row with the label as text before the value box, the value on one line with an ellipsis, then the actions, which wrap under the value on a phone (`multiline` is ignored inline). The box has the full value as its `title`, except while a secret is hidden.
 - [CopyField] New `truncate="start"` (inline): clips from the left so the end of a URL stays visible, with `direction: rtl` on the box and the value in a `<bdi dir="ltr">`.
 - [CopyField] New `onCopy`, called once after the clipboard write succeeds (never on failure) and `renderValue`, which draws the shown value (for example coloured digits and symbols) while Copy and Download use the raw value; it is not called while a secret is hidden.

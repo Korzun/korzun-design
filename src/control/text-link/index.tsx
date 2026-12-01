@@ -1,5 +1,5 @@
 import cx from 'classnames';
-import { ReactNode, Ref } from 'react';
+import { MouseEvent, ReactNode, Ref } from 'react';
 import { Link } from 'react-router';
 
 import { isModifiedClick } from '../../shared/modified-click.js';
@@ -67,7 +67,7 @@ export const TextLink = ({
   const styles = useStyle();
   const className = cx(styles.root, styles[tone], classNameProp);
 
-  const handleClick = (event: React.MouseEvent<HTMLAnchorElement>) => {
+  const handleClick = (event: MouseEvent<HTMLAnchorElement>) => {
     // A modified or non-primary click belongs to the browser: leave the event
     // alone. onClick still runs.
     if (!isModifiedClick(event)) event.stopPropagation();
