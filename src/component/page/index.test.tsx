@@ -1,7 +1,12 @@
-import { screen, within } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
+import { MemoryRouter } from 'react-router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { renderWithProviders } from '../../test-utils.js';
+import { ThemeProvider } from '../../theme/provider.js';
+import { lightTheme } from '../../theme/theme.js';
+import { Card } from '../card/index.js';
+import { Space } from '../space/index.js';
 import { Page } from './index.js';
 
 describe('Page', () => {
@@ -88,6 +93,67 @@ describe('Page', () => {
     expect(container.querySelector('header')).toBeNull();
   });
 
+  describe('type="form"', () => {
+    const renderForm = (extra: Partial<React.ComponentProps<typeof Page>> = {}) =>
+      renderWithProviders(
+        <Page type="form" header={<span>the logo</span>} {...extra}>
+          <p>first</p>
+          <p>second</p>
+        </Page>
+      );
+
+    it('draws the header slot before the children, in a form-width column', () => {
+      renderForm();
+      const main = screen.getByRole('main');
+      const header = screen.getByText('the logo');
+      const first = screen.getByText('first');
+      expect(header.compareDocumentPosition(first) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+      const column = main.firstElementChild as HTMLElement;
+      expect(column).toContainElement(header);
+      expect(column).toContainElement(first);
+      expect(getComputedStyle(column).width).toBe('400px');
+      expect(getComputedStyle(column).maxWidth).toBe('100%');
+    });
+
+    it('centres the column both ways in the viewport, with a shrinkable track', () => {
+      renderForm();
+      const style = getComputedStyle(screen.getByRole('main'));
+      expect(style.display).toBe('grid');
+      expect(style.placeItems).toMatch(/center/);
+      expect(style.minHeight).toBe('100dvh');
+      expect(style.gridTemplateColumns).toBe('minmax(0, 1fr)');
+    });
+
+    it('follows the formWidth token', () => {
+      renderWithProviders(
+        <ThemeProvider
+          extend={{
+            light: { layout: { formWidth: '320px' } },
+            dark: { layout: { formWidth: '320px' } },
+          }}
+        >
+          <Page type="form">x</Page>
+        </ThemeProvider>
+      );
+      expect(getComputedStyle(screen.getByRole('main').firstElementChild!).width).toBe('320px');
+    });
+
+    it('has no actions bar, back button or footer actions, and ignores those props', () => {
+      renderForm({
+        back: '/home',
+        headerActions: [{ label: 'Save', onClick: vi.fn(), primary: true }],
+        footerActions: [{ label: 'Done', onClick: vi.fn() }],
+      });
+      expect(screen.queryByRole('button')).not.toBeInTheDocument();
+      expect(screen.queryByRole('link')).not.toBeInTheDocument();
+    });
+
+    it('still sets the document title', () => {
+      renderForm({ documentTitle: 'Sign in' });
+      expect(document.title).toBe('Sign in');
+    });
+  });
+
   it('renders footer actions', () => {
     renderWithProviders(
       <Page footerActions={[{ label: 'Save', onClick: vi.fn(), emphasis: true }]}>content</Page>
@@ -149,8 +215,94 @@ describe('Page width', () => {
     expect(maxWidth()).toBe('1400px');
   });
 
+  it('follows the pageWidth and pageWidthWide tokens, so extend can change them', () => {
+    render(
+      <MemoryRouter>
+        <ThemeProvider
+          extend={{
+            light: { layout: { pageWidth: '640px', pageWidthWide: '1200px' } },
+            dark: { layout: { pageWidth: '640px', pageWidthWide: '1200px' } },
+          }}
+        >
+          <Page>content</Page>
+          <Page width="wide">wide</Page>
+        </ThemeProvider>
+      </MemoryRouter>
+    );
+    const [plain, wide] = Array.from(document.querySelectorAll('main'));
+    expect(getComputedStyle(plain).maxWidth).toBe('640px');
+    expect(getComputedStyle(wide).maxWidth).toBe('1200px');
+  });
+
   it('has no limit when full', () => {
     renderWithProviders(<Page width="full">content</Page>);
     expect(maxWidth()).toBe('none');
+  });
+});
+
+describe('Page column gap for a Space as="form"', () => {
+  const gapOf = (id: string) => getComputedStyle(screen.getByTestId(id)).gap;
+
+  it('a form Space directly in a Page takes the Page column gap', () => {
+    renderWithProviders(
+      <Page>
+        <Space as="form" direction="vertical" data-testid="f" />
+      </Page>
+    );
+    expect(gapOf('f')).toBe(getComputedStyle(screen.getByRole('main')).gap);
+    expect(gapOf('f')).toBe(lightTheme.fontSize.md);
+  });
+
+  it('a form Space in a form Page takes that page body gap', () => {
+    renderWithProviders(
+      <Page type="form">
+        <Space as="form" direction="vertical" data-testid="f" />
+      </Page>
+    );
+    expect(gapOf('f')).toBe(lightTheme.space.xxl);
+  });
+
+  it('an explicit gap wins', () => {
+    renderWithProviders(
+      <Page>
+        <Space as="form" direction="vertical" gap="lg" data-testid="f" />
+      </Page>
+    );
+    expect(gapOf('f')).toBe(lightTheme.space.lg);
+  });
+
+  it('a non-form Space directly in a Page keeps its default gap', () => {
+    renderWithProviders(
+      <Page>
+        <Space direction="vertical" data-testid="s" />
+      </Page>
+    );
+    expect(gapOf('s')).toBe(lightTheme.space.md);
+  });
+
+  it('a form Space nested in a Space or a Card keeps its default gap', () => {
+    renderWithProviders(
+      <Page>
+        <Space direction="vertical">
+          <Space as="form" direction="vertical" data-testid="inSpace" />
+        </Space>
+        <Card title="Details">
+          <Space as="form" direction="vertical" data-testid="inCard" />
+        </Card>
+      </Page>
+    );
+    expect(gapOf('inSpace')).toBe(lightTheme.space.md);
+    expect(gapOf('inCard')).toBe(lightTheme.space.md);
+  });
+
+  it('a Space nested in a page-level form Space keeps its default gap', () => {
+    renderWithProviders(
+      <Page>
+        <Space as="form" direction="vertical">
+          <Space as="form" direction="vertical" data-testid="inner" />
+        </Space>
+      </Page>
+    );
+    expect(gapOf('inner')).toBe(lightTheme.space.md);
   });
 });

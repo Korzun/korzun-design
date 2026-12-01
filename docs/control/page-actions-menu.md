@@ -25,6 +25,8 @@ where [`PageActionsBar`](page-actions-bar.md) takes over with the same items.
 Usually you don't render it yourself: pass `headerActions` to `Page`, which
 renders both.
 
+An item with `to` (a router path) is a menu link, as in `Menu`; it needs a router above the menu.
+
 Use something else for: desktop header actions
 ([`PageActionsBar`](page-actions-bar.md)), bottom-of-page form actions
 (`PageFooterActions`), a single inline action ([`Button`](button.md)). For any
@@ -40,9 +42,11 @@ and no `className`.
 ### Items
 
 `PageActionItem` is shared with `PageActionsBar`, so one array drives both. It is
-[`Menu`](menu.md)'s action item (`MenuActionItem`) plus `primary` and `align`,
-which only `PageActionsBar` uses; this menu ignores them. `to` is not allowed:
-page actions are actions, not links. The tables under Props list each field.
+[`Menu`](menu.md)'s action or link item (`MenuActionItem | MenuLinkItem`) plus
+`primary` and `align`, which only `PageActionsBar` uses; this menu ignores
+them. A link item (`to`, a router path) needs a router above the menu; navigate
+with `to`, never with an `onClick` that calls `navigate()`. The tables under
+Props list each field.
 
 ### Behaviour to know
 
@@ -50,6 +54,8 @@ page actions are actions, not links. The tables under Props list each field.
   behaviour. Opening focuses the first enabled item. Up and Down move through
   enabled items and wrap; Home and End jump to the ends; Enter and Space
   activate.
+- Opening the menu focuses the first item, so the item's focus handlers (prefetch on
+  intent, say) fire on open, before any key or pointer reaches it.
 - Selecting an item closes the menu, returns focus to the trigger, then calls
   `onClick`. Escape closes and returns focus to the trigger. Tab closes and
   moves on from the trigger. A mousedown outside closes without moving focus.
@@ -227,7 +233,7 @@ Hover, focus and touch handlers spread onto a menu item; see `MenuIntentProps`. 
 
 ### PageActionItem
 
-One page action, shared by `PageActionsBar` and `PageActionsMenu`.
+One page action, shared by `PageActionsBar` and `PageActionsMenu`: an action (`onClick`) or a link (`to`, a router path; the two exclude each other, so `to` and `submit`-style behaviour never mix). A link renders a link Button in the bar's primary row and a menu link in a menu. Needs a router above it.
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
@@ -237,10 +243,10 @@ One page action, shared by `PageActionsBar` and `PageActionsMenu`.
 | `Icon` | `ComponentType<IconProps>` |  | Leading icon component (`HomeIcon`), not an element. Drawn at the text size, hidden from assistive tech. Shown in the menus; `PageActionsBar`'s primary Buttons ignore it. |
 | `intentProps` | [PageActionIntentProps](#pageactionintentprops) |  | Handlers spread onto the item element, e.g. to prefetch. Applied to menu items; `PageActionsBar`'s primary Buttons ignore it. |
 | `label` (required) | `string` |  | Visible text. Must be unique within the menu: it is the React key. |
-| `onClick` (required) | `() => void` |  | Receives no event. The menu closes first, then this is called. |
+| `onClick` | `() => void` |  | Receives no event. The menu closes first, then this is called. |
 | `primary` | `boolean` |  | `PageActionsBar` only: render as an inline Button instead of in the overflow menu; `PageActionsMenu` ignores it. |
 | `separatorBefore` | `boolean` |  | Divider above this item. Ignored on the first item. |
-| `to` | `never` |  | Not allowed on an action item: an item is an action or a link, never both. |
+| `to` | `string` |  | Router path. Renders a react-router `<Link>`, so middle-click and open-in-new-tab work. Needs a router above the Menu; a Menu of action items only does not. |
 
 <!-- /generated:props -->
 
@@ -261,6 +267,7 @@ One page action, shared by `PageActionsBar` and `PageActionsMenu`.
 
 ## Changelog
 
+- **0.9.0** (2026-11-30): **Breaking** for TypeScript: `PageActionItem` takes `to` (a router path) like a `Menu` link item: a primary item in the bar renders a link Button, an overflow or menu item a menu link. `PageActionItem` is now `MenuActionItem | MenuLinkItem` plus the bar fields, so code that assumed `onClick` is always present on it needs a check.
 - **0.4.0** (2026-11-23): `PageActionsMenu` and `PageActionsBar` are rebuilt on `Menu`: arrow keys, Home and End move between actions, and Escape returns focus to the trigger. `PageActionItem` is now `MenuActionItem & { primary?, align? }`: it gains an optional `Icon` (shown in the menus, ignored by the bar's primary Buttons), and `to` is not allowed.
 
 <!-- /generated:changelog -->

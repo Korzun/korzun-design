@@ -21,33 +21,13 @@ A centred sign-in card with Forgot password? below it, on the page background.
 ```tsx
 import { Card, Page, Space } from '@korzun/design/component';
 import { Button, TextInput } from '@korzun/design/control';
-import { createUseStyles, type Theme } from '@korzun/design/theme';
 import { useToast } from '@korzun/design/toast';
 import { useState } from 'react';
-
-// In your app this goes in a sibling style.ts.
-const useStyle = createUseStyles((theme: Theme) => ({
-  // Centring a column in the viewport is the one layout Space can't express.
-  screen: {
-    display: 'grid',
-    placeItems: 'center',
-    // A shrinkable track, so the column's maxWidth holds on a narrow screen.
-    gridTemplateColumns: 'minmax(0, 1fr)',
-    minHeight: '100vh',
-    boxSizing: 'border-box',
-    padding: `0 ${theme.space.xxl}`,
-  },
-  column: {
-    width: theme.layout.formWidth,
-    maxWidth: '100%',
-  },
-}));
 
 // Stands in for your auth call.
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 export default function SignIn() {
-  const styles = useStyle();
   const toast = useToast();
   const [username, setUsername] = useState<string | undefined>();
   const [password, setPassword] = useState<string | undefined>();
@@ -59,41 +39,37 @@ export default function SignIn() {
   };
 
   return (
-    <Page type="minimal">
-      <div className={styles.screen}>
-        <Space direction="vertical" gap="xxl" className={styles.column}>
-          <Card>
-            <form action={signIn}>
-              <Space direction="vertical" gap="xxl">
-                <Space direction="vertical" gap="md">
-                  <TextInput
-                    name="username"
-                    placeholder="Username or email"
-                    autoCapitalize="none"
-                    autoComplete="username"
-                    value={username}
-                    onChange={setUsername}
-                  />
-                  <TextInput
-                    name="password"
-                    placeholder="Password"
-                    password
-                    autoComplete="current-password"
-                    value={password}
-                    onChange={setPassword}
-                  />
-                </Space>
-                <Button type="primary" submit>
-                  Sign In
-                </Button>
-              </Space>
-            </form>
-          </Card>
-          <Button onClick={() => toast('Check your email for a reset link', 'info')}>
-            Forgot password?
-          </Button>
-        </Space>
-      </div>
+    <Page type="form" documentTitle="Sign in">
+      <Card>
+        <form action={signIn}>
+          <Space direction="vertical" gap="xxl">
+            <Space direction="vertical" gap="md">
+              <TextInput
+                name="username"
+                placeholder="Username or email"
+                autoCapitalize="none"
+                autoComplete="username"
+                value={username}
+                onChange={setUsername}
+              />
+              <TextInput
+                name="password"
+                placeholder="Password"
+                password
+                autoComplete="current-password"
+                value={password}
+                onChange={setPassword}
+              />
+            </Space>
+            <Button type="primary" submit>
+              Sign In
+            </Button>
+          </Space>
+        </form>
+      </Card>
+      <Button onClick={() => toast('Check your email for a reset link', 'info')}>
+        Forgot password?
+      </Button>
     </Page>
   );
 }
@@ -103,13 +79,18 @@ export default function SignIn() {
 
 ## Why it's built this way
 
-- **One column, `formWidth` wide.** `theme.layout.formWidth` (`400px`) sets the
-  column; `maxWidth: '100%'` lets it shrink inside the page gutter on a phone.
-  The card and the button below it are both as wide as the column. See
-  [tokens](../tokens.md).
+- **`Page type="form"` is the whole layout.** It centres one
+  `theme.layout.formWidth` column (`400px`) both ways in the viewport, with a
+  `space.xxl` side gutter, and lets the column shrink on a phone. The card and
+  the button below it are both as wide as the column, and children are
+  `xxl` apart. There is no hand-written grid and no style sheet. A `header`
+  (a logo) would sit above the card; the form type has no actions bar or back
+  button. See [Page](../component/page.md) and [tokens](../tokens.md).
 - **Two gaps.** The fields sit `md` apart; Sign In sits `xxl` below them, and
-  the card sits `xxl` above Forgot password?. The larger gap separates the
-  action from what it acts on.
+  the card sits `xxl` above Forgot password? (the Page's own child gap). The
+  larger gap separates the action from what it acts on.
+- **`documentTitle`** sets the tab title ("Sign in"); the form type still
+  applies it.
 - **The submit is inside the `<form>`.** It is `type="primary" submit`, so Enter
   in either field submits, and it shows its spinner by itself while the form
   action runs; no `loading` state to manage.

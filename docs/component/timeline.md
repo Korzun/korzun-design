@@ -258,7 +258,7 @@ export default function LongText() {
 | `key` (required) | `string` |  | Identifies the item across renders; unique in the list. |
 | `meta` | `ReactNode` |  | A smaller line under the title, such as a time or an author. May hold a link. |
 | `title` (required) | `ReactNode` |  | The item's first line, in semibold weight. May hold a link. |
-| `tone` | `'status' \| 'author' \| 'series' \| 'subject' \| 'book' \| 'entryType' \| 'user' \| 'rating' \| 'neutral' \| 'success' \| 'warning' \| 'danger' \| 'info'` |  | Colour of the dot or icon, from the theme's `color.chip` text colours. Unset is `neutral`. |
+| `tone` | `'stage' \| 'status' \| 'author' \| 'series' \| 'subject' \| 'book' \| 'entryType' \| 'user' \| 'rating' \| 'neutral' \| 'success' \| 'warning' \| 'danger' \| 'info'` |  | Colour of the dot or icon, from the theme's `color.chip` text colours. Unset is `neutral`. |
 
 <!-- /generated:props -->
 
@@ -293,6 +293,9 @@ export default function LongText() {
 | `theme.color.chip.series.bg` | `rgba(26,95,168,0.08)` | `rgba(96,165,250,0.16)` |
 | `theme.color.chip.series.border` | `rgba(26,95,168,0.22)` | `rgba(96,165,250,0.30)` |
 | `theme.color.chip.series.text` | `#1a5fa8` | `#8EC3F5` |
+| `theme.color.chip.stage.bg` | `rgba(109,63,192,0.08)` | `rgba(167,139,250,0.16)` |
+| `theme.color.chip.stage.border` | `rgba(109,63,192,0.22)` | `rgba(167,139,250,0.30)` |
+| `theme.color.chip.stage.text` | `#6d3fc0` | `#C9B0F2` |
 | `theme.color.chip.status.bg` | `rgba(109,63,192,0.08)` | `rgba(167,139,250,0.16)` |
 | `theme.color.chip.status.border` | `rgba(109,63,192,0.22)` | `rgba(167,139,250,0.30)` |
 | `theme.color.chip.status.text` | `#6d3fc0` | `#C9B0F2` |

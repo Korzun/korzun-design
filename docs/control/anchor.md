@@ -12,6 +12,8 @@ category: Navigation
 
 <!-- /generated:import -->
 
+A page outline, not a text link; for a link inside text use [TextLink](text-link.md).
+
 A page outline that marks the section in view and scrolls to a section on
 click, as a list of titles or a minimap of dashes. You pass the sections as
 `items` (`{ id, title, level }`); it does not read headings from the page. It

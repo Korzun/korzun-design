@@ -5,6 +5,7 @@ import { Link } from 'react-router';
 
 import { depthClass, useSurfaceDepth } from '../../component/surface/index.js';
 import { IconProps, SpinnerIcon } from '../../icon/index.js';
+import { isModifiedClick } from '../../shared/modified-click.js';
 import { ButtonType, ButtonTypeValue, ButtonRadius, ButtonRadiusValue, useStyle } from './style.js';
 
 type ButtonBaseProps = React.PropsWithChildren<{
@@ -20,6 +21,8 @@ type ButtonBaseProps = React.PropsWithChildren<{
   ariaExpanded?: boolean;
   /** For a disclosure button: the id of the element it controls. */
   ariaControls?: string;
+  /** Ids of the elements that describe the button (a hint, an error message), space-separated, as `aria-describedby`. Rendered in every mode. */
+  ariaDescribedBy?: string;
   /** For a toggle button: whether it is on. Unset, the button is not a toggle and exposes no pressed state. */
   ariaPressed?: boolean;
   /** Announces that the button opens a popup of this kind (`'menu'` for a menu trigger). Rendered in both modes. */
@@ -48,12 +51,12 @@ type ButtonBaseProps = React.PropsWithChildren<{
    * override; see [corners](../corners.md).
    */
   radius?: ButtonRadiusValue;
-  /** Ref to the root element (the `<div role="button">`, the `<button>` in submit mode, or the `<a>` of a link), e.g. to `.focus()` it. A plain prop; no `forwardRef`. */
+  /** Ref to the root element (the `<button>` in action and submit modes, or the `<a>` of a link), e.g. to `.focus()` it. A plain prop; no `forwardRef`. */
   ref?: Ref<HTMLElement>;
   /** Icon component shown after the label (`suffix={ChevronIcon}`), not an element. */
   suffix?: ComponentType<IconProps>;
   /**
-   * In div mode the button is keyboard-focusable by default; an explicit value
+   * In action mode the button gets `tabIndex={0}` by default; an explicit value
    * wins, except it is forced to `-1` while `disabled` or `loading`. Submit
    * and link modes pass it through to the native element, which is focusable
    * anyway (a disabled or loading link gets `-1`).
@@ -121,13 +124,14 @@ const radiusByDepth = [
 
 /**
  * Clickable action with a visual variant, optional icons, and a loading state.
- * Renders a `<div role="button">`, a native submit `<button>` when `submit` is set,
- * or a link (`<Link>` for `to`, `<a>` for `href`) styled as a button.
+ * Renders a native `<button type="button">`, a `<button type="submit">` when `submit`
+ * is set, or a link (`<Link>` for `to`, `<a>` for `href`) styled as a button.
  */
 export const Button = ({
   ariaLabel,
   ariaExpanded,
   ariaControls,
+  ariaDescribedBy,
   ariaHasPopup,
   ariaPressed,
   children,
@@ -182,21 +186,34 @@ export const Button = ({
   // `submit` branch taken during a given render. Both hooks are cheap and
   // simply unused in submit mode.
   const handleClick = useCallback(
-    (event: React.MouseEvent<HTMLDivElement, MouseEvent>) => {
-      if (!disabled && !busy) {
-        event.stopPropagation();
-        onClick();
+    (event: React.MouseEvent<HTMLButtonElement, MouseEvent>) => {
+      if (disabled || busy) {
+        event.preventDefault();
+        return;
       }
+      event.stopPropagation();
+      onClick();
     },
     [busy, disabled, onClick]
   );
 
+  // A native button activates itself: Enter clicks on keydown, Space on keyup.
+  // Two things are kept by hand. Enter and Space stop here, so a clickable
+  // Card or CardRow around the button (both listen for them on keydown) does
+  // not fire too. Enter is preventDefaulted, so focus that onClick moves (a
+  // menu's first item) gets no stray activation; that also cancels the native
+  // click, so onClick is called here instead. Space is left to the browser,
+  // whose click on keyup reaches handleClick: one onClick per press either way.
   const handleKeyDown = useCallback(
-    (event: React.KeyboardEvent<HTMLDivElement>) => {
-      if (!disabled && !busy && (event.key === 'Enter' || event.key === ' ')) {
-        event.stopPropagation();
-        // The key is handled: no page scroll on Space, and no keypress
-        // activating whatever onClick moved focus to (a menu's first item).
+    (event: React.KeyboardEvent<HTMLButtonElement>) => {
+      if (event.key !== 'Enter' && event.key !== ' ') return;
+      if (disabled || busy) {
+        // No native click while inert; the key still bubbles, as it always has.
+        event.preventDefault();
+        return;
+      }
+      event.stopPropagation();
+      if (event.key === 'Enter') {
         event.preventDefault();
         onClick();
       }
@@ -221,6 +238,7 @@ export const Button = ({
       'aria-label': ariaLabel,
       'aria-expanded': ariaExpanded,
       'aria-controls': ariaControls,
+      'aria-describedby': ariaDescribedBy,
       'aria-haspopup': ariaHasPopup,
       'aria-pressed': ariaPressed,
       ref: ref as Ref<HTMLAnchorElement>,
@@ -244,9 +262,7 @@ export const Button = ({
       // A modified or non-primary click (open in a new tab or window, download)
       // belongs to the browser: leave the event alone, as react-router's Link
       // does. onClick still runs.
-      const modified =
-        event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0;
-      if (!modified) event.stopPropagation();
+      if (!isModifiedClick(event)) event.stopPropagation();
       onClick();
     };
     if (to !== undefined) {
@@ -276,6 +292,7 @@ export const Button = ({
         aria-label={ariaLabel}
         aria-expanded={ariaExpanded}
         aria-controls={ariaControls}
+        aria-describedby={ariaDescribedBy}
         aria-haspopup={ariaHasPopup}
         aria-pressed={ariaPressed}
         ref={ref as Ref<HTMLButtonElement>}
@@ -302,14 +319,17 @@ export const Button = ({
   const nonInteractive = disabled || busy;
 
   return (
-    <div
-      role="button"
+    <button
+      type="button"
       aria-label={ariaLabel}
       aria-expanded={ariaExpanded}
       aria-controls={ariaControls}
+      aria-describedby={ariaDescribedBy}
       aria-haspopup={ariaHasPopup}
       aria-pressed={ariaPressed}
-      ref={ref as Ref<HTMLDivElement>}
+      ref={ref as Ref<HTMLButtonElement>}
+      // Not natively disabled, so a focused button keeps focus while it turns
+      // disabled or loading (see docs/disabled.md); handleClick blocks it.
       aria-disabled={nonInteractive || undefined}
       tabIndex={nonInteractive ? -1 : (tabIndex ?? 0)}
       className={className}
@@ -321,7 +341,7 @@ export const Button = ({
       {prefixIcon}
       {children}
       {suffixIcon}
-    </div>
+    </button>
   );
 };
 

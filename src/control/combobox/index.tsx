@@ -8,6 +8,7 @@ import {
   useState,
   type ComponentType,
   type FocusEvent,
+  type ReactNode,
   type Ref,
 } from 'react';
 
@@ -16,27 +17,73 @@ import { Spinner } from '../../component/spinner/index.js';
 import { useDepthClassKey } from '../../component/surface/index.js';
 import { Text } from '../../component/text/index.js';
 import type { IconProps } from '../../icon/index.js';
+import { FieldAction } from '../../shared/field-action.js';
 import { PREFIX_SIZE, useStyle as useFieldStyle } from '../../shared/field-style.js';
 import { useStyle as useListStyle } from '../../shared/listbox-style.js';
 import { highlight, nextEnabled } from '../../shared/listbox.js';
 import { Popover } from '../popover/index.js';
-import type { SelectOption } from '../select/index.js';
+import type { TextInputAction } from '../text-input/index.js';
 import { useStyle } from './style.js';
 
-type Option = { label: string; value: string; description?: string; disabled?: boolean };
+/** An option of a `Combobox`: a string (its own value and label) or an object. */
+export type ComboboxOption =
+  | string
+  | {
+      /** What `onSelect` passes on. Two options may share a value only in different groups. */
+      value: string;
+      /** The text shown, with the match for the current text highlighted. */
+      label: string;
+      /** A second line under the label, in secondary text. */
+      description?: string;
+      /** Shown faint; the arrows skip it and a click on it does nothing. */
+      disabled?: boolean;
+      /** A header to show the option under: each run of consecutive options with the same `group` renders as one ARIA group named by it. Options are not reordered, so order them by group; see [Groups, icons and meta](#groups-icons-and-meta). */
+      group?: string;
+      /** A decorative icon before the label, an icon component, not an element. It takes the option's text colour and is hidden from screen readers. */
+      icon?: ComponentType<IconProps>;
+      /** Short content after the label, right-aligned: a `Chip size="sm"`, a “+”. It is part of the option's accessible name, so keep it textual. */
+      meta?: ReactNode;
+    };
 
-const normalise = (option: SelectOption): Option =>
+type Option = Exclude<ComboboxOption, string>;
+
+const normalise = (option: ComboboxOption): Option =>
   typeof option === 'string' ? { label: option, value: option } : option;
 
+// Identifies an option across renders: the same value may sit in two groups.
+const keyOf = (option: Option) => `${option.group ?? ''}\u0000${option.value}`;
+
+/** An option icon's width and height, in px (see style.ts). */
+const ICON_SIZE = 16;
+
+/** A run of options under one header, or a single option with no group. */
+type Segment = { group?: string; start: number; options: Option[] };
+
+const toSegments = (items: Option[]): Segment[] => {
+  const segments: Segment[] = [];
+  items.forEach((option, index) => {
+    const last = segments[segments.length - 1];
+    if (option.group !== undefined && last?.group === option.group) last.options.push(option);
+    else segments.push({ group: option.group, start: index, options: [option] });
+  });
+  return segments;
+};
+
 export type ComboboxProps = {
+  /** An icon button inside the field's right end, such as a clear button, the same as [TextInput](text-input.md)'s. It does not move focus: give focus back to the field from `action` if you want it there. */
+  action?: TextInputAction;
   /** Accessible name of the field and its list when there is no visible `label`. With a `label`, the label names them and this is ignored. */
   ariaLabel?: string;
+  /** Makes the first enabled option active whenever the list opens or its options change, so Enter picks it. Escape closes the list, and Enter then reaches the form. Nothing is active while `loading`. */
+  autoActivate?: boolean;
   /** Added last on the root. Override with `'&&'` specificity, never `!important`. */
   className?: string;
   /** Greys the field out, blocks typing and keeps the list closed. A disabled field is not submitted, like a native one. */
   disabled?: boolean;
   /** Shown in the list, and announced, when `options` is empty and the text is not. Unset, an empty result closes the list. */
   emptyText?: string;
+  /** Stretches the field to the full width of its row, as [TextInput](text-input.md)'s. */
+  fullWidth?: boolean;
   /** Visible label, linked to the field so it names it and the list. */
   label?: string;
   /** Shows a spinner and `loadingText` in the list in place of the options, and announces it. Set it while you fetch the options for the current text. The arrow keys do nothing meanwhile, since the options shown are stale. */
@@ -49,10 +96,12 @@ export type ComboboxProps = {
   onBlur?: (event: FocusEvent<HTMLInputElement>) => void;
   /** Receives the text on every keystroke; not an event. Set `value` from it. */
   onChange: (text: string) => void;
-  /** Receives the chosen option's `value` and `label` when one is picked with Enter or a click; the list then closes. The text is left as it is: set it here to change it. */
-  onSelect: (option: { value: string; label: string }) => void;
-  /** The suggestions for the current text, shown as given: the field does not filter them; see [Filtering](#filtering). Strings or `{ label, value, description?, disabled? }`, as [Select](select.md)'s. */
-  options: SelectOption[];
+  /** Receives the chosen option when one is picked with Enter or a click, as an object with its `group`, `icon` and `meta` (a string option arrives as `{ value, label }`); the list then closes. The text is left as it is: set it here to change it. */
+  onSelect: (option: Exclude<ComboboxOption, string>) => void;
+  /** Opens the list when the field takes focus, and on a click in it while it is focused and closed, if there is something to show. Pass quick picks as `options` while the text is empty; see [As a search bar](#as-a-search-bar). */
+  openOnFocus?: boolean;
+  /** The suggestions for the current text, shown as given: the field does not filter them; see [Filtering](#filtering). Strings or objects; a string is its own value and label. */
+  options: ComboboxOption[];
   /** Placeholder text for the input. */
   placeholder?: string;
   /** A decorative icon inside the field's left end (`prefix={SearchIcon}`), an icon component, not an element. It is hidden from screen readers, so name the field with `label` or `ariaLabel`. */
@@ -68,10 +117,13 @@ export type ComboboxProps = {
  * with list autocomplete. The caller passes the options for the current text.
  */
 export const Combobox = ({
+  action,
   ariaLabel,
+  autoActivate = false,
   className,
   disabled = false,
   emptyText,
+  fullWidth = false,
   label,
   loading = false,
   loadingText = 'Loading…',
@@ -79,6 +131,7 @@ export const Combobox = ({
   onBlur,
   onChange,
   onSelect,
+  openOnFocus = false,
   options,
   placeholder,
   prefix: Prefix,
@@ -92,16 +145,18 @@ export const Combobox = ({
   const inputId = useId();
   const listId = useId();
   const optionId = useId();
+  const groupId = useId();
   const anchorRef = useRef<HTMLDivElement>(null);
-  const listRef = useRef<HTMLUListElement>(null);
 
-  // The user asked for the list (typed, or pressed an arrow); it shows only
-  // when there is something to put in it.
+  // The user asked for the list (typed, pressed an arrow, or focused the field
+  // with `openOnFocus`); it shows only when there is something to put in it.
   const [wanted, setWanted] = useState(false);
-  // The active option is kept by value, so new options for new text drop it.
-  const [activeValue, setActiveValue] = useState<string | null>(null);
+  // The active option is kept by its group and value, so new options for new
+  // text drop it.
+  const [activeKey, setActiveKey] = useState<string | null>(null);
 
   const items = useMemo(() => options.map(normalise), [options]);
+  const segments = useMemo(() => toSegments(items), [items]);
   const content = loading
     ? 'loading'
     : items.length > 0
@@ -110,8 +165,12 @@ export const Combobox = ({
         ? 'empty'
         : null;
   const isOpen = wanted && !disabled && content !== null;
+  const showsOptions = isOpen && content === 'options';
+  const chosenIndex = showsOptions ? items.findIndex((o) => keyOf(o) === activeKey) : -1;
+  // With autoActivate, an open list with no active option has its first
+  // enabled one active: on opening, and when the options change.
   const activeIndex =
-    isOpen && content === 'options' ? items.findIndex((o) => o.value === activeValue) : -1;
+    chosenIndex < 0 && autoActivate && showsOptions ? nextEnabled(items, -1, 1) : chosenIndex;
   const status = !isOpen
     ? ''
     : content === 'loading'
@@ -122,12 +181,12 @@ export const Combobox = ({
 
   const close = useCallback(() => {
     setWanted(false);
-    setActiveValue(null);
+    setActiveKey(null);
   }, []);
 
   const select = (option: Option) => {
     if (option.disabled) return;
-    onSelect({ value: option.value, label: option.label });
+    onSelect(option);
     close();
   };
 
@@ -137,14 +196,14 @@ export const Combobox = ({
   const [wasLoading, setWasLoading] = useState(loading);
   if (wasLoading !== loading) {
     setWasLoading(loading);
-    if (loading) setActiveValue(null);
+    if (loading) setActiveKey(null);
   }
 
   // Keeps the active option in view as the arrows move through a long list.
   useEffect(() => {
     if (activeIndex < 0) return;
-    listRef.current?.children[activeIndex]?.scrollIntoView?.({ block: 'nearest' });
-  }, [activeIndex]);
+    document.getElementById(`${optionId}-${activeIndex}`)?.scrollIntoView?.({ block: 'nearest' });
+  }, [activeIndex, optionId]);
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
@@ -153,7 +212,7 @@ export const Combobox = ({
       e.preventDefault();
       setWanted(true);
       const next = nextEnabled(items, activeIndex, e.key === 'ArrowDown' ? 1 : -1);
-      setActiveValue(next < 0 ? null : items[next].value);
+      setActiveKey(next < 0 ? null : keyOf(items[next]));
     } else if (e.key === 'Enter') {
       // Only an enabled active option takes Enter; otherwise it submits the form
       // (an option can turn disabled while it is active).
@@ -168,11 +227,41 @@ export const Combobox = ({
       close();
     } else if (e.key === 'Home' || e.key === 'End') {
       // The caret moves in the text, and the list keeps no active option.
-      setActiveValue(null);
+      setActiveKey(null);
     } else if (e.key === 'Tab') {
       close();
     }
   };
+
+  const renderOption = (opt: Option, index: number) => (
+    <li
+      key={keyOf(opt)}
+      id={`${optionId}-${index}`}
+      role="option"
+      aria-selected={index === activeIndex}
+      aria-disabled={opt.disabled ? true : undefined}
+      className={cx(list.option, {
+        [list.highlighted]: index === activeIndex,
+        [list.optionDisabled]: opt.disabled,
+      })}
+      onClick={() => select(opt)}
+    >
+      <div className={style.optionRow}>
+        {opt.icon && (
+          <span className={style.optionIcon} aria-hidden="true">
+            <opt.icon height={ICON_SIZE} width={ICON_SIZE} strokeWidth={2} />
+          </span>
+        )}
+        <div className={style.optionText}>
+          <div>{highlight(opt.label, value, list.matchHighlight)}</div>
+          {opt.description && <div className={list.optionDescription}>{opt.description}</div>}
+        </div>
+        {opt.meta !== undefined && opt.meta !== null && (
+          <span className={style.optionMeta}>{opt.meta}</span>
+        )}
+      </div>
+    </li>
+  );
 
   return (
     <div
@@ -180,6 +269,7 @@ export const Combobox = ({
         field.root,
         field.horizontal,
         depthKey && field[depthKey],
+        fullWidth && field.fullWidth,
         disabled && field.disabled,
         style.root,
         className
@@ -200,11 +290,11 @@ export const Combobox = ({
             aria-autocomplete="list"
             aria-expanded={isOpen}
             // Only while the listbox is rendered, so it never names a missing element.
-            aria-controls={isOpen && content === 'options' ? listId : undefined}
+            aria-controls={showsOptions ? listId : undefined}
             aria-activedescendant={activeIndex >= 0 ? `${optionId}-${activeIndex}` : undefined}
             aria-busy={loading ? true : undefined}
             autoComplete="off"
-            className={cx(field.input, Prefix && field.isPrefix)}
+            className={cx(field.input, Prefix && field.isPrefix, action && field.isAction)}
             disabled={disabled}
             name={name}
             placeholder={placeholder}
@@ -217,8 +307,11 @@ export const Combobox = ({
             onChange={(e) => {
               onChange(e.target.value);
               setWanted(true);
-              setActiveValue(null);
+              setActiveKey(null);
             }}
+            // Focus opens it, and so does a click once Escape has closed it.
+            onFocus={openOnFocus ? () => setWanted(true) : undefined}
+            onClick={openOnFocus ? () => setWanted(true) : undefined}
             onKeyDown={handleKeyDown}
           />
           {Prefix && (
@@ -226,6 +319,7 @@ export const Combobox = ({
               <Prefix height={PREFIX_SIZE} width={PREFIX_SIZE} strokeWidth={2} />
             </span>
           )}
+          {action && <FieldAction action={action} disabled={disabled} />}
         </div>
         {/* Always rendered, so loading and an empty result are announced. */}
         <div role="status" aria-live="polite" className={style.status}>
@@ -233,36 +327,32 @@ export const Combobox = ({
         </div>
       </div>
       <Popover anchorRef={anchorRef} open={isOpen} onClose={close}>
-        {/* Keeps focus in the field on any press in the list (options, padding,
-            gaps, scrollbar), so a click selects without a blur closing it. */}
+        {/* Keeps focus in the field on any press in the list (options, headers,
+            padding, gaps, scrollbar), so a click selects without a blur closing it. */}
         <div className={list.dropdown} onMouseDown={(e) => e.preventDefault()}>
           {content === 'options' ? (
             <ul
-              ref={listRef}
               id={listId}
               role="listbox"
               aria-label={label ?? ariaLabel}
               className={list.optionList}
             >
-              {items.map((opt, index) => (
-                <li
-                  key={opt.value}
-                  id={`${optionId}-${index}`}
-                  role="option"
-                  aria-selected={index === activeIndex}
-                  aria-disabled={opt.disabled ? true : undefined}
-                  className={cx(list.option, {
-                    [list.highlighted]: index === activeIndex,
-                    [list.optionDisabled]: opt.disabled,
-                  })}
-                  onClick={() => select(opt)}
-                >
-                  <div>{highlight(opt.label, value, list.matchHighlight)}</div>
-                  {opt.description && (
-                    <div className={list.optionDescription}>{opt.description}</div>
-                  )}
-                </li>
-              ))}
+              {segments.map((seg) => {
+                if (seg.group === undefined) return renderOption(seg.options[0], seg.start);
+                // The header names the group; it is not an option, so it is
+                // hidden and read only as the group's name.
+                const headerId = `${groupId}-${seg.start}`;
+                return (
+                  <li key={`group-${seg.start}`} role="presentation" className={style.groupItem}>
+                    <div id={headerId} aria-hidden="true" className={list.groupHeader}>
+                      {seg.group}
+                    </div>
+                    <ul role="group" aria-labelledby={headerId} className={list.group}>
+                      {seg.options.map((opt, i) => renderOption(opt, seg.start + i))}
+                    </ul>
+                  </li>
+                );
+              })}
             </ul>
           ) : (
             // The status region announces it; this is the copy you see.

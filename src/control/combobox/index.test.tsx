@@ -596,3 +596,179 @@ describe('Combobox prop parity', () => {
     expect(box()).toHaveAttribute('aria-expanded', 'false');
   });
 });
+
+describe('Combobox openOnFocus', () => {
+  it('opens on focus with non-empty options, with no typing', async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<Harness openOnFocus />);
+    await user.tab();
+    expect(box()).toHaveFocus();
+    expect(screen.getByRole('listbox')).toBeInTheDocument();
+    expect(box()).toHaveAttribute('aria-expanded', 'true');
+  });
+
+  it('stays closed on focus with no options', async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<Harness openOnFocus options={[]} emptyText="Nothing" />);
+    await user.tab();
+    expect(box()).toHaveAttribute('aria-expanded', 'false');
+  });
+
+  it('reopens on a click while focused and closed', async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<Harness openOnFocus />);
+    await user.click(box());
+    await user.keyboard('{Escape}');
+    expect(box()).toHaveAttribute('aria-expanded', 'false');
+    await user.click(box());
+    expect(box()).toHaveAttribute('aria-expanded', 'true');
+  });
+});
+
+describe('Combobox groups, icon and meta', () => {
+  const Mark = () => <svg data-testid="mark" />;
+  const grouped = [
+    { value: 'open', label: 'Open', group: 'Status' },
+    { value: 'done', label: 'Done', group: 'Status' },
+    { value: 'good', label: 'Good', group: 'Rating', icon: Mark, meta: '+' },
+    { value: 'any', label: 'Anything' },
+  ];
+
+  it('renders each run of a group as one role="group" named by its header', async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<Harness options={grouped} />);
+    await user.type(box(), 'o');
+    const listbox = screen.getByRole('listbox');
+    const status = within(listbox).getByRole('group', { name: 'Status' });
+    expect(
+      within(status)
+        .getAllByRole('option')
+        .map((o) => o.textContent)
+    ).toEqual(['Open', 'Done']);
+    const rating = within(listbox).getByRole('group', { name: 'Rating' });
+    expect(within(rating).getAllByRole('option')).toHaveLength(1);
+    expect(within(listbox).getAllByRole('group')).toHaveLength(2);
+    // The header is not an option.
+    expect(within(listbox).getAllByRole('option')).toHaveLength(4);
+  });
+
+  it('moves the arrows over options only, skipping the headers', async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<Harness options={grouped} />);
+    await user.type(box(), 'o');
+    await user.keyboard('{ArrowDown}{ArrowDown}{ArrowDown}');
+    expect(activeOption()).toHaveAttribute('role', 'option');
+    expect(activeOption()).toHaveTextContent('Good');
+    await user.keyboard('{ArrowDown}');
+    expect(activeOption()).toHaveTextContent('Anything');
+  });
+
+  it('hides the icon from screen readers and puts the meta inside the option', async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<Harness options={grouped} />);
+    await user.type(box(), 'o');
+    const good = screen.getByRole('option', { name: 'Good +' });
+    expect(within(good).getByTestId('mark').closest('[aria-hidden="true"]')).not.toBeNull();
+    expect(good).toHaveTextContent('+');
+  });
+
+  it('passes the whole option, group included, to onSelect', async () => {
+    const user = userEvent.setup();
+    const onSelect = vi.fn();
+    renderWithProviders(<Harness options={grouped} onSelect={onSelect} />);
+    await user.type(box(), 'o');
+    await user.keyboard('{ArrowDown}{ArrowDown}{Enter}');
+    expect(onSelect).toHaveBeenCalledExactlyOnceWith({
+      value: 'done',
+      label: 'Done',
+      group: 'Status',
+    });
+  });
+
+  it('keeps the active option apart from one with the same value in another group', async () => {
+    const user = userEvent.setup();
+    const onSelect = vi.fn();
+    const twins = [
+      { value: 'x', label: 'X one', group: 'A' },
+      { value: 'x', label: 'X two', group: 'B' },
+    ];
+    renderWithProviders(<Harness options={twins} onSelect={onSelect} />);
+    await user.type(box(), 'x');
+    await user.keyboard('{ArrowDown}{ArrowDown}');
+    expect(activeOption()).toHaveTextContent('X two');
+    await user.keyboard('{Enter}');
+    expect(onSelect).toHaveBeenCalledExactlyOnceWith(twins[1]);
+  });
+});
+
+describe('Combobox autoActivate', () => {
+  const withDisabledFirst = [
+    { label: 'Apple', value: 'apple', disabled: true },
+    { label: 'Banana', value: 'banana' },
+  ];
+
+  it('makes the first enabled option active, so Enter after typing picks it', async () => {
+    const user = userEvent.setup();
+    const onSelect = vi.fn();
+    renderWithProviders(<Harness autoActivate options={withDisabledFirst} onSelect={onSelect} />);
+    await user.type(box(), 'a');
+    expect(activeOption()).toHaveTextContent('Banana');
+    await user.keyboard('{Enter}');
+    expect(onSelect).toHaveBeenCalledExactlyOnceWith({ label: 'Banana', value: 'banana' });
+  });
+
+  it('lets Enter through to the form after Escape', async () => {
+    const user = userEvent.setup();
+    const onSelect = vi.fn();
+    const onSubmit = vi.fn((e: React.FormEvent) => e.preventDefault());
+    renderWithProviders(
+      <form onSubmit={onSubmit}>
+        <Harness autoActivate onSelect={onSelect} />
+      </form>
+    );
+    await user.type(box(), 'a');
+    await user.keyboard('{Escape}');
+    expect(box()).toHaveAttribute('aria-expanded', 'false');
+    expect(box()).not.toHaveAttribute('aria-activedescendant');
+    await user.keyboard('{Enter}');
+    expect(onSelect).not.toHaveBeenCalled();
+    expect(onSubmit).toHaveBeenCalledTimes(1);
+  });
+
+  it('activates nothing while loading, and Enter does nothing', async () => {
+    const user = userEvent.setup();
+    const onSelect = vi.fn();
+    renderWithProviders(<Harness autoActivate loading onSelect={onSelect} />);
+    await user.type(box(), 'a');
+    expect(box()).not.toHaveAttribute('aria-activedescendant');
+    await user.keyboard('{Enter}');
+    expect(onSelect).not.toHaveBeenCalled();
+  });
+
+  it('activates the first option when the list opens on focus', async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<Harness autoActivate openOnFocus />);
+    await user.tab();
+    expect(activeOption()).toHaveTextContent('Apple');
+  });
+});
+
+describe('Combobox action and fullWidth', () => {
+  it('renders the action as a button named by its ariaLabel that calls it', async () => {
+    const user = userEvent.setup();
+    const action = vi.fn();
+    renderWithProviders(
+      <Harness action={{ icon: () => <svg />, action, ariaLabel: 'Clear search' }} />
+    );
+    await user.click(screen.getByRole('button', { name: 'Clear search' }));
+    expect(action).toHaveBeenCalledTimes(1);
+  });
+
+  it('adds the full-width class to the root', () => {
+    const { rerender } = renderWithProviders(<Harness />);
+    const narrow = root().className;
+    rerender(<Harness fullWidth />);
+    expect(root().className.split(' ').length).toBe(narrow.split(' ').length + 1);
+    expect(root().className).toMatch(/fullWidth/);
+  });
+});

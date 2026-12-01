@@ -1,7 +1,7 @@
 // client/src/control/confirm-modal/index.test.tsx
 import { fireEvent, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { renderWithProviders } from '../../test-utils.js';
 import { Button } from '../button/index.js';
@@ -104,7 +104,7 @@ describe('ConfirmModal', () => {
       </>
     );
     const radiusOf = (name: string) =>
-      getComputedStyle(screen.getByText(name).closest('[role="button"]')!).borderRadius;
+      getComputedStyle(screen.getByText(name).closest('button')!).borderRadius;
     expect(radiusOf('Cancel')).toBe(radiusOf('Standalone'));
   });
 });
@@ -343,5 +343,52 @@ describe('ConfirmModal form mode', () => {
     renderWithProviders(<ConfirmModal isOpen confirmPhrase="OK" onCancel={onCancel} />);
     await user.type(field(), 'OK{Enter}');
     expect(onCancel).not.toHaveBeenCalled();
+  });
+});
+
+describe('ConfirmModal keepMounted', () => {
+  beforeEach(() => {
+    // jsdom has no showModal/close; drop the stubs the file installs above.
+    delete (HTMLDialogElement.prototype as Partial<HTMLDialogElement>).showModal;
+    delete (HTMLDialogElement.prototype as Partial<HTMLDialogElement>).close;
+  });
+  afterEach(() => {
+    HTMLDialogElement.prototype.showModal = vi.fn();
+    HTMLDialogElement.prototype.close = vi.fn();
+  });
+
+  it('keepMounted={false} renders no title, body or buttons while closed', () => {
+    renderWithProviders(
+      <ConfirmModal isOpen={false} keepMounted={false} title="Delete book">
+        <p>Are you sure?</p>
+      </ConfirmModal>
+    );
+    expect(document.querySelector('dialog')).toBeInTheDocument();
+    expect(screen.queryByText('Delete book')).toBeNull();
+    expect(screen.queryByText('Are you sure?')).toBeNull();
+    expect(screen.queryByRole('button', { hidden: true })).toBeNull();
+  });
+
+  it('keepMounted={false} resets state in the body between opens', async () => {
+    const user = userEvent.setup();
+    const Reason = () => <input aria-label="Reason" />;
+    const { rerender } = renderWithProviders(
+      <ConfirmModal isOpen keepMounted={false}>
+        <Reason />
+      </ConfirmModal>
+    );
+    await user.type(screen.getByLabelText('Reason'), 'dup');
+    expect(screen.getByLabelText('Reason')).toHaveValue('dup');
+    rerender(
+      <ConfirmModal isOpen={false} keepMounted={false}>
+        <Reason />
+      </ConfirmModal>
+    );
+    rerender(
+      <ConfirmModal isOpen keepMounted={false}>
+        <Reason />
+      </ConfirmModal>
+    );
+    expect(screen.getByLabelText('Reason')).toHaveValue('');
   });
 });

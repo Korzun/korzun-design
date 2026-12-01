@@ -31,8 +31,10 @@ export type ConfirmModalProps = {
   form?: boolean;
   /** Icon component shown before the title (`icon={AlertOctagonIcon}`), not an element. */
   icon?: React.ComponentType<IconProps>;
-  /** Controls visibility. Keep the modal mounted and toggle this. */
+  /** Controls visibility. Keep the modal mounted and toggle this; for a fresh body on every open use `keepMounted={false}`. */
   isOpen?: boolean;
+  /** When `false`, the title, body and buttons render only while `isOpen` (the `<dialog>` itself stays mounted), so state in the body starts fresh on every open and a query in a child starts on open. */
+  keepMounted?: boolean;
   /** Spinner on Confirm; disables both buttons and blocks Escape and backdrop dismissal. */
   loading?: boolean;
   /** Called by Cancel, Escape, and a backdrop click; receives no event. Close the modal here. */
@@ -57,6 +59,7 @@ export function ConfirmModal({
   form = false,
   icon: Icon,
   isOpen = false,
+  keepMounted = true,
   loading = false,
   onCancel = () => {},
   onConfirm = () => {},
@@ -107,6 +110,7 @@ export function ConfirmModal({
       open={isOpen}
       onClose={handleCancel}
       canDismiss={!loading}
+      keepMounted={keepMounted}
       title={
         <>
           {Icon && (

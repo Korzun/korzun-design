@@ -1,6 +1,6 @@
 /** Submit a form
  * The row sits below the cards, outside the `<form>`, so the submit item names
- * the form with `form`. `onClick` is required on every item but never called
+ * the form with `form`. `onClick` is required on every action item but never called
  * for a submit one (pass an empty function): the form's `action` runs instead. `loading` follows the
  * pending save, and Save is disabled while a field is empty.
  */

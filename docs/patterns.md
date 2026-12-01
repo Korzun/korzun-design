@@ -35,6 +35,7 @@ export const SettingsPage = () => (
 - Every field needs a `name`. It is required, and it is the key passed to
   `onValidChange`.
 - The submit button goes in the `footer`: `type="primary"`, `submit`, and `form` set to the id of the `<form>` in the body.
+- To lay out several footer actions, put a `<Space justify="between">` directly in the `footer` (or a `Modal`'s): it grows to the footer's width. A lone Button stays at the end.
 
 ```tsx
 <Card
@@ -52,6 +53,42 @@ export const SettingsPage = () => (
 </Card>
 ```
 
+## A form spanning several cards
+
+When one form's fields span several cards, make the page's vertical stack the
+form: `<Space as="form" direction="vertical" id="…">` around the cards, so
+the form is the stack itself and needs no wrapper (never a `<form>` with
+`display: 'contents'`). Placed directly in a `Page` with no `gap`, it takes
+the Page's own column gap, so the cards are spaced as they are on the page. The submit goes in `Page` `footerActions`, with
+`submit` and `form` set to that id, because the row sits outside the form.
+A Cancel that leaves the page is a link item with `to`.
+
+```tsx
+<Page
+  back="/projects"
+  footerActions={[
+    { label: 'Cancel', to: `/projects/${id}` },
+    { label: 'Save', submit: true, form: 'project-edit', onClick: () => {}, emphasis: true, loading: saving },
+  ]}
+>
+  <Space as="form" direction="vertical" id="project-edit" action={save}>
+    <Card title="Details">
+      <Space direction="vertical" gap="md">
+        <TextInput name="name" label="Name" value={name} onChange={setName} />
+      </Space>
+    </Card>
+    <Card title="Owner">
+      <Space direction="vertical" gap="md">
+        <TextInput name="owner" label="Owner" value={owner} onChange={setOwner} />
+      </Space>
+    </Card>
+  </Space>
+</Page>
+```
+
+See [space](component/space.md) and
+[page-footer-actions](control/page-footer-actions.md).
+
 ## A confirmation
 
 Use `ConfirmModal` for yes/no confirmations. Pass `loading` while the request
@@ -60,7 +97,7 @@ is in flight; it disables Cancel and blocks Escape and backdrop dismissal.
 ```tsx
 <ConfirmModal
   isOpen={confirming}
-  title="Delete book?"
+  title="Delete document?"
   confirmText="Delete"
   danger
   loading={deleting}
@@ -88,16 +125,17 @@ Button one step squarer again. No radius props anywhere.
 
 Use `Menu` for a list of actions or links behind a button. Spread the trigger
 props onto a `Button`; put a link first, and a destructive action last behind
-a separator.
+a separator. A link item takes `to`, never an `onClick` that calls
+`navigate()`.
 
 ```tsx
 <Menu
   align="end"
   items={[
-    { label: 'Open reader', to: `/books/${id}/read`, Icon: BookIcon },
+    { label: 'Open', to: `/documents/${id}`, Icon: EyeIcon },
     { label: 'Delete', onClick: () => setConfirming(true), danger: true, separatorBefore: true },
   ]}
-  trigger={(p) => <Button {...p} ariaLabel="Book actions">Actions</Button>}
+  trigger={(p) => <Button {...p} ariaLabel="Document actions">Actions</Button>}
 />
 ```
 
@@ -147,9 +185,11 @@ async function save(formData: FormData) {
 ```
 
 - A panel that loads on its own shows a `Spinner`:
-  `<Space direction="vertical" align="center"><Spinner label="Loading books" /></Space>`.
+  `<Space direction="vertical" align="center"><Spinner label="Loading documents" /></Space>`.
 - Buttons in the footer get Modal's corners from depth; don't set `radius`.
-- `Modal` stays mounted: toggle `open`, never render it conditionally.
+- `Modal` stays mounted: toggle `open`, never render it conditionally
+  (`{open && <Modal>}` loses focus on close). For fresh state on every open,
+  pass `keepMounted={false}`; see [modal](control/modal.md).
 - Escape and backdrop clicks call `onClose`, unless `canDismiss` is false.
 - `Select` and `ChipsInput` work inside a `Modal`.
 - Only for a custom native `<dialog>` that `Modal` can't express, build on

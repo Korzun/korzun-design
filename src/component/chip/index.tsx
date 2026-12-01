@@ -1,4 +1,5 @@
 import cx from 'classnames';
+import type { AriaAttributes } from 'react';
 import { isValidElement, useEffect, useRef } from 'react';
 
 import { XIcon } from '../../icon/index.js';
@@ -44,7 +45,9 @@ const warnMissingRemoveLabel = (children: React.ReactNode) => {
   console.warn(message);
 };
 
-export interface ChipProps {
+export interface ChipProps extends AriaAttributes {
+  /** Any `data-*` attribute, passed to the root element. */
+  [key: `data-${string}`]: string | number | boolean | undefined;
   /** The label. */
   children: React.ReactNode;
   /** Makes it a button: `role="button"`, focusable, pointer cursor, Enter/Space activate it, and hover deepens the tone. Receives no event. */
@@ -55,7 +58,7 @@ export interface ChipProps {
   removeLabel?: string;
   /** `sm` is compact (tight line height) and fits inside a normal text line, so rows keep the same height with or without chips. */
   size?: 'sm' | 'md';
-  /** Colour, from the theme's `color.chip` tokens. Status tones report a state; label tones name a kind of thing, and `status` is a legacy label tone despite its name. See [Choosing a tone](#choosing-a-tone). */
+  /** Colour, from the theme's `color.chip` tokens. Status tones report a state; label tones name a kind of thing. `stage` is the label tone for where an item is in a workflow the user moves it through (draft, in review, published); `status` is its deprecated alias, same colours, removed in 1.0. See [Choosing a tone](#choosing-a-tone). */
   tone?: ChipTone;
 }
 
@@ -67,6 +70,7 @@ export const Chip = ({
   removeLabel,
   size = 'md',
   tone = 'subject',
+  ...rest
 }: ChipProps) => {
   const style = useStyle();
   const depthKey = useDepthClassKey();
@@ -112,7 +116,7 @@ export const Chip = ({
   );
   if (!removable) {
     return (
-      <span className={className} {...buttonProps}>
+      <span {...rest} className={className} {...buttonProps}>
         {children}
       </span>
     );
@@ -120,7 +124,7 @@ export const Chip = ({
   // The chip is a plain wrapper; the label (a button when clickable) and the
   // × are siblings, so no interactive control sits inside another.
   return (
-    <span className={className}>
+    <span {...rest} className={className}>
       <span className={cx(clickable && style.clickable, style.label)} {...buttonProps}>
         {children}
       </span>

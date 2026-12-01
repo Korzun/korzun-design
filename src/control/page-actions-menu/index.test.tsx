@@ -5,7 +5,9 @@ import { describe, expect, it, vi } from 'vitest';
 import { renderWithProviders } from '../../test-utils.js';
 import { PageActionsMenu, type PageActionItem } from './index.js';
 
-function makeItems(overrides: Partial<PageActionItem> = {}): PageActionItem[] {
+function makeItems(
+  overrides: Partial<Extract<PageActionItem, { onClick: unknown }>> = {}
+): PageActionItem[] {
   return [
     { label: 'Edit metadata', onClick: vi.fn() },
     { label: 'Delete book', onClick: vi.fn(), danger: true, separatorBefore: true, ...overrides },

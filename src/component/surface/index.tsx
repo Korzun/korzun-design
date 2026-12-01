@@ -33,15 +33,17 @@ export const useDepthClassKey = (): 'depth0' | 'depth1' | 'depth2' | undefined =
 export interface SurfaceProps {
   /** The hand-made box's contents, not the box itself. They sit one level deeper than the surface around it, so a Button or Select inside takes the next corner radius down. */
   children?: ReactNode;
+  /** An absolute depth for the contents instead of one level deeper than the surface around: `0` is page level (corners `lg`), `1` a card, `2` and more a row in a card. Use it for a box that sits on the page whatever is above it, such as a popover-like panel in a nav bar. Unset keeps one level deeper. */
+  depth?: number;
 }
 
 /**
  * A hand-made box that holds library controls: everything inside sits one
- * level deeper than the surface around it.
+ * level deeper than the surface around it, or at the absolute `depth` you give.
  */
-export const Surface = ({ children }: SurfaceProps) => {
-  const depth = useSurfaceDepth() ?? 0;
-  return <SurfaceDepthProvider depth={depth + 1}>{children}</SurfaceDepthProvider>;
+export const Surface = ({ children, depth }: SurfaceProps) => {
+  const parent = useSurfaceDepth() ?? 0;
+  return <SurfaceDepthProvider depth={depth ?? parent + 1}>{children}</SurfaceDepthProvider>;
 };
 
 /** The corner radius that matches the current depth, for a box at the current depth. Call it from the component that draws the box, outside that box's own `Surface`. */

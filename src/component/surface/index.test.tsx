@@ -1,6 +1,7 @@
 import { screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
+import { Button } from '../../control/button/index.js';
 import { renderWithProviders } from '../../test-utils.js';
 import { lightTheme } from '../../theme/theme.js';
 import { Page } from '../page/index.js';
@@ -62,6 +63,19 @@ describe('surface depth', () => {
       </Surface>
     );
     expect(bare.getByTestId('probe').textContent).toBe('2');
+  });
+
+  it('depth={0} gives the page radius with no Page above, and ignores the surface around it', () => {
+    const { getByRole } = renderWithProviders(
+      <Surface>
+        <Surface depth={0}>
+          <Button>Go</Button>
+          <Probe />
+        </Surface>
+      </Surface>
+    );
+    expect(getComputedStyle(getByRole('button', { name: 'Go' })).borderRadius).toBe('16px');
+    expect(screen.getByTestId('probe').textContent).toBe('0');
   });
 
   it('radiusForDepth maps 0/1/2/5 to lg/md/sm/sm', () => {

@@ -63,6 +63,26 @@ export const listboxRules = (theme: Theme) => ({
     borderRadius: theme.radius.sm,
     padding: '0 1px',
   },
+  // A run of grouped options (Combobox `group`): the header, then a nested list
+  // laid out as the outer one, so the options keep their gap and padding.
+  groupHeader: {
+    fontFamily: theme.fontFamily.body,
+    fontSize: theme.fontSize.sm,
+    fontWeight: theme.fontWeight.semibold,
+    color: theme.color.text.muted,
+    // The option's left padding, so the header lines up with the labels.
+    padding: `${theme.space.md} calc(${theme.space.lg} + 1px) ${theme.space.xs}`,
+    cursor: 'default',
+    userSelect: 'none',
+  },
+  group: {
+    listStyle: 'none',
+    margin: 0,
+    padding: 0,
+    display: 'flex',
+    flexDirection: 'column',
+    gap: theme.space.xxs,
+  },
   createOption: {
     color: theme.color.brand.default,
     fontStyle: 'italic',

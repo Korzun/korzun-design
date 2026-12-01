@@ -96,3 +96,19 @@ test('every doc with front matter has title, description, category', () => {
     }
   }
 });
+
+test('docs/migrating.md is indexed and every checklist entry links to an existing doc', () => {
+  const rel = 'docs/migrating.md';
+  assert.ok(indexed.includes(rel), `${rel} is not in the AGENTS.md docs index`);
+  const text = readFileSync(join(repo, rel), 'utf8');
+  const entries = text.split('\n').filter((l) => /^- `/.test(l));
+  assert.ok(entries.length >= 10, `${rel} has ${entries.length} checklist entries`);
+  for (const entry of entries) {
+    const links = [...entry.matchAll(/\]\(([^)#\s]+\.md)(?:#[^)]*)?\)/g)].map((m) => m[1]);
+    assert.ok(links.length > 0, `${rel} entry links to no doc: ${entry}`);
+    for (const target of links) {
+      assert.ok(!/^[a-z]+:/.test(target), `${rel} entry links off-site: ${target}`);
+      assert.ok(existsSync(join(repo, 'docs', target)), `${rel} links to missing ${target}`);
+    }
+  }
+});

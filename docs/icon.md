@@ -51,7 +51,9 @@ import {
 
 Inline SVG icon components, mostly from [Tabler](https://tabler.io/icons) on a
 24×24 view box. Each one paints in `currentColor`, so it takes the text colour
-of wherever it sits, in both themes, including hover and selected states.
+of wherever it sits, in both themes, including hover and selected states. Put
+one inside a toned `Text` (for example `tone="brand"` or `tone="danger"`) and it
+takes that tone through `currentColor`.
 
 Use something else for: a determinate progress mark (`ProgressCircle`), a
 loading state on a button (`Button`'s `loading`, which draws the spinner for

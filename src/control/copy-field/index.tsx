@@ -1,5 +1,5 @@
 import cx from 'classnames';
-import { useId, useState, type Ref } from 'react';
+import { useId, useState, type ReactNode, type Ref } from 'react';
 
 import { Space } from '../../component/space/index.js';
 import { depthClass, useSurfaceDepth } from '../../component/surface/index.js';
@@ -22,6 +22,14 @@ export type CopyFieldProps = {
   multiline?: boolean;
   /** The Copy button's accessible name while idle; its visible text stays "Copy". */
   copyLabel?: string;
+  /** `'stacked'` (default) puts the label above the value and the actions below it; `'inline'` is one row: label, value on one line with an ellipsis, then the actions, which wrap under the value on a phone. `multiline` is ignored inline. */
+  layout?: 'stacked' | 'inline';
+  /** Inline only: which end of a long value is clipped. `'start'` keeps the end visible (a URL's path) and draws the ellipsis on the left. */
+  truncate?: 'end' | 'start';
+  /** Called once after Copy has written to the clipboard, not when it fails. It fires even if the field unmounted while the write was pending, so a countdown or toast started from it can still end. */
+  onCopy?: () => void;
+  /** Draws the shown value, such as digits and symbols in different colours. Copy and Download still use `value`. Not called while a `secret` is hidden. */
+  renderValue?: (value: string) => ReactNode;
   /** Extra class on the root, merged after the component's own. */
   className?: string;
   /** Ref to the root `<div>`. */
@@ -57,6 +65,10 @@ export const CopyField = ({
   download,
   multiline = false,
   copyLabel = 'Copy',
+  layout = 'stacked',
+  truncate = 'end',
+  onCopy,
+  renderValue,
   className,
   ref,
 }: CopyFieldProps) => {
@@ -65,26 +77,33 @@ export const CopyField = ({
   const labelId = useId();
   const [revealed, setRevealed] = useState(false);
   const hidden = secret && !revealed;
+  const inline = layout === 'inline';
+  const multi = multiline && !inline && !hidden;
 
   const box = cx(
     styles.value,
     styles[`depth${depthClass(depth)}`],
     depth === 0 && styles.pageEdge,
-    multiline && !hidden && styles.multiline
+    multi && styles.multiline,
+    inline && styles.inlineValue,
+    inline && truncate === 'start' && !hidden && styles.truncateStart
   );
   const shown = hidden ? (
     <span role="img" aria-label="Hidden value">
       {MASK}
     </span>
   ) : (
-    value
+    <>{renderValue ? renderValue(value) : value}</>
   );
+  const content = inline && truncate === 'start' && !hidden ? <bdi dir="ltr">{shown}</bdi> : shown;
+  const title = inline && !hidden ? value : undefined;
 
   return (
     <Space
       // Space types its ref as HTMLElement for every `as`; this root is always a <div>.
       ref={ref as Ref<HTMLElement>}
-      direction="vertical"
+      direction={inline ? 'horizontal' : 'vertical'}
+      wrap={inline}
       gap="sm"
       role={label ? 'group' : undefined}
       aria-labelledby={label ? labelId : undefined}
@@ -95,10 +114,12 @@ export const CopyField = ({
           {label}
         </Text>
       )}
-      {multiline && !hidden ? (
-        <pre className={box}>{shown}</pre>
+      {multi ? (
+        <pre className={box}>{content}</pre>
       ) : (
-        <div className={box}>{shown}</div>
+        <div className={box} title={title}>
+          {content}
+        </div>
       )}
       <Space wrap gap="sm">
         {secret && (
@@ -121,7 +142,7 @@ export const CopyField = ({
             Download
           </Button>
         )}
-        <CopyCodeButton text={value} label={copyLabel} icon={CopyIcon} />
+        <CopyCodeButton text={value} label={copyLabel} icon={CopyIcon} onCopy={onCopy} />
       </Space>
     </Space>
   );

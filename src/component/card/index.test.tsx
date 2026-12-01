@@ -5,6 +5,7 @@ import { Button } from '../../control/button/index.js';
 import { renderWithProviders } from '../../test-utils.js';
 import { lightTheme } from '../../theme/theme.js';
 import { Page } from '../page/index.js';
+import { Space } from '../space/index.js';
 import { Card } from './index.js';
 
 describe('Card', () => {
@@ -121,5 +122,36 @@ describe('Card follows surface depth', () => {
     for (const name of ['Head', 'Body', 'Foot']) {
       expect(radiusOf(screen.getByRole('button', { name }))).toBe('8px');
     }
+  });
+});
+
+describe('Card footer slot', () => {
+  it('a Space directly in the footer grows to its width; a nested Space and a Button do not', () => {
+    renderWithProviders(
+      <Card
+        footer={
+          <Space data-testid="outer" justify="between">
+            <Space data-testid="inner">
+              <span>a</span>
+            </Space>
+            <Button>Save</Button>
+          </Space>
+        }
+      >
+        Body
+      </Card>
+    );
+    expect(getComputedStyle(screen.getByTestId('outer')).flexGrow).toBe('1');
+    expect(getComputedStyle(screen.getByTestId('inner')).flexGrow).toBe('0');
+    expect(getComputedStyle(screen.getByRole('button', { name: 'Save' })).flexGrow).not.toBe('1');
+  });
+
+  it('a Space in the card body does not grow', () => {
+    renderWithProviders(
+      <Card footer={<span>f</span>}>
+        <Space data-testid="body" />
+      </Card>
+    );
+    expect(getComputedStyle(screen.getByTestId('body')).flexGrow).toBe('0');
   });
 });

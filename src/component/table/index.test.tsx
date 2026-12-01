@@ -2,6 +2,7 @@ import { screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { Button } from '../../control/button/index.js';
+import { Switch } from '../../control/switch/index.js';
 import { renderWithProviders } from '../../test-utils.js';
 import { lightTheme } from '../../theme/index.js';
 import { Page } from '../page/index.js';
@@ -158,7 +159,11 @@ describe('Table', () => {
     expect(at).toBeGreaterThan(-1);
     expect(css.lastIndexOf(media, at)).toBeGreaterThan(-1);
     expect(css.slice(css.lastIndexOf(media, at), at)).not.toContain(lightTheme.breakpoint.mobile);
-    expect(css.indexOf('var(--table-min-width', at + 1)).toBe(-1);
+    // The only other rule is `fixed` (stack={false}), which sits outside any media query.
+    const other = css.indexOf('var(--table-min-width', at + 1);
+    expect(other).toBeGreaterThan(at);
+    expect(css.indexOf('var(--table-min-width', other + 1)).toBe(-1);
+    expect(css.lastIndexOf('@media', other)).toBeLessThan(css.lastIndexOf('}', other));
   });
 
   it('merges className on the root', () => {
@@ -209,5 +214,79 @@ describe('Table', () => {
       );
       expect(getComputedStyle(screen.getByRole('button', { name: 'Go' })).borderRadius).toBe('8px');
     });
+  });
+
+  it('stacks on phones by default, with the phone styles on the table', () => {
+    renderWithProviders(<Table columns={columns} rows={books} rowKey="id" />);
+    expect(screen.getByRole('table').className).toMatch(/stack/);
+  });
+
+  it('stack={false} omits the stacking class and keeps the visible thead', () => {
+    renderWithProviders(<Table columns={columns} rows={books} rowKey="id" stack={false} />);
+    const table = screen.getByRole('table');
+    expect(table.className).not.toMatch(/stack/);
+    expect(table.className).toMatch(/fixed/);
+    expect(getComputedStyle(table.parentElement!).overflowX).toBe('auto');
+  });
+
+  it('stacked row headers get the phone label and wide rules, whatever the tag', () => {
+    renderWithProviders(<Table columns={columns} rows={books} rowKey="id" />);
+    const css = Array.from(document.querySelectorAll('style'))
+      .map((style) => style.textContent ?? '')
+      .join('\n');
+    expect(css).toMatch(/\[data-label\]::before/);
+    expect(css).not.toMatch(/td\[data-label\]/);
+    expect(css).toMatch(/th\[scope=row\]/);
+  });
+
+  it('rowHeader cells carry the data-label too', () => {
+    renderWithProviders(
+      <Table
+        columns={[{ key: 'title', title: 'Title', rowHeader: true }]}
+        rows={books}
+        rowKey="id"
+      />
+    );
+    expect(screen.getAllByRole('rowheader')[0]).toHaveAttribute('data-label', 'Title');
+  });
+
+  it('rowHeader renders that column as th scope=row, others as td', () => {
+    renderWithProviders(
+      <Table
+        columns={[{ key: 'title', title: 'Title', rowHeader: true }, columns[1]!]}
+        rows={books}
+        rowKey="id"
+      />
+    );
+    const headers = screen.getAllByRole('rowheader');
+    expect(headers.map((h) => h.textContent)).toEqual(['Middlemarch', 'Persuasion']);
+    headers.forEach((h) => {
+      expect(h.tagName).toBe('TH');
+      expect(h).toHaveAttribute('scope', 'row');
+    });
+    expect(screen.getAllByRole('cell').map((c) => c.textContent)).toEqual(['Eliot', 'Austen']);
+  });
+
+  it('a settings matrix names each switch with its row and column', () => {
+    renderWithProviders(
+      <Table
+        stack={false}
+        rowKey="id"
+        rows={[{ id: 'c', event: 'New comment' }]}
+        columns={[
+          { key: 'event', title: 'Event', rowHeader: true },
+          {
+            key: 'email',
+            title: 'Email',
+            render: (row) => (
+              <Switch name="e" ariaLabel={`${row.event} (Email)`} checked onChange={() => {}} />
+            ),
+          },
+        ]}
+      />
+    );
+    expect(screen.getByRole('rowheader', { name: 'New comment' })).toBeInTheDocument();
+    expect(screen.getByRole('switch', { name: 'New comment (Email)' })).toBeInTheDocument();
+    expect(screen.getByRole('columnheader', { name: 'Email' })).toBeInTheDocument();
   });
 });

@@ -20,7 +20,7 @@ export const useStyle = createUseStyles((theme: Theme) => ({
     borderCollapse: 'collapse',
     fontSize: theme.fontSize.md,
     lineHeight: theme.lineHeight.body,
-    // A wide screen may ask for a minimum width (`minWidth`); a phone never sees it.
+    // A wide screen may ask for a minimum width (`minWidth`); a stacked phone never sees it (`stack={false}` keeps it).
     [theme.breakpoint.normal]: { minWidth: 'var(--table-min-width, 0)' },
     '& th, & td': {
       padding: `${theme.space.lg} ${theme.space.xl}`,
@@ -28,16 +28,20 @@ export const useStyle = createUseStyles((theme: Theme) => ({
       verticalAlign: 'top',
       borderBottom: `1px solid ${theme.color.border.light}`,
     },
-    '& tr:last-child td': { borderBottom: 0 },
+    '& tr:last-child td, & tr:last-child th[scope=row]': { borderBottom: 0 },
     '& th': {
       fontWeight: theme.fontWeight.semibold,
       color: theme.color.text.secondary,
       backgroundColor: theme.color.bg.cardHeader,
       whiteSpace: 'nowrap',
     },
-    // On a phone each row stacks instead of scrolling: the short cells share a
-    // line and the `wide` cell takes the full width below. The headings stay for
-    // screen readers only, and a cell's `data-label` names it in their place.
+    '& tbody th[scope=row]': { backgroundColor: 'transparent', color: 'inherit' },
+  },
+  // On a phone each row stacks instead of scrolling: the short cells share a
+  // line and the `wide` cell takes the full width below. The headings stay for
+  // screen readers only, and a cell's `data-label` names it in their place.
+  // Off with `stack={false}`, which keeps the grid and scrolls sideways.
+  stack: {
     [theme.breakpoint.mobile]: {
       '& thead': {
         position: 'absolute',
@@ -60,13 +64,13 @@ export const useStyle = createUseStyles((theme: Theme) => ({
       '& tr:last-child': { borderBottom: 0 },
       '& th, & td': { display: 'block', padding: 0, borderBottom: 0, minWidth: 0 },
       // The label is a flex item, so it stays beside a value that is a box itself (a swatch).
-      '& td[data-label]': { display: 'flex', alignItems: 'baseline', gap: theme.space.xs },
-      '& td[data-label]::before': {
+      '& [data-label]': { display: 'flex', alignItems: 'baseline', gap: theme.space.xs },
+      '& [data-label]::before': {
         content: 'attr(data-label) ":"',
         flexShrink: 0,
         color: theme.color.text.faint,
       },
-      '& td$wide': { flexBasis: '100%' },
+      '& $wide': { flexBasis: '100%' },
     },
   },
   // The accessible name, never drawn: the same clip rules as the hidden header.
@@ -78,6 +82,9 @@ export const useStyle = createUseStyles((theme: Theme) => ({
     clipPath: 'inset(50%)',
     whiteSpace: 'nowrap',
   },
+  // `stack={false}`: the minimum width holds on a phone too, so the table scrolls sideways
+  // instead of squeezing.
+  fixed: { minWidth: 'var(--table-min-width, 0)' },
   /** The cell that takes the full width of a stacked row on a phone. */
   wide: {},
   nowrap: { whiteSpace: 'nowrap' },

@@ -21,6 +21,8 @@ import {
 A track with a draggable thumb that picks one number between `min` and `max`.
 It snaps to multiples of `step`, or with `step={null}` to `detents` only,
 which can sit at any positions (chapters in a book, not just even steps).
+With `step={null}` the thumb stops only at detents, so put detents at `min`
+and `max` or it cannot reach the ends.
 Detents draw ticks, filled up to the value, with optional labels under them;
 `startLabel` and `endLabel` sit under the ends. `thumb` draws your own handle.
 
@@ -35,7 +37,8 @@ not set (`ProgressCircle`).
 - Controlled: the thumb shows `value`. `onChange` fires with each new snapped
   value (during a drag, on a track press, on a key press); `onChangeEnd`
   fires once when the interaction ends (pointer release, or right after
-  `onChange` for a key). Save in `onChangeEnd`.
+  `onChange` for a key). `onChange` fires live during a drag, so don't save
+  from it; save in `onChangeEnd`.
 - A drag the system cancels (a scroll or other gesture takes the pointer)
   undoes itself: `onChange` reports the value the drag started from, and
   `onChangeEnd` does not fire.

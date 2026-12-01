@@ -7,4 +7,8 @@ export {
 export type { MinimizeOnScroll } from './use-minimize-on-scroll/index.js';
 export { PULL_THRESHOLD, usePullToRefresh } from './use-pull-to-refresh/index.js';
 export type { PullPhase, PullState } from './use-pull-to-refresh/index.js';
+export {
+  PullToRefreshIndicator,
+  type PullToRefreshIndicatorProps,
+} from '../component/pull-to-refresh-indicator/index.js';
 export { useToast } from '../toast/hook/index.js';

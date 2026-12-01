@@ -210,6 +210,8 @@ export default function Wide() {
 | --- | --- | --- |
 | `theme.breakpoint.mobile` | `@media (max-width: 640px)` | `@media (max-width: 640px)` |
 | `theme.layout.navHeightMobile` | `96px` | `96px` |
+| `theme.layout.pageWidth` | `800px` | `800px` |
+| `theme.layout.pageWidthWide` | `1400px` | `1400px` |
 | `theme.radius.lg` | `16px` | `16px` |
 | `theme.radius.md` | `8px` | `8px` |
 | `theme.radius.sm` | `4px` | `4px` |
@@ -226,6 +228,7 @@ export default function Wide() {
 
 ## Changelog
 
+- **0.9.0** (2026-11-30): The default and `wide` column widths now come from the `layout.pageWidth` and `layout.pageWidthWide` tokens (same values by default), so `StickyBar` still lines up with `Page` after an `extend` override.
 - **0.8.0** (2026-11-28): New `StickyBar` (component): a glass bar fixed to the bottom of the viewport, with `open` (slides in and out; none under reduced motion; closed, it is out of the accessibility tree and tab order), `status` on the leading side, `children` (usually Buttons, one corner step in) on the trailing side, and `ariaLabel` (default `Actions`). Opening it does not move focus. Inside a `Page` it reserves its height while open so it never covers the last row, sits above `NavMobile` when the page has `bottomNav`, and follows the page `width`; outside a `Page` it is pinned to the viewport without reserved space. With several bars open the page reserves the largest height, so closing one never drops another's room (stacking two open bars stays unsupported); the reserved padding eases with the slide, only while a bar opens or closes (none under reduced motion). No empty status text renders when `status` is omitted. Takes a `ref` to the bar.
 
 <!-- /generated:changelog -->

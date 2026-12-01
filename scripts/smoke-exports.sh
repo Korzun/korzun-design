@@ -24,6 +24,7 @@ while IFS= read -r doc; do
 done < <(find docs -name '*.md' -not -path 'docs/superpowers/*' | sort)
 if grep -q '^package/docs/superpowers/' <<<"$listing"; then echo "smoke: tarball contains docs/superpowers"; exit 1; fi
 if grep '/examples/' <<<"$listing"; then echo "smoke: tarball contains examples"; exit 1; fi
+if grep -E '/contrast\.[^/]*$' <<<"$listing"; then echo "smoke: tarball contains the contrast test helper"; exit 1; fi
 if grep -q '^package/recipes/' <<<"$listing"; then echo "smoke: tarball contains recipes"; exit 1; fi
 grep -q '^package/docs/recipes/' <<<"$listing" || { echo "smoke: tarball is missing docs/recipes"; exit 1; }
 mkdir "$tmp/pkg"
@@ -65,9 +66,9 @@ JSON
 
 cat >"$tmp/app/index.ts" <<'TS'
 import { applyTransparency } from '@korzun/design';
-import { Space, DocumentTitleProvider, Alert, Code, Page, Surface, Table, CodeBlock, MetaLine, Timeline, StickyBar, Lightbox, useSurfaceRadius, type LightboxProps, type AlertProps, type AlertTone, type CardProps, type CodeBlockProps, type CodeProps, type ErrorMessageProps, type HeadingProps, type Gap, type SpaceProps, type MetaLineItem, type MetaLinePair, type TimelineItem, type StickyBarProps, type TimelineProps, type SpinnerProps, type TableColumn, type TableProps, type ChipTone, type TextProps, type DocumentTitleProviderProps, type PageProps, NavDesktop, NAV_DESKTOP_MOBILE_HEIGHT, type NavDesktopProps, type NavIconItem, type NavItem } from '@korzun/design/component';
-import { Anchor, Button, Checkbox, CheckboxGroup, Combobox, CopyField, FileDrop, Menu, Modal, RadioGroup, Slider, Tabs, useModal, type AnchorItem, type AnchorProps, type ButtonProps, type CheckboxGroupProps, type CheckboxProps, type ChoiceOption, type ComboboxProps, type CopyFieldProps, type FileDropProps, type ModalProps, type MenuItem, type MenuProps, type PopoverSide, type RadioGroupProps, type SliderDetent, type SliderProps, type TabItem, type TabsProps } from '@korzun/design/control';
-import { useIsStandalone, useToast as useToastFromHooks } from '@korzun/design/hooks';
+import { Space, DocumentTitleProvider, Alert, Code, Page, Surface, Table, CodeBlock, MetaLine, Timeline, StickyBar, Lightbox, ProgressBar, PullToRefreshIndicator, useSurfaceRadius, type ProgressBarProps, type PullToRefreshIndicatorProps, type LightboxProps, type AlertProps, type AlertTone, type CardProps, type CodeBlockProps, type CodeProps, type ErrorMessageProps, type HeadingProps, type Gap, type SpaceProps, type MetaLineItem, type MetaLinePair, type TimelineItem, type StickyBarProps, type TimelineProps, type SpinnerProps, type TableColumn, type TableProps, type ChipTone, type TextProps, type DocumentTitleProviderProps, type PageProps, NavDesktop, NAV_DESKTOP_MOBILE_HEIGHT, type NavDesktopProps, type NavIconItem, type NavItem } from '@korzun/design/component';
+import { Anchor, Button, Checkbox, CheckboxGroup, Combobox, CopyField, FileDrop, defaultRejectionMessage, Menu, Modal, PickList, RadioGroup, Slider, Tabs, TextLink, useModal, type AnchorItem, type AnchorProps, type ButtonProps, type CheckboxGroupProps, type CheckboxProps, type ChoiceOption, type ComboboxProps, type CopyFieldProps, type FileDropProps, type FileRejectReason, type ModalProps, type MenuItem, type MenuProps, type PickListItem, type PickListProps, type PopoverSide, type RadioGroupProps, type SliderDetent, type SliderProps, type TabItem, type TabsProps, type TextLinkProps } from '@korzun/design/control';
+import { PullToRefreshIndicator as PullToRefreshIndicatorFromHooks, useIsStandalone, useToast as useToastFromHooks } from '@korzun/design/hooks';
 import { CheckIcon, CopyIcon, DownloadIcon, EyeIcon, EyeOffIcon } from '@korzun/design/icon';
 import { ThemeProvider, type SpaceValue, type Theme, type ThemeExtension } from '@korzun/design/theme';
 import { useToast } from '@korzun/design/toast';
@@ -76,7 +77,7 @@ export const typeProbe: [ButtonProps['radius'], CardProps['size']] = ['card', 's
 export const toneProbe: [ChipTone, PopoverSide] = ['warning', 'top'];
 export const codeProbe: [CodeProps['className']] = ['x'];
 export const tableProbe: [TableColumn<{ a: string }>['align'], TableProps<{ a: string }>['minWidth']] = ['end', '40rem'];
-export const metaLineProbe: [MetaLineItem, MetaLinePair['label'], typeof MetaLine] = [{ label: 'format', value: 'EPUB' }, 'format', MetaLine];
+export const metaLineProbe: [MetaLineItem, MetaLinePair['label'], typeof MetaLine] = [{ label: 'format', value: 'PDF' }, 'format', MetaLine];
 export const timelineProbe: [TimelineItem['tone'], TimelineProps['className'], typeof Timeline] = ['success', 'x', Timeline];
 export const stickyBarProbe: [StickyBarProps['ariaLabel'], StickyBarProps['open'], typeof StickyBar] = ['Unsaved changes', true, StickyBar];
 export const lightboxProbe: [LightboxProps['alt'], LightboxProps['open'], typeof Lightbox] = ['Cover', false, Lightbox];
@@ -88,15 +89,19 @@ export const sliderProbe: [SliderProps['step'], SliderDetent] = [null, { value: 
 export const choiceProbe: [ChoiceOption['value'], CheckboxGroupProps['direction'], RadioGroupProps['value'], CheckboxProps['indeterminate']] = ['a', 'horizontal', undefined, true];
 export const copyFieldProbe: [CopyFieldProps['multiline'], CopyFieldProps['download'], typeof CopyField] = [true, { filename: 'a.txt' }, CopyField];
 export const tabsProbe: [TabItem['key'], TabsProps['ariaLabel'], typeof Tabs] = ['a', 'Sections', Tabs];
-export const fileDropProbe: [FileDropProps['accept'], FileDropProps['maxSize'], typeof FileDrop] = ['.epub', 1024, FileDrop];
+export const fileDropProbe: [FileDropProps['accept'], FileDropProps['maxSize'], FileRejectReason, string, typeof FileDrop] = ['.pdf', 1024, 'count', defaultRejectionMessage('size', { maxSize: 1024 }), FileDrop];
 export const comboboxProbe: [ComboboxProps['emptyText'], ComboboxProps['loading'], typeof Combobox] = ['No results', true, Combobox];
 export const menuProbe: [MenuItem, MenuProps['surface']] = [{ label: 'Open', to: '/x' }, 'glass'];
 export const anchorProbe: [AnchorProps['variant'], AnchorItem['level'], typeof Anchor] = ['minimap', 2, Anchor];
+export const pickListProbe: [PickListItem['key'], PickListProps['maxHeight'], typeof PickList] = ['a', '12rem', PickList];
+export const textLinkProbe: [TextLinkProps['tone'], typeof TextLink] = ['inherit', TextLink];
+export const progressBarProbe: [ProgressBarProps['tone'], ProgressBarProps['label'], typeof ProgressBar] = ['success', 'none', ProgressBar];
+export const pullIndicatorProbe: [PullToRefreshIndicatorProps['phase'], PullToRefreshIndicatorProps['label'], typeof PullToRefreshIndicator, typeof PullToRefreshIndicatorFromHooks] = ['armed', 'Syncing', PullToRefreshIndicator, PullToRefreshIndicatorFromHooks];
 export const surfaceProbe: [AlertTone, AlertProps['title'], SpaceValue, Theme['space']['sm']] = ['warning', 'Overdue', '1rem', '0.5rem'];
 export const extendProbe: ThemeExtension = { color: { brand: { default: '#000' } } };
-export const pageProbe: [PageProps['width'], DocumentTitleProviderProps['appName']] = ['wide', 'Bookplate'];
+export const pageProbe: [PageProps['width'], DocumentTitleProviderProps['appName']] = ['wide', 'Acme'];
 export const navProbe: [NavDesktopProps['variant'], NavDesktopProps['mobile'], NavItem['active'], NavIconItem['Icon'], string, typeof NavDesktop] = ['links', 'scroll', 'section', CheckIcon, NAV_DESKTOP_MOBILE_HEIGHT, NavDesktop];
-export const probe = [Alert, Code, CodeBlock, Surface, Table, Timeline, StickyBar, Lightbox, useSurfaceRadius, ThemeProvider, Anchor, Button, Checkbox, CheckboxGroup, Combobox, CopyField, FileDrop, Menu, Modal, RadioGroup, Slider, Tabs, useModal, Page, DocumentTitleProvider, CheckIcon, CopyIcon, DownloadIcon, EyeIcon, EyeOffIcon, useToast, useToastFromHooks, useIsStandalone, applyTransparency];
+export const probe = [Alert, Code, CodeBlock, Surface, Table, Timeline, StickyBar, Lightbox, ProgressBar, PullToRefreshIndicator, useSurfaceRadius, ThemeProvider, Anchor, Button, Checkbox, CheckboxGroup, Combobox, CopyField, FileDrop, Menu, Modal, PickList, RadioGroup, Slider, Tabs, TextLink, useModal, Page, DocumentTitleProvider, CheckIcon, CopyIcon, DownloadIcon, EyeIcon, EyeOffIcon, useToast, useToastFromHooks, useIsStandalone, applyTransparency];
 TS
 
 cd "$tmp/app"

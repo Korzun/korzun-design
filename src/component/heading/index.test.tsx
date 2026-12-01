@@ -89,4 +89,26 @@ describe('Heading', () => {
     expect(el.classList.contains('extra')).toBe(true);
     expect(ref.current).toBe(el);
   });
+
+  it('align, breakWords, uppercase and mono each add their rule', () => {
+    const { getByTestId } = renderWithProviders(
+      <Heading level={2} data-testid="h" align="end" breakWords uppercase mono>
+        x
+      </Heading>
+    );
+    const style = css(getByTestId('h'));
+    expect(style.textAlign).toBe('end');
+    expect(style.overflowWrap).toBe('anywhere');
+    expect(style.textTransform).toBe('uppercase');
+    expect(style.fontFamily.replaceAll('"', "'")).toBe(lightTheme.fontFamily.mono);
+  });
+
+  it('tone brand uses the brand token', () => {
+    const { getByTestId } = renderWithProviders(
+      <Heading level={2} data-testid="h" tone="brand">
+        x
+      </Heading>
+    );
+    expect(channels(css(getByTestId('h')).color)).toEqual(channels(lightTheme.color.brand.active));
+  });
 });

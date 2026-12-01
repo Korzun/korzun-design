@@ -1,6 +1,6 @@
 import { act, fireEvent, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import { beforeEach, describe, expect, it, vi, type Mock } from 'vitest';
 
 import { Card } from '../../component/card/index.js';
@@ -25,7 +25,7 @@ const cancel = (container: HTMLElement) =>
   fireEvent(container.querySelector('dialog')!, new Event('cancel', { cancelable: true }));
 
 const radiusOf = (name: string) =>
-  getComputedStyle(screen.getByText(name).closest('[role="button"]')!).borderRadius;
+  getComputedStyle(screen.getByText(name).closest('button')!).borderRadius;
 
 describe('Modal', () => {
   it('calls showModal when mounted open', () => {
@@ -301,5 +301,143 @@ describe('Modal', () => {
       expect(prevented).toEqual([true]);
       expect(onClose).not.toHaveBeenCalled();
     });
+  });
+});
+
+describe('Modal footer slot', () => {
+  it('a Space directly in the footer grows; a nested Space does not', () => {
+    renderWithProviders(
+      <Modal
+        open
+        onClose={() => {}}
+        title="T"
+        footer={
+          <Space data-testid="outer" justify="between">
+            <Space data-testid="inner" />
+          </Space>
+        }
+      >
+        Body
+      </Modal>
+    );
+    expect(getComputedStyle(screen.getByTestId('outer')).flexGrow).toBe('1');
+    expect(getComputedStyle(screen.getByTestId('inner')).flexGrow).toBe('0');
+  });
+});
+
+describe('Modal without the dialog methods (jsdom)', () => {
+  beforeEach(() => {
+    // jsdom has no showModal/close; drop the stubs the file installs above.
+    delete (HTMLDialogElement.prototype as Partial<HTMLDialogElement>).showModal;
+    delete (HTMLDialogElement.prototype as Partial<HTMLDialogElement>).close;
+  });
+
+  it('opens with the open attribute, so getByRole finds it without hidden', () => {
+    const { rerender } = renderWithProviders(
+      <Modal open onClose={() => {}} title="Fixes waiting">
+        Body
+      </Modal>
+    );
+    const dialog = screen.getByRole('dialog', { name: 'Fixes waiting' });
+    expect(dialog).toHaveAttribute('open');
+    rerender(
+      <Modal open={false} onClose={() => {}} title="Fixes waiting">
+        Body
+      </Modal>
+    );
+    expect(dialog).not.toHaveAttribute('open');
+  });
+
+  it('closing returns focus to the opener button', async () => {
+    const user = userEvent.setup();
+    const Harness = () => {
+      const [open, setOpen] = useState(false);
+      return (
+        <>
+          <Button onClick={() => setOpen(true)}>Review fixes</Button>
+          <Modal
+            open={open}
+            onClose={() => setOpen(false)}
+            title="Fixes waiting"
+            keepMounted={false}
+            footer={<Button onClick={() => setOpen(false)}>Done</Button>}
+          />
+        </>
+      );
+    };
+    renderWithProviders(<Harness />);
+    const opener = screen.getByRole('button', { name: 'Review fixes' });
+    await user.click(opener);
+    await user.click(screen.getByRole('button', { name: 'Done' }));
+    expect(screen.queryByRole('button', { name: 'Done' })).not.toBeInTheDocument();
+    expect(opener).toHaveFocus();
+  });
+
+  it('keepMounted={false} renders no title, body or footer while closed', () => {
+    renderWithProviders(
+      <Modal
+        open={false}
+        onClose={() => {}}
+        title="Title text"
+        footer={<span>Footer text</span>}
+        keepMounted={false}
+      >
+        Body text
+      </Modal>
+    );
+    expect(document.querySelector('dialog')).toBeInTheDocument();
+    expect(screen.queryByText('Title text')).toBeNull();
+    expect(screen.queryByText('Body text')).toBeNull();
+    expect(screen.queryByText('Footer text')).toBeNull();
+  });
+
+  it('keepMounted (default) keeps the content mounted while closed', () => {
+    renderWithProviders(
+      <Modal open={false} onClose={() => {}} title="Title text">
+        Body text
+      </Modal>
+    );
+    expect(screen.getByText('Body text')).toBeInTheDocument();
+  });
+
+  it('keepMounted={false} resets child state between opens', async () => {
+    const user = userEvent.setup();
+    const Counter = () => {
+      const [n, setN] = useState(0);
+      return <Button onClick={() => setN((v) => v + 1)}>{`Count ${n}`}</Button>;
+    };
+    const { rerender } = renderWithProviders(
+      <Modal open onClose={() => {}} title="T" keepMounted={false}>
+        <Counter />
+      </Modal>
+    );
+    await user.click(screen.getByRole('button', { name: 'Count 0' }));
+    expect(screen.getByRole('button', { name: 'Count 1' })).toBeInTheDocument();
+    rerender(
+      <Modal open={false} onClose={() => {}} title="T" keepMounted={false}>
+        <Counter />
+      </Modal>
+    );
+    rerender(
+      <Modal open onClose={() => {}} title="T" keepMounted={false}>
+        <Counter />
+      </Modal>
+    );
+    expect(screen.getByRole('button', { name: 'Count 0' })).toBeInTheDocument();
+  });
+
+  it('caps the dialog height and scrolls only the body', () => {
+    renderWithProviders(
+      <Modal open onClose={() => {}} title="T">
+        Body text
+      </Modal>
+    );
+    const dialog = screen.getByRole('dialog');
+    expect(getComputedStyle(dialog).maxHeight).not.toBe('');
+    expect(getComputedStyle(dialog).maxHeight).not.toBe('none');
+    expect(getComputedStyle(dialog).overflowY).toBe('hidden');
+    const body = screen.getByText('Body text');
+    expect(getComputedStyle(body).overflowY).toBe('auto');
+    expect(getComputedStyle(body).minHeight).toBe('0px');
   });
 });

@@ -1,38 +1,37 @@
 /** In a Card
  * A setting row in the body takes the default `inset` track. A switch in the
- * header, with no nearby corner, takes `radius="pill"`; with no visible label it
- * needs an `ariaLabel`.
+ * header, with no nearby corner, is a `pill` by default (no `radius` needed);
+ * with no visible label it needs an `ariaLabel`.
  */
 import { Card, Space, Text } from '@korzun/design/component';
 import { Switch } from '@korzun/design/control';
 import { useState } from 'react';
 
 export default function InACard() {
-  const [isSeries, setIsSeries] = useState(false);
-  const [bwCover, setBwCover] = useState(true);
+  const [isShared, setIsShared] = useState(false);
+  const [comments, setComments] = useState(true);
   return (
     <Card
-      title="Series"
+      title="Sharing"
       headerAction={
         <Switch
-          name="isSeries"
-          ariaLabel="Part of a series"
-          radius="pill"
-          checked={isSeries}
-          onChange={setIsSeries}
+          name="isShared"
+          ariaLabel="Share with the team"
+          checked={isShared}
+          onChange={setIsShared}
         />
       }
     >
       <Space direction="vertical">
         <Switch
-          name="bwCover"
-          label="Grayscale"
+          name="comments"
+          label="Comments"
           layout="horizontal"
-          description="Convert the cover to grayscale for monochrome screens."
-          checked={bwCover}
-          onChange={setBwCover}
+          description="Let people with access leave comments on the document."
+          checked={comments}
+          onChange={setComments}
         />
-        <Text tone="muted">Part of a series: {isSeries ? 'yes' : 'no'}</Text>
+        <Text tone="muted">Shared with the team: {isShared ? 'yes' : 'no'}</Text>
       </Space>
     </Card>
   );

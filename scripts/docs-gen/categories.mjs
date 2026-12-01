@@ -23,7 +23,7 @@ export const SECTIONS = Object.freeze([
       'top-fade',
     ],
   },
-  { name: 'Navigation', modules: ['anchor', 'back-button', 'nav-desktop', 'nav-mobile', 'tabs'] },
+  { name: 'Navigation', modules: ['anchor', 'back-button', 'nav-desktop', 'nav-mobile', 'tabs', 'text-link'] },
   { name: 'Typography', modules: ['code', 'heading', 'text'] },
   {
     name: 'Inputs',
@@ -37,6 +37,7 @@ export const SECTIONS = Object.freeze([
       'field-list',
       'file-drop',
       'number-input',
+      'pick-list',
       'radio-group',
       'segmented-control',
       'select',
@@ -50,7 +51,7 @@ export const SECTIONS = Object.freeze([
   { name: 'Data display', modules: ['chip', 'code-block', 'meta-line', 'table', 'timeline'] },
   {
     name: 'Feedback',
-    modules: ['alert', 'empty-state', 'error-message', 'progress-circle', 'spinner', 'toast'],
+    modules: ['alert', 'empty-state', 'error-message', 'progress-bar', 'progress-circle', 'pull-to-refresh-indicator', 'spinner', 'toast'],
   },
   { name: 'Foundations', modules: ['icon', 'theme', 'theme-setting'] },
   {

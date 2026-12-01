@@ -27,6 +27,10 @@ import { useLayer } from '../layer-stack/index.js';
  * While open, the dialog is a layer on the layer stack: a popover opened
  * beneath it neither takes its Escape nor closes on a press inside it.
  *
+ * Where the dialog methods are missing (jsdom), the hook sets and removes the
+ * `open` attribute instead and gives focus back to the element that had it
+ * before opening, so tests need no `showModal`/`close` stubs.
+ *
  * @param isOpen The single source of truth: `true` calls `showModal()`, `false` calls `close()`.
  * @param onDismiss Called on Escape and a backdrop click; receives no event and closes nothing itself.
  * @param canDismiss When `false`, Escape and backdrop clicks are swallowed; pass `!loading`.
@@ -43,15 +47,36 @@ export function useModal(
   // stops the outside-click walk, so a press inside never closes a popover beneath.
   useLayer(isOpen, { contains: (node) => ref.current?.contains(node) ?? false });
 
+  // Where focus was before a fallback open, to give it back on close as close() does.
+  const returnFocusRef = useRef<HTMLElement | null>(null);
+
   useEffect(() => {
     const element = ref.current;
     if (!element) {
       return;
     }
+    // Without the native methods (jsdom), toggle the `open` attribute ourselves,
+    // so the content is visible to queries and focus comes back on close.
     if (isOpen) {
-      element.showModal();
-    } else {
+      if (typeof element.showModal === 'function') {
+        element.showModal();
+      } else if (!element.hasAttribute('open')) {
+        const active = element.ownerDocument.activeElement;
+        returnFocusRef.current = active instanceof HTMLElement ? active : null;
+        element.setAttribute('open', '');
+      }
+    } else if (typeof element.close === 'function') {
       element.close();
+    } else if (element.hasAttribute('open')) {
+      element.removeAttribute('open');
+      const returnTo = returnFocusRef.current;
+      returnFocusRef.current = null;
+      const active = element.ownerDocument.activeElement;
+      const focusLeft =
+        !active || active === element.ownerDocument.body || element.contains(active);
+      if (returnTo?.isConnected && focusLeft) {
+        returnTo.focus();
+      }
     }
   }, [isOpen]);
 

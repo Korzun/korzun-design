@@ -416,6 +416,15 @@ describe('layout.formWidth', () => {
   });
 });
 
+describe('layout page widths', () => {
+  it('exposes pageWidth 800px and pageWidthWide 1400px in both themes', () => {
+    for (const theme of [lightTheme, darkTheme]) {
+      expect(theme.layout.pageWidth).toBe('800px');
+      expect(theme.layout.pageWidthWide).toBe('1400px');
+    }
+  });
+});
+
 describe('code styles', () => {
   it('code palette maps to the highlight colours', () => {
     for (const t of [lightTheme, darkTheme]) {

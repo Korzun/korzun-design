@@ -6,7 +6,7 @@ import { FileDrop } from '@korzun/design/control';
 import { useState } from 'react';
 
 const REASONS = {
-  type: 'is not an EPUB',
+  type: 'is not a PDF',
   size: 'is over 1 KB',
   count: 'was one of several files; drop one at a time',
 };
@@ -17,9 +17,9 @@ export default function AcceptAndReject() {
   return (
     <Space direction="vertical" align="stretch">
       <FileDrop
-        label="Drop EPUB files here or click to browse"
-        hint="EPUB, up to 1 KB each"
-        accept=".epub,application/epub+zip"
+        label="Drop PDF files here or click to browse"
+        hint="PDF, up to 1 KB each"
+        accept=".pdf,application/pdf"
         maxSize={1024}
         multiple
         onFiles={(files) => {

@@ -4,7 +4,9 @@ import { ReactNode, ReactElement, useCallback, useState } from 'react';
 import { ChevronCircleIcon } from '../../icon/index.js';
 import { useTheme } from '../../theme/index.js';
 import { DividerBodyProvider } from '../divider/index.js';
+import { FooterSlotProvider } from '../space/footer-slot-context.js';
 import { depthClass, SurfaceDepthProvider, useSurfaceDepth } from '../surface/index.js';
+import { CardHeaderActionProvider } from './header-action-context.js';
 import { useStyle } from './style.js';
 
 export type CardProps = {
@@ -14,7 +16,7 @@ export type CardProps = {
   className?: string;
   /** Starts a collapsible card collapsed; pass `false` to start it open. Uncontrolled: there is no `open` prop. */
   defaultCollapsed?: boolean;
-  /** Grey footer bar, children right-aligned. Clicks don't bubble to `onClick`. Hidden while a collapsible card is collapsed. */
+  /** Grey footer bar, children right-aligned; a `Space` placed directly in it grows to the bar's width. Clicks don't bubble to `onClick`. Hidden while a collapsible card is collapsed. */
   footer?: ReactNode;
   /** Right side of the header. Clicks and keys here don't bubble to `onClick` or the collapse toggle. */
   headerAction?: ReactNode | ReactElement[];
@@ -123,7 +125,7 @@ export const Card = ({
                 onClick={(e) => e.stopPropagation()}
                 onKeyDown={(e) => e.stopPropagation()}
               >
-                {headerAction}
+                <CardHeaderActionProvider value={true}>{headerAction}</CardHeaderActionProvider>
               </div>
             )}
           </div>
@@ -144,7 +146,7 @@ export const Card = ({
             onClick={(e) => e.stopPropagation()}
             onKeyDown={(e) => e.stopPropagation()}
           >
-            {footer}
+            <FooterSlotProvider value={true}>{footer}</FooterSlotProvider>
           </div>
         )}
       </SurfaceDepthProvider>

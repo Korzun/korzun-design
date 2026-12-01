@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { act } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
+import { Card } from '../../component/card/index.js';
 import { renderWithProviders } from '../../test-utils.js';
 import { lightTheme } from '../../theme/theme.js';
 import { Switch } from './index.js';
@@ -53,6 +54,36 @@ describe('Switch', () => {
       <Switch name="dark-mode" checked={false} onChange={vi.fn()} radius="pill" />
     );
     expect(trackClass(pill)).not.toBe(trackClass(inset));
+  });
+
+  it('defaults to the pill radius in a Card headerAction; an explicit radius wins', () => {
+    const { container: outside } = renderWithProviders(
+      <Switch name="a" checked={false} onChange={vi.fn()} radius="pill" />
+    );
+    const { container: inHeader } = renderWithProviders(
+      <Card title="T" headerAction={<Switch name="b" checked={false} onChange={vi.fn()} />}>
+        x
+      </Card>
+    );
+    const { container: inHeaderInset } = renderWithProviders(
+      <Card
+        title="T"
+        headerAction={<Switch name="c" checked={false} onChange={vi.fn()} radius="inset" />}
+      >
+        x
+      </Card>
+    );
+    const { container: inBody } = renderWithProviders(
+      <Card title="T">
+        <Switch name="d" checked={false} onChange={vi.fn()} />
+      </Card>
+    );
+    const { container: inset } = renderWithProviders(
+      <Switch name="e" checked={false} onChange={vi.fn()} radius="inset" />
+    );
+    expect(trackClass(inHeader)).toBe(trackClass(outside));
+    expect(trackClass(inHeaderInset)).toBe(trackClass(inset));
+    expect(trackClass(inBody)).toBe(trackClass(inset));
   });
 
   describe('loading', () => {

@@ -8,6 +8,8 @@ import { createUseStyles, type Theme } from '../../theme/index.js';
 // - `0.5` opacity on a disabled zone: the library's disabled fade, as Button;
 // - `100%` width and `0` reset values: the zone fills its container and resets
 //   the native button's margin.
+// The button variant's drag ring is the Button's own focus outline in its
+// focus colour (`brand.outline`), so a drag over it reads like focus on it.
 // Corners follow surface depth like a field: md with no surface and in a card,
 // lg on the page, sm two levels in.
 
@@ -37,6 +39,17 @@ export const useStyle = createUseStyles((theme: Theme) => ({
   },
   dragging: {},
   disabled: {},
+  // The button variant: a box that takes the drags, as wide as its Button, with
+  // the rejection message under it.
+  buttonWrap: {
+    display: 'inline-flex',
+    flexDirection: 'column',
+    alignItems: 'flex-start',
+    '&$buttonDragging > :first-child': { outlineColor: theme.color.brand.outline },
+  },
+  buttonDragging: {},
+  // `&&` beats ErrorMessage's own `margin: 0`.
+  message: { '&&': { marginTop: theme.space.xs } },
   depth0: { borderRadius: theme.radius.lg },
   depth1: {},
   depth2: { borderRadius: theme.radius.sm },

@@ -16,6 +16,21 @@ function makeItems(): PageActionItem[] {
 }
 
 describe('PageActionsBar', () => {
+  it('renders a primary item with `to` as a link and an overflow one as a menu link', async () => {
+    const user = userEvent.setup();
+    renderWithProviders(
+      <PageActionsBar
+        items={[
+          { label: 'Open', to: '/open', primary: true },
+          { label: 'History', to: '/history' },
+        ]}
+      />
+    );
+    expect(screen.getByRole('link', { name: 'Open' })).toHaveAttribute('href', '/open');
+    await user.click(screen.getByRole('button', { name: 'More actions' }));
+    expect(screen.getByRole('menuitem', { name: 'History' })).toHaveAttribute('href', '/history');
+  });
+
   it('shows primary actions inline, leading before trailing before More', () => {
     renderWithProviders(<PageActionsBar items={makeItems()} />);
     const names = screen

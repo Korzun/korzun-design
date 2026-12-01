@@ -13,7 +13,7 @@ the control is. Pick the rule by the control, not by taste.
 | Kind | Controls | How it is disabled | Tab order |
 |---|---|---|---|
 | Native field | `TextInput`, `Combobox` (its input), `Checkbox` and `CheckboxGroup`, `RadioGroup`, `Tabs` (each tab is a `<button>`) | the native `disabled` attribute | leaves it |
-| Action | `Button` in every mode (action, `submit`, `to`, `href`), `ConfirmModal`'s Confirm, `FileDrop` | `aria-disabled="true"` and `tabIndex={-1}` | leaves it (not a Tab stop), but can keep focus |
+| Action | `Button` in every mode (action and `submit` are native `<button>`s, `to` and `href` are `<a>`s), `ConfirmModal`'s Confirm, `FileDrop` | `aria-disabled="true"` and `tabIndex={-1}` | leaves it (not a Tab stop), but can keep focus |
 | Custom widget | `Select` (trigger), `Switch`, `Slider` (thumb) | `aria-disabled="true"` and `tabIndex={-1}`; `Select` and `Slider` also disable their hidden form input, so nothing is submitted | leaves it, can keep focus |
 
 `TextArea` has no `disabled` prop. `SegmentedControl` has none either: its

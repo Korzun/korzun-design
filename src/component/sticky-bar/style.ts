@@ -1,4 +1,3 @@
-import { PAGE_MAX_WIDTH } from '../../shared/page-width.js';
 import { createUseStyles, type Theme } from '../../theme/index.js';
 
 // Literals, with reasons:
@@ -22,7 +21,7 @@ export const useStyle = createUseStyles((theme: Theme) => {
       left: 0,
       right: 0,
       margin: '0 auto',
-      maxWidth: PAGE_MAX_WIDTH.default,
+      maxWidth: theme.layout.pageWidth,
       zIndex: theme.zIndex.sticky,
       boxSizing: 'border-box',
       // The page's own gutter, so the bar lines up with the column of content.
@@ -45,7 +44,7 @@ export const useStyle = createUseStyles((theme: Theme) => {
         paddingBottom: `calc(${theme.layout.navHeightMobile} + env(safe-area-inset-bottom))`,
       },
     },
-    wide: { maxWidth: PAGE_MAX_WIDTH.wide },
+    wide: { maxWidth: theme.layout.pageWidthWide },
     full: { maxWidth: 'none' },
     box: {
       ...theme.recipe.glass,

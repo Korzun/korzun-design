@@ -14,7 +14,7 @@ export {
   type ChoiceOption,
 } from './checkbox/index.js';
 export { ChipsInput, type ChipsInputProps } from './chips-input/index.js';
-export { Combobox, type ComboboxProps } from './combobox/index.js';
+export { Combobox, type ComboboxOption, type ComboboxProps } from './combobox/index.js';
 export { ConfirmModal, type ConfirmModalProps } from './confirm-modal/index.js';
 export { CopyField, type CopyFieldProps } from './copy-field/index.js';
 export { DateTimeInput, type DateTimeInputProps } from './date-time-input/index.js';
@@ -24,7 +24,12 @@ export {
   type FieldListProps,
   type FieldRow,
 } from './field-list/index.js';
-export { FileDrop, type FileDropProps } from './file-drop/index.js';
+export {
+  FileDrop,
+  defaultRejectionMessage,
+  type FileDropProps,
+  type FileRejectReason,
+} from './file-drop/index.js';
 export {
   Menu,
   type MenuActionItem,
@@ -48,6 +53,7 @@ export {
   type FooterAction,
   type PageFooterActionsProps,
 } from './page-footer-actions/index.js';
+export { PickList, type PickListItem, type PickListProps } from './pick-list/index.js';
 export {
   Popover,
   type PopoverAlign,
@@ -72,4 +78,5 @@ export { Switch, type SwitchProps, type SwitchRadiusValue } from './switch/index
 export { Tabs, type TabItem, type TabsProps } from './tabs/index.js';
 export { TextArea, type TextAreaProps } from './text-area/index.js';
 export { TextInput, type TextInputAction, type TextInputProps } from './text-input/index.js';
+export { TextLink, type TextLinkProps } from './text-link/index.js';
 export { useModal } from './use-modal/index.js';

@@ -235,6 +235,59 @@ export default function Numbers() {
 }
 ```
 
+### Settings matrix
+
+`stack={false}` keeps the grid and the visible header row on a phone, and the table scrolls sideways if it must, so a toggle is still under its channel. `rowHeader` makes the first column `<th scope="row">`, and each Switch is named "event (channel)", so a screen reader hears both.
+
+```tsx
+import { Table } from '@korzun/design/component';
+import { Switch } from '@korzun/design/control';
+import { useState } from 'react';
+
+const events = ['New comment', 'Mention', 'Weekly digest'] as const;
+const channels = ['Email', 'Push', 'SMS'] as const;
+type Event = (typeof events)[number];
+type Channel = (typeof channels)[number];
+type Row = { event: Event };
+
+export default function SettingsMatrix() {
+  const [on, setOn] = useState<Record<string, boolean>>({
+    'New comment:Email': true,
+    'New comment:Push': true,
+    'Mention:Push': true,
+    'Weekly digest:Email': true,
+  });
+  const toggle = (event: Event, channel: Channel, value: boolean) =>
+    setOn((prev) => ({ ...prev, [`${event}:${channel}`]: value }));
+
+  return (
+    <Table<Row>
+      ariaLabel="Notification settings"
+      stack={false}
+      minWidth="28rem"
+      rowKey="event"
+      rows={events.map((event) => ({ event }))}
+      columns={[
+        { key: 'event', title: 'Event', rowHeader: true },
+        ...channels.map((channel) => ({
+          key: channel,
+          title: channel,
+          align: 'end' as const,
+          render: ({ event }: Row) => (
+            <Switch
+              name={`${event}-${channel}`}
+              ariaLabel={`${event} (${channel})`}
+              checked={on[`${event}:${channel}`] ?? false}
+              onChange={(value) => toggle(event, channel, value)}
+            />
+          ),
+        })),
+      ]}
+    />
+  );
+}
+```
+
 <!-- /generated:examples -->
 
 <!-- generated:props -->
@@ -247,9 +300,10 @@ export default function Numbers() {
 | `className` | `string` |  | Extra class on the scrolling box, merged after the component's own. |
 | `columns` (required) | [TableColumn](#tablecolumn)`<Row>[]` |  | The columns, in order. |
 | `empty` | `ReactNode` |  | Shown in one full-width row when `rows` is empty. Without it the table shows its header only. |
-| `minWidth` | `string` |  | A CSS minimum width for the table on a wide screen (`'40rem'`); it scrolls inside its box when narrower. A phone ignores it. |
+| `minWidth` | `string` |  | A CSS minimum width for the table (`'40rem'`); it scrolls inside its box when narrower. A phone ignores it unless `stack={false}`. |
 | `rowKey` (required) | `keyof Row \| ((row: Row, index: number) => string)` |  | What identifies a row: one of its fields, or a function returning a unique string. |
 | `rows` (required) | `readonly Row[]` |  | The data, one row each. |
+| `stack` | `boolean` | `true` | Stack each row on a phone (the default). `false` keeps the grid and the visible header row on a phone and scrolls sideways when it must, for a matrix of toggles. @default true |
 
 ### TableColumn
 
@@ -260,6 +314,7 @@ export default function Numbers() {
 | `label` | `string \| false` |  | What names a value on a phone, where the headings are hidden. Defaults to `title`; `false` shows the value bare. |
 | `nowrap` | `boolean` |  | Keeps the cell's text on one line. |
 | `render` | `(row: Row, index: number) => ReactNode` |  | Draws the cell instead of the row's `key` field. Receives the row and its index. |
+| `rowHeader` | `boolean` |  | Renders this column's cells as `<th scope="row">`, so a control in another column is announced with its row. Use on one column, the one naming the row. |
 | `title` (required) | `string` |  | The column heading. On a phone it also labels each value, unless `label` says otherwise. |
 | `wide` | `boolean` |  | Takes a stacked row's full width on a phone, for a long description. |
 | `width` | `string` |  | A CSS width for the heading cell (`'35%'`, `'8rem'`), on a wide screen. |
@@ -298,6 +353,7 @@ export default function Numbers() {
 
 ## Changelog
 
+- **0.9.0** (2026-11-30): New `stack` (default `true`): `stack={false}` keeps the grid and the visible header row on a phone and scrolls sideways when it must, for a settings matrix, instead of stacking each row. New `TableColumn.rowHeader`: that column's cells render as `<th scope="row">`, so a control in another column is announced with its row and column. Existing tables are unchanged.
 - **0.7.0** (2026-11-28): New `Table` (component): a generic data table. `columns` name a row field or `render` a cell, `rowKey` is a field name or a function, and `empty` shows one full-width row when there are no rows. It scrolls inside its own bordered box on a wide screen (`minWidth` sets a minimum width there only), and on a phone each row stacks with every value labelled by its column title (`label`, `wide`). `nowrap`, `align: 'end'` and `width` shape the cells. Its corners follow surface depth, and a control in a cell sits one level deeper. Falsy values (`0`, `false`, `''`) show as themselves; only `null` and `undefined` show a dash.
 
 <!-- /generated:changelog -->

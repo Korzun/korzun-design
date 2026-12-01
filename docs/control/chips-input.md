@@ -384,7 +384,7 @@ export default function InDialog() {
 | `onChange` (required) | `(values: string[]) => void` |  | Receives the whole new array, not an event. |
 | `placeholder` | `string` |  | Shown only while there are no chips. |
 | `suggestions` (required) | `string[]` |  | Suggestion pool; pass `[]` for none. Values already chosen are hidden, and matching is a case-insensitive substring. |
-| `tone` | `'status' \| 'author' \| 'series' \| 'subject' \| 'book' \| 'entryType' \| 'user' \| 'rating' \| 'neutral' \| 'success' \| 'warning' \| 'danger' \| 'info'` | `'subject'` | The chips' colour, a `ChipTone` (as on `Chip`). Pick the one that tags the same values elsewhere. |
+| `tone` | `'stage' \| 'status' \| 'author' \| 'series' \| 'subject' \| 'book' \| 'entryType' \| 'user' \| 'rating' \| 'neutral' \| 'success' \| 'warning' \| 'danger' \| 'info'` | `'subject'` | The chips' colour, a `ChipTone` (as on `Chip`). Pick the one that tags the same values elsewhere. |
 | `value` (required) | `string[]` |  | The chips. Controlled: you own the array. |
 
 <!-- /generated:props -->

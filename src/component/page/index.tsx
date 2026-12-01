@@ -7,6 +7,7 @@ import { PageActionsBar } from '../../control/page-actions-bar/index.js';
 import { PageActionsMenu, type PageActionItem } from '../../control/page-actions-menu/index.js';
 import { PageFooterActions, type FooterAction } from '../../control/page-footer-actions/index.js';
 import { useDocumentTitle } from '../document-title/index.js';
+import { PageColumnProvider } from '../space/page-column-context.js';
 import { SurfaceDepthProvider } from '../surface/index.js';
 import { StickyBarProvider } from './sticky-bar-context.js';
 import { useStyle, PageType, PageTypeValue, PageWidthValue } from './style.js';
@@ -18,7 +19,10 @@ export type PageProps = PropsWithChildren<{
   children?: React.ReactNode;
   /**
    * `'minimal'` drops all layout styles (no width, margin, padding or gap) and the header row,
-   * for a screen with no chrome such as a sign-in.
+   * for a screen with no chrome such as a sign-in. `'form'` is a centred form column (the
+   * `layout.formWidth` token) in the middle of the viewport, with `header` above the children
+   * (a logo) and no actions bar or back button: `headerActions`, `back` and `footerActions`
+   * are ignored. See [Form](#form).
    * @default 'default'
    */
   type?: PageTypeValue;
@@ -41,7 +45,7 @@ export type PageProps = PropsWithChildren<{
   actionsLabel?: string;
   /**
    * Content for the header row, leading the desktop actions bar in the same row; ignored on
-   * `minimal`. See [Header slot](#header-slot).
+   * `minimal`. On `form` it sits above the children. See [Header slot](#header-slot).
    */
   header?: React.ReactNode;
   /**
@@ -119,8 +123,9 @@ export const Page = ({
   }, [easing, barOpen]);
   const stickyBar = useMemo(() => ({ width, bottomNav, reserve }), [width, bottomNav, reserve]);
 
-  const hasHeaderActions = headerActions !== undefined && headerActions.length > 0;
-  const hasControls = back !== undefined || hasHeaderActions;
+  const isForm = type === PageType.form;
+  const hasHeaderActions = !isForm && headerActions !== undefined && headerActions.length > 0;
+  const hasControls = (!isForm && back !== undefined) || hasHeaderActions;
 
   return (
     <Fragment>
@@ -147,7 +152,7 @@ export const Page = ({
           <SurfaceDepthProvider depth={0}>
             {hasControls && (
               <div className={styles.controlsRow}>
-                {back !== undefined && <BackButton to={back} />}
+                {!isForm && back !== undefined && <BackButton to={back} />}
                 {hasHeaderActions && <PageActionsMenu items={headerActions} />}
               </div>
             )}
@@ -164,9 +169,22 @@ export const Page = ({
                 )}
               </header>
             )}
-            {children}
-            {footerActions !== undefined && footerActions.length > 0 && (
-              <PageFooterActions items={footerActions} />
+            {isForm ? (
+              <div className={styles.formColumn}>
+                {header}
+                <div className={styles.formBody}>
+                  <PageColumnProvider value="form">{children}</PageColumnProvider>
+                </div>
+              </div>
+            ) : (
+              <Fragment>
+                <PageColumnProvider value={type === PageType.default ? 'default' : null}>
+                  {children}
+                </PageColumnProvider>
+                {footerActions !== undefined && footerActions.length > 0 && (
+                  <PageFooterActions items={footerActions} />
+                )}
+              </Fragment>
             )}
           </SurfaceDepthProvider>
         </StickyBarProvider>

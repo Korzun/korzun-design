@@ -17,10 +17,12 @@ export type CopyCodeButtonProps = {
   label: string;
   /** An icon shown before the idle label; Copied shows a check either way. */
   icon?: ComponentType<IconProps>;
+  /** Called once after the clipboard write succeeds, never after a failure. */
+  onCopy?: () => void;
 };
 
 /** Copies `text`, shows the result for two seconds and announces it. */
-export const CopyCodeButton = ({ text, label, icon }: CopyCodeButtonProps) => {
+export const CopyCodeButton = ({ text, label, icon, onCopy }: CopyCodeButtonProps) => {
   const styles = useStyle();
   const [state, setState] = useState<State>('idle');
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -46,7 +48,10 @@ export const CopyCodeButton = ({ text, label, icon }: CopyCodeButtonProps) => {
     // A missing clipboard, a synchronous throw from writeText and a rejection
     // all try the legacy command, and fail only if that fails too.
     writeClipboard(text).then(
-      () => show('done'),
+      () => {
+        show('done');
+        onCopy?.();
+      },
       () => show('failed')
     );
   };

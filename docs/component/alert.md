@@ -46,6 +46,7 @@ mount; `success` and `info` render `role="status"` and are announced politely.
 - Do pick the tone by meaning, not by colour.
 - Do put the one recovery action in `action`.
 - Don't use it for field errors; use `ErrorMessage`.
+- Do use `info` for a static "you must do X" notice, with the action in the copy. `warning` and `danger` are for a state that just arose.
 - Don't mount a `danger` or `warning` Alert for static, always-visible copy:
   it is announced as an alert when it appears.
 
