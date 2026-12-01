@@ -46,6 +46,12 @@ that `id`, so assistive tech reads the error with the field:
 `TextInput` takes no `id` or `aria-*` props, so it cannot be linked this way;
 place the message below it.
 
+### Alignment
+
+`align` (`'start'`, `'center'`, `'end'`) sets `text-align`, as it does on `Text`.
+Use `center` under a centred title, such as on a sign-in screen. Unset, the
+message follows the text around it.
+
 ### Styling
 
 There is no `style` prop. Override with `className` at `'&&'` specificity,
@@ -188,6 +194,29 @@ export default function EmptyChildren() {
 }
 ```
 
+### Align
+
+`align` sets the text's horizontal alignment: `'start'`, `'center'` or `'end'`. Centre it under a centred form title, as on a sign-in screen.
+
+```tsx
+import { ErrorMessage, Space, Text } from '@korzun/design/component';
+
+export default function Align() {
+  return (
+    <Space direction="vertical" gap="md">
+      {(['start', 'center', 'end'] as const).map((align) => (
+        <Space key={align} direction="vertical" gap="xs">
+          <Text tone="muted" size="sm">
+            {`align="${align}"`}
+          </Text>
+          <ErrorMessage align={align}>Incorrect email or password.</ErrorMessage>
+        </Space>
+      ))}
+    </Space>
+  );
+}
+```
+
 <!-- /generated:examples -->
 
 <!-- generated:props -->
@@ -197,6 +226,7 @@ export default function EmptyChildren() {
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `children` | `ReactNode` |  | The error text. `null`, `undefined`, `false` and `''` render nothing; `0` renders. |
+| `align` | `'start' \| 'center' \| 'end'` |  | Horizontal alignment of the text. Unset, it follows the surrounding text. |
 | `as` | `'p' \| 'div' \| 'span'` | `'p'` | The element to render. |
 | `className` | `string` |  | Extra class on the root. Override with `'&&'` specificity, never `!important`. |
 | `ref` | `Ref<HTMLElement>` |  | Ref to the root element. |
@@ -220,6 +250,7 @@ Also accepts: `HTMLAttributes`.
 
 ## Changelog
 
+- **0.10.0** (2026-12-01): New `align` (`'start' | 'center' | 'end'`), as `Text`'s: sets `text-align` on the message. Unset, it sets none.
 - **0.3.0** (2026-11-22): New `ErrorMessage` (component): a `role="alert"` danger-coloured error line that renders nothing when empty.
 
 <!-- /generated:changelog -->

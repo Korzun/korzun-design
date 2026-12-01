@@ -155,6 +155,7 @@ chosen by nesting depth; see [corners](corners.md).
 | `fontSize` | `xxs` 0.6rem, `xs` 0.7, `sm` 0.75, `md` 0.875, `lg` 1, `xl` 1.25, `xxl` 1.75rem | Control text is `'0.80rem'`, the one sanctioned literal (already applied by `recipe.input` and Button) |
 | `fontWeight` | `regular` 400, `medium` 500, `semibold` 600, `bold` 700, `extrabold` 800 | |
 | `lineHeight` | `tight` 1, `body` 1.3 | |
+| `letterSpacing` | `caps` 0.06em | Tracking for small uppercase text, such as `Chip size="xs"` |
 | `fontFamily` | `body`, `mono` | |
 | `shadow` | `card`, `cardStack`, `hoverLift`, `dangerStack`, `brandStack`, `glass`, `glassActive` | Floating layers use `hoverLift` |
 | `transition` | `fast`, `medium`, `slide`, `slow`, `spring` | Values like `'0.2s ease-in'` |
@@ -411,6 +412,7 @@ The token object that `useTheme` returns and `createUseStyles` passes to a style
 | `fontSize` (required) | `{ xxs: string; xs: string; sm: string; md: string; lg: string; xl: string; xxl: string; }` |  |  |
 | `fontWeight` (required) | `{ regular: number; medium: number; semibold: number; bold: number; extrabold: number; }` |  |  |
 | `layout` (required) | `{ navHeightMobile, modalWidth, formWidth, pageWidth, pageWidthWide, controlHeight, floatingControlTopBase }` |  |  |
+| `letterSpacing` (required) | `{ caps: string; }` |  | Tracking for small uppercase text, such as a `Chip` with `size="xs"`. |
 | `lineHeight` (required) | `{ tight: number; body: number; }` |  |  |
 | `radius` (required) | `{ sm: string; md: string; lg: string; circle: string; pill: string; }` |  |  |
 | `recipe` (required) | `{ input, focusRing, label, spinner, glass, glassHighlight, row, codeBlock, inlineCode, codeColours, modal, card }` |  |  |
@@ -445,6 +447,7 @@ This module has no styles of its own.
 
 ## Changelog
 
+- **0.10.0** (2026-12-01): New token `letterSpacing.caps` (`0.06em`), the tracking for small uppercase text, in both modes and overridable through `extend`.
 - **0.9.0** (2026-11-30): New layout tokens `layout.pageWidth` (`800px`) and `layout.pageWidthWide` (`1400px`): `Page`'s two column widths, now overridable through `ThemeProvider`'s `extend`.
 - **0.8.0** (2026-11-28): With no `identity` the light/dark/auto choice is now saved for the device (`theme-setting`); signed in, it is saved per user as before, a user with no saved choice starts from the device's, and signing out returns to the device's choice instead of `'auto'`.
 - **0.8.0** (2026-11-28): New `extend` ({ light, dark }): the app's own tokens, merged deeply over the library's theme for each mode, to override a library token or add keys (type them by augmenting `Theme`). Define it at module level; the theme is rebuilt only when an object you pass changes. New `ThemeExtension` type export.

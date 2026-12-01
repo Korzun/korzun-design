@@ -15,7 +15,12 @@ A single-value dropdown with type-to-search (on by default), an optional "Add:
 …" entry for new values, a clear button, and a loading state. The dropdown is a
 `Popover`, so it escapes clipping cards. Its list is drawn like a `Menu`: a
 4px inset pad, `sm`-rounded 14px options, the `cardStack` shadow, `bg.hover` on
-hover and `brand.light` on the keyboard-highlighted option.
+hover and `brand.light` on the keyboard-highlighted option. While you search,
+the match in each label is in bold, with no tint.
+
+The highlighted option keeps `brand.light`, the selected tint, because it is
+the value being chosen. Combobox's active option takes `bg.hover` instead: its
+list is a set of suggestions, not a selection.
 
 Use something else for: 2–5 options that fit in one row (`SegmentedControl`),
 several values (`ChipsInput`), on/off (`Switch`).
@@ -547,7 +552,6 @@ type SelectOption = string | {
 | `theme.color.bg.card` | `#FCFCFC` | `#1A1B1E` |
 | `theme.color.bg.cardHeader` | `#EEEEEE` | `#232427` |
 | `theme.color.bg.hover` | `rgba(0, 0, 0, 0.07)` | `rgba(255, 255, 255, 0.12)` |
-| `theme.color.bg.selected` | `#dbeafe` | `rgba(23, 119, 255, 0.24)` |
 | `theme.color.border.default` | `#D9D9D9` | `#3A3B40` |
 | `theme.color.border.focus` | `#0758d9` | `#3696fe` |
 | `theme.color.border.light` | `#e5e7eb` | `#333439` |
@@ -561,8 +565,11 @@ type SelectOption = string | {
 | `theme.fontFamily.body` | `system-ui, sans-serif` | `system-ui, sans-serif` |
 | `theme.fontSize.md` | `0.875rem` | `0.875rem` |
 | `theme.fontSize.sm` | `0.75rem` | `0.75rem` |
+| `theme.fontSize.xxs` | `0.6rem` | `0.6rem` |
+| `theme.fontWeight.bold` | `700` | `700` |
 | `theme.fontWeight.semibold` | `600` | `600` |
 | `theme.layout.controlHeight` | `2.0625rem` | `2.0625rem` |
+| `theme.letterSpacing.caps` | `0.06em` | `0.06em` |
 | `theme.radius.lg` | `16px` | `16px` |
 | `theme.radius.md` | `8px` | `8px` |
 | `theme.radius.sm` | `4px` | `4px` |
@@ -575,6 +582,7 @@ type SelectOption = string | {
 | `theme.space.sm` | `0.375rem` | `0.375rem` |
 | `theme.space.xs` | `0.25rem` | `0.25rem` |
 | `theme.space.xxs` | `0.125rem` | `0.125rem` |
+| `theme.space.xxxs` | `0.1rem` | `0.1rem` |
 | `theme.transition.fast` | `0.1s ease-in` | `0.1s ease-in` |
 
 <!-- /generated:tokens -->
@@ -583,6 +591,7 @@ type SelectOption = string | {
 
 ## Changelog
 
+- **0.10.0** (2026-12-01): The search match is bold with no background, in place of the `bg.selected` tinted box.
 - **0.8.0** (2026-11-28): A disabled or loading trigger is `aria-disabled` (it was only taken out of the tab order, so a screen reader heard an enabled button).
 - **0.8.0** (2026-11-28): Options can be `disabled` (object form: `{ label, value, disabled: true }`): shown faint (label and description; an enabled option's description is `text.secondary`, not `text.faint`, about 2.4:1 in light, and `Combobox` follows), `aria-disabled`, skipped by the arrow keys and by the opening highlight, and a click on one does nothing. Home and End jump to the first and last enabled option when `searchable={false}`. The "Add:" entry stays enabled.
 - **0.8.0** (2026-11-28): Its match highlighting and disabled-option skipping moved to an internal file shared with `Combobox`; no behaviour change.

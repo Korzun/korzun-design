@@ -1,9 +1,11 @@
 import { fireEvent, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { Route, Routes, useLocation } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { renderWithProviders } from '../../test-utils.js';
-import { lightTheme } from '../../theme/theme.js';
+import { contrast, renderWithProviders } from '../../test-utils.js';
+import { darkTheme, lightTheme } from '../../theme/theme.js';
+import { SurfaceDepthProvider } from '../surface/index.js';
 import { Chip, resetRemoveLabelWarnings } from './index.js';
 
 // jsdom normalises colours (`#8a5e00` → `rgb(138, 94, 0)`, spacing in rgba());
@@ -20,6 +22,107 @@ const expectTone = (el: HTMLElement, chip: { text: string; bg: string; border: s
   expect(channels(computed.backgroundColor)).toEqual(channels(chip.bg));
   expect(channels(computed.borderColor)).toEqual(channels(chip.border));
 };
+
+// Composite an rgba() or #rrggbb colour over an opaque hex surface, as a hex string.
+const over = (fg: string, surface: string): string => {
+  const [r, g, b, a = 1] = channels(fg);
+  const base = channels(surface);
+  const mix = [r, g, b].map((c, i) => Math.round(c * a + base[i] * (1 - a)));
+  return `#${mix.map((c) => c.toString(16).padStart(2, '0')).join('')}`;
+};
+
+const transparent = /^(transparent|rgba\(0, 0, 0, 0\))$/;
+
+describe('Chip size="xs"', () => {
+  it('is an uppercase, tracked, bold tag with a transparent border', () => {
+    renderWithProviders(
+      <Chip size="xs" tone="stage">
+        Status
+      </Chip>
+    );
+    const style = getComputedStyle(screen.getByText('Status'));
+    expect(style.fontSize).toBe(lightTheme.fontSize.xxs);
+    expect(style.textTransform).toBe('uppercase');
+    expect(style.letterSpacing).toBe(lightTheme.letterSpacing.caps);
+    expect(style.fontWeight).toBe(String(lightTheme.fontWeight.bold));
+    expect(style.borderRadius).toBe(lightTheme.radius.sm);
+    expect(style.borderColor).toMatch(transparent);
+  });
+
+  it.each(Object.keys(lightTheme.color.chip))('has a transparent border on the %s tone', (tone) => {
+    renderWithProviders(
+      <Chip size="xs" tone={tone as keyof typeof lightTheme.color.chip}>
+        {tone}
+      </Chip>
+    );
+    expect(getComputedStyle(screen.getByText(tone)).borderColor).toMatch(transparent);
+  });
+
+  // A chip sits on a card, so a tone's text is measured on its own tint composited over
+  // `bg.card`. These light tones are under 4.5:1 there at `xxs`; the assertion is left out
+  // (colours are not changed here) and reported: entryType 4.40, success 4.49, danger 4.07.
+  const belowAA = { light: ['entryType', 'success', 'danger'], dark: [] as string[] };
+
+  it.each([undefined, 0, 1, 2, 3])('keeps radius.sm inside surface depth %s', (depth) => {
+    const ui = (
+      <Chip size="xs" tone="stage">
+        Depth
+      </Chip>
+    );
+    renderWithProviders(
+      depth === undefined ? ui : <SurfaceDepthProvider depth={depth}>{ui}</SurfaceDepthProvider>
+    );
+    expect(getComputedStyle(screen.getByText('Depth')).borderRadius).toBe(lightTheme.radius.sm);
+  });
+
+  it('stays borderless when interactive: at rest, and no tinted border on hover or focus', () => {
+    renderWithProviders(
+      <>
+        <Chip size="xs" onClick={() => {}}>
+          Click
+        </Chip>
+        <Chip size="xs" onRemove={() => {}}>
+          Remove
+        </Chip>
+      </>
+    );
+    const click = screen.getByRole('button', { name: 'Click' });
+    const remove = screen.getByText('Remove').parentElement as HTMLElement;
+    expect(getComputedStyle(click).borderColor).toMatch(transparent);
+    expect(getComputedStyle(remove).borderColor).toMatch(transparent);
+    // jsdom does not apply :hover, so read the rules: every rule that matches an xs chip's
+    // hover or focus state and sets a border colour must set it transparent.
+    const xsClass = Array.from(click.classList).find((c) => /xs/.test(c)) as string;
+    const rules = Array.from(document.styleSheets)
+      .flatMap((sheet) => Array.from(sheet.cssRules))
+      .filter((r): r is CSSStyleRule => 'selectorText' in r)
+      .filter((r) => r.selectorText.includes(xsClass) && /:hover|:focus/.test(r.selectorText));
+    expect(rules.length).toBeGreaterThan(0);
+    for (const rule of rules) {
+      expect(rule.style.borderColor).toMatch(transparent);
+    }
+  });
+
+  describe.each([
+    ['light', lightTheme],
+    ['dark', darkTheme],
+  ] as const)('contrast in %s mode', (mode, theme) => {
+    const tones = Object.keys(theme.color.chip).filter((tone) => !belowAA[mode].includes(tone));
+    it.each(belowAA[mode])(
+      '%s is still under 4.5:1 (remove it from belowAA once fixed)',
+      (tone) => {
+        const chip = theme.color.chip[tone as keyof typeof theme.color.chip];
+        expect(contrast(chip.text, over(chip.bg, theme.color.bg.card))).toBeLessThan(4.5);
+      }
+    );
+
+    it.each(tones)('%s text holds 4.5:1 on its own background', (tone) => {
+      const chip = theme.color.chip[tone as keyof typeof theme.color.chip];
+      const bg = over(chip.bg, theme.color.bg.card);
+      expect(contrast(chip.text, bg)).toBeGreaterThanOrEqual(4.5);
+    });
+  });
+});
 
 describe('Chip', () => {
   it('renders the compact variant only when size="sm"', () => {
@@ -377,5 +480,117 @@ describe('Chip', () => {
       );
       expect(warn).not.toHaveBeenCalled();
     });
+  });
+});
+
+describe('Chip links', () => {
+  const Where = () => <span data-testid="where">{useLocation().pathname}</span>;
+  const renderAt = (ui: React.ReactElement) =>
+    renderWithProviders(
+      <>
+        {ui}
+        <Routes>
+          <Route path="*" element={<Where />} />
+        </Routes>
+      </>,
+      { initialEntries: ['/'] }
+    );
+
+  it('renders `to` as a router <a href> with the clickable look, and a plain click navigates', async () => {
+    const user = userEvent.setup();
+    renderAt(
+      <>
+        <Chip onClick={() => {}}>Button</Chip>
+        <Chip to="/projects/atlas">Atlas</Chip>
+      </>
+    );
+    const link = screen.getByRole('link', { name: 'Atlas' });
+    expect(link.tagName).toBe('A');
+    expect(link).toHaveAttribute('href', '/projects/atlas');
+    const clickable = screen
+      .getByRole('button', { name: 'Button' })
+      .className.match(/clickable-[\w-]+/)![0];
+    expect(link.className).toContain(clickable);
+    expect(getComputedStyle(link).cursor).toBe('pointer');
+    expect(getComputedStyle(link).outlineStyle).toBe('solid');
+    expect(getComputedStyle(link).textDecorationLine).toBe('none');
+    await user.click(link);
+    expect(screen.getByTestId('where')).toHaveTextContent('/projects/atlas');
+  });
+
+  it('leaves a modified click to the browser (not prevented)', () => {
+    renderAt(
+      <>
+        <Chip to="/projects/atlas">Router</Chip>
+        <Chip href="#plain">Plain</Chip>
+      </>
+    );
+    for (const name of ['Router', 'Plain']) {
+      const notPrevented = fireEvent.click(screen.getByRole('link', { name }), { ctrlKey: true });
+      expect(notPrevented, name).toBe(true);
+    }
+    expect(screen.getByTestId('where')).toHaveTextContent(/^\/$/);
+  });
+
+  it('renders `href` as a plain <a>; `external` opens a new tab', () => {
+    renderWithProviders(
+      <>
+        <Chip href="/files/report.pdf">Report</Chip>
+        <Chip href="https://example.com" external>
+          Site
+        </Chip>
+      </>
+    );
+    const plain = screen.getByRole('link', { name: 'Report' });
+    expect(plain).toHaveAttribute('href', '/files/report.pdf');
+    expect(plain).not.toHaveAttribute('target');
+    const site = screen.getByRole('link', { name: 'Site' });
+    expect(site).toHaveAttribute('target', '_blank');
+    expect(site).toHaveAttribute('rel', 'noopener noreferrer');
+  });
+
+  it('with onRemove, the <a> and the remove <button> are siblings, never nested', () => {
+    renderAt(
+      <Chip to="/people/ada" onRemove={() => {}}>
+        Ada
+      </Chip>
+    );
+    const link = screen.getByRole('link', { name: 'Ada' });
+    const remove = screen.getByRole('button', { name: 'Remove Ada' });
+    expect(link.contains(remove)).toBe(false);
+    expect(remove.closest('a')).toBeNull();
+    expect(link.parentElement).toBe(remove.parentElement);
+    expect(link.parentElement!.tagName).toBe('SPAN');
+    // The label carries the clickable look; the wrapper does not.
+    expect(getComputedStyle(link).cursor).toBe('pointer');
+    expect(getComputedStyle(link.parentElement!).cursor).not.toBe('pointer');
+  });
+
+  it('rejects onClick alongside to or href in the types', () => {
+    const a = (
+      // @ts-expect-error onClick is excluded with to
+      <Chip to="/a" onClick={() => {}}>
+        A
+      </Chip>
+    );
+    const b = (
+      // @ts-expect-error onClick is excluded with href
+      <Chip href="/b" onClick={() => {}}>
+        B
+      </Chip>
+    );
+    const c = (
+      // @ts-expect-error to and href exclude each other
+      <Chip to="/a" href="/b">
+        C
+      </Chip>
+    );
+    const d = (
+      // @ts-expect-error external needs href
+      <Chip to="/a" external>
+        D
+      </Chip>
+    );
+    expect([a, b, c, d]).toHaveLength(4);
   });
 });

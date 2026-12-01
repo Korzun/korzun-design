@@ -5,6 +5,7 @@ import { Button } from '../../control/button/index.js';
 import { Switch } from '../../control/switch/index.js';
 import { renderWithProviders } from '../../test-utils.js';
 import { lightTheme } from '../../theme/index.js';
+import { Card } from '../card/index.js';
 import { Page } from '../page/index.js';
 import { Surface } from '../surface/index.js';
 import { Table, type TableColumn } from './index.js';
@@ -19,6 +20,11 @@ const columns: TableColumn<Book>[] = [
   { key: 'title', title: 'Title' },
   { key: 'author', title: 'Author' },
 ];
+
+const hex2rgb = (hex: string): string => {
+  const n = parseInt(hex.slice(1), 16);
+  return `rgb(${n >> 16}, ${(n >> 8) & 255}, ${n & 255})`;
+};
 
 describe('Table', () => {
   afterEach(() => vi.restoreAllMocks());
@@ -174,7 +180,7 @@ describe('Table', () => {
   });
 
   describe('radius follows surface depth', () => {
-    const ui = <Table columns={columns} rows={books} rowKey="id" />;
+    const ui = <Table columns={columns} rows={books} rowKey="id" framed />;
     const rootRadius = () =>
       getComputedStyle(screen.getByRole('table').parentElement!).borderRadius;
 
@@ -288,5 +294,272 @@ describe('Table', () => {
     expect(screen.getByRole('rowheader', { name: 'New comment' })).toBeInTheDocument();
     expect(screen.getByRole('switch', { name: 'New comment (Email)' })).toBeInTheDocument();
     expect(screen.getByRole('columnheader', { name: 'Email' })).toBeInTheDocument();
+  });
+
+  describe('frame follows depth', () => {
+    const root = () => screen.getByRole('table').parentElement!;
+    const ui = (props = {}) => <Table columns={columns} rows={books} rowKey="id" {...props} />;
+
+    it('is framed on the page, with the card background', () => {
+      renderWithProviders(<Page>{ui()}</Page>);
+      const style = getComputedStyle(root());
+      expect(style.borderTopWidth).toBe('1px');
+      expect(style.backgroundColor).toBe(hex2rgb(lightTheme.color.bg.card));
+    });
+
+    it('is framed with no surface at all', () => {
+      renderWithProviders(ui());
+      expect(getComputedStyle(root()).borderTopWidth).toBe('1px');
+    });
+
+    it('is bare inside a Card: no border, no background, square corners', () => {
+      renderWithProviders(
+        <Page>
+          <Card title="T">{ui()}</Card>
+        </Page>
+      );
+      const style = getComputedStyle(root());
+      expect(style.borderTopWidth).not.toBe('1px');
+      expect(style.backgroundColor).not.toBe(hex2rgb(lightTheme.color.bg.card));
+      expect(style.borderRadius).toBe('0px');
+    });
+
+    it('framed restores the frame inside a Card', () => {
+      renderWithProviders(
+        <Page>
+          <Card title="T">{ui({ framed: true })}</Card>
+        </Page>
+      );
+      const style = getComputedStyle(root());
+      expect(style.borderTopWidth).toBe('1px');
+      expect(style.borderRadius).toBe('8px');
+    });
+
+    it('framed={false} removes it on the page', () => {
+      renderWithProviders(<Page>{ui({ framed: false })}</Page>);
+      const style = getComputedStyle(root());
+      expect(style.borderTopWidth).not.toBe('1px');
+      expect(style.borderRadius).toBe('0px');
+    });
+  });
+
+  describe('hideTitle', () => {
+    it('keeps the heading for screen readers, draws none, and keeps the column', () => {
+      renderWithProviders(
+        <Table
+          columns={[{ ...columns[0]!, hideTitle: true }, columns[1]!]}
+          rows={books}
+          rowKey="id"
+        />
+      );
+      const head = screen.getByRole('columnheader', { name: 'Title' });
+      const text = within(head).getByText('Title');
+      expect(text).not.toBe(head);
+      expect(getComputedStyle(text).position).toBe('absolute');
+      expect(getComputedStyle(text).clipPath).toBe('inset(50%)');
+      expect(screen.getAllByRole('columnheader')).toHaveLength(2);
+      expect(
+        within(screen.getByRole('columnheader', { name: 'Author' })).queryByText('Author')
+      ).toBe(screen.getByRole('columnheader', { name: 'Author' }));
+    });
+  });
+
+  describe('variant="tiles"', () => {
+    const tiles = (props = {}) => (
+      <Table columns={columns} rows={books} rowKey="id" variant="tiles" {...props} />
+    );
+    const css = () => getComputedStyle(screen.getByRole('table'));
+
+    it('separates rows with a gap', () => {
+      renderWithProviders(<Page>{tiles()}</Page>);
+      expect(css().borderCollapse).toBe('separate');
+      expect(css().borderSpacing).toBe(`0px ${lightTheme.space.sm}`);
+    });
+
+    it('shades body cells and rounds the first and last', () => {
+      renderWithProviders(<Page>{tiles()}</Page>);
+      const cells = screen.getAllByRole('cell');
+      const [first, last] = [cells[0]!, cells[1]!];
+      expect(getComputedStyle(first).backgroundColor).toBe(hex2rgb(lightTheme.color.bg.cardHeader));
+      const r = lightTheme.radius.md;
+      expect(getComputedStyle(first).borderTopLeftRadius).toBe(r);
+      expect(getComputedStyle(first).borderBottomLeftRadius).toBe(r);
+      expect(getComputedStyle(first).borderTopRightRadius).not.toBe(r);
+      expect(getComputedStyle(last).borderTopRightRadius).toBe(r);
+      expect(getComputedStyle(last).borderBottomRightRadius).toBe(r);
+      expect(getComputedStyle(last).borderTopLeftRadius).not.toBe(r);
+    });
+
+    it('uses the row recipe padding, split over first and last cell', () => {
+      renderWithProviders(<Page>{tiles()}</Page>);
+      const [first, last] = screen.getAllByRole('cell').map((c) => getComputedStyle(c));
+      expect(first!.paddingLeft).toBe(lightTheme.space.sm);
+      expect(first!.paddingTop).toBe(lightTheme.space.md);
+      expect(last!.paddingRight).toBe(lightTheme.space.lg);
+      expect(last!.paddingBottom).toBe(lightTheme.space.md);
+      const heads = screen.getAllByRole('columnheader').map((c) => getComputedStyle(c));
+      expect(heads[0]!.paddingLeft).toBe(first!.paddingLeft);
+      expect(heads[1]!.paddingRight).toBe(last!.paddingRight);
+    });
+
+    it('sits the headings close over the first tile: no bottom padding, only the tile gap', () => {
+      renderWithProviders(<Page>{tiles()}</Page>);
+      const head = getComputedStyle(screen.getAllByRole('columnheader')[0]!);
+      expect(head.paddingBottom).toBe('0px');
+      expect(head.paddingTop).toBe(lightTheme.space.md);
+      expect(css().borderSpacing).toBe(`0px ${lightTheme.space.sm}`);
+    });
+
+    it('centres the cells, and a control in one sits mid-line, not on the baseline', () => {
+      renderWithProviders(
+        <Page>
+          <Table<Book>
+            columns={[
+              { key: 'title', title: 'Event', rowHeader: true },
+              {
+                key: 'author',
+                title: 'Email',
+                render: (b) => (
+                  <Switch name={b.id} ariaLabel={b.id} checked={false} onChange={() => {}} />
+                ),
+              },
+            ]}
+            rows={books}
+            rowKey="id"
+            variant="tiles"
+          />
+        </Page>
+      );
+      const cell = screen.getAllByRole('cell')[0]!;
+      expect(getComputedStyle(cell).verticalAlign).toBe('middle');
+      expect(getComputedStyle(screen.getAllByRole('rowheader')[0]!).verticalAlign).toBe('middle');
+      expect(getComputedStyle(cell.firstElementChild!).verticalAlign).toBe('middle');
+    });
+
+    it('keeps the hidden caption static and of no height, so Chromium adds no second gap', () => {
+      renderWithProviders(<Page>{tiles({ ariaLabel: 'Notification settings' })}</Page>);
+      const caption = getComputedStyle(screen.getByText('Notification settings'));
+      expect(caption.position).toBe('static');
+      expect(caption.height).toBe('0px');
+      expect(caption.overflow).toBe('hidden');
+      expect(screen.getByRole('table', { name: 'Notification settings' })).toBeInTheDocument();
+    });
+
+    it('a grid table keeps its absolutely positioned caption', () => {
+      renderWithProviders(
+        <Page>
+          <Table columns={columns} rows={books} rowKey="id" ariaLabel="Books" />
+        </Page>
+      );
+      expect(getComputedStyle(screen.getByText('Books')).position).toBe('absolute');
+    });
+
+    describe('tile corners follow depth', () => {
+      const firstCellRadius = () =>
+        getComputedStyle(screen.getAllByRole('cell')[0]!).borderTopLeftRadius;
+      const lastCellRadius = () =>
+        getComputedStyle(screen.getAllByRole('cell')[1]!).borderBottomRightRadius;
+
+      it('are md on the page (depth 0)', () => {
+        renderWithProviders(<Page>{tiles()}</Page>);
+        expect(firstCellRadius()).toBe(lightTheme.radius.md);
+        expect(lastCellRadius()).toBe(lightTheme.radius.md);
+      });
+
+      it('are md in a card (depth 1)', () => {
+        renderWithProviders(
+          <Page>
+            <Surface>{tiles()}</Surface>
+          </Page>
+        );
+        expect(firstCellRadius()).toBe(lightTheme.radius.md);
+        expect(lastCellRadius()).toBe(lightTheme.radius.md);
+      });
+
+      it.each([2, 3])('are sm at depth %i', (levels) => {
+        let ui = tiles();
+        for (let i = 0; i < levels; i += 1) ui = <Surface>{ui}</Surface>;
+        renderWithProviders(<Page>{ui}</Page>);
+        expect(firstCellRadius()).toBe(lightTheme.radius.sm);
+        expect(lastCellRadius()).toBe(lightTheme.radius.sm);
+      });
+
+      it('a single-column tile is rounded all round at depth 2', () => {
+        renderWithProviders(
+          <Page>
+            <Surface>
+              <Surface>
+                <Table columns={[columns[0]!]} rows={books} rowKey="id" variant="tiles" />
+              </Surface>
+            </Surface>
+          </Page>
+        );
+        expect(firstCellRadius()).toBe(lightTheme.radius.sm);
+      });
+    });
+
+    it('draws the column headings quiet, with no background', () => {
+      renderWithProviders(<Page>{tiles()}</Page>);
+      const head = getComputedStyle(screen.getAllByRole('columnheader')[0]!);
+      expect(head.backgroundColor).not.toBe(hex2rgb(lightTheme.color.bg.cardHeader));
+      expect(head.fontSize).toBe(lightTheme.fontSize.sm);
+      expect(head.color).toBe(hex2rgb(lightTheme.color.text.secondary));
+      expect(head.fontWeight).toBe(String(lightTheme.fontWeight.medium));
+    });
+
+    it("a rowHeader cell takes the label recipe's size and colour, and the tile shade", () => {
+      renderWithProviders(
+        <Page>
+          <Table
+            variant="tiles"
+            rowKey="id"
+            rows={books}
+            columns={[{ key: 'title', title: 'Title', rowHeader: true }, columns[1]!]}
+          />
+        </Page>
+      );
+      const cell = getComputedStyle(screen.getAllByRole('rowheader')[0]!);
+      expect(cell.fontSize).toBe(lightTheme.fontSize.md);
+      expect(cell.color).toBe(hex2rgb(lightTheme.color.text.muted));
+      expect(cell.backgroundColor).toBe(hex2rgb(lightTheme.color.bg.cardHeader));
+    });
+
+    it('has no frame even on the page', () => {
+      renderWithProviders(<Page>{tiles()}</Page>);
+      const style = getComputedStyle(screen.getByRole('table').parentElement!);
+      expect(style.borderTopWidth).not.toBe('1px');
+      expect(style.backgroundColor).not.toBe(hex2rgb(lightTheme.color.bg.card));
+    });
+
+    it('never stacks, even with stack explicitly true', () => {
+      renderWithProviders(<Page>{tiles({ stack: true })}</Page>);
+      expect(screen.getByRole('table').className).not.toMatch(/stack/);
+    });
+
+    it('still names a Switch by its row and column header', () => {
+      renderWithProviders(
+        <Page>
+          <Table
+            variant="tiles"
+            rowKey="id"
+            rows={[{ id: 'c', event: 'New comment' }]}
+            columns={[
+              { key: 'event', title: 'Event', rowHeader: true },
+              {
+                key: 'email',
+                title: 'Email',
+                align: 'end',
+                render: (row) => (
+                  <Switch name="e" ariaLabel={`${row.event} (Email)`} checked onChange={() => {}} />
+                ),
+              },
+            ]}
+          />
+        </Page>
+      );
+      expect(screen.getByRole('switch', { name: 'New comment (Email)' })).toBeInTheDocument();
+      expect(screen.getByRole('rowheader', { name: 'New comment' })).toBeInTheDocument();
+      expect(screen.getByRole('columnheader', { name: 'Email' })).toBeInTheDocument();
+    });
   });
 });

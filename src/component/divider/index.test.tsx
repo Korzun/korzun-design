@@ -115,3 +115,45 @@ describe('Divider bleed', () => {
     expect(margin(outside)).toBe('0px');
   });
 });
+
+describe('Divider compact', () => {
+  const minHeight = (el: HTMLElement) => getComputedStyle(el).minHeight;
+  // jsdom folds the calc: fontSize.md times lineHeight.body.
+  const reserved = `calc(${parseFloat(lightTheme.fontSize.md) * lightTheme.lineHeight.body}rem)`;
+
+  it('reserves a label line by default, with or without a label', () => {
+    renderWithProviders(
+      <>
+        <Divider />
+        <Divider>Label</Divider>
+      </>
+    );
+    for (const sep of screen.getAllByRole('separator')) expect(minHeight(sep)).toBe(reserved);
+  });
+
+  it('a compact bare line drops the reserved height', () => {
+    renderWithProviders(<Divider compact />);
+    expect(['0', '0px']).toContain(minHeight(screen.getByRole('separator')));
+  });
+
+  it('compact is ignored with a label or actions', () => {
+    renderWithProviders(
+      <>
+        <Divider compact>Label</Divider>
+        <Divider compact actions={<button type="button">Go</button>} />
+      </>
+    );
+    for (const sep of screen.getAllByRole('separator')) expect(minHeight(sep)).toBe(reserved);
+  });
+
+  it('keeps bleed={false} inside a Card body', () => {
+    renderWithProviders(
+      <Card title="T">
+        <Divider compact bleed={false} />
+      </Card>
+    );
+    const sep = screen.getByRole('separator');
+    expect(getComputedStyle(sep).marginLeft).toBe('0px');
+    expect(['0', '0px']).toContain(minHeight(sep));
+  });
+});

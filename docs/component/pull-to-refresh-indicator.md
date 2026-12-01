@@ -37,7 +37,9 @@ known fraction ([ProgressCircle](progress-circle.md), [ProgressBar](progress-bar
 ### Screen readers
 
 A status region in the root holds `label` while the phase is `refreshing` and
-nothing before, so the refresh is announced once, when it starts. The chevron
+nothing before, so the refresh is announced once, when it starts. The region is
+named by `label` too (`aria-label`), in every phase, so a query by role finds it:
+`getByRole('status', { name: 'Refreshing' })`. The chevron
 and spinner are hidden from assistive tech.
 
 ### Styling
@@ -52,6 +54,20 @@ The disc's position and opacity are set inline as the CSS custom properties
 values: a value that follows the finger cannot be a class. While `pulling` or
 `armed` there is no transition; in the other phases it eases back with
 `transition.medium`, and never under `prefers-reduced-motion`.
+
+### Testing
+
+The parts carry `data-testid`s, so a test can reach them without a role:
+
+| `data-testid`    | Element                                                                                           |
+| ---------------- | ------------------------------------------------------------------------------------------------- |
+| `pull-indicator` | The root, the fixed rail; `aria-hidden` while `idle`                                              |
+| `pull-disc`      | The disc that follows the pull; carries `--pull-offset` and `--pull-opacity` inline               |
+| `pull-chevron`   | The chevron; absent while `refreshing`, and turned up (an `armed` class) when a release refreshes |
+
+`getByTestId('pull-disc').style.getPropertyValue('--pull-offset')` reads how far
+the disc has moved. The status region has no test id: use its role and name
+(`getByRole('status', { name: label })`).
 
 ### Showing it in a demo
 
@@ -155,7 +171,7 @@ export default function WithHook() {
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `className` | `string` |  | Merged last onto the fixed rail that holds the disc. |
-| `label` | `string` | `'Refreshing'` | Announced in a status region once, when the phase becomes `refreshing`. |
+| `label` | `string` | `'Refreshing'` | Announced in a status region once, when the phase becomes `refreshing`; it is also the region's accessible name in every phase. |
 | `offset` (required) | `number` |  | Pixels pulled past the top, straight from `usePullToRefresh`. Moves the disc down by that many pixels and fades it in up to the pull threshold. Ignored while `idle`. |
 | `phase` (required) | `'idle' \| 'pulling' \| 'armed' \| 'refreshing'` |  | Where the pull is, straight from `usePullToRefresh`. `idle` hides the indicator (`aria-hidden`, transparent, parked above its rest line) so it can slide out; `pulling` and `armed` follow `offset` with no transition; `refreshing` shows a spinner. |
 | `ref` | `Ref<HTMLDivElement>` |  | Ref to the root element, the fixed rail that holds the disc. A plain prop; no `forwardRef`. |
@@ -184,6 +200,7 @@ export default function WithHook() {
 
 ## Changelog
 
+- **0.10.0** (2026-12-01): The status region now has `aria-label={label}`, so it has an accessible name in every phase, not only while refreshing (`getByRole('status', { name: 'Refreshing' })`). The doc gains a Testing section listing the `data-testid`s `pull-indicator`, `pull-disc` and `pull-chevron`.
 - **0.9.0** (2026-11-30): New `PullToRefreshIndicator` (component, also exported from `hooks`): the visual for `usePullToRefresh`. `phase` and `offset` come straight from the hook, `label` (`'Refreshing'`) is announced in a status region once the refresh starts, `className` and `ref` (the root rail). A glass disc fixed under the top safe area that follows the pull (inline `--pull-offset` and `--pull-opacity`, one of the few sanctioned dynamic values), fades in up to `PULL_THRESHOLD`, flips its chevron when armed, and shows a spinner while refreshing. `idle` renders it `aria-hidden` and transparent so it slides out; it has no transition while following the finger, none under `prefers-reduced-motion`, and is hidden at the wide breakpoint.
 
 <!-- /generated:changelog -->

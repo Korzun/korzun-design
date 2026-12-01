@@ -19,6 +19,105 @@ const rulesFor = (el: Element, pseudo = ''): string[] => {
     .map(([, , body]) => body);
 };
 
+describe('TextLink action mode', () => {
+  it('onClick alone renders a <button type="button">, not a link', () => {
+    renderWithProviders(<TextLink onClick={() => {}}>Details</TextLink>);
+    const button = screen.getByRole('button', { name: 'Details' });
+    expect(button.tagName).toBe('BUTTON');
+    expect(button).toHaveAttribute('type', 'button');
+    expect(screen.queryByRole('link')).toBeNull();
+  });
+
+  it('has the link look: brand colour, underline at rest, softened underline colour', () => {
+    renderWithProviders(<TextLink onClick={() => {}}>Details</TextLink>);
+    const rules = rulesFor(screen.getByRole('button', { name: 'Details' })).join(' ');
+    expect(rules).toContain(`color: ${lightTheme.color.brand.active}`);
+    expect(rules).toContain('text-decoration: underline');
+    expect(rules).toContain('text-decoration-color: rgba(');
+  });
+
+  it('tone="inherit" takes the surrounding colour', () => {
+    renderWithProviders(
+      <TextLink tone="inherit" onClick={() => {}}>
+        Details
+      </TextLink>
+    );
+    expect(rulesFor(screen.getByRole('button', { name: 'Details' })).join(' ')).toContain(
+      'color: inherit'
+    );
+  });
+
+  it('inherits the surrounding font and drops the native button chrome', () => {
+    renderWithProviders(
+      <Text size="xs">
+        See <TextLink onClick={() => {}}>details</TextLink>
+      </Text>
+    );
+    const rules = rulesFor(screen.getByRole('button', { name: 'details' })).join(' ');
+    expect(rules).toContain('font: inherit');
+    expect(rules).toContain('background-color: transparent');
+    expect(rules).toMatch(/border: (0|none)/);
+    expect(rules).toContain('padding: 0');
+    expect(rules).toContain('appearance: none');
+    for (const p of ['letter-spacing', 'text-transform', 'word-spacing']) {
+      expect(rules).toContain(`${p}: inherit`);
+    }
+  });
+
+  it('is activated by click, Enter and Space, each once, with the event', async () => {
+    const user = userEvent.setup();
+    const onClick = vi.fn();
+    renderWithProviders(<TextLink onClick={onClick}>Details</TextLink>);
+    await user.tab();
+    expect(screen.getByRole('button', { name: 'Details' })).toHaveFocus();
+    await user.keyboard('{Enter}');
+    expect(onClick).toHaveBeenCalledTimes(1);
+    await user.keyboard(' ');
+    expect(onClick).toHaveBeenCalledTimes(2);
+    await user.click(screen.getByRole('button', { name: 'Details' }));
+    expect(onClick).toHaveBeenCalledTimes(3);
+    expect(onClick.mock.calls[2][0]).toHaveProperty('type', 'click');
+  });
+
+  it("does not bubble to a clickable ancestor, as a link's click does not", async () => {
+    const user = userEvent.setup();
+    const parent = vi.fn();
+    renderWithProviders(
+      // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions
+      <div onClick={parent}>
+        <TextLink onClick={() => {}}>Details</TextLink>
+      </div>
+    );
+    await user.click(screen.getByRole('button', { name: 'Details' }));
+    expect(parent).not.toHaveBeenCalled();
+  });
+
+  it('takes ariaLabel, className and a button ref', () => {
+    const ref = createRef<HTMLButtonElement>();
+    renderWithProviders(
+      <TextLink onClick={() => {}} ariaLabel="Upload details" className="extra" ref={ref}>
+        Details
+      </TextLink>
+    );
+    const button = screen.getByRole('button', { name: 'Upload details' });
+    expect(button).toHaveClass('extra');
+    expect(ref.current).toBe(button);
+  });
+
+  it('is typed as one arm: onClick alone, or a link', () => {
+    // @ts-expect-error an action link cannot also have a destination
+    <TextLink to="/x" onClick={(e: unknown) => void e}>
+      x
+    </TextLink>;
+    // @ts-expect-error a link with nothing to do
+    <TextLink>x</TextLink>;
+    // @ts-expect-error `external` belongs to `href`
+    <TextLink onClick={() => {}} external>
+      x
+    </TextLink>;
+  });
+});
+
 describe('TextLink', () => {
   it('renders `to` as an <a href> under a router', () => {
     renderWithProviders(<TextLink to="/x">Books</TextLink>);

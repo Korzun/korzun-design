@@ -1,17 +1,33 @@
 import { createUseStyles, type Theme } from '../../theme/index.js';
 
 // Literals: `1px` borders and the `1`/`50%` clip rules for the visually hidden
-// header and caption, moved unchanged from the docs site's props table. This
+// header and caption, moved unchanged from the docs site's props table, and
+// `static`, `0` for the tiles' caption and head padding (see `tiles`). This
 // module draws a text surface, so it sets fontSize, lineHeight, fontWeight and
 // text colours, which the skill normally forbids.
+/** The rounded ends of each body tile: the first and last cell of a row. */
+const tileCorners = (radius: string) => ({
+  '& tbody td:first-child, & tbody th:first-child': {
+    borderTopLeftRadius: radius,
+    borderBottomLeftRadius: radius,
+  },
+  '& tbody td:last-child, & tbody th:last-child': {
+    borderTopRightRadius: radius,
+    borderBottomRightRadius: radius,
+  },
+  '& tbody td:only-child, & tbody th:only-child': { borderRadius: radius },
+});
+
 export const useStyle = createUseStyles((theme: Theme) => ({
-  // A wide table scrolls inside its own box instead of widening the page.
-  root: {
-    overflowX: 'auto',
+  // A wide table scrolls inside its own box instead of widening the page. Bare by
+  // default: a table in a card sits on the card's own surface.
+  root: { overflowX: 'auto', borderRadius: 0 },
+  // The frame, on the page or with `framed`.
+  framed: {
     border: `1px solid ${theme.color.border.default}`,
     backgroundColor: theme.color.bg.card,
   },
-  // Corners follow the depth the table sits at (lg, md, sm).
+  // Corners of a framed table follow the depth it sits at (lg, md, sm).
   depth0: { borderRadius: theme.radius.lg },
   depth1: { borderRadius: theme.radius.md },
   depth2: { borderRadius: theme.radius.sm },
@@ -37,6 +53,46 @@ export const useStyle = createUseStyles((theme: Theme) => ({
     },
     '& tbody th[scope=row]': { backgroundColor: 'transparent', color: 'inherit' },
   },
+  // `variant="tiles"`: each row a shaded tile (`recipe.row`'s shade, corners and
+  // padding, split across the first and last cell) with a gap between, and quiet
+  // column headings with no shade. Never stacks, so the headings stay over the toggles.
+  tiles: {
+    borderCollapse: 'separate',
+    borderSpacing: `0 ${theme.space.sm}`,
+    '& th, & td': { padding: `${theme.space.md} ${theme.space.sm}`, borderBottom: 0 },
+    '& th:first-child, & td:first-child': { paddingLeft: theme.space.sm },
+    '& th:last-child, & td:last-child': { paddingRight: theme.space.lg },
+    // Chromium adds a second border spacing after the head when the hidden
+    // caption is absolutely positioned; a static caption of no height keeps it
+    // hidden and out of the grid, so the head and the first tile are one gap apart.
+    '& > caption': { position: 'static', height: 0 },
+    // No bottom padding: the `space.sm` border spacing alone separates the
+    // headings from the first tile, as in production.
+    '& thead th': {
+      paddingBottom: 0,
+      backgroundColor: 'transparent',
+      fontSize: theme.fontSize.sm,
+      fontWeight: theme.fontWeight.medium,
+      color: theme.color.text.secondary,
+    },
+    // Centred, and a control in a cell (a Switch is inline-flex) sits in the middle
+    // of its line rather than on the baseline, so the descender space under it
+    // does not make the tile taller than the control plus its padding.
+    '& tbody th, & tbody td': {
+      backgroundColor: theme.color.bg.cardHeader,
+      verticalAlign: 'middle',
+    },
+    '& tbody td > *': { verticalAlign: 'middle' },
+    '& tbody th[scope=row]': {
+      backgroundColor: theme.color.bg.cardHeader,
+      fontSize: theme.fontSize.md,
+      color: theme.color.text.muted,
+    },
+    ...tileCorners(theme.radius.md),
+  },
+  // A tile's corners follow depth: `md` at depth 0 and 1 (a row on the page or
+  // in a card), `sm` two levels in and deeper. Listed after `tiles`, so it wins.
+  tilesDeep: tileCorners(theme.radius.sm),
   // On a phone each row stacks instead of scrolling: the short cells share a
   // line and the `wide` cell takes the full width below. The headings stay for
   // screen readers only, and a cell's `data-label` names it in their place.
@@ -72,6 +128,15 @@ export const useStyle = createUseStyles((theme: Theme) => ({
       },
       '& $wide': { flexBasis: '100%' },
     },
+  },
+  // A column's `hideTitle` heading: read by screen readers, never drawn.
+  hiddenTitle: {
+    position: 'absolute',
+    width: 1,
+    height: 1,
+    overflow: 'hidden',
+    clipPath: 'inset(50%)',
+    whiteSpace: 'nowrap',
   },
   // The accessible name, never drawn: the same clip rules as the hidden header.
   caption: {

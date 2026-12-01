@@ -17,6 +17,7 @@ export { ChipsInput, type ChipsInputProps } from './chips-input/index.js';
 export { Combobox, type ComboboxOption, type ComboboxProps } from './combobox/index.js';
 export { ConfirmModal, type ConfirmModalProps } from './confirm-modal/index.js';
 export { CopyField, type CopyFieldProps } from './copy-field/index.js';
+export { CopyFieldList, type CopyFieldListProps } from './copy-field-list/index.js';
 export { DateTimeInput, type DateTimeInputProps } from './date-time-input/index.js';
 export {
   FieldList,

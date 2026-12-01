@@ -1,6 +1,6 @@
 ---
 title: CardRow
-description: A compact card-shell row for a stack of list items, optionally clickable.
+description: A compact card-shell row for a stack of list items, optionally clickable or a link.
 category: Layout
 ---
 # CardRow
@@ -13,7 +13,7 @@ category: Layout
 
 A compact card-shell row (card background, border, stacked shadow, 6px
 padding) that sits on the page or in a Card, for a stack of list items. Optionally
-clickable.
+clickable, or a link (`to` or `href` with a `linkLabel`).
 
 Use something else for: a shaded row inside a `Card` body (a row built on
 `theme.recipe.row`), a section split (`Divider`), a key/value line
@@ -35,6 +35,17 @@ No `className`, no `ariaLabel`, no `role`.
 - Bookplate itself does not use `CardRow`; it is the least-exercised layout
   primitive here.
 
+### Link rows
+
+`to` (a route) or `href` (any other URL, `external` for a new tab) puts an `<a>`
+first in the row, with no visible text: `linkLabel` is its accessible name, and
+is a type error to leave out. The link's `::after` overlay covers the row, so a
+click anywhere follows it, but the row is never wrapped in the `<a>`: controls
+in it are raised above the overlay (`position: relative`, `z-index:
+zIndex.base`) and keep their own clicks. Tab reaches the link first, then the
+controls. The focus ring is drawn on the whole row while the link has
+keyboard focus (`:focus-within` where `:has()` is unsupported). `onClick` is a type error with `to` or `href`.
+
 ### Corners
 
 Follows depth: 16px (`radius.lg`) on the page, 8px (`md`) in a Card, `sm`
@@ -44,6 +55,7 @@ deeper. Content inside it steps down one level. See [corners](../corners.md).
 
 - Place it on the page or inside a `Card`; its corners follow.
 - Don't rely on `onClick` as the only way to reach an action from the keyboard.
+- Do make a row that opens a page a link row (`to` or `href`), never `onClick` with `navigate()`: it is focusable and middle-click works.
 
 <!-- generated:examples -->
 
@@ -109,16 +121,55 @@ export default function Depth() {
 }
 ```
 
+### Link rows
+
+`to` (or `href`) with a `linkLabel` makes the whole row a link: the `<a>` has no visible text,
+so `linkLabel` names it, and its overlay covers the row. A `Button` in the row sits above the
+overlay and keeps its own click. Tab reaches the row's link first, then the Button.
+
+```tsx
+import { CardRow, Space, Text } from '@korzun/design/component';
+import { Button } from '@korzun/design/control';
+import { useState } from 'react';
+
+const files = ['roadmap.pdf', 'budget.xlsx', 'minutes.docx'];
+
+export default function LinkRows() {
+  const [shared, setShared] = useState<string | undefined>();
+  return (
+    <Space direction="vertical">
+      {files.map((fileName) => (
+        <CardRow key={fileName} to={`/files/${fileName}`} linkLabel={`Open ${fileName}`}>
+          <Space justify="between">
+            <Text>{fileName}</Text>
+            <Button type="link" ariaLabel={`Share ${fileName}`} onClick={() => setShared(fileName)}>
+              Share
+            </Button>
+          </Space>
+        </CardRow>
+      ))}
+      <Text tone="muted">Shared: {shared ?? 'nothing yet'}</Text>
+    </Space>
+  );
+}
+```
+
 <!-- /generated:examples -->
 
 <!-- generated:props -->
 
 ## Props
 
+A row is plain, clickable (`onClick`), or a link (`to` or `href`, which need a `linkLabel`). See [Link rows](#link-rows).
+
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `children` | `ReactNode` |  | Row content. It sits one surface level deeper than the row. |
-| `onClick` | `() => void` |  | Adds a pointer cursor; fires on click and Enter/Space. The row has no `role` or `tabIndex`, so keys only reach it from a focused child, and Space still scrolls the page. For a keyboard-reachable action, put a real control such as a link `Button` inside. |
+| `children` | `ReactNode` |  | Row content. It sits one surface level deeper than the row. Controls in it stay above a link row's overlay and keep their own clicks. |
+| `external` | `boolean` | `false` | With `href`: open in a new tab (`target="_blank"`, `rel="noopener noreferrer"`). |
+| `href` | `string` |  | Render a plain `<a href>` whose overlay covers the row, for a URL outside the app's router. Works without a router. |
+| `linkLabel` | `string` |  | The link's accessible name, required with `to` or `href`: the link has no visible text of its own, so name where it goes ("Open Atlas"). |
+| `onClick` | `() => void` |  | Adds a pointer cursor; fires on click and Enter/Space. The row has no `role` or `tabIndex`, so keys only reach it from a focused child, and Space still scrolls the page. For a keyboard-reachable action, put a real control such as a link `Button` inside; for navigation use `to` instead. |
+| `to` | `string` |  | Render a react-router `<Link>` to this path whose overlay covers the row, so a click anywhere follows it. Needs a router above it. Tab reaches the link before any control in the row. |
 
 <!-- /generated:props -->
 
@@ -129,9 +180,12 @@ export default function Depth() {
 | Token | Light | Dark |
 | --- | --- | --- |
 | `theme.color.bg.card` | `#FCFCFC` | `#1A1B1E` |
+| `theme.color.border.focus` | `#0758d9` | `#3696fe` |
 | `theme.radius.md` | `8px` | `8px` |
 | `theme.radius.sm` | `4px` | `4px` |
 | `theme.recipe.card.shell` | [recipe](../tokens.md#recipe) | [recipe](../tokens.md#recipe) |
+| `theme.recipe.focusRing` | [recipe](../tokens.md#recipe) | [recipe](../tokens.md#recipe) |
+| `theme.zIndex.base` | `1` | `1` |
 
 <!-- /generated:tokens -->
 
@@ -139,6 +193,8 @@ export default function Depth() {
 
 ## Changelog
 
+- **0.10.0** (2026-12-01): **Breaking (TypeScript):** `ChipProps`, `CardProps` and `CardRowProps` are now union types (was an interface for Chip, object types for Card and CardRow), so `interface X extends ChipProps` no longer compiles (TS2312); write a `type` intersection instead (`type X = ChipProps & { … }`). Runtime behaviour is unchanged.
+- **0.10.0** (2026-12-01): New `to` and `href` (with `external`), plus `linkLabel`, required with either: an `<a>` named by `linkLabel` comes first in the row, its `::after` overlay covers the row, controls inside are raised above it and keep their own clicks, and the row draws the focus ring while the link has keyboard focus. Excludes `onClick` in the types. `CardRowProps` is now a union type.
 - **0.5.0** (2026-11-24): Surface depth: corners are concentric site-wide with no radius props. `Page` provides depth 0, `Dialog` 1, and `Card`, `CardRow` and `Alert` each provide one level deeper than where they sit; `Popover` (so `Menu` and the `Select` list) provides a fixed 2. Depth 0 is `radius.lg`, 1 is `md`, 2 and deeper is `sm`. `Button`, `Select`, `Card`, `CardRow` and `Alert` follow it; an explicit `Button radius` or `Select surface` still wins. With no `Page`, `Dialog`, `Card`, `CardRow`, `Alert` or `Surface` above it, a component keeps its 0.4.0 look; a bare `Card` (no `Page`) still counts as depth 0 and gives its contents depth 1, so its Buttons and nested Cards change as below.
 - **0.5.0** (2026-11-24): **Visible changes:**
   - Buttons in a Card default to 8px (they were 16px unless `radius="card"` was set), and Buttons in a Dialog body are 8px.

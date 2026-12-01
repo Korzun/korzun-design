@@ -56,6 +56,30 @@ For a confirm on each row of a long list, render one modal for the list and
 open it for a target row (`const [target, setTarget] = useState<Row>()`,
 `open={target !== undefined}`) rather than one modal per row.
 
+### Which state resets
+
+Where the state lives decides how to reset it.
+
+- **State inside the Modal's children** (a form in the body): pass
+  `keepMounted={false}`. Only the Modal's children remount, which is all the
+  state there is.
+- **State the body shares with the footer** (a field in the body, a Save button
+  in the footer that reads it): this state lives in the component that renders
+  `<Modal>`, and that component stays mounted, so `keepMounted={false}` does
+  not reach it. Keep all the dialog's state in one component that renders the
+  `<Modal>`, and key it per open with
+  [`useOpenKey`](../hooks/use-open-key.md):
+
+  ```tsx
+  const key = useOpenKey(open);
+  return <EditDialog key={key} open={open} onClose={close} />;
+  ```
+
+  Close still goes through `open`, so focus returns to the opener.
+- **No reset effects.** Don't clear state in a `useEffect` that watches `open`:
+  it paints one frame of the old state first, and it has to be repeated for
+  every field.
+
 ### Testing
 
 In jsdom, which has no `showModal()` or `close()`, the modal sets and removes
@@ -391,6 +415,7 @@ export default function FreshOnOpen() {
 
 ## Changelog
 
+- **0.10.0** (2026-12-01): Docs: a "Which state resets" section says `keepMounted={false}` is for state in the body, `useOpenKey` for state shared with the footer, and that reset effects are not the way.
 - **0.9.0** (2026-11-30): A `Space` placed directly in a Card or Modal `footer` now grows to the footer's width (`flex: 1 1 auto`), so `<Space justify="between">` spreads its children; a Space nested inside it, and a Button directly in the footer, are unchanged. Internal footer-slot context; a Space resets it for its children.
 - **0.9.0** (2026-11-30): **Behaviour change:** the dialog's height is capped at every width (`calc(100dvh - 150px)` on desktop, from its 100px top and 50px bottom margins; the safe-area formula on phones, as before). The title and footer keep their size and a long body scrolls (`overflow-y: auto`), where it used to be clipped. `recipe.modal.dialog` gets the same cap and now scrolls as a whole (`overflow-y: auto`) at every width, so a hand-made `useModal` dialog scrolls instead of clipping.
 - **0.9.0** (2026-11-30): New `keepMounted` (default `true`). With `keepMounted={false}` the `<dialog>` stays mounted but its title, body and footer render only while open, so state inside them starts fresh on every open and a query in a child starts on open; focus still returns to the opener on close, which `{open && <Modal open />}` loses.

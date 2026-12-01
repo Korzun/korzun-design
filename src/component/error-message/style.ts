@@ -7,4 +7,7 @@ export const useStyle = createUseStyles((theme: Theme) => ({
     fontSize: theme.fontSize.sm,
     color: theme.color.danger.default,
   },
+  'align-start': { textAlign: 'start' },
+  'align-center': { textAlign: 'center' },
+  'align-end': { textAlign: 'end' },
 }));

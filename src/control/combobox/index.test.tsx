@@ -1,13 +1,14 @@
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createRef, useState } from 'react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, expectTypeOf, it, vi } from 'vitest';
 
+import { Chip } from '../../component/chip/index.js';
 import { Page } from '../../component/page/index.js';
 import { Surface } from '../../component/surface/index.js';
 import { SearchIcon } from '../../icon/index.js';
-import { renderWithProviders } from '../../test-utils.js';
-import { lightTheme } from '../../theme/theme.js';
+import { contrast, renderWithProviders } from '../../test-utils.js';
+import { darkTheme, lightTheme } from '../../theme/theme.js';
 import { Modal } from '../modal/index.js';
 import { Combobox, type ComboboxProps } from './index.js';
 
@@ -125,13 +126,16 @@ describe('Combobox keys and selection', () => {
     expect(activeOption()).toHaveAttribute('aria-selected', 'true');
   });
 
-  it('draws the active option with the highlight background and no other', async () => {
+  it('draws the active option with bg.hover, not the selected tint, and no other', async () => {
     const user = userEvent.setup();
     renderWithProviders(<Harness />);
     await user.type(box(), 'a');
     await user.keyboard('{ArrowDown}{ArrowDown}');
     const [apple, banana] = screen.getAllByRole('option');
     expect(channels(getComputedStyle(banana).backgroundColor)).toEqual(
+      channels(lightTheme.color.bg.hover)
+    );
+    expect(channels(getComputedStyle(banana).backgroundColor)).not.toEqual(
       channels(lightTheme.color.brand.light)
     );
     expect(getComputedStyle(apple).backgroundColor).not.toBe(
@@ -324,7 +328,7 @@ describe('Combobox options', () => {
     expect(screen.getAllByRole('option').map((o) => o.textContent)).toEqual(['Apple', 'Banana']);
   });
 
-  it('highlights the match in the label', async () => {
+  it('highlights the match in the label in bold, with no background', async () => {
     const user = userEvent.setup();
     renderWithProviders(<Harness options={['Apple', 'Banana']} />);
     await user.type(box(), 'an');
@@ -332,8 +336,9 @@ describe('Combobox options', () => {
     const mark = within(banana).getByText('an');
     expect(mark.tagName).toBe('SPAN');
     expect(mark.className).toMatch(/matchHighlight/);
-    expect(channels(getComputedStyle(mark).backgroundColor)).toEqual(
-      channels(lightTheme.color.bg.selected)
+    expect(getComputedStyle(mark).fontWeight).toBe(String(lightTheme.fontWeight.bold));
+    expect(['', 'rgba(0, 0, 0, 0)', 'transparent']).toContain(
+      getComputedStyle(mark).backgroundColor
     );
     expect(within(screen.getByRole('option', { name: 'Apple' })).queryByText('an')).toBeNull();
   });
@@ -770,5 +775,240 @@ describe('Combobox action and fullWidth', () => {
     rerender(<Harness fullWidth />);
     expect(root().className.split(' ').length).toBe(narrow.split(' ').length + 1);
     expect(root().className).toMatch(/fullWidth/);
+  });
+});
+
+describe('Combobox list look', () => {
+  const grouped = [
+    { value: 'active', label: 'Active', group: 'Status' },
+    { value: 'paused', label: 'Paused', group: 'Status' },
+    { value: 'lisbon', label: 'Lisbon', group: 'City' },
+  ];
+  const header = (name: string) => {
+    const group = screen.getByRole('group', { name });
+    return document.getElementById(group.getAttribute('aria-labelledby')!)!;
+  };
+
+  it('draws group headers small, bold, uppercase and tracked, with the text left as written', async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<Harness options={grouped} />);
+    await user.type(box(), 'a');
+    const el = header('Status');
+    const css = getComputedStyle(el);
+    expect(css.textTransform).toBe('uppercase');
+    expect(css.fontSize).toBe(lightTheme.fontSize.xxs);
+    expect(css.fontWeight).toBe(String(lightTheme.fontWeight.bold));
+    expect(css.letterSpacing).toBe(lightTheme.letterSpacing.caps);
+    // jsdom drops a padding shorthand holding calc(), so read the rule itself.
+    const sheets = Array.from(document.querySelectorAll('style'))
+      .map((s) => s.textContent ?? '')
+      .join('\n');
+    const rule = [...sheets.matchAll(/([^{}]+)\{([^{}]*)\}/g)].find(
+      ([, selector]) => selector.trim() === `.${el.classList[0]}`
+    )?.[2];
+    expect(rule).toContain(
+      `padding: ${lightTheme.space.xs} calc(${lightTheme.space.lg} + 1px) ${lightTheme.space.xxxs};`
+    );
+    // text.faint fails 4.5:1 on bg.card (see the contrast test below), so the
+    // header takes text.muted.
+    expect(channels(css.color)).toEqual(channels(lightTheme.color.text.muted));
+    expect(el.textContent).toBe('Status');
+  });
+
+  it.each([
+    ['light', lightTheme],
+    ['dark', darkTheme],
+  ] as const)('header text holds 4.5:1 on bg.card in %s mode', (_mode, theme) => {
+    expect(contrast(theme.color.text.muted, theme.color.bg.card)).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it('keeps text.faint off the header only while it is under 4.5:1 (switch to faint once it passes)', () => {
+    const passes = [lightTheme, darkTheme].every(
+      (theme) => contrast(theme.color.text.faint, theme.color.bg.card) >= 4.5
+    );
+    expect(passes).toBe(false);
+  });
+
+  it('draws a border.strong hairline above every group but the first', async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<Harness options={grouped} />);
+    await user.type(box(), 'a');
+    const first = getComputedStyle(header('Status').parentElement!);
+    const second = getComputedStyle(header('City').parentElement!);
+    expect(['', 'none']).toContain(first.borderTopStyle);
+    expect(second.borderTopWidth).toBe('1px');
+    expect(second.borderTopStyle).toBe('solid');
+    expect(channels(second.borderTopColor)).toEqual(channels(lightTheme.color.border.strong));
+  });
+});
+
+describe('Combobox match ranges', () => {
+  const bold = (option: HTMLElement) =>
+    [...option.querySelectorAll('[class*="matchHighlight"]')].map((el) => el.textContent);
+  const show = async (label: string, match: { start: number; length: number }[], text = 'x') => {
+    const user = userEvent.setup();
+    renderWithProviders(<Harness options={[{ value: 'v', label, match }]} />);
+    await user.type(box(), text);
+    return screen.getByRole('option');
+  };
+
+  it('bolds each range of the label', async () => {
+    const option = await show('Time travel', [
+      { start: 0, length: 4 },
+      { start: 8, length: 3 },
+    ]);
+    expect(bold(option)).toEqual(['Time', 'vel']);
+    expect(option.textContent).toBe('Time travel');
+  });
+
+  it('bolds nothing for an empty array, even where the text matches', async () => {
+    const option = await show('Time travel', [], 'time');
+    expect(bold(option)).toEqual([]);
+    expect(option.textContent).toBe('Time travel');
+  });
+
+  it('clips a range that runs past the end, keeping the label whole', async () => {
+    const option = await show('Report.pdf', [{ start: 8, length: 99 }]);
+    expect(bold(option)).toEqual(['df']);
+    expect(option.textContent).toBe('Report.pdf');
+  });
+
+  it('clips a range that starts before the label and drops one wholly outside it', async () => {
+    const option = await show('Report.pdf', [
+      { start: -2, length: 4 },
+      { start: 40, length: 3 },
+      { start: 5, length: 0 },
+    ]);
+    expect(bold(option)).toEqual(['Re']);
+    expect(option.textContent).toBe('Report.pdf');
+  });
+
+  it('merges overlapping and unordered ranges, so each character is bold once', async () => {
+    const option = await show('Report.pdf', [
+      { start: 7, length: 3 },
+      { start: 2, length: 4 },
+      { start: 0, length: 4 },
+      { start: 6, length: 1 },
+    ]);
+    expect(bold(option)).toEqual(['Report.pdf']);
+    expect(option.textContent).toBe('Report.pdf');
+  });
+});
+
+describe('Combobox lead, size, maxHeight and data', () => {
+  it('draws lead before the icon and the label, as part of the accessible name', async () => {
+    const user = userEvent.setup();
+    const Mark = () => <svg data-testid="mark" />;
+    renderWithProviders(
+      <Harness
+        options={[
+          {
+            value: 'ns',
+            label: 'Not Started',
+            icon: Mark,
+            lead: <Chip size="xs">Status</Chip>,
+          },
+        ]}
+      />
+    );
+    await user.type(box(), 'z');
+    const option = screen.getByRole('option', { name: 'Status Not Started' });
+    const lead = within(option).getByText('Status');
+    const icon = within(option).getByTestId('mark');
+    const label = within(option).getByText('Not Started');
+    expect(lead.compareDocumentPosition(icon) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(icon.compareDocumentPosition(label) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it('size="sm": sm text, production\'s lg by xxl padding (no optical 1px), full-bleed square rows', async () => {
+    const user = userEvent.setup();
+    renderWithProviders(
+      <Harness
+        size="sm"
+        options={[
+          { value: 'a', label: 'Alpha', description: 'First', group: 'G' },
+          { value: 'b', label: 'Beta' },
+        ]}
+      />
+    );
+    await user.type(box(), 'a');
+    const [alpha] = screen.getAllByRole('option');
+    const css = getComputedStyle(alpha);
+    expect(css.fontSize).toBe(lightTheme.fontSize.sm);
+    expect(css.padding).toBe(`${lightTheme.space.lg} ${lightTheme.space.xxl}`);
+    // The header's side padding is the option's, so their text lines up.
+    const header = getComputedStyle(screen.getByText('G'));
+    expect(header.paddingLeft).toBe(lightTheme.space.xxl);
+    expect(header.paddingRight).toBe(lightTheme.space.xxl);
+    expect(header.fontSize).toBe(lightTheme.fontSize.xxs);
+    expect(['0', '0px']).toContain(css.borderRadius);
+    expect(getComputedStyle(within(alpha).getByText('First')).fontSize).toBe(
+      lightTheme.fontSize.xs
+    );
+    expect(['0', '0px']).toContain(getComputedStyle(screen.getByRole('listbox')).padding);
+  });
+
+  it.each([
+    ['md', '16'],
+    ['sm', '14'],
+  ] as const)(
+    'size="%s" draws an option icon at %spx, so an icon row is no taller',
+    async (size, px) => {
+      const user = userEvent.setup();
+      renderWithProviders(
+        <Harness size={size} options={[{ value: 'a', label: 'Alpha', icon: SearchIcon }]} />
+      );
+      await user.type(box(), 'a');
+      const icon = screen.getByRole('option').querySelector('svg')!;
+      expect(icon.getAttribute('width')).toBe(px);
+      expect(icon.getAttribute('height')).toBe(px);
+    }
+  );
+
+  it('size="md" (the default) keeps the inset list and rounded rows', async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<Harness />);
+    await user.type(box(), 'a');
+    expect(getComputedStyle(screen.getByRole('listbox')).padding).toBe(lightTheme.space.xs);
+    const [apple] = screen.getAllByRole('option');
+    expect(getComputedStyle(apple).fontSize).toBe(lightTheme.fontSize.md);
+    expect(getComputedStyle(apple).borderRadius).toBe(lightTheme.radius.sm);
+  });
+
+  it.each([
+    ['none', 'none'],
+    ['20rem', '20rem'],
+    [undefined, '12.5rem'],
+  ])('maxHeight=%s caps the list at %s', async (maxHeight, expected) => {
+    const user = userEvent.setup();
+    renderWithProviders(<Harness maxHeight={maxHeight} />);
+    await user.type(box(), 'a');
+    expect(getComputedStyle(screen.getByRole('listbox')).maxHeight).toBe(expected);
+  });
+
+  it('passes data to onSelect, typed from the options', async () => {
+    const user = userEvent.setup();
+    const seen: number[] = [];
+    function Typed() {
+      const [text, setText] = useState('');
+      return (
+        <Combobox
+          ariaLabel="Pick"
+          value={text}
+          onChange={setText}
+          options={[{ value: 'a', label: 'A', data: { id: 7 } }]}
+          onSelect={(option) => {
+            expectTypeOf(option.data).toEqualTypeOf<{ id: number } | undefined>();
+            // @ts-expect-error: T is inferred as { id: number }, which has no name.
+            void option.data?.name;
+            if (option.data) seen.push(option.data.id);
+          }}
+        />
+      );
+    }
+    renderWithProviders(<Typed />);
+    await user.type(box(), 'a');
+    await user.click(screen.getByRole('option', { name: 'A' }));
+    expect(seen).toEqual([7]);
   });
 });

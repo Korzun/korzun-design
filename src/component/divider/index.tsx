@@ -18,6 +18,8 @@ export type DividerProps = {
   actionsAlign?: DividerAlign;
   /** Reach the edges of the Card or Modal body the divider sits in, cancelling the body's padding. Defaults to `true` directly inside a Card or Modal body and `false` anywhere else, where the line spans its container. `true` does nothing outside a Card or Modal. */
   bleed?: boolean;
+  /** A bare line (no label, no actions) takes only its own 1px of height instead of a label's line, so the space around it is the gap of the stack it sits in, as a section border would be. Ignored with a label or actions, which keep their line. */
+  compact?: boolean;
 };
 
 /** The padding a body puts around its content, and the surface depth inside it. */
@@ -48,16 +50,17 @@ export const Divider = ({
   actions,
   actionsAlign = 'right',
   bleed,
+  compact = false,
 }: DividerProps) => {
   const body = useContext(BodyContext);
   const depth = useSurfaceDepth();
   const inBody = body !== null && body.depth === depth;
-  const style = useStyle({
-    bleed: body && (bleed ?? inBody) ? body.padding : null,
-  });
-
   const hasLabel = isPresent(children);
   const hasActions = isPresent(actions);
+  const style = useStyle({
+    bleed: body && (bleed ?? inBody) ? body.padding : null,
+    compact: compact && !hasLabel && !hasActions,
+  });
 
   if (!hasLabel && !hasActions) {
     return (

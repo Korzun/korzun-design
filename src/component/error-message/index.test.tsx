@@ -81,4 +81,28 @@ describe('ErrorMessage', () => {
     expect(getByRole('alert').classList.contains('extra')).toBe(true);
     expect(ref.current).toBe(getByRole('alert'));
   });
+
+  it.each([
+    ['start', 'start'],
+    ['center', 'center'],
+    ['end', 'end'],
+  ] as const)('align="%s" sets text-align: %s', (align, textAlign) => {
+    const { getByRole } = renderWithProviders(<ErrorMessage align={align}>Bad input</ErrorMessage>);
+    expect(css(getByRole('alert')).textAlign).toBe(textAlign);
+  });
+
+  it('sets no text-align when align is unset', () => {
+    const { getByRole } = renderWithProviders(<ErrorMessage>Bad input</ErrorMessage>);
+    expect(css(getByRole('alert')).textAlign).toBe('');
+  });
+
+  it('keeps align when className is added, and does not pass it to the DOM', () => {
+    const { getByRole } = renderWithProviders(
+      <ErrorMessage align="center" className="extra">
+        Bad input
+      </ErrorMessage>
+    );
+    expect(getByRole('alert')).toHaveClass('extra');
+    expect(getByRole('alert')).not.toHaveAttribute('align');
+  });
 });

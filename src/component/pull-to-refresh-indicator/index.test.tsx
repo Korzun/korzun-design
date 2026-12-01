@@ -78,6 +78,20 @@ describe('PullToRefreshIndicator', () => {
     expect(screen.getByRole('status')).toHaveTextContent('Syncing');
   });
 
+  it('names the status region by `label`, in every phase', () => {
+    const { rerender } = renderWithProviders(
+      <PullToRefreshIndicator phase="refreshing" offset={PULL_THRESHOLD} label="Syncing" />
+    );
+    expect(screen.getByRole('status', { name: 'Syncing' })).toBeInTheDocument();
+    rerender(<PullToRefreshIndicator phase="armed" offset={80} label="Syncing" />);
+    expect(screen.getByRole('status', { name: 'Syncing' })).toBeInTheDocument();
+  });
+
+  it('names the status region "Refreshing" by default', () => {
+    renderWithProviders(<PullToRefreshIndicator phase="refreshing" offset={PULL_THRESHOLD} />);
+    expect(screen.getByRole('status', { name: 'Refreshing' })).toBeInTheDocument();
+  });
+
   it('announces nothing before refreshing', () => {
     renderWithProviders(<PullToRefreshIndicator phase="armed" offset={80} />);
     expect(screen.getByRole('status')).toBeEmptyDOMElement();

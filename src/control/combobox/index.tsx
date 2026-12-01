@@ -20,19 +20,21 @@ import type { IconProps } from '../../icon/index.js';
 import { FieldAction } from '../../shared/field-action.js';
 import { PREFIX_SIZE, useStyle as useFieldStyle } from '../../shared/field-style.js';
 import { useStyle as useListStyle } from '../../shared/listbox-style.js';
-import { highlight, nextEnabled } from '../../shared/listbox.js';
+import { highlight, highlightRanges, nextEnabled } from '../../shared/listbox.js';
 import { Popover } from '../popover/index.js';
 import type { TextInputAction } from '../text-input/index.js';
 import { useStyle } from './style.js';
 
-/** An option of a `Combobox`: a string (its own value and label) or an object. */
-export type ComboboxOption =
+/** An option of a `Combobox`: a string (its own value and label) or an object. `T` is the type of its `data`. */
+export type ComboboxOption<T = unknown> =
   | string
   | {
       /** What `onSelect` passes on. Two options may share a value only in different groups. */
       value: string;
-      /** The text shown, with the match for the current text highlighted. */
+      /** The text shown, with the match for the current text in bold (or the `match` ranges, when given). */
       label: string;
+      /** Anything the caller needs back in `onSelect`, such as the record the suggestion stands for, so it need not be looked up by `value`. Typed: `onSelect` receives it as `T`. */
+      data?: T;
       /** A second line under the label, in secondary text. */
       description?: string;
       /** Shown faint; the arrows skip it and a click on it does nothing. */
@@ -41,20 +43,26 @@ export type ComboboxOption =
       group?: string;
       /** A decorative icon before the label, an icon component, not an element. It takes the option's text colour and is hidden from screen readers. */
       icon?: ComponentType<IconProps>;
+      /** Short content before the icon and the label, such as a kind tag: `<Chip size="xs">Status</Chip>`. It is part of the option's accessible name ("Status Not Started"), so keep it textual; give a decorative one `aria-hidden`. */
+      lead?: ReactNode;
+      /** The ranges of `label` to mark in bold, in place of the match for the current text: for a server that matches fuzzily or by word. Ranges outside the label are clipped and overlapping ones merged; an empty array marks nothing. */
+      match?: { start: number; length: number }[];
       /** Short content after the label, right-aligned: a `Chip size="sm"`, a “+”. It is part of the option's accessible name, so keep it textual. */
       meta?: ReactNode;
     };
 
-type Option = Exclude<ComboboxOption, string>;
+type Option = Exclude<ComboboxOption<unknown>, string>;
 
-const normalise = (option: ComboboxOption): Option =>
+const normalise = (option: ComboboxOption<unknown>): Option =>
   typeof option === 'string' ? { label: option, value: option } : option;
 
 // Identifies an option across renders: the same value may sit in two groups.
 const keyOf = (option: Option) => `${option.group ?? ''}\u0000${option.value}`;
 
-/** An option icon's width and height, in px (see style.ts). */
-const ICON_SIZE = 16;
+/** An option icon's width and height, in px, by `size` (see style.ts). At `sm`
+ * the icon is 14, so it is no taller than the 12px text's line and every row
+ * keeps the same height. */
+const ICON_SIZE = { md: 16, sm: 14 } as const;
 
 /** A run of options under one header, or a single option with no group. */
 type Segment = { group?: string; start: number; options: Option[] };
@@ -69,7 +77,8 @@ const toSegments = (items: Option[]): Segment[] => {
   return segments;
 };
 
-export type ComboboxProps = {
+/** `T` is the type of the options' `data`, inferred from `options`. */
+export type ComboboxProps<T = unknown> = {
   /** An icon button inside the field's right end, such as a clear button, the same as [TextInput](text-input.md)'s. It does not move focus: give focus back to the field from `action` if you want it there. */
   action?: TextInputAction;
   /** Accessible name of the field and its list when there is no visible `label`. With a `label`, the label names them and this is ignored. */
@@ -90,24 +99,28 @@ export type ComboboxProps = {
   loading?: boolean;
   /** The text shown, and announced, while `loading`. Translate it for a localised app. */
   loadingText?: string;
+  /** The list's height cap, a CSS length or `'none'` (every option shows, as in a search bar's quick picks); past it the list scrolls. Feed it from tokens, as ``maxHeight={`calc(${theme.layout.controlHeight} * 7)`}`` with `useTheme()`; it is applied inline as `max-height`, one of the few sanctioned dynamic style values. Unset, the list is capped at `12.5rem`, about five rows. */
+  maxHeight?: string;
   /** The input's `name`, so the text submits with a surrounding `<form>`. */
   name?: string;
   /** Called when the input loses focus, with the focus event, like [TextInput](text-input.md)'s. The list closes either way. */
   onBlur?: (event: FocusEvent<HTMLInputElement>) => void;
   /** Receives the text on every keystroke; not an event. Set `value` from it. */
   onChange: (text: string) => void;
-  /** Receives the chosen option when one is picked with Enter or a click, as an object with its `group`, `icon` and `meta` (a string option arrives as `{ value, label }`); the list then closes. The text is left as it is: set it here to change it. */
-  onSelect: (option: Exclude<ComboboxOption, string>) => void;
+  /** Receives the chosen option when one is picked with Enter or a click, as an object with its `group`, `icon`, `meta` and `data` (a string option arrives as `{ value, label }`); the list then closes. The text is left as it is: set it here to change it. */
+  onSelect: (option: Exclude<ComboboxOption<T>, string>) => void;
   /** Opens the list when the field takes focus, and on a click in it while it is focused and closed, if there is something to show. Pass quick picks as `options` while the text is empty; see [As a search bar](#as-a-search-bar). */
   openOnFocus?: boolean;
   /** The suggestions for the current text, shown as given: the field does not filter them; see [Filtering](#filtering). Strings or objects; a string is its own value and label. */
-  options: ComboboxOption[];
+  options: ComboboxOption<T>[];
   /** Placeholder text for the input. */
   placeholder?: string;
   /** A decorative icon inside the field's left end (`prefix={SearchIcon}`), an icon component, not an element. It is hidden from screen readers, so name the field with `label` or `ariaLabel`. */
   prefix?: ComponentType<IconProps>;
   /** Ref to the `<input>` element, for focusing it or reading its selection. */
   ref?: Ref<HTMLInputElement>;
+  /** The list's density. `md` matches Select's list (a form field). `sm` is a dense search list: `fontSize.sm` rows padded `space.lg` by `space.xxl` (about 33px, production's density), running edge to edge with square corners, with group headers indented to match; see [Dense search list](#dense-search-list). */
+  size?: 'md' | 'sm';
   /** The text in the field. Controlled: the field shows this, so update it from `onChange`. */
   value: string;
 };
@@ -116,7 +129,7 @@ export type ComboboxProps = {
  * A free-text field with a list of suggestions under it, the WAI-ARIA combobox
  * with list autocomplete. The caller passes the options for the current text.
  */
-export const Combobox = ({
+export const Combobox = <T = unknown,>({
   action,
   ariaLabel,
   autoActivate = false,
@@ -127,6 +140,7 @@ export const Combobox = ({
   label,
   loading = false,
   loadingText = 'Loading…',
+  maxHeight,
   name,
   onBlur,
   onChange,
@@ -136,8 +150,9 @@ export const Combobox = ({
   placeholder,
   prefix: Prefix,
   ref,
+  size = 'md',
   value,
-}: ComboboxProps) => {
+}: ComboboxProps<T>) => {
   const field = useFieldStyle();
   const list = useListStyle();
   const style = useStyle();
@@ -155,7 +170,7 @@ export const Combobox = ({
   // text drop it.
   const [activeKey, setActiveKey] = useState<string | null>(null);
 
-  const items = useMemo(() => options.map(normalise), [options]);
+  const items = useMemo(() => (options as ComboboxOption<unknown>[]).map(normalise), [options]);
   const segments = useMemo(() => toSegments(items), [items]);
   const content = loading
     ? 'loading'
@@ -186,7 +201,8 @@ export const Combobox = ({
 
   const select = (option: Option) => {
     if (option.disabled) return;
-    onSelect(option);
+    // `items` hold the caller's own objects, whose `data` is `T`.
+    onSelect(option as Exclude<ComboboxOption<T>, string>);
     close();
   };
 
@@ -240,21 +256,30 @@ export const Combobox = ({
       role="option"
       aria-selected={index === activeIndex}
       aria-disabled={opt.disabled ? true : undefined}
-      className={cx(list.option, {
-        [list.highlighted]: index === activeIndex,
+      className={cx(list.option, style.option, {
+        [style.active]: index === activeIndex,
         [list.optionDisabled]: opt.disabled,
       })}
       onClick={() => select(opt)}
     >
       <div className={style.optionRow}>
+        {opt.lead !== undefined && opt.lead !== null && (
+          <span className={style.optionLead}>{opt.lead}</span>
+        )}
         {opt.icon && (
           <span className={style.optionIcon} aria-hidden="true">
-            <opt.icon height={ICON_SIZE} width={ICON_SIZE} strokeWidth={2} />
+            <opt.icon height={ICON_SIZE[size]} width={ICON_SIZE[size]} strokeWidth={2} />
           </span>
         )}
         <div className={style.optionText}>
-          <div>{highlight(opt.label, value, list.matchHighlight)}</div>
-          {opt.description && <div className={list.optionDescription}>{opt.description}</div>}
+          <div>
+            {opt.match
+              ? highlightRanges(opt.label, opt.match, list.matchHighlight)
+              : highlight(opt.label, value, list.matchHighlight)}
+          </div>
+          {opt.description && (
+            <div className={cx(list.optionDescription, style.description)}>{opt.description}</div>
+          )}
         </div>
         {opt.meta !== undefined && opt.meta !== null && (
           <span className={style.optionMeta}>{opt.meta}</span>
@@ -335,7 +360,8 @@ export const Combobox = ({
               id={listId}
               role="listbox"
               aria-label={label ?? ariaLabel}
-              className={list.optionList}
+              className={cx(list.optionList, style.list, size === 'sm' && style.sm)}
+              style={maxHeight ? { maxHeight } : undefined}
             >
               {segments.map((seg) => {
                 if (seg.group === undefined) return renderOption(seg.options[0], seg.start);
@@ -344,10 +370,18 @@ export const Combobox = ({
                 const headerId = `${groupId}-${seg.start}`;
                 return (
                   <li key={`group-${seg.start}`} role="presentation" className={style.groupItem}>
-                    <div id={headerId} aria-hidden="true" className={list.groupHeader}>
+                    <div
+                      id={headerId}
+                      aria-hidden="true"
+                      className={cx(list.groupHeader, style.groupHeader)}
+                    >
                       {seg.group}
                     </div>
-                    <ul role="group" aria-labelledby={headerId} className={list.group}>
+                    <ul
+                      role="group"
+                      aria-labelledby={headerId}
+                      className={cx(list.group, style.group)}
+                    >
                       {seg.options.map((opt, i) => renderOption(opt, seg.start + i))}
                     </ul>
                   </li>
@@ -356,9 +390,14 @@ export const Combobox = ({
             </ul>
           ) : (
             // The status region announces it; this is the copy you see.
-            <Space aria-hidden="true" gap="md" align="center" className={style.statusRow}>
+            <Space
+              aria-hidden="true"
+              gap="md"
+              align="center"
+              className={cx(style.statusRow, size === 'sm' && style.sm)}
+            >
               {content === 'loading' && <Spinner decorative />}
-              <Text as="span" size="md" tone="secondary">
+              <Text as="span" size={size} tone="secondary">
                 {status}
               </Text>
             </Space>

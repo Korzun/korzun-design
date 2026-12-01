@@ -1,18 +1,20 @@
 import cx from 'classnames';
-import { useId, useState, type ReactNode, type Ref } from 'react';
+import { useContext, useId, useState, type ComponentType, type ReactNode, type Ref } from 'react';
 
 import { Space } from '../../component/space/index.js';
 import { depthClass, useSurfaceDepth } from '../../component/surface/index.js';
 import { Text } from '../../component/text/index.js';
-import { CopyIcon, DownloadIcon, EyeIcon, EyeOffIcon } from '../../icon/index.js';
+import { CopyIcon, DownloadIcon, EyeIcon, EyeOffIcon, type IconProps } from '../../icon/index.js';
 import { CopyCodeButton } from '../../shared/copy-button.js';
+import { PREFIX_SIZE } from '../../shared/field-style.js';
 import { Button } from '../button/index.js';
+import { CopyFieldListContext } from './list-context.js';
 import { useStyle } from './style.js';
 
 export type CopyFieldProps = {
   /** The text shown, copied and downloaded. */
   value: string;
-  /** Visible label above the value. It names the field's group for assistive tech; without one there is no group. */
+  /** Visible label above the value (before it, inline). It names the field's group for assistive tech; without one there is no group. Inline, a label that does not fit ends in an ellipsis once the value has shrunk, with the full text in its `title`. */
   label?: string;
   /** Shows a fixed row of dots instead of the value until the Show button is pressed. Copy and Download use the real value either way. */
   secret?: boolean;
@@ -22,8 +24,14 @@ export type CopyFieldProps = {
   multiline?: boolean;
   /** The Copy button's accessible name while idle; its visible text stays "Copy". */
   copyLabel?: string;
-  /** `'stacked'` (default) puts the label above the value and the actions below it; `'inline'` is one row: label, value on one line with an ellipsis, then the actions, which wrap under the value on a phone. `multiline` is ignored inline. */
+  /** `'stacked'` (default) puts the label above the value and the actions below it; `'inline'` is one quiet row: a small label, the value on one line with an ellipsis, then the actions. The row never wraps, on a phone too: the value shrinks first, then the label, each with an ellipsis. `multiline` is ignored inline. */
   layout?: 'stacked' | 'inline';
+  /** `'box'` draws the value in a filled box; `'plain'` draws it as mono text with no box and no padding. Unset, inline is `'plain'` and stacked is `'box'`. */
+  variant?: 'box' | 'plain';
+  /** The Button type of Copy, Show and Download: `'default'` is a bordered Button, and Copy then shows no icon while idle; `'text'` is a borderless Button, and Copy keeps its icon. Unset, inline is `'default'` and stacked is `'text'`, because a second outline under a box is noise. */
+  copyButtonType?: 'text' | 'default';
+  /** A decorative icon before the value (`prefix={KeyIcon}`), an icon component, not an element. It sits left of the value box in the stacked layout, where the box still fills the row, and before the value inline. It is `text.faint`, the size of `TextInput`'s prefix, and hidden from screen readers, so name the field with `label`. */
+  prefix?: ComponentType<IconProps>;
   /** Inline only: which end of a long value is clipped. `'start'` keeps the end visible (a URL's path) and draws the ellipsis on the left. */
   truncate?: 'end' | 'start';
   /** Called once after Copy has written to the clipboard, not when it fails. It fires even if the field unmounted while the write was pending, so a countdown or toast started from it can still end. */
@@ -55,8 +63,8 @@ const saveFile = (text: string, filename: string, type: string) => {
 };
 
 /**
- * A value in a mono box with Copy beside optional Show and Download actions:
- * an API key, a token or a list of recovery codes.
+ * A value in mono type with Copy beside optional Show and Download actions:
+ * an API key, a token, a list of recovery codes or a settings row's URL.
  */
 export const CopyField = ({
   value,
@@ -66,6 +74,9 @@ export const CopyField = ({
   multiline = false,
   copyLabel = 'Copy',
   layout = 'stacked',
+  variant,
+  copyButtonType,
+  prefix: Prefix,
   truncate = 'end',
   onCopy,
   renderValue,
@@ -79,14 +90,20 @@ export const CopyField = ({
   const hidden = secret && !revealed;
   const inline = layout === 'inline';
   const multi = multiline && !inline && !hidden;
+  const { inList } = useContext(CopyFieldListContext);
+  const boxed = (variant ?? (inline ? 'plain' : 'box')) === 'box';
+  const buttonType = copyButtonType ?? (inline ? 'default' : 'text');
 
   const box = cx(
     styles.value,
-    styles[`depth${depthClass(depth)}`],
-    depth === 0 && styles.pageEdge,
+    boxed && styles.box,
+    boxed && styles[`depth${depthClass(depth)}`],
+    boxed && depth === 0 && styles.pageEdge,
     multi && styles.multiline,
     inline && styles.inlineValue,
-    inline && truncate === 'start' && !hidden && styles.truncateStart
+    inline && inList && !Prefix && styles.listValue,
+    inline && truncate === 'start' && !hidden && styles.truncateStart,
+    !inline && Prefix && styles.stackedPrefixValue
   );
   const shown = hidden ? (
     <span role="img" aria-label="Hidden value">
@@ -97,34 +114,76 @@ export const CopyField = ({
   );
   const content = inline && truncate === 'start' && !hidden ? <bdi dir="ltr">{shown}</bdi> : shown;
   const title = inline && !hidden ? value : undefined;
+  const field = multi ? (
+    <pre className={box}>{content}</pre>
+  ) : (
+    <div className={box} title={title}>
+      {content}
+    </div>
+  );
 
   return (
     <Space
       // Space types its ref as HTMLElement for every `as`; this root is always a <div>.
       ref={ref as Ref<HTMLElement>}
       direction={inline ? 'horizontal' : 'vertical'}
-      wrap={inline}
+      wrap={false}
       gap="sm"
       role={label ? 'group' : undefined}
       aria-labelledby={label ? labelId : undefined}
-      className={cx(styles.root, className)}
+      className={cx(
+        styles.root,
+        inline && styles.inlineRoot,
+        inList && styles.inList,
+        inList && inline && styles.inListInline,
+        className
+      )}
     >
-      {label && (
-        <Text as="span" id={labelId} weight="semibold">
-          {label}
-        </Text>
-      )}
-      {multi ? (
-        <pre className={box}>{content}</pre>
-      ) : (
-        <div className={box} title={title}>
-          {content}
+      {!label && inline && inList && <span aria-hidden="true" className={styles.listLabel} />}
+      {label &&
+        (inline ? (
+          <Text
+            as="span"
+            id={labelId}
+            size="sm"
+            tone="secondary"
+            weight="medium"
+            // A tight row ellipsises the label; the title holds the full text.
+            title={label}
+            className={cx(styles.inlineLabel, inList && styles.listLabel)}
+          >
+            {label}
+          </Text>
+        ) : (
+          <Text as="span" id={labelId} weight="semibold">
+            {label}
+          </Text>
+        ))}
+      {Prefix ? (
+        <div
+          className={cx(
+            styles.valueRow,
+            inline && styles.inlineValueRow,
+            inline && inList && styles.listValue
+          )}
+        >
+          <span className={styles.prefix} aria-hidden="true">
+            <Prefix height={PREFIX_SIZE} width={PREFIX_SIZE} strokeWidth={2} />
+          </span>
+          {field}
         </div>
+      ) : (
+        field
       )}
-      <Space wrap gap="sm">
+      <Space
+        wrap={!inline}
+        shrink={!inline}
+        gap="sm"
+        className={cx(inline && inList && styles.listActions)}
+      >
         {secret && (
           <Button
-            type="text"
+            type={buttonType}
             prefix={revealed ? EyeOffIcon : EyeIcon}
             className={styles.action}
             onClick={() => setRevealed((on) => !on)}
@@ -134,7 +193,7 @@ export const CopyField = ({
         )}
         {download && (
           <Button
-            type="text"
+            type={buttonType}
             prefix={DownloadIcon}
             className={styles.action}
             onClick={() => saveFile(value, download.filename, download.type ?? 'text/plain')}
@@ -142,7 +201,13 @@ export const CopyField = ({
             Download
           </Button>
         )}
-        <CopyCodeButton text={value} label={copyLabel} icon={CopyIcon} onCopy={onCopy} />
+        <CopyCodeButton
+          text={value}
+          label={copyLabel}
+          icon={CopyIcon}
+          type={buttonType}
+          onCopy={onCopy}
+        />
       </Space>
     </Space>
   );

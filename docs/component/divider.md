@@ -34,14 +34,18 @@ No `className`.
 - **A padded wrapper defeats it.** In a Card body but inside your own padded
   `div`, the divider still cancels the Card's padding, not yours. Wrap the
   box's contents in `Surface`, or pass `bleed={false}`.
-- It always reserves one label line of height, labelled or not, so swapping a
-  plain divider for a labelled one does not shift the layout.
+- It reserves one label line of height, labelled or not, so swapping a plain
+  divider for a labelled one does not shift the layout. `compact` drops that
+  line from a bare divider, so the stack's `gap` alone spaces it.
 - The label does not wrap (`white-space: nowrap`); keep it to a word or two.
 
 ## Do / don't
 
 - Do put it straight in a Card body, or in a `Space` there, not in a padded
   `div`.
+- Do use `<Divider bleed={false} compact />` as a Space's `split` for a rule
+  between two sections of one Card, in place of a hand-made `border-top` on
+  the second section.
 - Do use `type="link"` Buttons or small `Chip`s as `actions`; the line is one
   text line tall.
 - Don't use it for the gap between Cards on a page; `Page` already spaces them.
@@ -229,6 +233,34 @@ export default function Anywhere() {
 }
 ```
 
+### Section rule in a card
+
+A rule between two sections of one Card, as a border above the second section would draw it: `bleed={false}` keeps it inside the card's padding, and `compact` drops the label line a bare divider otherwise reserves, so the stack's `gap` alone sets the space on each side.
+
+```tsx
+import { Card, Divider, MetaLine, Space, Text } from '@korzun/design/component';
+
+export default function SectionRule() {
+  return (
+    <Card>
+      <Space direction="vertical" gap="xl" split={<Divider bleed={false} compact />}>
+        <Space direction="vertical" gap="xs">
+          <Text weight="semibold">Quarterly report</Text>
+          <Text tone="muted">Prepared by the finance team</Text>
+        </Space>
+        <MetaLine
+          items={[
+            { label: 'Status', value: 'Draft' },
+            { label: 'Pages', value: '24' },
+            { label: 'Updated', value: 'Nov 28, 2026' },
+          ]}
+        />
+      </Space>
+    </Card>
+  );
+}
+```
+
 <!-- /generated:examples -->
 
 <!-- generated:props -->
@@ -242,6 +274,7 @@ export default function Anywhere() {
 | `actionsAlign` | `'left' \| 'center' \| 'right'` | `'right'` | Where the actions sit. When it equals `align`, label and actions share one group, label first. |
 | `align` | `'left' \| 'center' \| 'right'` | `'left'` | Where the label sits. `'left'` and `'right'` hug that edge with a short stub of line poking past; `'center'` leaves equal line on both sides. |
 | `bleed` | `boolean` |  | Reach the edges of the Card or Modal body the divider sits in, cancelling the body's padding. Defaults to `true` directly inside a Card or Modal body and `false` anywhere else, where the line spans its container. `true` does nothing outside a Card or Modal. |
+| `compact` | `boolean` | `false` | A bare line (no label, no actions) takes only its own 1px of height instead of a label's line, so the space around it is the gap of the stack it sits in, as a section border would be. Ignored with a label or actions, which keep their line. |
 
 ### Types
 
@@ -270,6 +303,7 @@ type DividerAlign = 'left' | 'center' | 'right';
 
 ## Changelog
 
+- **0.10.0** (2026-12-01): New `compact`: a bare line (no label, no actions) takes only its own 1px of height instead of reserving a label's line, so the gap of the stack it sits in alone sets the space on each side, as a border above a section would. With `bleed={false}` it is an inset section rule in a Card. Ignored with a label or actions. Unset, nothing changes.
 - **0.7.0** (2026-11-28): `CardDivider` is now `Divider` and works anywhere: directly in a Card or Dialog body it reaches the edges as before (cancelling `space.xl` in a large Card, 1px in a small one, `space.xxl` in a Dialog, where it used to overhang everything but a large Card), and on the page, in a `CardRow`, `Alert`, `Surface` or nested Card it spans its container. The new `bleed` prop overrides that. **Breaking:** the old names `CardDivider`, `CardDividerProps` and `CardDividerAlign` are removed; import `Divider`, `DividerProps` and `DividerAlign`.
 
 <!-- /generated:changelog -->
