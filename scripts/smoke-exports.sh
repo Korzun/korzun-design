@@ -24,6 +24,7 @@ while IFS= read -r doc; do
 done < <(find docs -name '*.md' -not -path 'docs/superpowers/*' | sort)
 if grep -q '^package/docs/superpowers/' <<<"$listing"; then echo "smoke: tarball contains docs/superpowers"; exit 1; fi
 if grep '/examples/' <<<"$listing"; then echo "smoke: tarball contains examples"; exit 1; fi
+if grep -E '/contrast\.[^/]*$' <<<"$listing"; then echo "smoke: tarball contains the contrast test helper"; exit 1; fi
 if grep -q '^package/recipes/' <<<"$listing"; then echo "smoke: tarball contains recipes"; exit 1; fi
 grep -q '^package/docs/recipes/' <<<"$listing" || { echo "smoke: tarball is missing docs/recipes"; exit 1; }
 mkdir "$tmp/pkg"
@@ -76,7 +77,7 @@ export const typeProbe: [ButtonProps['radius'], CardProps['size']] = ['card', 's
 export const toneProbe: [ChipTone, PopoverSide] = ['warning', 'top'];
 export const codeProbe: [CodeProps['className']] = ['x'];
 export const tableProbe: [TableColumn<{ a: string }>['align'], TableProps<{ a: string }>['minWidth']] = ['end', '40rem'];
-export const metaLineProbe: [MetaLineItem, MetaLinePair['label'], typeof MetaLine] = [{ label: 'format', value: 'EPUB' }, 'format', MetaLine];
+export const metaLineProbe: [MetaLineItem, MetaLinePair['label'], typeof MetaLine] = [{ label: 'format', value: 'PDF' }, 'format', MetaLine];
 export const timelineProbe: [TimelineItem['tone'], TimelineProps['className'], typeof Timeline] = ['success', 'x', Timeline];
 export const stickyBarProbe: [StickyBarProps['ariaLabel'], StickyBarProps['open'], typeof StickyBar] = ['Unsaved changes', true, StickyBar];
 export const lightboxProbe: [LightboxProps['alt'], LightboxProps['open'], typeof Lightbox] = ['Cover', false, Lightbox];
@@ -88,7 +89,7 @@ export const sliderProbe: [SliderProps['step'], SliderDetent] = [null, { value: 
 export const choiceProbe: [ChoiceOption['value'], CheckboxGroupProps['direction'], RadioGroupProps['value'], CheckboxProps['indeterminate']] = ['a', 'horizontal', undefined, true];
 export const copyFieldProbe: [CopyFieldProps['multiline'], CopyFieldProps['download'], typeof CopyField] = [true, { filename: 'a.txt' }, CopyField];
 export const tabsProbe: [TabItem['key'], TabsProps['ariaLabel'], typeof Tabs] = ['a', 'Sections', Tabs];
-export const fileDropProbe: [FileDropProps['accept'], FileDropProps['maxSize'], FileRejectReason, string, typeof FileDrop] = ['.epub', 1024, 'count', defaultRejectionMessage('size', { maxSize: 1024 }), FileDrop];
+export const fileDropProbe: [FileDropProps['accept'], FileDropProps['maxSize'], FileRejectReason, string, typeof FileDrop] = ['.pdf', 1024, 'count', defaultRejectionMessage('size', { maxSize: 1024 }), FileDrop];
 export const comboboxProbe: [ComboboxProps['emptyText'], ComboboxProps['loading'], typeof Combobox] = ['No results', true, Combobox];
 export const menuProbe: [MenuItem, MenuProps['surface']] = [{ label: 'Open', to: '/x' }, 'glass'];
 export const anchorProbe: [AnchorProps['variant'], AnchorItem['level'], typeof Anchor] = ['minimap', 2, Anchor];
@@ -98,7 +99,7 @@ export const progressBarProbe: [ProgressBarProps['tone'], ProgressBarProps['labe
 export const pullIndicatorProbe: [PullToRefreshIndicatorProps['phase'], PullToRefreshIndicatorProps['label'], typeof PullToRefreshIndicator, typeof PullToRefreshIndicatorFromHooks] = ['armed', 'Syncing', PullToRefreshIndicator, PullToRefreshIndicatorFromHooks];
 export const surfaceProbe: [AlertTone, AlertProps['title'], SpaceValue, Theme['space']['sm']] = ['warning', 'Overdue', '1rem', '0.5rem'];
 export const extendProbe: ThemeExtension = { color: { brand: { default: '#000' } } };
-export const pageProbe: [PageProps['width'], DocumentTitleProviderProps['appName']] = ['wide', 'Bookplate'];
+export const pageProbe: [PageProps['width'], DocumentTitleProviderProps['appName']] = ['wide', 'Acme'];
 export const navProbe: [NavDesktopProps['variant'], NavDesktopProps['mobile'], NavItem['active'], NavIconItem['Icon'], string, typeof NavDesktop] = ['links', 'scroll', 'section', CheckIcon, NAV_DESKTOP_MOBILE_HEIGHT, NavDesktop];
 export const probe = [Alert, Code, CodeBlock, Surface, Table, Timeline, StickyBar, Lightbox, ProgressBar, PullToRefreshIndicator, useSurfaceRadius, ThemeProvider, Anchor, Button, Checkbox, CheckboxGroup, Combobox, CopyField, FileDrop, Menu, Modal, PickList, RadioGroup, Slider, Tabs, TextLink, useModal, Page, DocumentTitleProvider, CheckIcon, CopyIcon, DownloadIcon, EyeIcon, EyeOffIcon, useToast, useToastFromHooks, useIsStandalone, applyTransparency];
 TS

@@ -2,8 +2,7 @@ import { fireEvent } from '@testing-library/react';
 import { createRef } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
-import { contrast } from '../../contrast.js';
-import { renderWithProviders } from '../../test-utils.js';
+import { contrast, renderWithProviders } from '../../test-utils.js';
 import { darkTheme, lightTheme } from '../../theme/theme.js';
 import { Space } from '../space/index.js';
 import { Text } from './index.js';

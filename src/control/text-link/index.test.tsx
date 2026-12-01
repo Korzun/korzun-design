@@ -4,8 +4,7 @@ import { createRef } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { Text } from '../../component/text/index.js';
-import { contrast } from '../../contrast.js';
-import { renderWithProviders } from '../../test-utils.js';
+import { contrast, renderWithProviders } from '../../test-utils.js';
 import { darkTheme, lightTheme } from '../../theme/theme.js';
 import { TextLink } from './index.js';
 
