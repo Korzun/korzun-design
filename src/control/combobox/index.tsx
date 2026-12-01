@@ -41,7 +41,7 @@ export type ComboboxOption =
       group?: string;
       /** A decorative icon before the label, an icon component, not an element. It takes the option's text colour and is hidden from screen readers. */
       icon?: ComponentType<IconProps>;
-      /** Short content after the label, right-aligned: a `Chip size="sm"`, a “＋”. It is part of the option's accessible name, so keep it textual. */
+      /** Short content after the label, right-aligned: a `Chip size="sm"`, a “+”. It is part of the option's accessible name, so keep it textual. */
       meta?: ReactNode;
     };
 

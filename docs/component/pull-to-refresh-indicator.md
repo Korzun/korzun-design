@@ -42,7 +42,7 @@ and spinner are hidden from assistive tech.
 
 ### Styling
 
-Takes `className`, merged last onto the fixed rail that spans the viewport at
+Takes `className`, merged last, and `ref`, both on the fixed rail that spans the viewport at
 `env(safe-area-inset-top)`, above the page at `zIndex.sticky`. The rail ignores
 pointer events and is hidden at `theme.breakpoint.normal` and up, where there is
 no pull gesture.
@@ -158,6 +158,7 @@ export default function WithHook() {
 | `label` | `string` | `'Refreshing'` | Announced in a status region once, when the phase becomes `refreshing`. |
 | `offset` (required) | `number` |  | Pixels pulled past the top, straight from `usePullToRefresh`. Moves the disc down by that many pixels and fades it in up to the pull threshold. Ignored while `idle`. |
 | `phase` (required) | `'idle' \| 'pulling' \| 'armed' \| 'refreshing'` |  | Where the pull is, straight from `usePullToRefresh`. `idle` hides the indicator (`aria-hidden`, transparent, parked above its rest line) so it can slide out; `pulling` and `armed` follow `offset` with no transition; `refreshing` shows a spinner. |
+| `ref` | `Ref<HTMLDivElement>` |  | Ref to the root element, the fixed rail that holds the disc. A plain prop; no `forwardRef`. |
 
 <!-- /generated:props -->
 
@@ -183,6 +184,6 @@ export default function WithHook() {
 
 ## Changelog
 
-- **0.9.0** (2026-11-30): New `PullToRefreshIndicator` (component, also exported from `hooks`): the visual for `usePullToRefresh`. `phase` and `offset` come straight from the hook, `label` (`'Refreshing'`) is announced in a status region once the refresh starts, `className`. A glass disc fixed under the top safe area that follows the pull (inline `--pull-offset` and `--pull-opacity`, the one dynamic value), fades in up to `PULL_THRESHOLD`, flips its chevron when armed, and shows a spinner while refreshing. `idle` renders it `aria-hidden` and transparent so it slides out; it has no transition while following the finger, none under `prefers-reduced-motion`, and is hidden at the wide breakpoint.
+- **0.9.0** (2026-11-30): New `PullToRefreshIndicator` (component, also exported from `hooks`): the visual for `usePullToRefresh`. `phase` and `offset` come straight from the hook, `label` (`'Refreshing'`) is announced in a status region once the refresh starts, `className` and `ref` (the root rail). A glass disc fixed under the top safe area that follows the pull (inline `--pull-offset` and `--pull-opacity`, one of the few sanctioned dynamic values), fades in up to `PULL_THRESHOLD`, flips its chevron when armed, and shows a spinner while refreshing. `idle` renders it `aria-hidden` and transparent so it slides out; it has no transition while following the finger, none under `prefers-reduced-motion`, and is hidden at the wide breakpoint.
 
 <!-- /generated:changelog -->

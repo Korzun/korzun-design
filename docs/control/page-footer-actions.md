@@ -33,7 +33,7 @@ modal buttons (`Modal` footer).
 
 The row sits outside the form, below the cards, so a submit item needs `form`
 (the id of the `<form>`) as well as `submit`. `onClick` is required on every
-item but is never called for a submit one; the form's `action` or `onSubmit`
+action item (one without `to`) but is never called for a submit one; the form's `action` or `onSubmit`
 runs instead. Drive `loading` and `disabled` from your own pending and
 validation state.
 
@@ -153,7 +153,7 @@ export default function LoadingAndDisabled() {
 ### Submit a form
 
 The row sits below the cards, outside the `<form>`, so the submit item names
-the form with `form`. `onClick` is required on every item but never called
+the form with `form`. `onClick` is required on every action item but never called
 for a submit one (pass an empty function): the form's `action` runs instead. `loading` follows the
 pending save, and Save is disabled while a field is empty.
 

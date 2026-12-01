@@ -77,7 +77,7 @@ An object option can carry a `group`, an `icon` and a `meta`:
 - `icon`: a decorative icon before the label, in the option's text colour,
   hidden from screen readers.
 - `meta`: short content after the label, right-aligned (a `Chip size="sm"`, a
-  “＋”). It is read as part of the option's name, so keep it textual. A `Chip`
+  “+”). It is read as part of the option's name, so keep it textual. A `Chip`
   there is display-only unless you give it `onClick`; don't.
 
 With groups, the header names the kind of thing, so don't repeat it as a badge
@@ -467,7 +467,7 @@ export default function InDialog() {
 A search bar over a catalogue of projects, people and tags. `openOnFocus`
 shows quick picks while the text is empty; typed text gets suggestions
 under `group` headers (Type, Status, Rating, Tag), with a rating `icon` and
-a “＋” `meta` on the tags, which add to the filters where the other groups
+a “+” `meta` on the tags, which add to the filters where the other groups
 replace their own. `autoActivate` is on while there is text, so Enter picks
 the first suggestion; Escape then Enter searches the text as typed. The
 Clear `action` empties the text and the filters, and `fullWidth` stretches
@@ -508,7 +508,7 @@ const TAGS: Filter[] = ['Design', 'Research', 'Backend', 'Marketing', 'Hiring'].
   value: label.toLowerCase(),
   label,
   group: 'Tag',
-  meta: '＋',
+  meta: '+',
 }));
 
 const same = (a: Filter, b: Filter) => a.group === b.group && a.value === b.value;
@@ -636,7 +636,7 @@ type ComboboxOption = string | {
     group?: string;
     /** A decorative icon before the label, an icon component, not an element. It takes the option's text colour and is hidden from screen readers. */
     icon?: ComponentType<IconProps>;
-    /** Short content after the label, right-aligned: a `Chip size="sm"`, a “＋”. It is part of the option's accessible name, so keep it textual. */
+    /** Short content after the label, right-aligned: a `Chip size="sm"`, a “+”. It is part of the option's accessible name, so keep it textual. */
     meta?: ReactNode;
 };
 ```

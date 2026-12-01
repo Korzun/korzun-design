@@ -30,3 +30,5 @@ and a rule in `AGENTS.md`.
 - A `RadioGroup` in a scroll box used to pick one item and act at once: use [PickList](control/pick-list.md).
 - A hand-drawn pull-to-refresh spinner: render [PullToRefreshIndicator](component/pull-to-refresh-indicator.md) with `usePullToRefresh`'s `phase` and `offset` (see [use-pull-to-refresh](hooks/use-pull-to-refresh.md)).
 - `<MetaLine>`: if items run together, pass `separator="·"`. See [meta-line](component/meta-line.md).
+- `div[role="button"]` in CSS or tests, or a test that expects a `DIV`: an action Button is a native `<button type="button">` since 0.9.0. Select it with `getByRole('button', { name })`, which never depended on the tag. See [button](control/button.md).
+- A `Button` placed directly in a Card body or other block flow that was full width: it is as wide as its label now. Put it in a `Space` (`<Space justify="end">`, or `direction="vertical"` with `align="stretch"` to fill), or give it a width through `className`. See [button](control/button.md).

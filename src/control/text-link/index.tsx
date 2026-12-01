@@ -22,9 +22,9 @@ type TextLinkBaseProps = {
   /** Ref to the `<a>`, e.g. to `.focus()` it. A plain prop; no `forwardRef`. */
   ref?: Ref<HTMLAnchorElement>;
   /**
-   * `'brand'` is the link colour, underlined on hover. `'inherit'` takes the
-   * surrounding text colour and is always underlined, for a link in coloured or
-   * muted text.
+   * `'brand'` is the link colour (`brand.active`). `'inherit'` takes the
+   * surrounding text colour, for a link in coloured or muted text. Both are
+   * underlined at rest in a softened colour, fully on hover.
    * @default 'brand'
    */
   tone?: 'brand' | 'inherit';

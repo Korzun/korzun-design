@@ -25,7 +25,7 @@ a few short labels that switch a view (`SegmentedControl`). Search, loading and
 ### Behaviour
 
 - `onPick` receives the row's `key`, once per click, Enter or Space. A disabled
-  row never calls it.
+  row never calls it, and holding Enter or Space down does not repeat it.
 - The arrow keys only move focus; they never call `onPick`. That is what sets it
   apart from `RadioGroup`, which chooses as the arrows move.
 - Rows are `role="option"` in a `role="listbox"` named by `ariaLabel`, each with
@@ -228,7 +228,7 @@ export default function Empty() {
 | `empty` | `ReactNode` |  | Shown in place of the rows when `items` is empty. |
 | `items` (required) | [PickListItem](#picklistitem)`[]` |  | The rows, in display order. |
 | `maxHeight` | `string` |  | A CSS length such as `'20rem'`: the list grows to this height, then scrolls. It is applied inline as `max-height`, one of the few sanctioned dynamic style values. Unset, the list is as tall as its rows. |
-| `onPick` (required) | `(key: string) => void` |  | Called with the row's `key` when the user clicks it or presses Enter or Space on it. Arrow keys only move focus and never call it. Not called for a disabled row. |
+| `onPick` (required) | `(key: string) => void` |  | Called with the row's `key` when the user clicks it or presses Enter or Space on it, once per press (a held key's auto-repeat is ignored). Arrow keys only move focus and never call it. Not called for a disabled row. |
 | `ref` | `Ref<HTMLUListElement>` |  | Ref to the `<ul>` element. |
 
 ### PickListItem
@@ -268,6 +268,6 @@ One row of a `PickList`.
 
 ## Changelog
 
-- **0.9.0** (2026-11-30): New `PickList` (control): a keyboard-navigable list where choosing a row calls `onPick(key)` at once. `items` (`{ key, title, description?, disabled? }`, exported as `PickListItem`), `onPick`, `ariaLabel`, `maxHeight` (a CSS length; the list scrolls beyond it, applied inline as `max-height`), `empty`, `className`, `ref`. A `role="listbox"` with roving focus: one Tab stop, Up, Down, Home and End move and skip disabled rows, Enter, Space or a click picks; arrow keys never pick. Rows have a hairline between them, `bg.hover` on hover and focus, and the list's corners follow surface depth.
+- **0.9.0** (2026-11-30): New `PickList` (control): a keyboard-navigable list where choosing a row calls `onPick(key)` at once. `items` (`{ key, title, description?, disabled? }`, exported as `PickListItem`), `onPick`, `ariaLabel`, `maxHeight` (a CSS length; the list scrolls beyond it, applied inline as `max-height`), `empty`, `className`, `ref`. A `role="listbox"` with roving focus: one Tab stop, Up, Down, Home and End move and skip disabled rows, Enter, Space or a click picks (once per press; a held key does not repeat it); arrow keys never pick. Rows have a hairline between them, `bg.hover` on hover and focus, and the list's corners follow surface depth.
 
 <!-- /generated:changelog -->

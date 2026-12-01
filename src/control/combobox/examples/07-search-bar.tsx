@@ -2,7 +2,7 @@
  * A search bar over a catalogue of projects, people and tags. `openOnFocus`
  * shows quick picks while the text is empty; typed text gets suggestions
  * under `group` headers (Type, Status, Rating, Tag), with a rating `icon` and
- * a “＋” `meta` on the tags, which add to the filters where the other groups
+ * a “+” `meta` on the tags, which add to the filters where the other groups
  * replace their own. `autoActivate` is on while there is text, so Enter picks
  * the first suggestion; Escape then Enter searches the text as typed. The
  * Clear `action` empties the text and the filters, and `fullWidth` stretches
@@ -42,7 +42,7 @@ const TAGS: Filter[] = ['Design', 'Research', 'Backend', 'Marketing', 'Hiring'].
   value: label.toLowerCase(),
   label,
   group: 'Tag',
-  meta: '＋',
+  meta: '+',
 }));
 
 const same = (a: Filter, b: Filter) => a.group === b.group && a.value === b.value;

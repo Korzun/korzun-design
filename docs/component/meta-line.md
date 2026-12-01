@@ -33,6 +33,7 @@ Use something else for: many fields, or the same fields across records
 ## Usage
 
 ### Migrating
+
 An app's older MetaLine that drew `·` by default: pass `separator="·"` to keep the look. This MetaLine draws none unless you ask.
 ### Items and pairs
 

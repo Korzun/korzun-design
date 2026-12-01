@@ -180,6 +180,12 @@ Recipes are style fragments that you spread into a rule: `{ ...theme.recipe.inpu
 Recipes that use `$name` references need an empty class with that name in the
 same sheet (`danger: {}`).
 
+Recipe corners are fixed, drawn for one depth. `recipe.row` has the `md`
+corners of depth 1, a row inside a card. A custom row at another depth (on the
+page, or two levels in) keeps the recipe and sets `style={{ borderRadius }}`
+from `useSurfaceRadius()`, the radius where the row renders (see
+[Surface](component/surface.md) and [corners](corners.md)).
+
 ## Do / don't
 
 - Do style with `theme.*` tokens and `createUseStyles`.

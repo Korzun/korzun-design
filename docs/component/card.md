@@ -36,6 +36,7 @@ The header renders only if one of `title`, `subTitle`, `headerAction`,
 - Collapsed content is unmounted, not hidden: child state resets on reopen.
 
 ### Footer
+
 Children in `footer` sit at the end of the bar. A `Space` placed directly in the footer grows to the footer's width, so `<Space justify="between">` pushes a Cancel to the start and Save to the end; a Button directly in the footer stays at the end. A Space nested inside that Space does not grow. `Modal`'s footer behaves the same.
 ### Corners
 

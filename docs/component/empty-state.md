@@ -33,6 +33,7 @@ No `className`. It renders plain `div`s with no `role`; it is not a live
 region.
 
 ### One line inside a card
+
 For a one-line empty message inside a `Card`, use `<Text tone="muted">`. There is no inline variant: EmptyState is the centred block, and a line of muted text is already one component.
 ## Do / don't
 

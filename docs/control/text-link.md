@@ -171,7 +171,7 @@ Exactly one of `to` (a route in the app) or `href` (any other URL).
 | `onClick` | `() => void` |  | Called on a click, and also on a modified click (Ctrl, Cmd, Shift, Alt or a non-primary button), which is otherwise left entirely to the browser. Receives no event. For something the page should do alongside following the link; never navigate from here, use `to`. |
 | `ref` | `Ref<HTMLAnchorElement>` |  | Ref to the `<a>`, e.g. to `.focus()` it. A plain prop; no `forwardRef`. |
 | `to` | `string` |  | Render a react-router `<Link>` to this path. Needs a router above it. |
-| `tone` | `'brand' \| 'inherit'` | `'brand'` | `'brand'` is the link colour, underlined on hover. `'inherit'` takes the surrounding text colour and is always underlined, for a link in coloured or muted text. |
+| `tone` | `'brand' \| 'inherit'` | `'brand'` | `'brand'` is the link colour (`brand.active`). `'inherit'` takes the surrounding text colour, for a link in coloured or muted text. Both are underlined at rest in a softened colour, fully on hover. |
 
 <!-- /generated:props -->
 

@@ -37,9 +37,8 @@ not set (`ProgressCircle`).
 - Controlled: the thumb shows `value`. `onChange` fires with each new snapped
   value (during a drag, on a track press, on a key press); `onChangeEnd`
   fires once when the interaction ends (pointer release, or right after
-  `onChange` for a key). Save in `onChangeEnd`.
-- `onChange` fires live during a drag, so don't save from it; commit in
-  `onChangeEnd`.
+  `onChange` for a key). `onChange` fires live during a drag, so don't save
+  from it; save in `onChangeEnd`.
 - A drag the system cancels (a scroll or other gesture takes the pointer)
   undoes itself: `onChange` reports the value the drag started from, and
   `onChangeEnd` does not fire.

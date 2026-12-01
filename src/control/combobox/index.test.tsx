@@ -630,7 +630,7 @@ describe('Combobox groups, icon and meta', () => {
   const grouped = [
     { value: 'open', label: 'Open', group: 'Status' },
     { value: 'done', label: 'Done', group: 'Status' },
-    { value: 'good', label: 'Good', group: 'Rating', icon: Mark, meta: '＋' },
+    { value: 'good', label: 'Good', group: 'Rating', icon: Mark, meta: '+' },
     { value: 'any', label: 'Anything' },
   ];
 
@@ -667,9 +667,9 @@ describe('Combobox groups, icon and meta', () => {
     const user = userEvent.setup();
     renderWithProviders(<Harness options={grouped} />);
     await user.type(box(), 'o');
-    const good = screen.getByRole('option', { name: 'Good ＋' });
+    const good = screen.getByRole('option', { name: 'Good +' });
     expect(within(good).getByTestId('mark').closest('[aria-hidden="true"]')).not.toBeNull();
-    expect(good).toHaveTextContent('＋');
+    expect(good).toHaveTextContent('+');
   });
 
   it('passes the whole option, group included, to onSelect', async () => {

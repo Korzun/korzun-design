@@ -210,7 +210,7 @@ export default function InlinePassword() {
 | `label` | `string` |  | Visible label above the value. It names the field's group for assistive tech; without one there is no group. |
 | `layout` | `'stacked' \| 'inline'` | `'stacked'` | `'stacked'` (default) puts the label above the value and the actions below it; `'inline'` is one row: label, value on one line with an ellipsis, then the actions, which wrap under the value on a phone. `multiline` is ignored inline. |
 | `multiline` | `boolean` | `false` | Keeps the line breaks of `value` in a `pre`, wrapping lines that are too long. |
-| `onCopy` | `() => void` |  | Called once after Copy has written to the clipboard, not when it fails. |
+| `onCopy` | `() => void` |  | Called once after Copy has written to the clipboard, not when it fails. It fires even if the field unmounted while the write was pending, so a countdown or toast started from it can still end. |
 | `ref` | `Ref<HTMLDivElement>` |  | Ref to the root `<div>`. |
 | `renderValue` | `(value: string) => ReactNode` |  | Draws the shown value, such as digits and symbols in different colours. Copy and Download still use `value`. Not called while a `secret` is hidden. |
 | `secret` | `boolean` | `false` | Shows a fixed row of dots instead of the value until the Show button is pressed. Copy and Download use the real value either way. |
