@@ -1144,7 +1144,7 @@
             "PageActionsMenu",
             "Page"
           ],
-          "text": "`PageActionItem` takes `to` (a router path) like a `Menu` link item: a primary item in the bar renders a link Button, an overflow or menu item a menu link. `PageActionItem` is now `MenuActionItem | MenuLinkItem` plus the bar fields, so code that assumed `onClick` is always present on it needs a check."
+          "text": "**Breaking** for TypeScript: `PageActionItem` takes `to` (a router path) like a `Menu` link item: a primary item in the bar renders a link Button, an overflow or menu item a menu link. `PageActionItem` is now `MenuActionItem | MenuLinkItem` plus the bar fields, so code that assumed `onClick` is always present on it needs a check."
         },
         {
           "version": "0.8.0",
@@ -1366,7 +1366,7 @@
             "PageActionsMenu",
             "Page"
           ],
-          "text": "`PageActionItem` takes `to` (a router path) like a `Menu` link item: a primary item in the bar renders a link Button, an overflow or menu item a menu link. `PageActionItem` is now `MenuActionItem | MenuLinkItem` plus the bar fields, so code that assumed `onClick` is always present on it needs a check."
+          "text": "**Breaking** for TypeScript: `PageActionItem` takes `to` (a router path) like a `Menu` link item: a primary item in the bar renders a link Button, an overflow or menu item a menu link. `PageActionItem` is now `MenuActionItem | MenuLinkItem` plus the bar fields, so code that assumed `onClick` is always present on it needs a check."
         },
         {
           "version": "0.4.0",
@@ -1578,7 +1578,7 @@
             "PageActionsMenu",
             "Page"
           ],
-          "text": "`PageActionItem` takes `to` (a router path) like a `Menu` link item: a primary item in the bar renders a link Button, an overflow or menu item a menu link. `PageActionItem` is now `MenuActionItem | MenuLinkItem` plus the bar fields, so code that assumed `onClick` is always present on it needs a check."
+          "text": "**Breaking** for TypeScript: `PageActionItem` takes `to` (a router path) like a `Menu` link item: a primary item in the bar renders a link Button, an overflow or menu item a menu link. `PageActionItem` is now `MenuActionItem | MenuLinkItem` plus the bar fields, so code that assumed `onClick` is always present on it needs a check."
         },
         {
           "version": "0.4.0",
@@ -1757,7 +1757,7 @@
           "tags": [
             "PageFooterActions"
           ],
-          "text": "`FooterAction` takes `to` (a router path): the item renders a link Button instead of an action, so a Cancel that navigates is a real link. `onClick` is optional on a link item, and `to` excludes `submit` and `form` in the types. `FooterAction` is now a union type (was an interface), so `interface X extends FooterAction` no longer compiles."
+          "text": "**Breaking** for TypeScript: `FooterAction` takes `to` (a router path): the item renders a link Button instead of an action, so a Cancel that navigates is a real link. `onClick` is optional on a link item, and `to` excludes `submit` and `form` in the types. `FooterAction` is now a union type (was an interface), so `interface X extends FooterAction` no longer compiles."
         }
       ]
     },
@@ -16341,7 +16341,7 @@
           "tags": [
             "PageFooterActions"
           ],
-          "text": "`FooterAction` takes `to` (a router path): the item renders a link Button instead of an action, so a Cancel that navigates is a real link. `onClick` is optional on a link item, and `to` excludes `submit` and `form` in the types. `FooterAction` is now a union type (was an interface), so `interface X extends FooterAction` no longer compiles."
+          "text": "**Breaking** for TypeScript: `FooterAction` takes `to` (a router path): the item renders a link Button instead of an action, so a Cancel that navigates is a real link. `onClick` is optional on a link item, and `to` excludes `submit` and `form` in the types. `FooterAction` is now a union type (was an interface), so `interface X extends FooterAction` no longer compiles."
         },
         {
           "version": "0.9.0",
@@ -16351,7 +16351,7 @@
             "PageActionsMenu",
             "Page"
           ],
-          "text": "`PageActionItem` takes `to` (a router path) like a `Menu` link item: a primary item in the bar renders a link Button, an overflow or menu item a menu link. `PageActionItem` is now `MenuActionItem | MenuLinkItem` plus the bar fields, so code that assumed `onClick` is always present on it needs a check."
+          "text": "**Breaking** for TypeScript: `PageActionItem` takes `to` (a router path) like a `Menu` link item: a primary item in the bar renders a link Button, an overflow or menu item a menu link. `PageActionItem` is now `MenuActionItem | MenuLinkItem` plus the bar fields, so code that assumed `onClick` is always present on it needs a check."
         },
         {
           "version": "0.9.0",

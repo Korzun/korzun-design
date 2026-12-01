@@ -270,6 +270,6 @@ One button in a `PageFooterActions` row: an action (`onClick`, or `submit`) or a
 
 ## Changelog
 
-- **0.9.0** (2026-11-30): `FooterAction` takes `to` (a router path): the item renders a link Button instead of an action, so a Cancel that navigates is a real link. `onClick` is optional on a link item, and `to` excludes `submit` and `form` in the types. `FooterAction` is now a union type (was an interface), so `interface X extends FooterAction` no longer compiles.
+- **0.9.0** (2026-11-30): **Breaking** for TypeScript: `FooterAction` takes `to` (a router path): the item renders a link Button instead of an action, so a Cancel that navigates is a real link. `onClick` is optional on a link item, and `to` excludes `submit` and `form` in the types. `FooterAction` is now a union type (was an interface), so `interface X extends FooterAction` no longer compiles.
 
 <!-- /generated:changelog -->
