@@ -51,9 +51,15 @@ keyboard focus (`:focus-within` where `:has()` is unsupported). `onClick` is a t
 Follows depth: 16px (`radius.lg`) on the page, 8px (`md`) in a Card, `sm`
 deeper. Content inside it steps down one level. See [corners](../corners.md).
 
+Content in the row's corner, against its padding on both sides (a cover, the
+tallest thing in the row), takes `useCornerRadius()` instead, called inside the
+row: the row's radius minus its 7px inset (1px border, 6px padding), so 9px on
+the page, 1px in a Card and 0 deeper. See [A cover in the corner](#a-cover-in-the-corner).
+
 ## Do / don't
 
 - Place it on the page or inside a `Card`; its corners follow.
+- Do give a cover or thumbnail in the row's corner `useCornerRadius()`; don't subtract the row's padding yourself.
 - Don't rely on `onClick` as the only way to reach an action from the keyboard.
 - Do make a row that opens a page a link row (`to` or `href`), never `onClick` with `navigate()`: it is focusable and middle-click works.
 
@@ -154,6 +160,74 @@ export default function LinkRows() {
 }
 ```
 
+### A cover in the corner
+
+A cover is the tallest thing in its row, so it sits against the row's padding on three sides, in
+the row's corners. It takes `useCornerRadius()`, called inside the row: the row's radius minus
+its 7px inset, so its curve follows the row's. That is 9px on the page and 1px in a Card.
+
+```tsx
+import { Card, CardRow, Space, Text, useCornerRadius } from '@korzun/design/component';
+import { createUseStyles } from '@korzun/design/theme';
+
+const useStyle = createUseStyles({
+  cover: {
+    display: 'block',
+    width: 48,
+    height: 72,
+    objectFit: 'cover',
+    borderRadius: ({ radius }: { radius: string }) => radius,
+  },
+});
+
+const coverOf = (hue: number) =>
+  'data:image/svg+xml,' +
+  encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" width="96" height="144"><rect width="96" height="144" fill="hsl(${hue} 45% 40%)"/><rect x="12" y="24" width="72" height="4" fill="hsl(${hue} 60% 85%)"/><rect x="12" y="34" width="48" height="4" fill="hsl(${hue} 60% 85%)"/></svg>`
+  );
+
+/** Rendered inside a CardRow, so the hook reads that row's corner. */
+const Cover = ({ hue, title }: { hue: number; title: string }) => {
+  const styles = useStyle({ radius: useCornerRadius() });
+  return <img className={styles.cover} src={coverOf(hue)} alt={`Cover of ${title}`} />;
+};
+
+const Book = ({ hue, title, author }: { hue: number; title: string; author: string }) => (
+  <CardRow>
+    <Space align="start">
+      <Cover hue={hue} title={title} />
+      <Space direction="vertical" gap="xxs">
+        <Text>{title}</Text>
+        <Text size="sm" tone="muted">
+          {author}
+        </Text>
+      </Space>
+    </Space>
+  </CardRow>
+);
+
+export default function CoverInCorner() {
+  return (
+    <Space direction="vertical" gap="xl">
+      <Space direction="vertical" gap="xs">
+        <Text size="sm" tone="muted">
+          On the page: 16px row, 9px cover
+        </Text>
+        <Book hue={20} title="Middlemarch" author="George Eliot" />
+      </Space>
+      <Space direction="vertical" gap="xs">
+        <Text size="sm" tone="muted">
+          In a Card: 8px row, 1px cover
+        </Text>
+        <Card title="Shelf">
+          <Book hue={210} title="Villette" author="Charlotte Brontë" />
+        </Card>
+      </Space>
+    </Space>
+  );
+}
+```
+
 <!-- /generated:examples -->
 
 <!-- generated:props -->
@@ -181,9 +255,13 @@ A row is plain, clickable (`onClick`), or a link (`to` or `href`, which need a `
 | --- | --- | --- |
 | `theme.color.bg.card` | `#FCFCFC` | `#1A1B1E` |
 | `theme.color.border.focus` | `#0758d9` | `#3696fe` |
+| `theme.radius.circle` | `50%` | `50%` |
+| `theme.radius.lg` | `16px` | `16px` |
 | `theme.radius.md` | `8px` | `8px` |
+| `theme.radius.pill` | `999px` | `999px` |
 | `theme.radius.sm` | `4px` | `4px` |
 | `theme.recipe.card.shell` | [recipe](../tokens.md#recipe) | [recipe](../tokens.md#recipe) |
+| `theme.recipe.card.shell.borderWidth` | [recipe](../tokens.md#recipe) | [recipe](../tokens.md#recipe) |
 | `theme.recipe.focusRing` | [recipe](../tokens.md#recipe) | [recipe](../tokens.md#recipe) |
 | `theme.zIndex.base` | `1` | `1` |
 
@@ -193,6 +271,7 @@ A row is plain, clickable (`onClick`), or a link (`to` or `href`, which need a `
 
 ## Changelog
 
+- **0.11.0** (2026-12-02): New `useCornerRadius()` (`@korzun/design/component`): called inside a surface, it returns the radius for content in that surface's corner, against its padding on both sides (a cover or thumbnail in a `CardRow`): the surface's radius minus its inset (border plus padding), as a CSS length clamped at `0px`. In a `CardRow` that is `9px` on the page, `1px` in a Card and `0px` deeper. `CardRow`, `Card` (by `size`) and `Alert` now provide their radius and inset to the content, defined once beside the padding that creates them; the nearest surface wins. Inside `Page`, `Modal`, `Popover` or `Surface` it returns the depth radius, and with no surface `radius.md`. No visual change, and no token or padding changes.
 - **0.10.0** (2026-12-01): **Breaking (TypeScript):** `ChipProps`, `CardProps` and `CardRowProps` are now union types (was an interface for Chip, object types for Card and CardRow), so `interface X extends ChipProps` no longer compiles (TS2312); write a `type` intersection instead (`type X = ChipProps & { … }`). Runtime behaviour is unchanged.
 - **0.10.0** (2026-12-01): New `to` and `href` (with `external`), plus `linkLabel`, required with either: an `<a>` named by `linkLabel` comes first in the row, its `::after` overlay covers the row, controls inside are raised above it and keep their own clicks, and the row draws the focus ring while the link has keyboard focus. Excludes `onClick` in the types. `CardRowProps` is now a union type.
 - **0.5.0** (2026-11-24): Surface depth: corners are concentric site-wide with no radius props. `Page` provides depth 0, `Dialog` 1, and `Card`, `CardRow` and `Alert` each provide one level deeper than where they sit; `Popover` (so `Menu` and the `Select` list) provides a fixed 2. Depth 0 is `radius.lg`, 1 is `md`, 2 and deeper is `sm`. `Button`, `Select`, `Card`, `CardRow` and `Alert` follow it; an explicit `Button radius` or `Select surface` still wins. With no `Page`, `Dialog`, `Card`, `CardRow`, `Alert` or `Surface` above it, a component keeps its 0.4.0 look; a bare `Card` (no `Page`) still counts as depth 0 and gives its contents depth 1, so its Buttons and nested Cards change as below.

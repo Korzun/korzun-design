@@ -30,12 +30,34 @@ Find where the element sits, then read its radius from this table:
 | Inside one of those | `sm` | a chip inside an input, controls in a nested Card, CardRow, inset box (`Surface`) or Popover (automatic), a menu item, a Switch track in a shaded row |
 | Flush with its parent (zero inset, edges touch) | the parent's radius | an unlabelled Select's trigger, an input filling its row |
 | Inset 4px or less from its parent | `calc(parent − inset)` | a Switch thumb 2px inside a 4px track is 2px |
+| In a surface's corner: against its padding on both sides of the corner, at any inset | `calc(surface − inset)`, from `useCornerRadius()` | a book cover in a `CardRow`: 16 − 7 = 9px on the page |
 | A small control with no nearby corner | `pill` / `circle` | a Switch in a full-width card header |
 | A floating layer (popover, menu, dropdown, toast) | `md`, plus `shadow.hoverLift` or `recipe.glass` | its items are `sm` |
 
 **Step down one token per level** (`lg` → `md` → `sm`). Do not subtract the
 padding: a Card has 13px of inset, but the inputs inside it are `md` (8px), not
-16 − 13 = 3px. Exact subtraction applies only to tight insets of 4px or less.
+16 − 13 = 3px. Exact subtraction applies only to tight insets of 4px or less,
+and to content in a corner (below).
+
+### Content in a corner
+
+Content that touches a surface's padding on both sides of one of its corners
+(a cover, thumbnail, avatar or media block, the tallest thing in its row)
+takes the surface's radius minus its inset, whatever the inset: `calc(surface
+radius − inset)`, never below 0. The inset is measured from the surface's
+outer edge, border plus padding. A `CardRow` has a 1px border and 6px padding,
+so a cover in it is 16 − 7 = 9px on the page, 8 − 7 = 1px in a Card, and 0
+deeper.
+
+This differs from the step-down rule because here the two curves sit side by
+side, a few pixels apart, and a mismatch shows: an 8px cover in a 16px row's
+corner bulges away from the row's curve. Content that floats inside a surface,
+clear of its corners (the inputs in a Card body, with a header above them),
+keeps the step-down rule: they are `md`, not 16 − 13 = 3px.
+
+Read the value with `useCornerRadius()` from inside the surface; `Card`,
+`CardRow` and `Alert` provide their radius and inset, so you never write the
+inset yourself. See [surface](component/surface.md#usecornerradius).
 
 ## It's automatic
 
@@ -95,7 +117,23 @@ const useStyles = createUseStyles((theme: Theme) => ({
 }));
 ```
 
+Content in a surface's corner reads its radius from the hook, called inside
+the surface (here, rendered inside a `CardRow`):
+
+```tsx
+const useCoverStyles = createUseStyles({
+  cover: { borderRadius: ({ radius }: { radius: string }) => radius },
+});
+
+const Cover = ({ src }: { src: string }) => {
+  const styles = useCoverStyles({ radius: useCornerRadius() }); // 9px in a row on the page
+  return <img className={styles.cover} src={src} alt="" />;
+};
+```
+
 - Never write a literal `borderRadius` (`'12px'`, `'50%'`). The only
-  non-token form allowed is `calc(theme.radius.X ± Npx)` for tight insets.
+  non-token forms allowed are `calc(theme.radius.X ± Npx)` for tight insets
+  and `useCornerRadius()` for content in a corner; never subtract a
+  component's padding yourself (`max(0px, 16px - 7px)`).
 - A 1px inset works the other way too: `Card size="small"` is
   `calc(radius.md + 1px)` so its flush `md` children stay concentric.

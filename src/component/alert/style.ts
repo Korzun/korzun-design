@@ -1,4 +1,11 @@
 import { createUseStyles, type Theme } from '../../theme/index.js';
+import { sumLengths } from '../surface/index.js';
+
+/** The alert's border, transparent until a tone colours it. */
+const BORDER_WIDTH = '1px';
+
+/** From the alert's outer edge to its content: the border plus `space.lg` padding. */
+export const alertInset = (theme: Theme): string => sumLengths(BORDER_WIDTH, theme.space.lg);
 
 const tone = (chip: Theme['color']['chip']['warning']) => ({
   backgroundColor: chip.bg,
@@ -14,7 +21,7 @@ export const useStyle = createUseStyles((theme: Theme) => ({
     justifyContent: 'space-between',
     gap: theme.space.md,
     padding: theme.space.lg,
-    border: '1px solid transparent',
+    border: `${BORDER_WIDTH} solid transparent`,
     borderRadius: theme.radius.lg,
     fontSize: theme.fontSize.md,
     lineHeight: theme.lineHeight.body,

@@ -3,8 +3,14 @@ import { MouseEvent, ReactNode, useCallback } from 'react';
 import { Link } from 'react-router';
 
 import { isModifiedClick } from '../../shared/modified-click.js';
-import { depthClass, SurfaceDepthProvider, useSurfaceDepth } from '../surface/index.js';
-import { useStyle } from './style.js';
+import { useTheme } from '../../theme/index.js';
+import {
+  depthClass,
+  radiusForDepth,
+  SurfaceDepthProvider,
+  useSurfaceDepth,
+} from '../surface/index.js';
+import { cardRowInset, useStyle } from './style.js';
 
 type CardRowBaseProps = {
   /** Row content. It sits one surface level deeper than the row. Controls in it stay above a link row's overlay and keep their own clicks. */
@@ -53,7 +59,7 @@ export type CardRowProps = CardRowBaseProps &
       }
   );
 
-/** A compact bordered row; its corners follow where it sits. */
+/** A compact bordered row; its corners follow where it sits. Content in its corner takes `useCornerRadius()`. */
 export const CardRow = ({
   children,
   external = false,
@@ -63,6 +69,7 @@ export const CardRow = ({
   to,
 }: CardRowProps) => {
   const styles = useStyle();
+  const theme = useTheme();
   const depth = useSurfaceDepth() ?? 0;
 
   const handleBookKeyDown = useCallback(
@@ -104,7 +111,13 @@ export const CardRow = ({
           {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
         />
       ) : null}
-      <SurfaceDepthProvider depth={depth + 1}>{children}</SurfaceDepthProvider>
+      <SurfaceDepthProvider
+        depth={depth + 1}
+        cornerRadius={radiusForDepth(theme.radius, depth)}
+        cornerInset={cardRowInset(theme)}
+      >
+        {children}
+      </SurfaceDepthProvider>
     </div>
   );
 };

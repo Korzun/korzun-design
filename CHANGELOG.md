@@ -1,8 +1,10 @@
 # Changelog
 
-## 0.11.0 — 2026-12-01
+## 0.11.0 — 2026-12-02
 
 - [Timeline] New `branches` on an item (`TimelineBranch[]`, type exported from `@korzun/design/component`): entries that join the line from the side, such as records merged into this one, ported from Bookplate's lineage merge rows. Each branch takes an item's `title`, `meta`, `description`, `icon` and `tone`, sits under the item's text as a nested `ol`, and joins the main line on a `radius.md` curve. On the last item the line runs on to its last branch. Items without branches render as before; the bottom spacing moved from the text column to the `li`, with the same result.
+- [Surface, CardRow, Card, Alert] New `useCornerRadius()` (`@korzun/design/component`): called inside a surface, it returns the radius for content in that surface's corner, against its padding on both sides (a cover or thumbnail in a `CardRow`): the surface's radius minus its inset (border plus padding), as a CSS length clamped at `0px`. In a `CardRow` that is `9px` on the page, `1px` in a Card and `0px` deeper. `CardRow`, `Card` (by `size`) and `Alert` now provide their radius and inset to the content, defined once beside the padding that creates them; the nearest surface wins. Inside `Page`, `Modal`, `Popover` or `Surface` it returns the depth radius, and with no surface `radius.md`. No visual change, and no token or padding changes.
+- [General] Docs: [corners](docs/corners.md) gains the corner rule. Content in a surface's corner takes `calc(surface radius − inset)` at any inset, read from `useCornerRadius()`; content that floats inside a surface keeps the step-down rule.
 
 ## 0.10.0 — 2026-12-01
 

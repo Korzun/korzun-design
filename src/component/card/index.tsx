@@ -9,7 +9,7 @@ import { DividerBodyProvider } from '../divider/index.js';
 import { FooterSlotProvider } from '../space/footer-slot-context.js';
 import { depthClass, SurfaceDepthProvider, useSurfaceDepth } from '../surface/index.js';
 import { CardHeaderActionProvider } from './header-action-context.js';
-import { useStyle } from './style.js';
+import { cardInset, cardPadding, cardRadius, useStyle } from './style.js';
 
 declare const process: { env: { NODE_ENV?: string } };
 
@@ -190,7 +190,11 @@ export const Card = ({
       onClick={onClick}
       onKeyDown={handleKeyDown}
     >
-      <SurfaceDepthProvider depth={depth + 1}>
+      <SurfaceDepthProvider
+        depth={depth + 1}
+        cornerRadius={cardRadius(theme, depth, size)}
+        cornerInset={cardInset(theme, size)}
+      >
         {(title || subTitle || headerAction || onClickHeader || isCollapsible) && (
           <div
             className={cx(style.header, {
@@ -236,10 +240,7 @@ export const Card = ({
         )}
         {visibleChildren && (
           <div className={cx(style.content, style[size])}>
-            <DividerBodyProvider
-              padding={size === 'large' ? theme.space.xl : '1px'}
-              depth={depth + 1}
-            >
+            <DividerBodyProvider padding={cardPadding(theme, size)} depth={depth + 1}>
               {visibleChildren}
             </DividerBodyProvider>
           </div>

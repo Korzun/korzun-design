@@ -1,5 +1,22 @@
 import { stretchedLinkStyles } from '../../shared/stretched-link.js';
 import { createUseStyles, type Theme } from '../../theme/index.js';
+import { radiusForDepth, sumLengths } from '../surface/index.js';
+
+type CardSize = 'small' | 'large';
+
+/** The body padding for a size: 1px for a small card's flush list rows, `space.xl` for a large one. */
+export const cardPadding = (theme: Theme, size: CardSize): string =>
+  size === 'small' ? '1px' : theme.space.xl;
+
+/** From the card's outer edge to its body: the shell's border plus the body padding. */
+export const cardInset = (theme: Theme, size: CardSize): string =>
+  sumLengths(String(theme.recipe.card.shell.borderWidth), cardPadding(theme, size));
+
+/** The card's own corner at a depth; a small card is 1px over the next step down. */
+export const cardRadius = (theme: Theme, depth: number, size: CardSize): string =>
+  size === 'small'
+    ? `calc(${depth <= 0 ? theme.radius.md : theme.radius.sm} + 1px)`
+    : radiusForDepth(theme.radius, depth);
 
 export const useStyle = createUseStyles((theme: Theme) => ({
   root: {
@@ -8,14 +25,14 @@ export const useStyle = createUseStyles((theme: Theme) => ({
   // Corners follow the depth the card sits at (lg, md, sm). A small card insets its content
   // by 1px, so on a page it is md + 1px: concentric with the md-cornered children (covers,
   // rows) that sit flush inside it; deeper it is sm + 1px.
-  depth0: { '&$small': { borderRadius: `calc(${theme.radius.md} + 1px)` } },
+  depth0: { '&$small': { borderRadius: cardRadius(theme, 0, 'small') } },
   depth1: {
     borderRadius: theme.radius.md,
-    '&$small': { borderRadius: `calc(${theme.radius.sm} + 1px)` },
+    '&$small': { borderRadius: cardRadius(theme, 1, 'small') },
   },
   depth2: {
     borderRadius: theme.radius.sm,
-    '&$small': { borderRadius: `calc(${theme.radius.sm} + 1px)` },
+    '&$small': { borderRadius: cardRadius(theme, 2, 'small') },
   },
   header: {
     ...theme.recipe.card.header,
@@ -44,9 +61,9 @@ export const useStyle = createUseStyles((theme: Theme) => ({
   spacer: { flexGrow: 1 },
   content: {
     '&$small': {
-      padding: '1px',
+      padding: cardPadding(theme, 'small'),
     },
-    '&$large': { padding: theme.space.xl },
+    '&$large': { padding: cardPadding(theme, 'large') },
   },
   titleGroup: {
     display: 'flex',

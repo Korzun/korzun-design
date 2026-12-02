@@ -42,7 +42,7 @@ export {
 } from './progress-circle/index.js';
 export { Spinner, type SpinnerProps } from './spinner/index.js';
 export { Space, type SpaceProps, type Gap } from './space/index.js';
-export { Surface, useSurfaceRadius, type SurfaceProps } from './surface/index.js';
+export { Surface, useCornerRadius, useSurfaceRadius, type SurfaceProps } from './surface/index.js';
 export { Table, type TableColumn, type TableProps } from './table/index.js';
 export { Text, type TextProps } from './text/index.js';
 export { ThemeSetting, type ThemeSettingProps } from './theme-setting/index.js';
