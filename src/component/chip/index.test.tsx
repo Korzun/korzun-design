@@ -209,7 +209,7 @@ describe('Chip', () => {
   });
 
   it.each(['md', 'sm'] as const)(
-    'gives a removable %s chip the same box model as a plain one, so height and baseline match',
+    'gives a removable %s chip the same line height and padding as a plain one',
     (size) => {
       renderWithProviders(
         <>
@@ -221,13 +221,9 @@ describe('Chip', () => {
       );
       const plain = getComputedStyle(screen.getByText('Plain'));
       const removable = getComputedStyle(screen.getByText('Removable').parentElement!);
-      for (const prop of [
-        'display',
-        'lineHeight',
-        'paddingTop',
-        'paddingBottom',
-        'verticalAlign',
-      ] as const) {
+      // Display differs (inline-block vs inline-flex); chip.layout.test.tsx checks
+      // the rendered height and baseline in a real browser.
+      for (const prop of ['lineHeight', 'paddingTop', 'paddingBottom', 'verticalAlign'] as const) {
         expect(removable[prop], prop).toBe(plain[prop]);
       }
     }

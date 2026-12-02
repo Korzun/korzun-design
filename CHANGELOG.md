@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.12.0 — 2026-12-02
+
+- [Chip] A chip takes any children and stays one line. Before, a chip was an inline `<span>` built on inline flow, so a block-level child (a `<Space as="span">`, which is `display: flex`, or a `div`) broke it across lines and a removable chip's × dropped under the label (Bookplate's library search bar). Now a plain chip is `inline-block` and a removable one an `inline-flex` row of the label and the × (`gap: space.xxs` in place of the ×'s left margin). Pointer, hover, focus rings, the touch overlay and the depth radii are unchanged. A real-browser test (`chip.layout.test.tsx`) checks every size and kind with a "Key value" `Space` label and with key + icon + value. The docs now show both patterns, including the inline icon (14px, 12px in an `xs` tag, lowered by `space.xxs` with `-space.xxs` block margins).
+  - Geometry, in a flex row (`Space`, the usual place): unchanged at the default line height. Under an inherited line height other than `normal` an md chip used to grow with it (29px at 1.6); it is now 23px everywhere, since the root sets `line-height: normal` (sm and xs keep `lineHeight.tight`).
+  - Geometry, inline in running text: a chip is now one inline box, so its padding and border count in the line's height. An md chip makes its line 23px (before, the chip was 22px and its padding overlapped the lines above and below); sm and xs add under 1px to a 16px line at `normal` line height and nothing at 1.3. Chip heights are now the same inline and in a row (md 23px, sm 16.4px, xs 13.6px; inline they were 22, 16.2 and 14px).
+- [General] Real-layout tests: a third Vitest project, `layout`, runs `src/**/*.layout.test.tsx` in headless Chromium (`@vitest/browser-playwright`), for line wrapping, boxes and baselines that jsdom cannot measure. CI installs Chromium before `npm test`; locally run `npx playwright install chromium` once.
+
 ## 0.11.0 — 2026-12-02
 
 - [Timeline] New `branches` on an item (`TimelineBranch[]`, type exported from `@korzun/design/component`): entries that join the line from the side, such as records merged into this one, ported from Bookplate's lineage merge rows. Each branch takes an item's `title`, `meta`, `description`, `icon` and `tone`, sits under the item's text as a nested `ol`, and joins the main line on a `radius.md` curve. On the last item the line runs on to its last branch. Items without branches render as before; the bottom spacing moved from the text column to the `li`, with the same result.

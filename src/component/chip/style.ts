@@ -42,7 +42,13 @@ const toneRules = (theme: Theme) =>
   ) as Record<`tone-${ChipTone}`, object>;
 
 export const useStyle = createUseStyles((theme: Theme) => ({
+  // An inline box of its own, never an inline span: a span's content flows with the
+  // line around it, so a block-level child (a `Space`, a `div`) broke the chip across
+  // lines. `normal` line height keeps the md chip's height wherever it sits, the same
+  // as the text-only chip had in a flex row.
   root: {
+    display: 'inline-block',
+    lineHeight: 'normal',
     padding: `${theme.space.xs} ${theme.space.md}`,
     borderRadius: theme.radius.md,
     fontSize: theme.fontSize.sm,
@@ -97,11 +103,22 @@ export const useStyle = createUseStyles((theme: Theme) => ({
     textDecoration: 'none',
     '&$label': { color: 'inherit' },
   },
-  // The label of a removable chip: an inline span, so the chip stays inline like
-  // a plain one and has the same height and baseline.
+  // A removable chip: one non-wrapping flex row of the label and the ×, so the ×
+  // stays on the label's line whatever the label holds. The chip's baseline is the
+  // label's first line, so it sits in text like a plain chip.
+  removable: {
+    display: 'inline-flex',
+    alignItems: 'center',
+    flexWrap: 'nowrap',
+    gap: theme.space.xxs,
+    maxWidth: '100%',
+  },
+  // The label of a removable chip: a flex item, so a block container, and any
+  // children (text, a `Space`, an icon) lay out inside it as they would in a plain chip.
   // Padding and an equal negative margin give the focus ring room around the text
   // without moving the label.
   label: {
+    minWidth: 0,
     borderRadius: theme.radius.sm,
     padding: `0 ${theme.space.xxs}`,
     margin: `0 -${theme.space.xxs}`,
@@ -109,11 +126,12 @@ export const useStyle = createUseStyles((theme: Theme) => ({
   remove: {
     position: 'relative',
     display: 'inline-flex',
-    verticalAlign: 'middle',
+    flexShrink: 0,
     alignItems: 'center',
-    // Negative block margins: the × is centred on the label without ever making the
-    // line box taller than a plain chip's.
-    margin: `-1em 0 -1em ${theme.space.xxs}`,
+    // Negative block margins: the × (taller than an sm or xs line) is centred on the
+    // label without ever making the chip taller than a plain one. The chip's gap
+    // spaces it from the label.
+    margin: '-1em 0',
     background: 'none',
     border: 'none',
     padding: 0,
