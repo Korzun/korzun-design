@@ -1,5 +1,5 @@
 {
-  "version": "0.12.0",
+  "version": "0.13.0",
   "modules": [
     {
       "id": "component/card",
@@ -1083,7 +1083,7 @@
         "PageWidthValue"
       ],
       "importLine": "import { Page, type PageProps, type PageTypeValue, type PageWidthValue } from '@korzun/design/component'",
-      "body": "The `<main>` of every screen: a centred 800px column (gutter `space.xxl`; `width` widens it) that\nstacks its children vertically with a fixed gap. A screen is a `Page` holding a\nvertical stack of `Card`s, one per feature. Page also owns the screen's chrome:\nthe mobile back button, the header actions (a bar on desktop, a floating `⋯`\nmenu on mobile), and the footer actions row.\n\nUse something else for: a sign-in or splash screen with no chrome\n(`type=\"minimal\"` here, then lay it out yourself), a section inside a screen\n(`Card`).\n\n## Usage\n\n### Header slot\n\n`header` is the page's own content for the header row, the row the desktop\nactions bar occupies. Pass a search bar there rather than rendering it as the\nfirst child: as a child it would sit below the reserved row and start this page\nlower than every other page.\n\n### Setting the tab title\n\n`documentTitle` sets the browser tab. Wrap the app in a\n[DocumentTitleProvider](./document-title.md) to give every page one scheme\n(\"Settings · Bookplate\"); without one it sets the tab to exactly that text. An\nempty string counts as no title: the app name under a provider, the tab left\nalone without one.\n\n### Behaviour\n\n- Page marks everything inside it (header, content, footer actions, every `type`) as surface depth 0, so controls and cards inside pick their corner radius from where they sit; see `Surface`.\n- **The header row is always reserved on default pages**, even with no actions\n  and no `header` (min-height `2.25rem` on desktop), so content starts at the\n  same height on every page. On mobile the row collapses (`display: contents`).\n- On mobile the back button and the actions menu sit in a **sticky** row at the\n  top that rides up with the page and then pins (at\n  `theme.layout.floatingControlTopBase`); it also renders on `minimal` pages\n  if you pass `back` or `headerActions`.\n- While a [StickyBar](./sticky-bar.md) inside the page is open, the page reserves its height under the content (and `bottomNav` lifts the bar above `NavMobile`), so the bar never covers the last row.\n- `footerActions` is a plain `PageFooterActions` row after the children. It is\n  not sticky.\n- The column gap is `theme.fontSize.md` (0.875rem), a historical value, not a\n  `space` token.\n- `PageActionItem` and `FooterAction` are exported from\n  `@korzun/design/control`, not from `component`.\n- No `className`.\n\n## Do / don't\n\n- Do make each feature its own `Card`, as direct children of `Page`.\n- Do pass `bottomNav` on every page shown under `NavMobile`.\n- Do mark the one or two main actions `primary: true` so desktop shows them as\n  buttons rather than burying them in \"More…\".\n- Don't render your own search bar as the first child; use `header`.\n- Don't wrap Page in another `<main>`; it is the `<main>`.\n- Don't rely on `back` for desktop navigation.",
+      "body": "The `<main>` of every screen: a centred 800px column (gutter `space.xxl`; `width` widens it) that\nstacks its children vertically with a fixed gap. A screen is a `Page` holding a\nvertical stack of `Card`s, one per feature. Page also owns the screen's chrome:\nthe back button, the header actions (a bar on desktop, a floating `⋯`\nmenu on mobile), and the footer actions row.\n\nUse something else for: a sign-in or splash screen with no chrome\n(`type=\"minimal\"` here, then lay it out yourself), a section inside a screen\n(`Card`).\n\n## Usage\n\n### Header slot\n\n`header` is the page's own content for the header row, the row the desktop\nactions bar occupies. Pass a search bar there rather than rendering it as the\nfirst child: as a child it would sit below the reserved row and start this page\nlower than every other page.\n\n### Setting the tab title\n\n`documentTitle` sets the browser tab. Wrap the app in a\n[DocumentTitleProvider](./document-title.md) to give every page one scheme\n(\"Settings · Bookplate\"); without one it sets the tab to exactly that text. An\nempty string counts as no title: the app name under a provider, the tab left\nalone without one.\n\n### Behaviour\n\n- Page marks everything inside it (header, content, footer actions, every `type`) as surface depth 0, so controls and cards inside pick their corner radius from where they sit; see `Surface`.\n- **The header row is always reserved on default pages**, even with no actions\n  and no `header` (min-height `2.25rem` on desktop), so content starts at the\n  same height on every page. On mobile the row collapses (`display: contents`).\n- **`back` shows a back button at every width.** On desktop it leads the\n  header row, before `header` and the actions bar: the same glass circle as on\n  mobile, sized to the row's `2.25rem` floor so the row is no taller than on a\n  page without `back`. It keeps its size; `header` and the actions bar share\n  the rest of the row, and the actions trigger stays hard right.\n- On mobile the back button (46px) and the actions menu sit in a **sticky** row\n  at the top that rides up with the page and then pins (at\n  `theme.layout.floatingControlTopBase`); it also renders on `minimal` pages\n  if you pass `back` or `headerActions`. A `minimal` page has no header row,\n  so there `back` shows on mobile only.\n- Each width shows one copy of the back button and hides the other with\n  `display: none`, so there is only one \"Back\" button in the accessibility\n  tree. In jsdom, which applies no media queries, both are in the DOM: scope\n  queries with `within(document.querySelector('header'))`.\n- While a [StickyBar](./sticky-bar.md) inside the page is open, the page reserves its height under the content (and `bottomNav` lifts the bar above `NavMobile`), so the bar never covers the last row.\n- `footerActions` is a plain `PageFooterActions` row after the children. It is\n  not sticky.\n- The column gap is `theme.fontSize.md` (0.875rem), a historical value, not a\n  `space` token.\n- `PageActionItem` and `FooterAction` are exported from\n  `@korzun/design/control`, not from `component`.\n- No `className`.\n\n## Do / don't\n\n- Do make each feature its own `Card`, as direct children of `Page`.\n- Do pass `bottomNav` on every page shown under `NavMobile`.\n- Do mark the one or two main actions `primary: true` so desktop shows them as\n  buttons rather than burying them in \"More…\".\n- Don't render your own search bar as the first child; use `header`.\n- Don't wrap Page in another `<main>`; it is the `<main>`.\n- Do pass `back` on a detail page (a book, a series) whose parent is a list:\n  it is the way back on desktop as well as on mobile.\n- Don't render your own `BackButton` in `header` as well as passing `back`;\n  `back` already puts one in the header row.",
       "examples": [
         {
           "file": "src/component/page/examples/01-basic.tsx",
@@ -1122,7 +1122,7 @@
           "slug": "back-and-actions-on-mobile",
           "order": 5,
           "title": "Back and actions on mobile",
-          "description": "On a phone `back` shows a round back button and `headerActions` collapses into\none \"More actions\" menu beside it, in a sticky row at the top. The `header`\ncontent, a search field here, leads the page content.",
+          "description": "On a phone `back` shows the 46px round back button and `headerActions`\ncollapses into one \"More actions\" menu beside it, in a sticky row at the top.\nThe `header` content, a search field here, leads the page content. On desktop\nthe same page puts a header-row-sized back button first in the header row,\nthen the search field, then the actions bar (see [Back](#back)).",
           "code": "import { Card, Page, Space, Text } from '@korzun/design/component';\nimport { TextInput } from '@korzun/design/control';\nimport { useState } from 'react';\n\nexport default function BackAndActionsOnMobile() {\n  const [query, setQuery] = useState<string | undefined>('');\n  const [last, setLast] = useState('nothing yet');\n  return (\n    <Page\n      back=\"/library\"\n      header={<TextInput name=\"search\" placeholder=\"Search\" value={query} onChange={setQuery} />}\n      headerActions={[\n        { label: 'Edit', onClick: () => setLast('Edit'), primary: true },\n        { label: 'Delete', onClick: () => setLast('Delete'), danger: true, separatorBefore: true },\n      ]}\n    >\n      <Card title=\"Dune\">\n        <Space direction=\"vertical\">\n          <Text>Searching for: {query || 'nothing'}</Text>\n          <Text tone=\"muted\">Last action: {last}</Text>\n        </Space>\n      </Card>\n    </Page>\n  );\n}\n",
           "viewport": "mobile"
         },
@@ -1167,6 +1167,14 @@
           "description": "`type=\"form\"` centres a `layout.formWidth` column in the viewport, for a sign-in\nor a set-password screen. `header` (a logo) sits above the children, with\n`space.xxxxl` between them and `space.xxl` between the children. There is no\nactions bar or back button: `headerActions`, `back` and `footerActions` are ignored.",
           "code": "import { Card, Heading, Page, Space } from '@korzun/design/component';\nimport { Button, TextInput } from '@korzun/design/control';\nimport { useState } from 'react';\n\nexport default function Form() {\n  const [email, setEmail] = useState<string | undefined>();\n  return (\n    <Page type=\"form\" documentTitle=\"Reset password\" header={<Heading level={1}>Acme</Heading>}>\n      <Card>\n        <Space as=\"form\" direction=\"vertical\" gap=\"xxl\">\n          <TextInput\n            name=\"email\"\n            ariaLabel=\"Email\"\n            placeholder=\"Email\"\n            value={email}\n            onChange={setEmail}\n          />\n          <Button type=\"primary\" submit>\n            Send reset link\n          </Button>\n        </Space>\n      </Card>\n      <Button to=\"/sign-in\">Back to sign in</Button>\n    </Page>\n  );\n}\n",
           "viewport": "screen"
+        },
+        {
+          "file": "src/component/page/examples/11-back.tsx",
+          "slug": "back",
+          "order": 11,
+          "title": "Back",
+          "description": "`back` puts a round back button at the start of the header row on desktop,\nand in the sticky row at the top on a phone. It is sized to the header row,\nso a page with `back` starts its content at the same height as one without.",
+          "code": "import { Card, Page, Text } from '@korzun/design/component';\n\nexport default function Back() {\n  return (\n    <Page back=\"/library\">\n      <Card title=\"Dune\">\n        <Text>Frank Herbert, 1965.</Text>\n      </Card>\n    </Page>\n  );\n}\n"
         }
       ],
       "preview": {
@@ -1199,7 +1207,7 @@
               "name": "back",
               "type": "string",
               "required": false,
-              "description": "Route path for the back button, which shows on mobile only. It navigates to the path with `state: { restoreScroll: true }` (a new history entry); needs a react-router router above the page."
+              "description": "Route path for the back button, which shows at every width: on desktop at the start of the header row, sized to the row, and on mobile in the sticky row at the top, beside the actions menu. It navigates to the path with `state: { restoreScroll: true }` (a new history entry); needs a react-router router above the page. Ignored on `form`; `minimal` has no header row, so there it shows on mobile only."
             },
             {
               "name": "bottomNav",
@@ -1354,6 +1362,14 @@
         }
       ],
       "changelog": [
+        {
+          "version": "0.13.0",
+          "date": "2026-12-02",
+          "tags": [
+            "Page"
+          ],
+          "text": "**Visible change:** `back` now shows a back button on desktop too. Before, `Page back` showed the button on mobile only; every app that passes `back` now also gets one on desktop, at the start of the header row, before `header` and the actions bar. It is the same glass circle with a left chevron as on mobile, sized to the header row (`2.25rem`, 36px) rather than 46px, so the row is no taller and a page with `back` starts its content at the same height as one without. It keeps its size; `header` and the actions bar share the rest of the row, and the actions trigger stays hard right. Mobile is unchanged: the 46px button in the sticky controls row. Each width hides the other copy with `display: none`, so one \"Back\" button is in the accessibility tree at a time; in jsdom both are in the DOM, so scope queries with `within(document.querySelector('header'))`. `type=\"form\"` still ignores `back`, and `type=\"minimal\"` (no header row) still shows it on mobile only. Navigation is unchanged (`to` with `state: { restoreScroll: true }`, Enter and Space)."
+        },
         {
           "version": "0.9.0",
           "date": "2026-11-30",
@@ -2963,7 +2979,7 @@
       "entry": "@korzun/design/control",
       "docPath": "docs/control/back-button.md",
       "title": "BackButton",
-      "description": "A round glass \"Back\" button for mobile that navigates to a fixed path.",
+      "description": "A round glass \"Back\" button that navigates to a fixed path, at every width.",
       "category": "Navigation",
       "values": [
         "BackButton"
@@ -2972,23 +2988,22 @@
         "BackButtonProps"
       ],
       "importLine": "import { BackButton, type BackButtonProps } from '@korzun/design/control'",
-      "body": "A round glass \"Back\" button that navigates to a fixed path. It is mobile-only:\nat widths of 641px and up it renders `display: none`, because desktop has its\nown navigation. Usually you don't render it yourself: pass `back` to `Page`.\n\nUse something else for: any other action (`Button`), header actions\n(`PageActionsMenu` / `PageActionsBar`, also via `Page`).\n\n## Usage\n\n### Navigation\n\n- **It pushes `to`, it does not go back in history.** Click (or Enter / Space)\n  calls `navigate(to, { state: { restoreScroll: true } })`: a new history entry,\n  with a state flag asking the destination's scroll manager to restore its\n  remembered position instead of jumping to the top.\n- Requires a `react-router` (v8, a peer dependency) router above it; it calls\n  `useNavigate()` and throws without one.\n\n### Appearance\n\n- Renders a `<div role=\"button\" tabIndex={0} aria-label=\"Back\">` with a\n  left-pointing chevron, 46×46px, `radius.circle`, `recipe.glass`.\n- It does not position itself. `Page` puts it in its sticky controls row; if\n  you render it elsewhere, you place it.\n- That is the whole API. No `className`, no label, no `onClick`.\n\n## Do / don't\n\n- Do use `Page back=\"…\"` instead of rendering `BackButton` directly, so it lines\n  up with the mobile actions menu.\n- Do pass the logical parent route (`/library`, the book page), not a guess at\n  the previous URL: it always goes to `to`.\n- Don't expect it on desktop; it is hidden at 641px and up.\n- Don't wrap it in a `<button>` or `<a>`, or try to restyle it: there is no\n  `className`.",
+      "body": "A round glass \"Back\" button that navigates to a fixed path. It shows at every\nwidth. Usually you don't render it yourself: pass `back` to `Page`, which puts\nit at the start of the header row on desktop and in the sticky controls row on\nmobile.\n\nUse something else for: any other action (`Button`), header actions\n(`PageActionsMenu` / `PageActionsBar`, also via `Page`).\n\n## Usage\n\n### Navigation\n\n- **It pushes `to`, it does not go back in history.** Click (or Enter / Space)\n  calls `navigate(to, { state: { restoreScroll: true } })`: a new history entry,\n  with a state flag asking the destination's scroll manager to restore its\n  remembered position instead of jumping to the top.\n- Requires a `react-router` (v8, a peer dependency) router above it; it calls\n  `useNavigate()` and throws without one.\n\n### Appearance\n\n- Renders a `<div role=\"button\" tabIndex={0} aria-label=\"Back\">` with a\n  left-pointing chevron, 46×46px, `radius.circle`, `recipe.glass`, at every\n  width (before 0.13.0 it was hidden at 641px and up).\n- In a `Page` it is 46px on mobile and `2.25rem` (36px) on desktop, the\n  header row's height, so the row does not grow.\n- It does not position itself. `Page` puts it in its sticky controls row on\n  mobile and at the start of its header row on desktop; if you render it\n  elsewhere, you place it.\n- `className` is for placing or sizing it (win specificity with `'&&'`). No\n  label, no `onClick`.\n\n## Do / don't\n\n- Do use `Page back=\"…\"` instead of rendering `BackButton` directly, so it lines\n  up with the mobile actions menu and leads the desktop header row.\n- Do pass the logical parent route (`/library`, the book page), not a guess at\n  the previous URL: it always goes to `to`.\n- Don't render it next to `Page back`: the page already shows one at every\n  width, and a second gives the page two \"Back\" buttons.\n- Don't wrap it in a `<button>` or `<a>`, or restyle its look (colour,\n  glass, icon); `className` is for size and placement.",
       "examples": [
         {
           "file": "src/control/back-button/examples/01-basic.tsx",
           "slug": "basic",
           "order": 1,
           "title": "Basic",
-          "description": "A round glass button that pushes `to` as a new history entry, asking the\ndestination to restore its scroll position. It does not go back in history,\nso pass the logical parent route. Mobile only: it is hidden at 641px and up,\nwhere the desktop navigation takes over. It does not position itself, so you\nplace it in your own row.",
-          "code": "import { Space } from '@korzun/design/component';\nimport { BackButton } from '@korzun/design/control';\n\nexport default function Basic() {\n  return (\n    <Space>\n      <BackButton to=\"/library\" />\n    </Space>\n  );\n}\n",
-          "viewport": "mobile"
+          "description": "A round glass button that pushes `to` as a new history entry, asking the\ndestination to restore its scroll position. It does not go back in history,\nso pass the logical parent route. It shows at every width. It does not\nposition itself, so you place it in your own row.",
+          "code": "import { Space } from '@korzun/design/component';\nimport { BackButton } from '@korzun/design/control';\n\nexport default function Basic() {\n  return (\n    <Space>\n      <BackButton to=\"/library\" />\n    </Space>\n  );\n}\n"
         },
         {
           "file": "src/control/back-button/examples/02-in-page.tsx",
           "slug": "in-page",
           "order": 2,
           "title": "In a page",
-          "description": "Usually you do not render it yourself: pass `back` to `Page`, which puts the\nbutton in its sticky controls row on mobile, beside the page's actions menu\n(`headerActions`).",
+          "description": "Usually you do not render it yourself: pass `back` to `Page`. On a phone the\nbutton sits in the sticky row at the top, beside the page's actions menu\n(`headerActions`), as here; on desktop it leads the header row, sized to it.",
           "code": "import { Card, Page, Space, Text } from '@korzun/design/component';\nimport { useState } from 'react';\n\nexport default function InPage() {\n  const [status, setStatus] = useState('Unread');\n  return (\n    <Page\n      back=\"/library\"\n      headerActions={[\n        { label: 'Mark as read', onClick: () => setStatus('Read'), primary: true },\n        { label: 'Mark as unread', onClick: () => setStatus('Unread') },\n      ]}\n    >\n      <Card title=\"Dune\">\n        <Space direction=\"vertical\">\n          <Text>Frank Herbert, 1965.</Text>\n          <Text tone=\"muted\">Status: {status}</Text>\n        </Space>\n      </Card>\n    </Page>\n  );\n}\n",
           "viewport": "mobile"
         }
@@ -3008,6 +3023,12 @@
           "kind": "props",
           "rows": [
             {
+              "name": "className",
+              "type": "string",
+              "required": false,
+              "description": "Extra class on the button, for placing or sizing it; win specificity with `'&&'`. `Page` uses it to size its desktop copy to the header row."
+            },
+            {
               "name": "to",
               "type": "string",
               "required": true,
@@ -3017,12 +3038,6 @@
         }
       ],
       "tokens": [
-        {
-          "path": "breakpoint.normal",
-          "kind": "value",
-          "light": "@media (min-width: 641px)",
-          "dark": "@media (min-width: 641px)"
-        },
         {
           "path": "color.text.primary",
           "kind": "color",
@@ -3042,7 +3057,16 @@
           "dark": null
         }
       ],
-      "changelog": []
+      "changelog": [
+        {
+          "version": "0.13.0",
+          "date": "2026-12-02",
+          "tags": [
+            "BackButton"
+          ],
+          "text": "**Visible change:** shown at every width. Before, it was `display: none` at 641px and up; a `BackButton` you render yourself now also shows on desktop. New `className`, for placing or sizing it (`'&&'` to win specificity); `Page` uses it for its desktop copy."
+        }
+      ]
     },
     {
       "id": "component/nav-desktop",
@@ -17245,6 +17269,28 @@
     }
   ],
   "changelog": [
+    {
+      "version": "0.13.0",
+      "date": "2026-12-02",
+      "entries": [
+        {
+          "version": "0.13.0",
+          "date": "2026-12-02",
+          "tags": [
+            "Page"
+          ],
+          "text": "**Visible change:** `back` now shows a back button on desktop too. Before, `Page back` showed the button on mobile only; every app that passes `back` now also gets one on desktop, at the start of the header row, before `header` and the actions bar. It is the same glass circle with a left chevron as on mobile, sized to the header row (`2.25rem`, 36px) rather than 46px, so the row is no taller and a page with `back` starts its content at the same height as one without. It keeps its size; `header` and the actions bar share the rest of the row, and the actions trigger stays hard right. Mobile is unchanged: the 46px button in the sticky controls row. Each width hides the other copy with `display: none`, so one \"Back\" button is in the accessibility tree at a time; in jsdom both are in the DOM, so scope queries with `within(document.querySelector('header'))`. `type=\"form\"` still ignores `back`, and `type=\"minimal\"` (no header row) still shows it on mobile only. Navigation is unchanged (`to` with `state: { restoreScroll: true }`, Enter and Space)."
+        },
+        {
+          "version": "0.13.0",
+          "date": "2026-12-02",
+          "tags": [
+            "BackButton"
+          ],
+          "text": "**Visible change:** shown at every width. Before, it was `display: none` at 641px and up; a `BackButton` you render yourself now also shows on desktop. New `className`, for placing or sizing it (`'&&'` to win specificity); `Page` uses it for its desktop copy."
+        }
+      ]
+    },
     {
       "version": "0.12.0",
       "date": "2026-12-02",

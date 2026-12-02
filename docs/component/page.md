@@ -21,7 +21,7 @@ import {
 The `<main>` of every screen: a centred 800px column (gutter `space.xxl`; `width` widens it) that
 stacks its children vertically with a fixed gap. A screen is a `Page` holding a
 vertical stack of `Card`s, one per feature. Page also owns the screen's chrome:
-the mobile back button, the header actions (a bar on desktop, a floating `⋯`
+the back button, the header actions (a bar on desktop, a floating `⋯`
 menu on mobile), and the footer actions row.
 
 Use something else for: a sign-in or splash screen with no chrome
@@ -51,10 +51,20 @@ alone without one.
 - **The header row is always reserved on default pages**, even with no actions
   and no `header` (min-height `2.25rem` on desktop), so content starts at the
   same height on every page. On mobile the row collapses (`display: contents`).
-- On mobile the back button and the actions menu sit in a **sticky** row at the
-  top that rides up with the page and then pins (at
+- **`back` shows a back button at every width.** On desktop it leads the
+  header row, before `header` and the actions bar: the same glass circle as on
+  mobile, sized to the row's `2.25rem` floor so the row is no taller than on a
+  page without `back`. It keeps its size; `header` and the actions bar share
+  the rest of the row, and the actions trigger stays hard right.
+- On mobile the back button (46px) and the actions menu sit in a **sticky** row
+  at the top that rides up with the page and then pins (at
   `theme.layout.floatingControlTopBase`); it also renders on `minimal` pages
-  if you pass `back` or `headerActions`.
+  if you pass `back` or `headerActions`. A `minimal` page has no header row,
+  so there `back` shows on mobile only.
+- Each width shows one copy of the back button and hides the other with
+  `display: none`, so there is only one "Back" button in the accessibility
+  tree. In jsdom, which applies no media queries, both are in the DOM: scope
+  queries with `within(document.querySelector('header'))`.
 - While a [StickyBar](./sticky-bar.md) inside the page is open, the page reserves its height under the content (and `bottomNav` lifts the bar above `NavMobile`), so the bar never covers the last row.
 - `footerActions` is a plain `PageFooterActions` row after the children. It is
   not sticky.
@@ -72,7 +82,10 @@ alone without one.
   buttons rather than burying them in "More…".
 - Don't render your own search bar as the first child; use `header`.
 - Don't wrap Page in another `<main>`; it is the `<main>`.
-- Don't rely on `back` for desktop navigation.
+- Do pass `back` on a detail page (a book, a series) whose parent is a list:
+  it is the way back on desktop as well as on mobile.
+- Don't render your own `BackButton` in `header` as well as passing `back`;
+  `back` already puts one in the header row.
 
 <!-- generated:examples -->
 
@@ -203,9 +216,11 @@ export default function FooterActions() {
 
 ### Back and actions on mobile
 
-On a phone `back` shows a round back button and `headerActions` collapses into
-one "More actions" menu beside it, in a sticky row at the top. The `header`
-content, a search field here, leads the page content.
+On a phone `back` shows the 46px round back button and `headerActions`
+collapses into one "More actions" menu beside it, in a sticky row at the top.
+The `header` content, a search field here, leads the page content. On desktop
+the same page puts a header-row-sized back button first in the header row,
+then the search field, then the actions bar (see [Back](#back)).
 
 ```tsx
 import { Card, Page, Space, Text } from '@korzun/design/component';
@@ -398,6 +413,26 @@ export default function Form() {
 }
 ```
 
+### Back
+
+`back` puts a round back button at the start of the header row on desktop,
+and in the sticky row at the top on a phone. It is sized to the header row,
+so a page with `back` starts its content at the same height as one without.
+
+```tsx
+import { Card, Page, Text } from '@korzun/design/component';
+
+export default function Back() {
+  return (
+    <Page back="/library">
+      <Card title="Dune">
+        <Text>Frank Herbert, 1965.</Text>
+      </Card>
+    </Page>
+  );
+}
+```
+
 <!-- /generated:examples -->
 
 <!-- generated:props -->
@@ -408,7 +443,7 @@ export default function Form() {
 | --- | --- | --- | --- |
 | `children` | `ReactNode` |  | The screen's content, usually one `Card` per feature. Direct children get the column gap. |
 | `actionsLabel` | `string` | `'More…'` | Label of the desktop overflow trigger, e.g. "Actions" when every action lives in the menu. |
-| `back` | `string` |  | Route path for the back button, which shows on mobile only. It navigates to the path with `state: { restoreScroll: true }` (a new history entry); needs a react-router router above the page. |
+| `back` | `string` |  | Route path for the back button, which shows at every width: on desktop at the start of the header row, sized to the row, and on mobile in the sticky row at the top, beside the actions menu. It navigates to the path with `state: { restoreScroll: true }` (a new history entry); needs a react-router router above the page. Ignored on `form`; `minimal` has no header row, so there it shows on mobile only. |
 | `bottomNav` | `boolean` | `false` | Mobile only: reserves space under the content for a floating `NavMobile`. |
 | `documentTitle` | `string` |  | Sets `document.title` when given. Under a [DocumentTitleProvider](./document-title.md) it is the page part of the app's title scheme, and a page without it shows the app name. The title is not restored on unmount. An empty string counts as not given. |
 | `footerActions` | [FooterAction](../control/page-footer-actions.md#footeraction)`[]` |  | Buttons in a row after the children (type from `@korzun/design/control`), rendered as a `PageFooterActions` row. Not sticky. |
@@ -454,6 +489,7 @@ type PageWidthValue = 'default' | 'wide' | 'full';
 
 ## Changelog
 
+- **0.13.0** (2026-12-02): **Visible change:** `back` now shows a back button on desktop too. Before, `Page back` showed the button on mobile only; every app that passes `back` now also gets one on desktop, at the start of the header row, before `header` and the actions bar. It is the same glass circle with a left chevron as on mobile, sized to the header row (`2.25rem`, 36px) rather than 46px, so the row is no taller and a page with `back` starts its content at the same height as one without. It keeps its size; `header` and the actions bar share the rest of the row, and the actions trigger stays hard right. Mobile is unchanged: the 46px button in the sticky controls row. Each width hides the other copy with `display: none`, so one "Back" button is in the accessibility tree at a time; in jsdom both are in the DOM, so scope queries with `within(document.querySelector('header'))`. `type="form"` still ignores `back`, and `type="minimal"` (no header row) still shows it on mobile only. Navigation is unchanged (`to` with `state: { restoreScroll: true }`, Enter and Space).
 - **0.9.0** (2026-11-30): The default and `wide` column widths now come from the `layout.pageWidth` and `layout.pageWidthWide` tokens (same values by default), so `StickyBar` still lines up with `Page` after an `extend` override.
 - **0.9.0** (2026-11-30): New `type="form"`: a `layout.formWidth` column centred both ways in the viewport (`min-height: 100dvh`, side gutter `space.xxl`, a shrinkable grid track so it narrows on a phone), for sign-in and similar screens. `header` is drawn above the children with `space.xxxxl` between them, and the children are `space.xxl` apart. It has no actions bar or back button: `headerActions`, `back` and `footerActions` are ignored. Depth 0 and `documentTitle` apply as on any page. The Sign in recipe uses it instead of its own grid.
 - **0.9.0** (2026-11-30): **Breaking** for TypeScript: `PageActionItem` takes `to` (a router path) like a `Menu` link item: a primary item in the bar renders a link Button, an overflow or menu item a menu link. `PageActionItem` is now `MenuActionItem | MenuLinkItem` plus the bar fields, so code that assumed `onClick` is always present on it needs a check.

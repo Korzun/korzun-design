@@ -1,3 +1,4 @@
+import cx from 'classnames';
 import { useCallback } from 'react';
 import { useNavigate } from 'react-router';
 
@@ -6,17 +7,22 @@ import { useStyle } from './style.js';
 
 export interface BackButtonProps {
   /**
-   * Path to navigate to. Pushes a new history entry (it does not go back in
-   * history), asking the destination to restore its scroll position.
+   * Path to navigate to. Pushes a new history entry (it does not go back in history), asking the
+   * destination to restore its scroll position.
    */
   to: string;
+  /**
+   * Extra class on the button, for placing or sizing it; win specificity with `'&&'`. `Page` uses
+   * it to size its desktop copy to the header row.
+   */
+  className?: string;
 }
 
 /**
- * Round glass "Back" button that navigates to `to`. Mobile-only (hidden at
- * 641px and up); needs a react-router router. Prefer `Page back="…"`.
+ * Round glass "Back" button that navigates to `to`, shown at every width; needs a react-router
+ * router. Prefer `Page back="…"`, which places it on desktop and on mobile.
  */
-export function BackButton({ to }: BackButtonProps) {
+export function BackButton({ to, className }: BackButtonProps) {
   const styles = useStyle();
   const navigate = useNavigate();
 
@@ -39,7 +45,7 @@ export function BackButton({ to }: BackButtonProps) {
 
   return (
     <div
-      className={styles.root}
+      className={cx(styles.root, className)}
       role="button"
       tabIndex={0}
       aria-label="Back"

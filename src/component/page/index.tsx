@@ -27,9 +27,11 @@ export type PageProps = PropsWithChildren<{
    */
   type?: PageTypeValue;
   /**
-   * Route path for the back button, which shows on mobile only. It navigates to the path with
-   * `state: { restoreScroll: true }` (a new history entry); needs a react-router router above the
-   * page.
+   * Route path for the back button, which shows at every width: on desktop at the start of the
+   * header row, sized to the row, and on mobile in the sticky row at the top, beside the actions
+   * menu. It navigates to the path with `state: { restoreScroll: true }` (a new history entry);
+   * needs a react-router router above the page. Ignored on `form`; `minimal` has no header row, so
+   * there it shows on mobile only.
    */
   back?: string;
   /**
@@ -163,6 +165,10 @@ export const Page = ({
               up with, so it gets no row. */}
             {type === PageType.default && (
               <header className={styles.headerRow}>
+                {/* The desktop copy; the mobile one is in the controls row above.
+                  Each is display: none at the other width, so only one is ever in
+                  the accessibility tree. */}
+                {back !== undefined && <BackButton to={back} className={styles.headerBack} />}
                 {header}
                 {hasHeaderActions && (
                   <PageActionsBar items={headerActions} actionsLabel={actionsLabel} />

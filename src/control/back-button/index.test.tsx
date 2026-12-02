@@ -54,3 +54,20 @@ describe('BackButton', () => {
     expect(screen.getByText('restore requested')).toBeInTheDocument();
   });
 });
+
+describe('BackButton className', () => {
+  it('adds the class to the button', () => {
+    renderWithProviders(<BackButton to="/library" className="placed" />, {
+      initialEntries: ['/from'],
+    });
+    expect(screen.getByRole('button', { name: 'Back' })).toHaveClass('placed');
+  });
+
+  it('navigates on Space', async () => {
+    const user = userEvent.setup();
+    renderAt('/library');
+    screen.getByRole('button', { name: 'Back' }).focus();
+    await user.keyboard(' ');
+    expect(screen.getByText('Library page')).toBeInTheDocument();
+  });
+});
