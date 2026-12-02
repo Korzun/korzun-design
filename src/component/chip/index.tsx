@@ -50,7 +50,7 @@ const warnMissingRemoveLabel = (children: React.ReactNode) => {
 interface ChipBaseProps extends AriaAttributes {
   /** Any `data-*` attribute, passed to the root element. */
   [key: `data-${string}`]: string | number | boolean | undefined;
-  /** The label. */
+  /** The label: any content, such as text, a `Space` or an icon. The chip stays one line tall with the × beside it. See [What a chip can hold](#what-a-chip-can-hold). */
   children: React.ReactNode;
   /** Adds a small × button after the label that calls this when pressed (click, Enter or Space). It does not trigger `onClick` or follow the link. The button is named by `removeLabel`. Leave it off for a read-only chip, as `ChipsInput` does while disabled. */
   onRemove?: () => void;
@@ -180,7 +180,7 @@ export const Chip = ({
   // The chip is a plain wrapper; the label (a button when clickable, an <a> when
   // a link) and the × are siblings, so no interactive control sits inside another.
   return (
-    <span {...rest} className={className}>
+    <span {...rest} className={cx(className, style.removable)}>
       {linked ? (
         link({ className: cx(style.clickable, style.label, style.link) })
       ) : (

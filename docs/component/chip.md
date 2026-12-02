@@ -11,7 +11,7 @@ category: Data display
 
 <!-- /generated:import -->
 
-A small coloured chip (an inline `<span>`) for a category, status, or value:
+A small coloured chip (an inline-block `<span>`) for a category, status, or value:
 an author, a subject, "Read only". Optionally clickable, in which case it
 becomes `role="button"` with `tabIndex=0` and Enter/Space. With `to` (a route)
 or `href` (any other URL, `external` for a new tab) it is an `<a>` with the
@@ -59,6 +59,18 @@ Note the old name clash: `status` (now `stage`) is a label tone, not a health st
 
 Each tone has its own `text`, `bg`, and `border` in both light and dark themes.
 A consumer's theme can't add tones; the list is fixed by the `Theme` type.
+
+### What a chip can hold
+
+The children can be any content: text, a `Space`, an icon, even a block. A chip is
+its own inline box (a removable one is an inline flex row of the label and the ×), so
+it stays one line, the × stays beside the label, and its height and baseline match a
+text-only chip of the same size, inline in text or in a `Space`.
+
+- **Key value** (a filter): `<Space as="span" gap="xs"><Text weight="bold">Subject</Text>Adventure</Space>`. Set `removeLabel`, since the children are not a string.
+- **Icon and text**: an icon 14px square before the text, with a class that lowers it by `space.xxs` and gives it `-space.xxs` block margins (`verticalAlign` and `marginBlock`), so it sits on the text and never makes the line taller. Icons take a `className`, not a `style`. An `xs` tag takes text only: its line is too short for an icon on every font.
+
+A larger icon, or a second line of text, makes the chip taller. The Rich labels example shows both patterns.
 
 ### Styling
 
@@ -436,6 +448,72 @@ export default function Links() {
 }
 ```
 
+### Rich labels
+
+A chip takes any children and stays one line, with the × beside the label. A "Key value" filter is a `<Space as="span" gap="xs">` of a bold `Text` and the value. An icon in the label is 14px, lowered by `space.xxs` with `-space.xxs` block margins, so it sits on the text without making the chip taller. Icons take a `className`, not a `style`. An `xs` tag takes text only.
+
+```tsx
+import { Chip, Space, Text } from '@korzun/design/component';
+import { BookIcon, UserIcon } from '@korzun/design/icon';
+import { createUseStyles, type Theme } from '@korzun/design/theme';
+import { useState } from 'react';
+
+const useStyles = createUseStyles((theme: Theme) => ({
+  icon: {
+    verticalAlign: `-${theme.space.xxs}`,
+    marginBlock: `-${theme.space.xxs}`,
+  },
+}));
+
+const initial = [
+  { key: 'Subject', value: 'Adventure' },
+  { key: 'Author', value: 'Ursula K. Le Guin' },
+  { key: 'Series', value: 'Earthsea' },
+];
+
+export default function RichLabels() {
+  const classes = useStyles();
+  const [filters, setFilters] = useState(initial);
+  const [last, setLast] = useState('none');
+  return (
+    <Space direction="vertical" gap="sm" align="start">
+      <Space wrap>
+        {filters.map(({ key, value }) => (
+          <Chip
+            key={key}
+            removeLabel={`Remove ${key.toLowerCase()} filter`}
+            onRemove={() => setFilters(filters.filter((f) => f.key !== key))}
+          >
+            <Space as="span" gap="xs">
+              <Text weight="bold">{key}</Text>
+              {value}
+            </Space>
+          </Chip>
+        ))}
+      </Space>
+      <Space wrap>
+        <Chip tone="book" onClick={() => setLast('opened the book')}>
+          <BookIcon aria-hidden width={14} height={14} className={classes.icon} /> A Wizard of
+          Earthsea
+        </Chip>
+        <Chip
+          size="sm"
+          tone="author"
+          onClick={() => setLast('opened the author')}
+          removeLabel="Remove author"
+          onRemove={() => setLast('removed the author')}
+        >
+          <UserIcon aria-hidden width={14} height={14} className={classes.icon} /> Ursula K. Le Guin
+        </Chip>
+      </Space>
+      <Text tone="muted">
+        {filters.length} filters · Last action: {last}
+      </Text>
+    </Space>
+  );
+}
+```
+
 <!-- /generated:examples -->
 
 <!-- generated:props -->
@@ -446,7 +524,7 @@ At most one of `onClick` (a button), `to` (a route in the app) or `href` (any ot
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `children` (required) | `ReactNode` |  | The label. |
+| `children` (required) | `ReactNode` |  | The label: any content, such as text, a `Space` or an icon. The chip stays one line tall with the × beside it. See [What a chip can hold](#what-a-chip-can-hold). |
 | `external` | `boolean` | `false` | With `href`: open in a new tab (`target="_blank"`, `rel="noopener noreferrer"`). |
 | `href` | `string` |  | Render a plain `<a href>` with the clickable look, for a URL outside the app's router (a file, another site). Works without a router. |
 | `onClick` | `() => void` |  | Makes it a button: `role="button"`, focusable, pointer cursor, Enter/Space activate it, and hover deepens the tone. Receives no event. Excluded with `to` and `href`. |
@@ -539,6 +617,9 @@ type ChipTone = 'stage' | 'status' | 'author' | 'series' | 'subject' | 'book' | 
 
 ## Changelog
 
+- **0.12.0** (2026-12-02): A chip takes any children and stays one line. Before, a chip was an inline `<span>` built on inline flow, so a block-level child (a `<Space as="span">`, which is `display: flex`, or a `div`) broke it across lines and a removable chip's × dropped under the label (Bookplate's library search bar). Now a plain chip is `inline-block` and a removable one an `inline-flex` row of the label and the × (`gap: space.xxs` in place of the ×'s left margin). Pointer, hover, focus rings, the touch overlay and the depth radii are unchanged. A real-browser test (`chip.layout.test.tsx`) checks every size and kind with a "Key value" `Space` label and with key + icon + value. The docs now show both patterns, including the inline icon (14px, lowered by `space.xxs` with `-space.xxs` block margins; an `xs` tag takes text only).
+  - Geometry, in a flex row (`Space`, the usual place): unchanged at the default line height. Under an inherited line height other than `normal` an md chip used to grow with it (29px at 1.6); it is now 23px everywhere, since the root sets `line-height: normal` (sm and xs keep `lineHeight.tight`).
+  - Geometry, inline in running text: a chip is now one inline box, so its padding and border count in the line's height. An md chip makes its line 23px (before, the chip was 22px and its padding overlapped the lines above and below); sm and xs add under 1px to a 16px line at `normal` line height and nothing at 1.3. Chip heights are now the same inline and in a row (md 23px, sm 16.4px, xs 13.6px; inline they were 22, 16.2 and 14px).
 - **0.10.0** (2026-12-01): **Breaking (TypeScript):** `ChipProps`, `CardProps` and `CardRowProps` are now union types (was an interface for Chip, object types for Card and CardRow), so `interface X extends ChipProps` no longer compiles (TS2312); write a `type` intersection instead (`type X = ChipProps & { … }`). Runtime behaviour is unchanged.
 - **0.10.0** (2026-12-01): New `size="xs"`, a tag: `fontSize.xxs`, bold, uppercase with `letterSpacing.caps`, `radius.sm`, padding `1px` by `space.sm`, tight line height and a transparent border on every tone. For a kind or status label that leads a row, such as a Combobox option. Light-mode `entryType`, `success` and `danger` text is under 4.5:1 on `bg.card` at this size; their colours are unchanged.
 - **0.10.0** (2026-12-01): New `to` (a router path) and `href` (with `external`, which adds `target="_blank" rel="noopener noreferrer"`): the chip renders an `<a>` with the clickable look (pointer, hover tint, focus ring). Both exclude `onClick` in the types. `ChipProps` is now a union type. A plain click stops propagation; a modified click is left to the browser. With `onRemove`, the `<a>` and the × are siblings inside the chip's `<span>`.

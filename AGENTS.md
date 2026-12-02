@@ -56,7 +56,10 @@ Every component exports its props type as `<Name>Props` (`ButtonProps`,
    `success`/`warning`/`danger`/`info`, or `neutral` when it carries no
    meaning; for where an item is in a workflow the user moves it through
    (draft, in review, published) use the `stage` label tone, never the
-   deprecated `status`; see [chip](docs/component/chip.md). Lay out with
+   deprecated `status`; see [chip](docs/component/chip.md). A chip's children
+   can be any content and it stays one line: a "Key value" label is
+   `<Space as="span" gap="xs">` with a bold `Text`, and an icon is 14px with
+   the `space.xxs` nudge; see [chip](docs/component/chip.md#what-a-chip-can-hold). Lay out with
    `Space` and set text with `Text`/`Heading`. Don't write `display: 'flex'`,
    `gap`, `fontSize`, `fontWeight`, or text `color` in style files for that.
    Style files are for padding, borders, backgrounds, and one-offs.
