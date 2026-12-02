@@ -23,7 +23,7 @@ test('barrelStatements keeps each statement with its from path', () => {
 
 test('component/surface groups values and types', () => {
   const m = byId('component/surface');
-  assert.deepEqual(m.values, ['Surface', 'useSurfaceRadius']);
+  assert.deepEqual(m.values, ['Surface', 'useCornerRadius', 'useSurfaceRadius']);
   assert.deepEqual(m.types, ['SurfaceProps']);
   assert.equal(m.slug, 'surface');
   assert.equal(m.entry, '@korzun/design/component');
