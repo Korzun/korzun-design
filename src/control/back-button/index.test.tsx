@@ -71,3 +71,12 @@ describe('BackButton className', () => {
     expect(screen.getByText('Library page')).toBeInTheDocument();
   });
 });
+
+describe('BackButton ariaLabel', () => {
+  it('names the button after its destination', () => {
+    renderWithProviders(<BackButton to="/library" ariaLabel="Back to Library" />, {
+      initialEntries: ['/from'],
+    });
+    expect(screen.getByRole('button', { name: 'Back to Library' })).toBeInTheDocument();
+  });
+});

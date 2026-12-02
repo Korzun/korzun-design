@@ -86,6 +86,7 @@ export type ButtonProps = ButtonBaseProps &
          */
         submit?: boolean;
         to?: never;
+        state?: never;
         href?: never;
         external?: never;
       }
@@ -96,6 +97,12 @@ export type ButtonProps = ButtonBaseProps &
          * `loading` it renders an `<a>` with no `href` and `aria-disabled`.
          */
         to: string;
+        /**
+         * With `to`: router state for the destination, passed to react-router's `Link` and read
+         * there with `useLocation().state` (`{ restoreScroll: true }` from a back link). It is
+         * still a real `<a href>`, so a modified click opens the path in a new tab, without state.
+         */
+        state?: unknown;
         href?: never;
         submit?: never;
         external?: never;
@@ -110,6 +117,7 @@ export type ButtonProps = ButtonBaseProps &
         /** With `href`: open in a new tab (`target="_blank"`, `rel="noopener noreferrer"`). */
         external?: boolean;
         to?: never;
+        state?: never;
         submit?: never;
         form?: never;
       }
@@ -146,6 +154,7 @@ export const Button = ({
   prefix: Prefix,
   radius: radiusProp,
   ref,
+  state,
   submit = false,
   suffix: Suffix,
   tabIndex,
@@ -267,7 +276,7 @@ export const Button = ({
     };
     if (to !== undefined) {
       return (
-        <Link {...common} to={to} tabIndex={tabIndex} onClick={onLinkClick}>
+        <Link {...common} to={to} state={state} tabIndex={tabIndex} onClick={onLinkClick}>
           {content}
         </Link>
       );

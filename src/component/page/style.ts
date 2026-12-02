@@ -2,8 +2,7 @@ import { createUseStyles, type Theme } from '../../theme/index.js';
 import { pageColumnGap } from '../space/page-column-context.js';
 
 // Literals, with reasons:
-// - 2.25rem: the header row's measured floor, explained at `headerRow`. The
-//   desktop back button is sized to it, so it never makes the row taller.
+// - 2.25rem: the header row's measured floor, explained at `headerRow`.
 const headerRowHeight = '2.25rem';
 
 export type PageTypeValue = 'default' | 'minimal' | 'form';
@@ -145,15 +144,13 @@ export const useStyle = createUseStyles((theme: Theme) => ({
       },
     },
   },
-  // The desktop back button, leading the header row. The same glass circle as
-  // the mobile one, sized to the row's floor rather than its 46px, so a page
-  // with `back` starts its content at the same height as one without. It keeps
-  // its size: `header` and the actions bar share the rest of the row as before.
-  // `&&` outranks both the button's own size and the row's `& > *` grow.
+  // The desktop back button, leading the header row: a default Button like
+  // the actions bar's, so its height, radius, border, background and shadow
+  // match theirs, and it fits under the row's floor. It keeps its natural
+  // width: `header` and the actions bar share the rest of the row as before.
+  // `&&` outranks the row's `& > *` grow and the button's own display.
   headerBack: {
     '&&': {
-      width: headerRowHeight,
-      height: headerRowHeight,
       flexGrow: 0,
       flexShrink: 0,
       // Mobile has its own copy in `controlsRow`; this one must not land in
@@ -162,6 +159,10 @@ export const useStyle = createUseStyles((theme: Theme) => ({
         display: 'none',
       },
     },
+  },
+  // ChevronIcon points right; rotated for the back button's prefix.
+  backChevron: {
+    transform: 'rotate(180deg)',
   },
   // Mobile-only row holding the back button and the page actions menu. STICKY,
   // not fixed: it starts in the page's flow — under the admin's library-switcher

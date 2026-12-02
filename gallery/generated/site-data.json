@@ -1,5 +1,5 @@
 {
-  "version": "0.14.0",
+  "version": "0.15.0",
   "modules": [
     {
       "id": "component/card",
@@ -1137,7 +1137,7 @@
         "PageWidthValue"
       ],
       "importLine": "import { Page, type PageProps, type PageTypeValue, type PageWidthValue } from '@korzun/design/component'",
-      "body": "The `<main>` of every screen: a centred 800px column (gutter `space.xxl`; `width` widens it) that\nstacks its children vertically with a fixed gap. A screen is a `Page` holding a\nvertical stack of `Card`s, one per feature. Page also owns the screen's chrome:\nthe back button, the header actions (a bar on desktop, a floating `⋯`\nmenu on mobile), and the footer actions row.\n\nUse something else for: a sign-in or splash screen with no chrome\n(`type=\"minimal\"` here, then lay it out yourself), a section inside a screen\n(`Card`).\n\n## Usage\n\n### Header slot\n\n`header` is the page's own content for the header row, the row the desktop\nactions bar occupies. Pass a search bar there rather than rendering it as the\nfirst child: as a child it would sit below the reserved row and start this page\nlower than every other page.\n\n### Setting the tab title\n\n`documentTitle` sets the browser tab. Wrap the app in a\n[DocumentTitleProvider](./document-title.md) to give every page one scheme\n(\"Settings · Bookplate\"); without one it sets the tab to exactly that text. An\nempty string counts as no title: the app name under a provider, the tab left\nalone without one.\n\n### Behaviour\n\n- Page marks everything inside it (header, content, footer actions, every `type`) as surface depth 0, so controls and cards inside pick their corner radius from where they sit; see `Surface`.\n- **The header row is always reserved on default pages**, even with no actions\n  and no `header` (min-height `2.25rem` on desktop), so content starts at the\n  same height on every page. On mobile the row collapses (`display: contents`).\n- **`back` shows a back button at every width.** On desktop it leads the\n  header row, before `header` and the actions bar: the same glass circle as on\n  mobile, sized to the row's `2.25rem` floor so the row is no taller than on a\n  page without `back`. It keeps its size; `header` and the actions bar share\n  the rest of the row, and the actions trigger stays hard right.\n- On mobile the back button (46px) and the actions menu sit in a **sticky** row\n  at the top that rides up with the page and then pins (at\n  `theme.layout.floatingControlTopBase`); it also renders on `minimal` pages\n  if you pass `back` or `headerActions`. A `minimal` page has no header row,\n  so there `back` shows on mobile only.\n- Each width shows one copy of the back button and hides the other with\n  `display: none`, so there is only one \"Back\" button in the accessibility\n  tree. In jsdom, which applies no media queries, both are in the DOM: scope\n  queries with `within(document.querySelector('header'))`.\n- While a [StickyBar](./sticky-bar.md) inside the page is open, the page reserves its height under the content (and `bottomNav` lifts the bar above `NavMobile`), so the bar never covers the last row.\n- `footerActions` is a plain `PageFooterActions` row after the children. It is\n  not sticky.\n- The column gap is `theme.fontSize.md` (0.875rem), a historical value, not a\n  `space` token.\n- `PageActionItem` and `FooterAction` are exported from\n  `@korzun/design/control`, not from `component`.\n- No `className`.\n\n## Do / don't\n\n- Do make each feature its own `Card`, as direct children of `Page`.\n- Do pass `bottomNav` on every page shown under `NavMobile`.\n- Do mark the one or two main actions `primary: true` so desktop shows them as\n  buttons rather than burying them in \"More…\".\n- Don't render your own search bar as the first child; use `header`.\n- Don't wrap Page in another `<main>`; it is the `<main>`.\n- Do pass `back` on a detail page (a book, a series) whose parent is a list:\n  it is the way back on desktop as well as on mobile.\n- Don't render your own `BackButton` in `header` as well as passing `back`;\n  `back` already puts one in the header row.",
+      "body": "The `<main>` of every screen: a centred 800px column (gutter `space.xxl`; `width` widens it) that\nstacks its children vertically with a fixed gap. A screen is a `Page` holding a\nvertical stack of `Card`s, one per feature. Page also owns the screen's chrome:\nthe back button, the header actions (a bar on desktop, a floating `⋯`\nmenu on mobile), and the footer actions row.\n\nUse something else for: a sign-in or splash screen with no chrome\n(`type=\"minimal\"` here, then lay it out yourself), a section inside a screen\n(`Card`).\n\n## Usage\n\n### Header slot\n\n`header` is the page's own content for the header row, the row the desktop\nactions bar occupies. Pass a search bar there rather than rendering it as the\nfirst child: as a child it would sit below the reserved row and start this page\nlower than every other page.\n\n### Setting the tab title\n\n`documentTitle` sets the browser tab. Wrap the app in a\n[DocumentTitleProvider](./document-title.md) to give every page one scheme\n(\"Settings · Bookplate\"); without one it sets the tab to exactly that text. An\nempty string counts as no title: the app name under a provider, the tab left\nalone without one.\n\n### Behaviour\n\n- Page marks everything inside it (header, content, footer actions, every `type`) as surface depth 0, so controls and cards inside pick their corner radius from where they sit; see `Surface`.\n- **The header row is always reserved on default pages**, even with no actions\n  and no `header` (min-height `2.25rem` on desktop), so content starts at the\n  same height on every page. On mobile the row collapses (`display: contents`).\n- **`back` shows a back control at every width.** On desktop it is a\n  `Button` link leading the header row, before `header` and the actions bar:\n  the same default Button as the actions bar's, so its height, radius, border,\n  background and shadow match theirs, with a left chevron before the label. It\n  fits under the row's `2.25rem` floor, so a page with `back` starts its\n  content at the same height as one without. It keeps its natural width;\n  `header` and the actions bar share the rest of the row, and the actions\n  trigger stays hard right. It is a real `<a href>`, so a middle-click or\n  Cmd-click opens the destination in a new tab.\n- **`backLabel` names the destination** (\"Library\", a series name). On\n  desktop it is the button's visible label; unset, the label is \"Back\". The\n  accessible name is \"Back to {backLabel}\" at both widths (the visible label\n  plus the back cue, so voice control finds it by the word on screen); unset,\n  it is \"Back\". The mobile circle shows no label.\n- Both copies navigate to `back` with `state: { restoreScroll: true }`, a new\n  history entry that asks the destination to restore its scroll position.\n- On mobile the back button (the 46px glass circle) and the actions menu sit in a **sticky** row\n  at the top that rides up with the page and then pins (at\n  `theme.layout.floatingControlTopBase`); it also renders on `minimal` pages\n  if you pass `back` or `headerActions`. A `minimal` page has no header row,\n  so there `back` shows on mobile only.\n- Each width shows one copy of the back control and hides the other with\n  `display: none`, so there is only one in the accessibility tree. In jsdom,\n  which applies no media queries, both are in the DOM: the desktop copy is a\n  `link` and the mobile one a `button`, both named \"Back\" (or \"Back to\n  {backLabel}\"), so query by role, or scope with\n  `within(document.querySelector('header'))`.\n- While a [StickyBar](./sticky-bar.md) inside the page is open, the page reserves its height under the content (and `bottomNav` lifts the bar above `NavMobile`), so the bar never covers the last row.\n- `footerActions` is a plain `PageFooterActions` row after the children. It is\n  not sticky.\n- The column gap is `theme.fontSize.md` (0.875rem), a historical value, not a\n  `space` token.\n- `PageActionItem` and `FooterAction` are exported from\n  `@korzun/design/control`, not from `component`.\n- No `className`.\n\n## Do / don't\n\n- Do make each feature its own `Card`, as direct children of `Page`.\n- Do pass `bottomNav` on every page shown under `NavMobile`.\n- Do mark the one or two main actions `primary: true` so desktop shows them as\n  buttons rather than burying them in \"More…\".\n- Don't render your own search bar as the first child; use `header`.\n- Don't wrap Page in another `<main>`; it is the `<main>`.\n- Do pass `back` on a detail page (a book, a series) whose parent is a list:\n  it is the way back on desktop as well as on mobile. Pass `backLabel` with\n  it, naming that parent (\"Library\"), so the desktop button says where it goes.\n- Don't render your own back button in `header` as well as passing `back`;\n  `back` already puts one in the header row.",
       "examples": [
         {
           "file": "src/component/page/examples/01-basic.tsx",
@@ -1176,7 +1176,7 @@
           "slug": "back-and-actions-on-mobile",
           "order": 5,
           "title": "Back and actions on mobile",
-          "description": "On a phone `back` shows the 46px round back button and `headerActions`\ncollapses into one \"More actions\" menu beside it, in a sticky row at the top.\nThe `header` content, a search field here, leads the page content. On desktop\nthe same page puts a header-row-sized back button first in the header row,\nthen the search field, then the actions bar (see [Back](#back)).",
+          "description": "On a phone `back` shows the 46px round back button and `headerActions`\ncollapses into one \"More actions\" menu beside it, in a sticky row at the top.\nThe `header` content, a search field here, leads the page content. On desktop\nthe same page puts a labelled back button first in the header row, then the\nsearch field, then the actions bar (see [Back](#back)).",
           "code": "import { Card, Page, Space, Text } from '@korzun/design/component';\nimport { TextInput } from '@korzun/design/control';\nimport { useState } from 'react';\n\nexport default function BackAndActionsOnMobile() {\n  const [query, setQuery] = useState<string | undefined>('');\n  const [last, setLast] = useState('nothing yet');\n  return (\n    <Page\n      back=\"/library\"\n      header={<TextInput name=\"search\" placeholder=\"Search\" value={query} onChange={setQuery} />}\n      headerActions={[\n        { label: 'Edit', onClick: () => setLast('Edit'), primary: true },\n        { label: 'Delete', onClick: () => setLast('Delete'), danger: true, separatorBefore: true },\n      ]}\n    >\n      <Card title=\"Dune\">\n        <Space direction=\"vertical\">\n          <Text>Searching for: {query || 'nothing'}</Text>\n          <Text tone=\"muted\">Last action: {last}</Text>\n        </Space>\n      </Card>\n    </Page>\n  );\n}\n",
           "viewport": "mobile"
         },
@@ -1227,8 +1227,16 @@
           "slug": "back",
           "order": 11,
           "title": "Back",
-          "description": "`back` puts a round back button at the start of the header row on desktop,\nand in the sticky row at the top on a phone. It is sized to the header row,\nso a page with `back` starts its content at the same height as one without.",
+          "description": "`back` puts a back button at the start of the header row on desktop, and the\nround button in the sticky row at the top on a phone. On desktop it is a\n`Button` link with a left chevron, labelled \"Back\" without `backLabel`. It\nfits the header row, so a page with `back` starts its content at the same\nheight as one without.",
           "code": "import { Card, Page, Text } from '@korzun/design/component';\n\nexport default function Back() {\n  return (\n    <Page back=\"/library\">\n      <Card title=\"Dune\">\n        <Text>Frank Herbert, 1965.</Text>\n      </Card>\n    </Page>\n  );\n}\n"
+        },
+        {
+          "file": "src/component/page/examples/12-back-label.tsx",
+          "slug": "back-label",
+          "order": 12,
+          "title": "Back label",
+          "description": "`backLabel` names where `back` goes. On desktop it is the button's label, and\nthe accessible name is \"Back to Library\". The back button is the same Button\nas the primary action and \"More…\" beside it, so all three are one height.",
+          "code": "import { Card, Page, Space, Text } from '@korzun/design/component';\nimport { useState } from 'react';\n\nexport default function BackLabel() {\n  const [last, setLast] = useState('nothing yet');\n  return (\n    <Page\n      back=\"/library\"\n      backLabel=\"Library\"\n      headerActions={[\n        { label: 'Edit metadata', onClick: () => setLast('Edit metadata'), primary: true },\n        { label: 'Download', onClick: () => setLast('Download') },\n        { label: 'Delete', onClick: () => setLast('Delete'), danger: true, separatorBefore: true },\n      ]}\n    >\n      <Card title=\"Dune\">\n        <Space direction=\"vertical\">\n          <Text>Frank Herbert, 1965.</Text>\n          <Text tone=\"muted\">Last action: {last}</Text>\n        </Space>\n      </Card>\n    </Page>\n  );\n}\n"
         }
       ],
       "preview": {
@@ -1261,7 +1269,13 @@
               "name": "back",
               "type": "string",
               "required": false,
-              "description": "Route path for the back button, which shows at every width: on desktop at the start of the header row, sized to the row, and on mobile in the sticky row at the top, beside the actions menu. It navigates to the path with `state: { restoreScroll: true }` (a new history entry); needs a react-router router above the page. Ignored on `form`; `minimal` has no header row, so there it shows on mobile only."
+              "description": "Route path for the back control, which shows at every width. On desktop it is a `Button` link, the same size and variant as the actions bar's, with a left chevron and `backLabel`, leading the header row; on mobile it is the round `BackButton` in the sticky row at the top, beside the actions menu. Both navigate to the path with `state: { restoreScroll: true }` (a new history entry); needs a react-router router above the page. Ignored on `form`; `minimal` has no header row, so there it shows on mobile only."
+            },
+            {
+              "name": "backLabel",
+              "type": "string",
+              "required": false,
+              "description": "Names where `back` goes (\"Library\", a series name). On desktop it is the button's visible label, and the accessible name at every width is \"Back to {backLabel}\". Unset, the desktop label and the accessible name are both \"Back\". Ignored without `back`."
             },
             {
               "name": "bottomNav",
@@ -1416,6 +1430,22 @@
         }
       ],
       "changelog": [
+        {
+          "version": "0.15.0",
+          "date": "2026-12-02",
+          "tags": [
+            "Page"
+          ],
+          "text": "**Visible change:** the desktop back button is a `Button` like the actions bar's. Before (0.13.0), `Page back` put the mobile glass circle, shrunk to 36px, at the start of the header row: its glass shadow made it look like it floated over the content, it was taller than the \"Edit\" and \"More…\" buttons beside it, and a bare chevron did not say where it went. Now the header row leads with the same default `Button` the actions bar renders (so height, radius, border, background and shadow match), with a left chevron before a label, at its natural width. It is a real `<a href>` link (`Button to` with `state: { restoreScroll: true }`), so a middle-click or Cmd-click opens the destination in a new tab; navigation is otherwise unchanged. The header row keeps its `2.25rem` floor, so content starts at the same height with or without `back`, and the actions trigger stays hard right. Mobile is unchanged: the 46px glass circle in the sticky controls row, with no label. In jsdom the desktop copy is now `getByRole('link', { name: 'Back' })`; the mobile one is still a `button`."
+        },
+        {
+          "version": "0.15.0",
+          "date": "2026-12-02",
+          "tags": [
+            "Page"
+          ],
+          "text": "New `backLabel`, naming where `back` goes (\"Library\", a series name). On desktop it is the back button's visible label (unset: \"Back\"); the accessible name at both widths is \"Back to {backLabel}\" (unset: \"Back\"). Ignored without `back`."
+        },
         {
           "version": "0.13.0",
           "date": "2026-12-02",
@@ -3033,7 +3063,7 @@
       "entry": "@korzun/design/control",
       "docPath": "docs/control/back-button.md",
       "title": "BackButton",
-      "description": "A round glass \"Back\" button that navigates to a fixed path, at every width.",
+      "description": "A round glass \"Back\" button that navigates to a fixed path, the floating back control on mobile.",
       "category": "Navigation",
       "values": [
         "BackButton"
@@ -3042,23 +3072,23 @@
         "BackButtonProps"
       ],
       "importLine": "import { BackButton, type BackButtonProps } from '@korzun/design/control'",
-      "body": "A round glass \"Back\" button that navigates to a fixed path. It shows at every\nwidth. Usually you don't render it yourself: pass `back` to `Page`, which puts\nit at the start of the header row on desktop and in the sticky controls row on\nmobile.\n\nUse something else for: any other action (`Button`), header actions\n(`PageActionsMenu` / `PageActionsBar`, also via `Page`).\n\n## Usage\n\n### Navigation\n\n- **It pushes `to`, it does not go back in history.** Click (or Enter / Space)\n  calls `navigate(to, { state: { restoreScroll: true } })`: a new history entry,\n  with a state flag asking the destination's scroll manager to restore its\n  remembered position instead of jumping to the top.\n- Requires a `react-router` (v8, a peer dependency) router above it; it calls\n  `useNavigate()` and throws without one.\n\n### Appearance\n\n- Renders a `<div role=\"button\" tabIndex={0} aria-label=\"Back\">` with a\n  left-pointing chevron, 46×46px, `radius.circle`, `recipe.glass`, at every\n  width (before 0.13.0 it was hidden at 641px and up).\n- In a `Page` it is 46px on mobile and `2.25rem` (36px) on desktop, the\n  header row's height, so the row does not grow.\n- It does not position itself. `Page` puts it in its sticky controls row on\n  mobile and at the start of its header row on desktop; if you render it\n  elsewhere, you place it.\n- `className` is for placing or sizing it (win specificity with `'&&'`). No\n  label, no `onClick`.\n\n## Do / don't\n\n- Do use `Page back=\"…\"` instead of rendering `BackButton` directly, so it lines\n  up with the mobile actions menu and leads the desktop header row.\n- Do pass the logical parent route (`/library`, the book page), not a guess at\n  the previous URL: it always goes to `to`.\n- Don't render it next to `Page back`: the page already shows one at every\n  width, and a second gives the page two \"Back\" buttons.\n- Don't wrap it in a `<button>` or `<a>`, or restyle its look (colour,\n  glass, icon); `className` is for size and placement.",
+      "body": "A round glass \"Back\" button that navigates to a fixed path: the floating\nmobile back control. Usually you don't render it yourself: pass `back` to\n`Page`, which puts it in the sticky controls row on mobile. On desktop `Page`\nrenders a labelled `Button` link in the header row instead, not this button.\n\nUse something else for: any other action (`Button`), a back link in a row of\nbuttons on desktop (`Button to={…} state={{ restoreScroll: true }}`, which is\nwhat `Page` renders), header actions (`PageActionsMenu` / `PageActionsBar`,\nalso via `Page`).\n\n## Usage\n\n### Navigation\n\n- **It pushes `to`, it does not go back in history.** Click (or Enter / Space)\n  calls `navigate(to, { state: { restoreScroll: true } })`: a new history entry,\n  with a state flag asking the destination's scroll manager to restore its\n  remembered position instead of jumping to the top.\n- Requires a `react-router` (v8, a peer dependency) router above it; it calls\n  `useNavigate()` and throws without one.\n\n### Appearance\n\n- Renders a `<div role=\"button\" tabIndex={0}>` with a left-pointing chevron,\n  46×46px, `radius.circle`, `recipe.glass`, at every width. Its glass shadow\n  suits a control floating over the page as it scrolls; next to plain buttons\n  it looks out of place, which is why `Page` uses a `Button` on desktop.\n- `ariaLabel` is its accessible name; name the destination (\"Back to\n  Library\"). `Page` sets it from `backLabel`. No visible label, no `onClick`.\n- It does not position itself. `Page` puts it in its sticky controls row on\n  mobile; if you render it elsewhere, you place it.\n- `className` is deprecated: it is for placing it (win specificity with\n  `'&&'`), never for restyling it into a desktop button.\n\n## Do / don't\n\n- Do use `Page back=\"…\"` instead of rendering `BackButton` directly, so it lines\n  up with the mobile actions menu and the desktop header row gets a labelled\n  Button.\n- Do pass the logical parent route (`/library`, the book page), not a guess at\n  the previous URL: it always goes to `to`.\n- Don't render it next to `Page back`: the page already shows one at every\n  width, and a second gives the page two \"Back\" buttons.\n- Don't wrap it in a `<button>` or `<a>`, or restyle its look (colour,\n  glass, icon, size). For a back control on desktop, use a `Button` link.",
       "examples": [
         {
           "file": "src/control/back-button/examples/01-basic.tsx",
           "slug": "basic",
           "order": 1,
           "title": "Basic",
-          "description": "A round glass button that pushes `to` as a new history entry, asking the\ndestination to restore its scroll position. It does not go back in history,\nso pass the logical parent route. It shows at every width. It does not\nposition itself, so you place it in your own row.",
-          "code": "import { Space } from '@korzun/design/component';\nimport { BackButton } from '@korzun/design/control';\n\nexport default function Basic() {\n  return (\n    <Space>\n      <BackButton to=\"/library\" />\n    </Space>\n  );\n}\n"
+          "description": "A round glass button that pushes `to` as a new history entry, asking the\ndestination to restore its scroll position. It does not go back in history,\nso pass the logical parent route. `ariaLabel` names the destination. It\nshows at every width and does not position itself, so you place it in your\nown row.",
+          "code": "import { Space } from '@korzun/design/component';\nimport { BackButton } from '@korzun/design/control';\n\nexport default function Basic() {\n  return (\n    <Space>\n      <BackButton to=\"/library\" ariaLabel=\"Back to Library\" />\n    </Space>\n  );\n}\n"
         },
         {
           "file": "src/control/back-button/examples/02-in-page.tsx",
           "slug": "in-page",
           "order": 2,
           "title": "In a page",
-          "description": "Usually you do not render it yourself: pass `back` to `Page`. On a phone the\nbutton sits in the sticky row at the top, beside the page's actions menu\n(`headerActions`), as here; on desktop it leads the header row, sized to it.",
-          "code": "import { Card, Page, Space, Text } from '@korzun/design/component';\nimport { useState } from 'react';\n\nexport default function InPage() {\n  const [status, setStatus] = useState('Unread');\n  return (\n    <Page\n      back=\"/library\"\n      headerActions={[\n        { label: 'Mark as read', onClick: () => setStatus('Read'), primary: true },\n        { label: 'Mark as unread', onClick: () => setStatus('Unread') },\n      ]}\n    >\n      <Card title=\"Dune\">\n        <Space direction=\"vertical\">\n          <Text>Frank Herbert, 1965.</Text>\n          <Text tone=\"muted\">Status: {status}</Text>\n        </Space>\n      </Card>\n    </Page>\n  );\n}\n",
+          "description": "Usually you do not render it yourself: pass `back` to `Page`. On a phone the\nbutton sits in the sticky row at the top, beside the page's actions menu\n(`headerActions`), as here, named \"Back to Library\" by `backLabel`. On\ndesktop the page renders a labelled `Button` in the header row instead.",
+          "code": "import { Card, Page, Space, Text } from '@korzun/design/component';\nimport { useState } from 'react';\n\nexport default function InPage() {\n  const [status, setStatus] = useState('Unread');\n  return (\n    <Page\n      back=\"/library\"\n      backLabel=\"Library\"\n      headerActions={[\n        { label: 'Mark as read', onClick: () => setStatus('Read'), primary: true },\n        { label: 'Mark as unread', onClick: () => setStatus('Unread') },\n      ]}\n    >\n      <Card title=\"Dune\">\n        <Space direction=\"vertical\">\n          <Text>Frank Herbert, 1965.</Text>\n          <Text tone=\"muted\">Status: {status}</Text>\n        </Space>\n      </Card>\n    </Page>\n  );\n}\n",
           "viewport": "mobile"
         }
       ],
@@ -3077,10 +3107,18 @@
           "kind": "props",
           "rows": [
             {
+              "name": "ariaLabel",
+              "type": "string",
+              "required": false,
+              "description": "Accessible name, naming the destination (\"Back to Library\"). The button shows only a chevron.",
+              "default": "'Back'"
+            },
+            {
               "name": "className",
               "type": "string",
               "required": false,
-              "description": "Extra class on the button, for placing or sizing it; win specificity with `'&&'`. `Page` uses it to size its desktop copy to the header row."
+              "description": "Extra class on the button, for placing it; win specificity with `'&&'`. Not for restyling it into a desktop button: use a `Button` link (`to` with `state`), as `Page` does.",
+              "deprecated": true
             },
             {
               "name": "to",
@@ -3112,6 +3150,14 @@
         }
       ],
       "changelog": [
+        {
+          "version": "0.15.0",
+          "date": "2026-12-02",
+          "tags": [
+            "BackButton"
+          ],
+          "text": "New `ariaLabel` (default \"Back\"), its accessible name, so it can name its destination (\"Back to Library\"); `Page` sets it from `backLabel`. `className` is deprecated: `Page` no longer uses it, and a desktop back control should be a `Button` link, not a restyled `BackButton`. It still works and will be removed in a future release. The docs describe `BackButton` as the mobile control again."
+        },
         {
           "version": "0.13.0",
           "date": "2026-12-02",
@@ -5026,7 +5072,7 @@
         "ButtonTypeValue"
       ],
       "importLine": "import { Button, type ButtonProps, type ButtonRadiusValue, type ButtonTypeValue } from '@korzun/design/control'",
-      "body": "A clickable action with a visual variant, optional icons, and a loading state.\nRenders a native `<button type=\"button\">`, so it never submits a form it\nsits in, unless `submit` is set, in which case it renders a\n`<button type=\"submit\">`, or `to` or `href` is set, in which case it renders\na link drawn as a button. Enter and Space activate it once and stop there, so a\nclickable `Card` or `CardRow` around it does not fire too; Enter is\npreventDefaulted, so focus that `onClick` moves (a menu's first item) gets no\nstray activation. While `disabled` or `loading` it is `aria-disabled`, not\nnatively disabled, so a focused button keeps focus. Like any `<button>`, it is\nas wide as its label even directly in block flow (a link Button still\nstretches there). Don't put a Button inside a `<button>` or an `<a>`: nested\ninteractive elements are invalid HTML.\n\nUse something else for: navigating back (`BackButton`), page-level actions in\nthe header (`PageActionsBar`, `PageActionsMenu`), sticky footer actions\n(`PageFooterActions`), picking one of several options (`SegmentedControl`).\n\nEvery button but `link` is 32px tall: it pins its own line-height, so a\nparent's (a Modal's 1.3) does not stretch it, and an icon-only button matches\na text one. Keyboard focus (`:focus-visible`) on `text` and `link` draws a solid\n`border.focus` ring, since they have no border or fill of their own.\n\n## Usage\n\n### Choosing a variant\n\n- `primary`: the one main action of a card, modal, or page (Save, Confirm).\n- `default`: secondary actions; bordered.\n- `text`: Cancel in a modal footer.\n- `link`: inline row actions (Remove, Load more). It has no padding, so `radius`\n  doesn't matter for it.\n- `dashed`: an \"add a row\" affordance (as in `FieldList`).\n- Add `danger` for destructive actions (Delete, Log out), on `primary` in a\n  confirm or on `default` otherwise.\n- To show an action is done (Copy turning into Copied!), change the label and\n  add a `CheckIcon` prefix; there is no green button.\n\n### Corners\n\nThe radius follows where the button sits (16px on a page, 8px in a `Card` or\n`Modal`, 4px in a `Popover` or nested Card), so pass no `radius`; see\n[corners](../corners.md). Pass it only to override.\n\n### Submitting a form\n\n`submit` renders a native submit button and `onClick` is then ignored: handle\nthe form's `action` or `onSubmit`. For a button outside its form (a `Card`\nfooter), pass the form's id as `form`. While the form action is pending the\nbutton shows its spinner by itself.\n\n### Buttons that navigate\n\nPass `to` to go to a route: it renders a react-router `<Link>`, so it needs a\nrouter above it. Pass `href` for a URL outside the app (a file, another site):\na plain `<a>`, no router needed. Add `external` to open an `href` in a new tab\n(`target=\"_blank\"`, `rel=\"noopener noreferrer\"`). `to`, `href` and `submit`\nexclude each other.\n\nA link is a real link: Enter follows it, Space does not (the button's Enter and\nSpace handling is not applied), and `ref` is the `<a>`. `onClick` still runs on\nclick. While `disabled` or `loading` it renders an `<a>` with no `href`, with\n`aria-disabled=\"true\"` and `tabIndex` `-1`: nothing to follow, and clicks do\nnothing.\n\n## Do / don't\n\n- Don't set `radius` to match the surface; it follows depth. Pass it only to\n  override.\n- Do give repeated row actions a distinguishing `ariaLabel` (\"Remove Kindle\").\n- Don't pass `type=\"submit\"`: it is not a valid variant. Use `submit`.\n- Don't pass `onClick` to a submit button and expect it to run.\n- Don't pass an element to `prefix`/`suffix` (`prefix={<SearchIcon />}`); pass\n  the component.\n- Don't wrap Button in a `<button>` or `<a>`: it is already interactive. To\n  navigate, pass `to` or `href`.\n- Don't use `to` outside a router; use `href` there.",
+      "body": "A clickable action with a visual variant, optional icons, and a loading state.\nRenders a native `<button type=\"button\">`, so it never submits a form it\nsits in, unless `submit` is set, in which case it renders a\n`<button type=\"submit\">`, or `to` or `href` is set, in which case it renders\na link drawn as a button. Enter and Space activate it once and stop there, so a\nclickable `Card` or `CardRow` around it does not fire too; Enter is\npreventDefaulted, so focus that `onClick` moves (a menu's first item) gets no\nstray activation. While `disabled` or `loading` it is `aria-disabled`, not\nnatively disabled, so a focused button keeps focus. Like any `<button>`, it is\nas wide as its label even directly in block flow (a link Button still\nstretches there). Don't put a Button inside a `<button>` or an `<a>`: nested\ninteractive elements are invalid HTML.\n\nUse something else for: navigating back (`BackButton`), page-level actions in\nthe header (`PageActionsBar`, `PageActionsMenu`), sticky footer actions\n(`PageFooterActions`), picking one of several options (`SegmentedControl`).\n\nEvery button but `link` is 32px tall: it pins its own line-height, so a\nparent's (a Modal's 1.3) does not stretch it, and an icon-only button matches\na text one. Keyboard focus (`:focus-visible`) on `text` and `link` draws a solid\n`border.focus` ring, since they have no border or fill of their own.\n\n## Usage\n\n### Choosing a variant\n\n- `primary`: the one main action of a card, modal, or page (Save, Confirm).\n- `default`: secondary actions; bordered.\n- `text`: Cancel in a modal footer.\n- `link`: inline row actions (Remove, Load more). It has no padding, so `radius`\n  doesn't matter for it.\n- `dashed`: an \"add a row\" affordance (as in `FieldList`).\n- Add `danger` for destructive actions (Delete, Log out), on `primary` in a\n  confirm or on `default` otherwise.\n- To show an action is done (Copy turning into Copied!), change the label and\n  add a `CheckIcon` prefix; there is no green button.\n\n### Corners\n\nThe radius follows where the button sits (16px on a page, 8px in a `Card` or\n`Modal`, 4px in a `Popover` or nested Card), so pass no `radius`; see\n[corners](../corners.md). Pass it only to override.\n\n### Submitting a form\n\n`submit` renders a native submit button and `onClick` is then ignored: handle\nthe form's `action` or `onSubmit`. For a button outside its form (a `Card`\nfooter), pass the form's id as `form`. While the form action is pending the\nbutton shows its spinner by itself.\n\n### Buttons that navigate\n\nPass `to` to go to a route: it renders a react-router `<Link>`, so it needs a\nrouter above it. Pass `href` for a URL outside the app (a file, another site):\na plain `<a>`, no router needed. Add `external` to open an `href` in a new tab\n(`target=\"_blank\"`, `rel=\"noopener noreferrer\"`). `to`, `href` and `submit`\nexclude each other.\n\nWith `to`, `state` is router state for the destination, read there with\n`useLocation().state`. A back link passes `state={{ restoreScroll: true }}`,\nas `Page`'s desktop back button does. Prefer it to navigating in `onClick`:\nthe button stays a real `<a href>`, so a middle-click or Cmd-click still opens\nthe path in a new tab (without the state).\n\nA link is a real link: Enter follows it, Space does not (the button's Enter and\nSpace handling is not applied), and `ref` is the `<a>`. `onClick` still runs on\nclick. While `disabled` or `loading` it renders an `<a>` with no `href`, with\n`aria-disabled=\"true\"` and `tabIndex` `-1`: nothing to follow, and clicks do\nnothing.\n\n## Do / don't\n\n- Don't set `radius` to match the surface; it follows depth. Pass it only to\n  override.\n- Do give repeated row actions a distinguishing `ariaLabel` (\"Remove Kindle\").\n- Don't pass `type=\"submit\"`: it is not a valid variant. Use `submit`.\n- Don't pass `onClick` to a submit button and expect it to run.\n- Don't pass an element to `prefix`/`suffix` (`prefix={<SearchIcon />}`); pass\n  the component.\n- Don't wrap Button in a `<button>` or `<a>`: it is already interactive. To\n  navigate, pass `to` or `href`.\n- Don't use `to` outside a router; use `href` there.",
       "examples": [
         {
           "file": "src/control/button/examples/01-basic.tsx",
@@ -5226,6 +5272,12 @@
               "type": "Ref<HTMLElement>",
               "required": false,
               "description": "Ref to the root element (the `<button>` in action and submit modes, or the `<a>` of a link), e.g. to `.focus()` it. A plain prop; no `forwardRef`."
+            },
+            {
+              "name": "state",
+              "type": "unknown",
+              "required": false,
+              "description": "With `to`: router state for the destination, passed to react-router's `Link` and read there with `useLocation().state` (`{ restoreScroll: true }` from a back link). It is still a real `<a href>`, so a modified click opens the path in a new tab, without state."
             },
             {
               "name": "submit",
@@ -5495,6 +5547,14 @@
         }
       ],
       "changelog": [
+        {
+          "version": "0.15.0",
+          "date": "2026-12-02",
+          "tags": [
+            "Button"
+          ],
+          "text": "New `state` on the link form (`to`): router state passed to react-router's `Link`, read at the destination with `useLocation().state`. TypeScript rejects it with `href`, `submit` or an action button."
+        },
         {
           "version": "0.9.0",
           "date": "2026-11-30",
@@ -17323,6 +17383,44 @@
     }
   ],
   "changelog": [
+    {
+      "version": "0.15.0",
+      "date": "2026-12-02",
+      "entries": [
+        {
+          "version": "0.15.0",
+          "date": "2026-12-02",
+          "tags": [
+            "Page"
+          ],
+          "text": "**Visible change:** the desktop back button is a `Button` like the actions bar's. Before (0.13.0), `Page back` put the mobile glass circle, shrunk to 36px, at the start of the header row: its glass shadow made it look like it floated over the content, it was taller than the \"Edit\" and \"More…\" buttons beside it, and a bare chevron did not say where it went. Now the header row leads with the same default `Button` the actions bar renders (so height, radius, border, background and shadow match), with a left chevron before a label, at its natural width. It is a real `<a href>` link (`Button to` with `state: { restoreScroll: true }`), so a middle-click or Cmd-click opens the destination in a new tab; navigation is otherwise unchanged. The header row keeps its `2.25rem` floor, so content starts at the same height with or without `back`, and the actions trigger stays hard right. Mobile is unchanged: the 46px glass circle in the sticky controls row, with no label. In jsdom the desktop copy is now `getByRole('link', { name: 'Back' })`; the mobile one is still a `button`."
+        },
+        {
+          "version": "0.15.0",
+          "date": "2026-12-02",
+          "tags": [
+            "Page"
+          ],
+          "text": "New `backLabel`, naming where `back` goes (\"Library\", a series name). On desktop it is the back button's visible label (unset: \"Back\"); the accessible name at both widths is \"Back to {backLabel}\" (unset: \"Back\"). Ignored without `back`."
+        },
+        {
+          "version": "0.15.0",
+          "date": "2026-12-02",
+          "tags": [
+            "Button"
+          ],
+          "text": "New `state` on the link form (`to`): router state passed to react-router's `Link`, read at the destination with `useLocation().state`. TypeScript rejects it with `href`, `submit` or an action button."
+        },
+        {
+          "version": "0.15.0",
+          "date": "2026-12-02",
+          "tags": [
+            "BackButton"
+          ],
+          "text": "New `ariaLabel` (default \"Back\"), its accessible name, so it can name its destination (\"Back to Library\"); `Page` sets it from `backLabel`. `className` is deprecated: `Page` no longer uses it, and a desktop back control should be a `Button` link, not a restyled `BackButton`. It still works and will be removed in a future release. The docs describe `BackButton` as the mobile control again."
+        }
+      ]
+    },
     {
       "version": "0.14.0",
       "date": "2026-12-02",

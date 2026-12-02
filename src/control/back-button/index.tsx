@@ -12,17 +12,24 @@ export interface BackButtonProps {
    */
   to: string;
   /**
-   * Extra class on the button, for placing or sizing it; win specificity with `'&&'`. `Page` uses
-   * it to size its desktop copy to the header row.
+   * Accessible name, naming the destination ("Back to Library"). The button shows only a chevron.
+   * @default 'Back'
+   */
+  ariaLabel?: string;
+  /**
+   * Extra class on the button, for placing it; win specificity with `'&&'`. Not for restyling it
+   * into a desktop button: use a `Button` link (`to` with `state`), as `Page` does.
+   * @deprecated Will be removed in a future release.
    */
   className?: string;
 }
 
 /**
- * Round glass "Back" button that navigates to `to`, shown at every width; needs a react-router
- * router. Prefer `Page back="…"`, which places it on desktop and on mobile.
+ * Round glass "Back" button that navigates to `to`, the floating mobile back control; needs a
+ * react-router router. Prefer `Page back="…"`, which puts it in the sticky row on mobile and
+ * renders a labelled `Button` in the header row on desktop.
  */
-export function BackButton({ to, className }: BackButtonProps) {
+export function BackButton({ to, ariaLabel = 'Back', className }: BackButtonProps) {
   const styles = useStyle();
   const navigate = useNavigate();
 
@@ -48,7 +55,7 @@ export function BackButton({ to, className }: BackButtonProps) {
       className={cx(styles.root, className)}
       role="button"
       tabIndex={0}
-      aria-label="Back"
+      aria-label={ariaLabel}
       onClick={handleClick}
       onKeyDown={handleKeyDown}
     >
