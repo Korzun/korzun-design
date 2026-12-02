@@ -3,6 +3,7 @@ import { MouseEvent, ReactNode, ReactElement, useCallback, useEffect, useState }
 import { Link } from 'react-router';
 
 import { ChevronCircleIcon } from '../../icon/index.js';
+import { hoverSurfaceProps } from '../../shared/hover-border.js';
 import { isModifiedClick } from '../../shared/modified-click.js';
 import { useTheme } from '../../theme/index.js';
 import { DividerBodyProvider } from '../divider/index.js';
@@ -76,7 +77,7 @@ export type CardProps = CardBaseProps &
         defaultCollapsed?: boolean;
         /** Header becomes a `role="button"` toggle (Enter/Space) with a rotating chevron before the title. A header click still bubbles to `onClick`, so both fire. Excluded with `to` and `href`. */
         isCollapsible?: boolean;
-        /** Whole-card click; adds a pointer cursor. The card is not focusable: Enter/Space bubbling from any focused child fires it, so keep form fields out of a clickable card. For navigation use `to` instead. */
+        /** Whole-card click; adds a pointer cursor and a `border.hover` border on hover. The card is not focusable: Enter/Space bubbling from any focused child fires it, so keep form fields out of a clickable card. For navigation use `to` instead. */
         onClick?: () => void;
         /** Header click. Ignored when `isCollapsible` (the header toggles instead); its presence renders a header. */
         onClickHeader?: () => void;
@@ -153,6 +154,7 @@ export const Card = ({
   const visibleChildren = isCollapsible ? (isExpanded ? children : null) : children;
 
   const linked = to !== undefined || href !== undefined;
+  const hoverable = linked || onClick !== undefined;
   const emptyLinkTitle =
     linked && (title === undefined || title === null || title === false || title === '');
   // In an effect, not during render, so a re-render or a discarded render never warns.
@@ -186,7 +188,9 @@ export const Card = ({
       className={cx(style.root, style[`depth${depthClass(depth)}`], style[size], className, {
         [style.clickable]: onClick !== undefined,
         [style.linked]: linked,
+        [style.hoverable]: hoverable,
       })}
+      {...hoverSurfaceProps(hoverable)}
       onClick={onClick}
       onKeyDown={handleKeyDown}
     >

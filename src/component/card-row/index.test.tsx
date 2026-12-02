@@ -4,6 +4,11 @@ import { Route, Routes, useLocation } from 'react-router';
 import { describe, expect, it, vi } from 'vitest';
 
 import { Button } from '../../control/button/index.js';
+import {
+  classOf,
+  hasBorderRule,
+  restingBorderSelectors,
+} from '../../shared/hover-border.test.helpers.js';
 import { renderWithProviders } from '../../test-utils.js';
 import { lightTheme } from '../../theme/theme.js';
 import { Card } from '../card/index.js';
@@ -141,5 +146,80 @@ describe('CardRow links', () => {
     // @ts-expect-error onClick is excluded with to
     const c = <CardRow to="/c" linkLabel="C" onClick={() => {}} />;
     expect([a, b, c]).toHaveLength(3);
+  });
+});
+
+describe('CardRow hover border', () => {
+  const { hover, strong } = lightTheme.color.border;
+  // Page (depth 0), a Card (1), a Card in a Card (2).
+  const atDepth = (depth: number, row: React.ReactNode) =>
+    depth === 0 ? (
+      <Page>{row}</Page>
+    ) : depth === 1 ? (
+      <Page>
+        <Card>{row}</Card>
+      </Page>
+    ) : (
+      <Page>
+        <Card>
+          <Card>{row}</Card>
+        </Card>
+      </Page>
+    );
+
+  it.each([0, 1, 2])(
+    'a clickable or link row turns border.hover on hover, over the shell, at depth %i',
+    (depth) => {
+      renderWithProviders(
+        atDepth(
+          depth,
+          <>
+            <CardRow onClick={() => {}}>click</CardRow>
+            <CardRow to="/a" linkLabel="Open A">
+              to
+            </CardRow>
+            <CardRow href="/b" linkLabel="Open B">
+              href
+            </CardRow>
+          </>
+        )
+      );
+      for (const text of ['click', 'to', 'href']) {
+        const row = screen.getByText(text);
+        const hoverable = classOf(row, 'hoverable');
+        expect(hoverable).toBeDefined();
+        expect(row).toHaveAttribute('data-hover-surface');
+        expect(hasBorderRule(`.${hoverable}:hover`, hover)).toBe(true);
+        // The shell's border colour comes from one class (the root); no depth class
+        // sets one, so the two-part `.hoverable:hover` wins at every depth.
+        const resting = restingBorderSelectors(row);
+        expect(resting).toEqual([`.${classOf(row, 'root')}`]);
+      }
+    }
+  );
+
+  it('a plain row has no hover border', () => {
+    renderWithProviders(<CardRow>plain</CardRow>);
+    const row = screen.getByText('plain');
+    expect(classOf(row, 'hoverable')).toBeUndefined();
+    expect(row).not.toHaveAttribute('data-hover-surface');
+  });
+
+  it('in a clickable Card, hovering the row leaves the Card border as it was', () => {
+    renderWithProviders(
+      <Page>
+        <Card onClick={() => {}}>
+          <span>card</span>
+          <CardRow to="/a" linkLabel="Open A">
+            row
+          </CardRow>
+        </Card>
+      </Page>
+    );
+    const card = screen.getByText('card').closest('[data-hover-surface]')!;
+    const cardHover = classOf(card, 'hoverable');
+    expect(cardHover).toBeDefined();
+    expect(hasBorderRule(`.${cardHover}:hover:has([data-hover-surface]:hover)`, strong)).toBe(true);
+    expect(card).toContainElement(screen.getByText('row'));
   });
 });

@@ -1,6 +1,6 @@
 /** Basic
- * A stack of compact rows on the page. With `onClick` a row gets a pointer cursor and fires on
- * click, but it cannot be focused, so each row also holds a link `Button` with an `ariaLabel`:
+ * A stack of compact rows on the page. With `onClick` a row gets a pointer cursor and a
+ * `border.hover` border under the pointer, and fires on click, but it cannot be focused, so each row also holds a link `Button` with an `ariaLabel`:
  * the keyboard-reachable way to the same action. A row without `onClick` is plain content.
  */
 import { CardRow, Space, Text } from '@korzun/design/component';

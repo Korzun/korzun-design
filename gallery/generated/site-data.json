@@ -1,5 +1,5 @@
 {
-  "version": "0.13.0",
+  "version": "0.14.0",
   "modules": [
     {
       "id": "component/card",
@@ -16,7 +16,7 @@
         "CardProps"
       ],
       "importLine": "import { Card, type CardProps } from '@korzun/design/component'",
-      "body": "The bordered surface every feature on a screen lives in: an optional header\n(title, subtitle, header actions), a padded body, and an optional footer. A\nscreen is a `<Page>` holding a vertical stack of Cards, one per feature. It can\nalso be a whole clickable list row (`size=\"small\"` with `onClick`), or a link\ncard (`to` or `href`) whose title is the link.\n\nUse something else for: a \"nothing here\" block on the bare page (`EmptyState`),\na disclosure section with no card chrome (`CollapsibleSection`), a modal\n(`Modal` / `ConfirmModal` in `@korzun/design/control`).\n\n## Usage\n\nThe header renders only if one of `title`, `subTitle`, `headerAction`,\n`onClickHeader`, or `isCollapsible` is set.\n\n### Surprising behaviour\n\n- **Keyboard on `onClick` is incomplete.** The root gets no `role` or\n  `tabIndex`, so it is not focusable; its `onKeyDown` fires `onClick` on\n  Enter/Space bubbling up from *any* focused child (an input inside a clickable\n  card triggers it). Don't put form fields inside a clickable card.\n- A header click on a collapsible card bubbles to the root, so `isCollapsible`\n  together with `onClick` fires both.\n- Collapsed content is unmounted, not hidden: child state resets on reopen.\n\n### Link cards\n\n`to` (a route) or `href` (any other URL, `external` for a new tab) renders the\n`title` as an `<a>`, so a link card needs a `title` (a type error without one).\nThe link's `::after` overlay covers the card, so a click anywhere follows it,\nbut the card is never wrapped in the `<a>`: controls in the `headerAction`, body\nand footer are raised above the overlay (`position: relative`,\n`z-index: zIndex.base`) and keep their own clicks. Tab reaches the link first,\nthen the controls. The focus ring is drawn on the whole card while the link has\nkeyboard focus (`:focus-within` where `:has()` is unsupported). `onClick`, `onClickHeader` and\n`isCollapsible` are type errors with `to` or `href`: the link is the card's\naction, and a collapse toggle is a button that cannot hold it.\n\n### Footer\n\nChildren in `footer` sit at the end of the bar. A `Space` placed directly in the footer grows to the footer's width, so `<Space justify=\"between\">` pushes a Cancel to the start and Save to the end; a Button directly in the footer stays at the end. A Space nested inside that Space does not grow. `Modal`'s footer behaves the same.\n### Corners\n\nThe corner follows depth: `radius.lg` on the page, `md` for a Card inside a\nCard, `sm` deeper. A Card provides the next depth to its header, body and\nfooter, so nested Cards step down and Buttons inside take the matching radius\nautomatically (8px in a Card on a Page). See [corners](../corners.md).\n`size=\"small\"` insets its body by only 1px, so its corner is `calc(radius.md + 1px)`\n(9px) on a page and `calc(radius.sm + 1px)` (5px) inside a Card: concentric with the `md`-cornered covers and rows flush inside it.\n\n## Do / don't\n\n- Do give each feature on a screen its own Card, stacked directly in `<Page>`.\n- Do put row actions that must not fire by accident in `footer` of a\n  collapsible card; they are unreachable while it is collapsed.\n- Don't nest Cards just to group content; use `Divider`. When you do nest, corners step down automatically.\n- Don't set `radius` on Buttons inside a Card: it follows depth, and an explicit `radius=\"card\"` would stay 8px inside a nested Card, breaking the concentric corners.\n- Don't expect `isCollapsible` cards to start open; pass `defaultCollapsed={false}`.\n- Do use the exported `CardProps` type when wrapping Card.\n- Do make a card that opens a page a link card (`to` or `href`), never `onClick` with `navigate()`, so middle-click and open-in-new-tab work.",
+      "body": "The bordered surface every feature on a screen lives in: an optional header\n(title, subtitle, header actions), a padded body, and an optional footer. A\nscreen is a `<Page>` holding a vertical stack of Cards, one per feature. It can\nalso be a whole clickable list row (`size=\"small\"` with `onClick`), or a link\ncard (`to` or `href`) whose title is the link.\n\nUse something else for: a \"nothing here\" block on the bare page (`EmptyState`),\na disclosure section with no card chrome (`CollapsibleSection`), a modal\n(`Modal` / `ConfirmModal` in `@korzun/design/control`).\n\n## Usage\n\nThe header renders only if one of `title`, `subTitle`, `headerAction`,\n`onClickHeader`, or `isCollapsible` is set.\n\nA clickable card (`onClick`, `to` or `href`; not `onClickHeader` alone) shows a `border.hover` border under the pointer, except while the pointer is on a clickable `CardRow` or `Card` inside it.\n\n### Surprising behaviour\n\n- **Keyboard on `onClick` is incomplete.** The root gets no `role` or\n  `tabIndex`, so it is not focusable; its `onKeyDown` fires `onClick` on\n  Enter/Space bubbling up from *any* focused child (an input inside a clickable\n  card triggers it). Don't put form fields inside a clickable card.\n- A header click on a collapsible card bubbles to the root, so `isCollapsible`\n  together with `onClick` fires both.\n- Collapsed content is unmounted, not hidden: child state resets on reopen.\n\n### Link cards\n\n`to` (a route) or `href` (any other URL, `external` for a new tab) renders the\n`title` as an `<a>`, so a link card needs a `title` (a type error without one).\nThe link's `::after` overlay covers the card, so a click anywhere follows it,\nbut the card is never wrapped in the `<a>`: controls in the `headerAction`, body\nand footer are raised above the overlay (`position: relative`,\n`z-index: zIndex.base`) and keep their own clicks. Tab reaches the link first,\nthen the controls. The focus ring is drawn on the whole card while the link has\nkeyboard focus (`:focus-within` where `:has()` is unsupported). `onClick`, `onClickHeader` and\n`isCollapsible` are type errors with `to` or `href`: the link is the card's\naction, and a collapse toggle is a button that cannot hold it.\n\n### Footer\n\nChildren in `footer` sit at the end of the bar. A `Space` placed directly in the footer grows to the footer's width, so `<Space justify=\"between\">` pushes a Cancel to the start and Save to the end; a Button directly in the footer stays at the end. A Space nested inside that Space does not grow. `Modal`'s footer behaves the same.\n### Corners\n\nThe corner follows depth: `radius.lg` on the page, `md` for a Card inside a\nCard, `sm` deeper. A Card provides the next depth to its header, body and\nfooter, so nested Cards step down and Buttons inside take the matching radius\nautomatically (8px in a Card on a Page). See [corners](../corners.md).\n`size=\"small\"` insets its body by only 1px, so its corner is `calc(radius.md + 1px)`\n(9px) on a page and `calc(radius.sm + 1px)` (5px) inside a Card: concentric with the `md`-cornered covers and rows flush inside it.\n\n## Do / don't\n\n- Do give each feature on a screen its own Card, stacked directly in `<Page>`.\n- Do put row actions that must not fire by accident in `footer` of a\n  collapsible card; they are unreachable while it is collapsed.\n- Don't nest Cards just to group content; use `Divider`. When you do nest, corners step down automatically.\n- Don't set `radius` on Buttons inside a Card: it follows depth, and an explicit `radius=\"card\"` would stay 8px inside a nested Card, breaking the concentric corners.\n- Don't expect `isCollapsible` cards to start open; pass `defaultCollapsed={false}`.\n- Do use the exported `CardProps` type when wrapping Card.\n- Do make a card that opens a page a link card (`to` or `href`), never `onClick` with `navigate()`, so middle-click and open-in-new-tab work.",
       "examples": [
         {
           "file": "src/component/card/examples/01-basic.tsx",
@@ -39,7 +39,7 @@
           "slug": "clickable-rows",
           "order": 3,
           "title": "Clickable rows",
-          "description": "`size=\"small\"` with `onClick` makes a whole-card list row: a pointer cursor and only 1px of body\npadding, so the child supplies its own padding and corner. A `CardRow` inside is flush with the\ncard and concentric with it. Clicking anywhere on a row fires `onClick`.",
+          "description": "`size=\"small\"` with `onClick` makes a whole-card list row: a pointer cursor, a `border.hover`\nborder under the pointer, and only 1px of body\npadding, so the child supplies its own padding and corner. A `CardRow` inside is flush with the\ncard and concentric with it. Clicking anywhere on a row fires `onClick`.",
           "code": "import { Card, CardRow, Space, Text } from '@korzun/design/component';\nimport { useState } from 'react';\n\nconst books = ['Middlemarch', 'Persuasion', 'Villette'];\n\nexport default function ClickableRows() {\n  const [opened, setOpened] = useState<string | undefined>();\n  return (\n    <Space direction=\"vertical\">\n      {books.map((book) => (\n        <Card key={book} size=\"small\" onClick={() => setOpened(book)}>\n          <CardRow>\n            <Text>{book}</Text>\n          </CardRow>\n        </Card>\n      ))}\n      <Text tone=\"muted\">Opened: {opened ?? 'nothing yet'}</Text>\n    </Space>\n  );\n}\n"
         },
         {
@@ -63,7 +63,7 @@
           "slug": "link-cards",
           "order": 6,
           "title": "Link cards",
-          "description": "`to` (or `href`) turns the `title` into a link whose overlay covers the card, so a click\nanywhere follows it; a link card needs a `title`. A `headerAction` and controls in the body sit\nabove the overlay and keep their own clicks. Tab reaches the link first, then the controls.",
+          "description": "`to` (or `href`) turns the `title` into a link whose overlay covers the card, so a click\nanywhere follows it, and the border turns `border.hover` under the pointer; a link card needs a\n`title`. A `headerAction` and controls in the body sit\nabove the overlay and keep their own clicks. Tab reaches the link first, then the controls.",
           "code": "import { Card, Space, Text } from '@korzun/design/component';\nimport { Button } from '@korzun/design/control';\nimport { useState } from 'react';\n\nconst projects = [\n  { slug: 'atlas', name: 'Atlas', owner: 'Ada Lovelace', city: 'Lisbon' },\n  { slug: 'beacon', name: 'Beacon', owner: 'Grace Hopper', city: 'Oslo' },\n  { slug: 'compass', name: 'Compass', owner: 'Alan Turing', city: 'Kyoto' },\n];\n\nexport default function LinkCards() {\n  const [starred, setStarred] = useState<string[]>([]);\n  const toggle = (slug: string) =>\n    setStarred(starred.includes(slug) ? starred.filter((s) => s !== slug) : [...starred, slug]);\n  return (\n    <Space direction=\"vertical\">\n      {projects.map((project) => (\n        <Card\n          key={project.slug}\n          title={project.name}\n          subTitle={project.city}\n          to={`/projects/${project.slug}`}\n          headerAction={\n            <Button\n              type=\"link\"\n              ariaPressed={starred.includes(project.slug)}\n              ariaLabel={`Star ${project.name}`}\n              onClick={() => toggle(project.slug)}\n            >\n              {starred.includes(project.slug) ? 'Starred' : 'Star'}\n            </Button>\n          }\n        >\n          <Text tone=\"muted\">Owner: {project.owner}</Text>\n        </Card>\n      ))}\n      <Text tone=\"muted\">Starred: {starred.length === 0 ? 'none' : starred.join(', ')}</Text>\n    </Space>\n  );\n}\n"
         }
       ],
@@ -135,7 +135,7 @@
               "name": "onClick",
               "type": "() => void",
               "required": false,
-              "description": "Whole-card click; adds a pointer cursor. The card is not focusable: Enter/Space bubbling from any focused child fires it, so keep form fields out of a clickable card. For navigation use `to` instead."
+              "description": "Whole-card click; adds a pointer cursor and a `border.hover` border on hover. The card is not focusable: Enter/Space bubbling from any focused child fires it, so keep form fields out of a clickable card. For navigation use `to` instead."
             },
             {
               "name": "onClickHeader",
@@ -178,6 +178,12 @@
           "kind": "color",
           "light": "#0758d9",
           "dark": "#3696fe"
+        },
+        {
+          "path": "color.border.hover",
+          "kind": "color",
+          "light": "#91CAFF",
+          "dark": "#1D4ED8"
         },
         {
           "path": "color.danger.default",
@@ -264,6 +270,12 @@
           "dark": null
         },
         {
+          "path": "recipe.card.shell.borderColor",
+          "kind": "recipe",
+          "light": "#DDDDDD",
+          "dark": "#48494F"
+        },
+        {
           "path": "recipe.card.shell.borderWidth",
           "kind": "recipe",
           "light": "1px",
@@ -294,6 +306,12 @@
           "dark": "0.25rem"
         },
         {
+          "path": "transition.fast",
+          "kind": "value",
+          "light": "0.1s ease-in",
+          "dark": "0.1s ease-in"
+        },
+        {
           "path": "transition.medium",
           "kind": "value",
           "light": "0.2s ease-in",
@@ -307,6 +325,15 @@
         }
       ],
       "changelog": [
+        {
+          "version": "0.14.0",
+          "date": "2026-12-02",
+          "tags": [
+            "CardRow",
+            "Card"
+          ],
+          "text": "A clickable surface shows it can be clicked: under the pointer its border turns `border.hover` (with a `transition.fast` border-colour fade, as on `FileDrop`). That means a `CardRow` with `onClick`, `to` or `href`, and a `Card` with `onClick`, `to` or `href`. A plain row or card, and a card with only `onClickHeader` or `isCollapsible`, are unchanged. The rule outranks the shell's `borderColor` at every depth. While the pointer is on a clickable row or card inside a clickable card, only the inner one lights up (`:has()`; a browser without it lights both). Keyboard focus is unchanged: a link surface keeps its focus ring, and hover adds no focus style. Apps that drew this hover themselves (a wrapper `<div>` around a `CardRow`) can drop it. Visual only, no API change."
+        },
         {
           "version": "0.11.0",
           "date": "2026-12-02",
@@ -432,14 +459,14 @@
         "CardRowProps"
       ],
       "importLine": "import { CardRow, type CardRowProps } from '@korzun/design/component'",
-      "body": "A compact card-shell row (card background, border, stacked shadow, 6px\npadding) that sits on the page or in a Card, for a stack of list items. Optionally\nclickable, or a link (`to` or `href` with a `linkLabel`).\n\nUse something else for: a shaded row inside a `Card` body (a row built on\n`theme.recipe.row`), a section split (`Divider`), a key/value line\n(`MetaLine` with labelled pairs). Bookplate itself lists items with `<Card size=\"small\" onClick>`.\n\n## Usage\n\n### Styling\n\nNo `className`, no `ariaLabel`, no `role`.\n\n### Surprising behaviour\n\n- **Not keyboard-reachable.** With `onClick` it still gets no `role=\"button\"`\n  and no `tabIndex`, so it cannot be focused; the Enter/Space handler only\n  fires for keys bubbling from a focused child, and Space is not\n  `preventDefault`ed (the page scrolls). For a keyboard-accessible clickable\n  row, put a real control (`Button type=\"link\"`) inside it.\n- Bookplate itself does not use `CardRow`; it is the least-exercised layout\n  primitive here.\n\n### Link rows\n\n`to` (a route) or `href` (any other URL, `external` for a new tab) puts an `<a>`\nfirst in the row, with no visible text: `linkLabel` is its accessible name, and\nis a type error to leave out. The link's `::after` overlay covers the row, so a\nclick anywhere follows it, but the row is never wrapped in the `<a>`: controls\nin it are raised above the overlay (`position: relative`, `z-index:\nzIndex.base`) and keep their own clicks. Tab reaches the link first, then the\ncontrols. The focus ring is drawn on the whole row while the link has\nkeyboard focus (`:focus-within` where `:has()` is unsupported). `onClick` is a type error with `to` or `href`.\n\n### Corners\n\nFollows depth: 16px (`radius.lg`) on the page, 8px (`md`) in a Card, `sm`\ndeeper. Content inside it steps down one level. See [corners](../corners.md).\n\nContent in the row's corner, against its padding on both sides (a cover, the\ntallest thing in the row), takes `useCornerRadius()` instead, called inside the\nrow: the row's radius minus its 7px inset (1px border, 6px padding), so 9px on\nthe page, 1px in a Card and 0 deeper. See [A cover in the corner](#a-cover-in-the-corner).\n\n## Do / don't\n\n- Place it on the page or inside a `Card`; its corners follow.\n- Do give a cover or thumbnail in the row's corner `useCornerRadius()`; don't subtract the row's padding yourself.\n- Don't rely on `onClick` as the only way to reach an action from the keyboard.\n- Do make a row that opens a page a link row (`to` or `href`), never `onClick` with `navigate()`: it is focusable and middle-click works.",
+      "body": "A compact card-shell row (card background, border, stacked shadow, 6px\npadding) that sits on the page or in a Card, for a stack of list items. Optionally\nclickable, or a link (`to` or `href` with a `linkLabel`).\n\nUse something else for: a shaded row inside a `Card` body (a row built on\n`theme.recipe.row`), a section split (`Divider`), a key/value line\n(`MetaLine` with labelled pairs). Bookplate itself lists items with `<Card size=\"small\" onClick>`.\n\n## Usage\n\n### Styling\n\nNo `className`, no `ariaLabel`, no `role`.\n\nA clickable row (`onClick`, `to` or `href`) shows a `border.hover` border under the pointer; a plain row does not, and in a clickable `Card` only the row lights up.\n\n### Surprising behaviour\n\n- **Not keyboard-reachable.** With `onClick` it still gets no `role=\"button\"`\n  and no `tabIndex`, so it cannot be focused; the Enter/Space handler only\n  fires for keys bubbling from a focused child, and Space is not\n  `preventDefault`ed (the page scrolls). For a keyboard-accessible clickable\n  row, put a real control (`Button type=\"link\"`) inside it.\n- Bookplate itself does not use `CardRow`; it is the least-exercised layout\n  primitive here.\n\n### Link rows\n\n`to` (a route) or `href` (any other URL, `external` for a new tab) puts an `<a>`\nfirst in the row, with no visible text: `linkLabel` is its accessible name, and\nis a type error to leave out. The link's `::after` overlay covers the row, so a\nclick anywhere follows it, but the row is never wrapped in the `<a>`: controls\nin it are raised above the overlay (`position: relative`, `z-index:\nzIndex.base`) and keep their own clicks. Tab reaches the link first, then the\ncontrols. The focus ring is drawn on the whole row while the link has\nkeyboard focus (`:focus-within` where `:has()` is unsupported). `onClick` is a type error with `to` or `href`.\n\n### Corners\n\nFollows depth: 16px (`radius.lg`) on the page, 8px (`md`) in a Card, `sm`\ndeeper. Content inside it steps down one level. See [corners](../corners.md).\n\nContent in the row's corner, against its padding on both sides (a cover, the\ntallest thing in the row), takes `useCornerRadius()` instead, called inside the\nrow: the row's radius minus its 7px inset (1px border, 6px padding), so 9px on\nthe page, 1px in a Card and 0 deeper. See [A cover in the corner](#a-cover-in-the-corner).\n\n## Do / don't\n\n- Place it on the page or inside a `Card`; its corners follow.\n- Do give a cover or thumbnail in the row's corner `useCornerRadius()`; don't subtract the row's padding yourself.\n- Don't rely on `onClick` as the only way to reach an action from the keyboard.\n- Do make a row that opens a page a link row (`to` or `href`), never `onClick` with `navigate()`: it is focusable and middle-click works.",
       "examples": [
         {
           "file": "src/component/card-row/examples/01-basic.tsx",
           "slug": "basic",
           "order": 1,
           "title": "Basic",
-          "description": "A stack of compact rows on the page. With `onClick` a row gets a pointer cursor and fires on\nclick, but it cannot be focused, so each row also holds a link `Button` with an `ariaLabel`:\nthe keyboard-reachable way to the same action. A row without `onClick` is plain content.",
+          "description": "A stack of compact rows on the page. With `onClick` a row gets a pointer cursor and a\n`border.hover` border under the pointer, and fires on click, but it cannot be focused, so each row also holds a link `Button` with an `ariaLabel`:\nthe keyboard-reachable way to the same action. A row without `onClick` is plain content.",
           "code": "import { CardRow, Space, Text } from '@korzun/design/component';\nimport { Button } from '@korzun/design/control';\nimport { useState } from 'react';\n\nconst uploads = ['middlemarch.epub', 'persuasion.epub', 'villette.epub'];\n\nexport default function Basic() {\n  const [opened, setOpened] = useState<string | undefined>();\n  return (\n    <Space direction=\"vertical\">\n      {uploads.map((fileName) => (\n        <CardRow key={fileName} onClick={() => setOpened(fileName)}>\n          <Space justify=\"between\">\n            <Text>{fileName}</Text>\n            <Button type=\"link\" ariaLabel={`Open ${fileName}`} onClick={() => setOpened(fileName)}>\n              Open\n            </Button>\n          </Space>\n        </CardRow>\n      ))}\n      <CardRow>\n        <Text>Not clickable</Text>\n      </CardRow>\n      <Text tone=\"muted\">Opened: {opened ?? 'nothing yet'}</Text>\n    </Space>\n  );\n}\n"
         },
         {
@@ -455,7 +482,7 @@
           "slug": "link-rows",
           "order": 3,
           "title": "Link rows",
-          "description": "`to` (or `href`) with a `linkLabel` makes the whole row a link: the `<a>` has no visible text,\nso `linkLabel` names it, and its overlay covers the row. A `Button` in the row sits above the\noverlay and keeps its own click. Tab reaches the row's link first, then the Button.",
+          "description": "`to` (or `href`) with a `linkLabel` makes the whole row a link: the `<a>` has no visible text,\nso `linkLabel` names it, and its overlay covers the row; the border turns `border.hover` under\nthe pointer. A `Button` in the row sits above the overlay and keeps its own click. Tab reaches\nthe row's link first, then the Button.",
           "code": "import { CardRow, Space, Text } from '@korzun/design/component';\nimport { Button } from '@korzun/design/control';\nimport { useState } from 'react';\n\nconst files = ['roadmap.pdf', 'budget.xlsx', 'minutes.docx'];\n\nexport default function LinkRows() {\n  const [shared, setShared] = useState<string | undefined>();\n  return (\n    <Space direction=\"vertical\">\n      {files.map((fileName) => (\n        <CardRow key={fileName} to={`/files/${fileName}`} linkLabel={`Open ${fileName}`}>\n          <Space justify=\"between\">\n            <Text>{fileName}</Text>\n            <Button type=\"link\" ariaLabel={`Share ${fileName}`} onClick={() => setShared(fileName)}>\n              Share\n            </Button>\n          </Space>\n        </CardRow>\n      ))}\n      <Text tone=\"muted\">Shared: {shared ?? 'nothing yet'}</Text>\n    </Space>\n  );\n}\n"
         },
         {
@@ -509,7 +536,7 @@
               "name": "onClick",
               "type": "() => void",
               "required": false,
-              "description": "Adds a pointer cursor; fires on click and Enter/Space. The row has no `role` or `tabIndex`, so keys only reach it from a focused child, and Space still scrolls the page. For a keyboard-reachable action, put a real control such as a link `Button` inside; for navigation use `to` instead."
+              "description": "Adds a pointer cursor and a `border.hover` border on hover; fires on click and Enter/Space. The row has no `role` or `tabIndex`, so keys only reach it from a focused child, and Space still scrolls the page. For a keyboard-reachable action, put a real control such as a link `Button` inside; for navigation use `to` instead."
             },
             {
               "name": "to",
@@ -533,6 +560,12 @@
           "kind": "color",
           "light": "#0758d9",
           "dark": "#3696fe"
+        },
+        {
+          "path": "color.border.hover",
+          "kind": "color",
+          "light": "#91CAFF",
+          "dark": "#1D4ED8"
         },
         {
           "path": "radius.circle",
@@ -571,6 +604,12 @@
           "dark": null
         },
         {
+          "path": "recipe.card.shell.borderColor",
+          "kind": "recipe",
+          "light": "#DDDDDD",
+          "dark": "#48494F"
+        },
+        {
           "path": "recipe.card.shell.borderWidth",
           "kind": "recipe",
           "light": "1px",
@@ -583,6 +622,12 @@
           "dark": null
         },
         {
+          "path": "transition.fast",
+          "kind": "value",
+          "light": "0.1s ease-in",
+          "dark": "0.1s ease-in"
+        },
+        {
           "path": "zIndex.base",
           "kind": "value",
           "light": "1",
@@ -590,6 +635,15 @@
         }
       ],
       "changelog": [
+        {
+          "version": "0.14.0",
+          "date": "2026-12-02",
+          "tags": [
+            "CardRow",
+            "Card"
+          ],
+          "text": "A clickable surface shows it can be clicked: under the pointer its border turns `border.hover` (with a `transition.fast` border-colour fade, as on `FileDrop`). That means a `CardRow` with `onClick`, `to` or `href`, and a `Card` with `onClick`, `to` or `href`. A plain row or card, and a card with only `onClickHeader` or `isCollapsible`, are unchanged. The rule outranks the shell's `borderColor` at every depth. While the pointer is on a clickable row or card inside a clickable card, only the inner one lights up (`:has()`; a browser without it lights both). Keyboard focus is unchanged: a link surface keeps its focus ring, and hover adds no focus style. Apps that drew this hover themselves (a wrapper `<div>` around a `CardRow`) can drop it. Visual only, no API change."
+        },
         {
           "version": "0.11.0",
           "date": "2026-12-02",
@@ -17269,6 +17323,21 @@
     }
   ],
   "changelog": [
+    {
+      "version": "0.14.0",
+      "date": "2026-12-02",
+      "entries": [
+        {
+          "version": "0.14.0",
+          "date": "2026-12-02",
+          "tags": [
+            "CardRow",
+            "Card"
+          ],
+          "text": "A clickable surface shows it can be clicked: under the pointer its border turns `border.hover` (with a `transition.fast` border-colour fade, as on `FileDrop`). That means a `CardRow` with `onClick`, `to` or `href`, and a `Card` with `onClick`, `to` or `href`. A plain row or card, and a card with only `onClickHeader` or `isCollapsible`, are unchanged. The rule outranks the shell's `borderColor` at every depth. While the pointer is on a clickable row or card inside a clickable card, only the inner one lights up (`:has()`; a browser without it lights both). Keyboard focus is unchanged: a link surface keeps its focus ring, and hover adds no focus style. Apps that drew this hover themselves (a wrapper `<div>` around a `CardRow`) can drop it. Visual only, no API change."
+        }
+      ]
+    },
     {
       "version": "0.13.0",
       "date": "2026-12-02",
