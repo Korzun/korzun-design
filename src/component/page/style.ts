@@ -2,7 +2,9 @@ import { createUseStyles, type Theme } from '../../theme/index.js';
 import { pageColumnGap } from '../space/page-column-context.js';
 
 // Literals, with reasons:
-// - 2.25rem: the header row's measured floor, explained at `headerRow`.
+// - 2.25rem: the header row's measured floor, explained at `headerRow`. The
+//   desktop back button is sized to it, so it never makes the row taller.
+const headerRowHeight = '2.25rem';
 
 export type PageTypeValue = 'default' | 'minimal' | 'form';
 export type PageWidthValue = 'default' | 'wide' | 'full';
@@ -110,7 +112,7 @@ export const useStyle = createUseStyles((theme: Theme) => ({
   // below it and the pages with actions grow past the ones without, quietly
   // giving back the consistency this buys.
   headerRow: {
-    minHeight: '2.25rem',
+    minHeight: headerRowHeight,
     // ONE ROW: the page's own header content leads, the actions bar trails.
     // `/add` is the case that needs both — its Upload/Request toggle on the
     // left, its "Actions" trigger on the right — and the bar's own internal
@@ -140,6 +142,24 @@ export const useStyle = createUseStyles((theme: Theme) => ({
       // down the whole page rather than across it.
       '& > *': {
         flexGrow: 0,
+      },
+    },
+  },
+  // The desktop back button, leading the header row. The same glass circle as
+  // the mobile one, sized to the row's floor rather than its 46px, so a page
+  // with `back` starts its content at the same height as one without. It keeps
+  // its size: `header` and the actions bar share the rest of the row as before.
+  // `&&` outranks both the button's own size and the row's `& > *` grow.
+  headerBack: {
+    '&&': {
+      width: headerRowHeight,
+      height: headerRowHeight,
+      flexGrow: 0,
+      flexShrink: 0,
+      // Mobile has its own copy in `controlsRow`; this one must not land in
+      // `<main>` through the row's `display: contents`, nor in the a11y tree.
+      [theme.breakpoint.mobile]: {
+        display: 'none',
       },
     },
   },
@@ -178,7 +198,7 @@ export const useStyle = createUseStyles((theme: Theme) => ({
     '& > *': {
       pointerEvents: 'auto',
     },
-    // Desktop has the actions bar in the header row and no back button.
+    // Desktop has the actions bar and its own back button in the header row.
     [theme.breakpoint.normal]: {
       display: 'none',
     },

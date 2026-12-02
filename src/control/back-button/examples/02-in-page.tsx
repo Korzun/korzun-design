@@ -1,7 +1,7 @@
 /** In a page
- * Usually you do not render it yourself: pass `back` to `Page`, which puts the
- * button in its sticky controls row on mobile, beside the page's actions menu
- * (`headerActions`).
+ * Usually you do not render it yourself: pass `back` to `Page`. On a phone the
+ * button sits in the sticky row at the top, beside the page's actions menu
+ * (`headerActions`), as here; on desktop it leads the header row, sized to it.
  * @viewport mobile
  */
 import { Card, Page, Space, Text } from '@korzun/design/component';

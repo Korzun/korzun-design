@@ -1,5 +1,6 @@
 import { render, screen, within } from '@testing-library/react';
-import { MemoryRouter } from 'react-router';
+import userEvent from '@testing-library/user-event';
+import { MemoryRouter, Route, Routes, useLocation } from 'react-router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { renderWithProviders } from '../../test-utils.js';
@@ -8,6 +9,12 @@ import { lightTheme } from '../../theme/theme.js';
 import { Card } from '../card/index.js';
 import { Space } from '../space/index.js';
 import { Page } from './index.js';
+
+function LocationProbe() {
+  const location = useLocation();
+  const state = location.state as { restoreScroll?: boolean } | null;
+  return <div>{`library, restore: ${String(state?.restoreScroll === true)}`}</div>;
+}
 
 describe('Page', () => {
   afterEach(() => {
@@ -30,9 +37,69 @@ describe('Page', () => {
     expect(screen.queryByRole('button', { name: 'More actions' })).not.toBeInTheDocument();
   });
 
-  it('renders the mobile back button when back is given', () => {
-    renderWithProviders(<Page back="/library">content</Page>);
-    expect(screen.getByRole('button', { name: 'Back' })).toBeInTheDocument();
+  // jsdom applies no media queries, so both copies are in its DOM; CSS shows one
+  // per width (`page.layout.test.tsx` checks that in a real browser).
+  it('renders a back button in the header row and in the mobile controls row when back is given', () => {
+    const { container } = renderWithProviders(<Page back="/library">content</Page>);
+    const header = container.querySelector('header')!;
+    const headerBack = within(header).getByRole('button', { name: 'Back' });
+    // It leads the row, before the header content and the actions bar.
+    expect(header.firstElementChild).toBe(headerBack);
+    const controlsBack = screen
+      .getAllByRole('button', { name: 'Back' })
+      .filter((button) => !header.contains(button));
+    expect(controlsBack).toHaveLength(1);
+  });
+
+  it('leads the header row with the back button, before header and actions', () => {
+    const { container } = renderWithProviders(
+      <Page
+        back="/library"
+        header={<div>a search bar</div>}
+        headerActions={[{ label: 'Edit', onClick: vi.fn(), primary: true }]}
+      >
+        content
+      </Page>
+    );
+    const header = container.querySelector('header')!;
+    const back = within(header).getByRole('button', { name: 'Back' });
+    const search = within(header).getByText('a search bar');
+    const edit = within(header).getByRole('button', { name: 'Edit' });
+    expect(back.compareDocumentPosition(search) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(search.compareDocumentPosition(edit) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it('has no back button in the header row without back', () => {
+    const { container } = renderWithProviders(
+      <Page headerActions={[{ label: 'Edit', onClick: vi.fn(), primary: true }]}>content</Page>
+    );
+    expect(
+      within(container.querySelector('header')!).queryByRole('button', { name: 'Back' })
+    ).not.toBeInTheDocument();
+  });
+
+  it('navigates from the header-row back button with restoreScroll state', async () => {
+    const user = userEvent.setup();
+    const { container } = renderWithProviders(
+      <Routes>
+        <Route path="/from" element={<Page back="/library">content</Page>} />
+        <Route path="/library" element={<LocationProbe />} />
+      </Routes>,
+      { initialEntries: ['/from'] }
+    );
+    within(container.querySelector('header')!).getByRole('button', { name: 'Back' }).focus();
+    await user.keyboard(' ');
+    expect(screen.getByText('library, restore: true')).toBeInTheDocument();
+  });
+
+  it('shows back only in the controls row on a minimal page, which has no header row', () => {
+    const { container } = renderWithProviders(
+      <Page type="minimal" back="/library">
+        content
+      </Page>
+    );
+    expect(container.querySelector('header')).toBeNull();
+    expect(screen.getAllByRole('button', { name: 'Back' })).toHaveLength(1);
   });
 
   it('renders header actions as a desktop bar and a mobile menu trigger', () => {
@@ -189,7 +256,10 @@ describe('Page mobile controls row', () => {
         content
       </Page>
     );
-    const back = screen.getByRole('button', { name: 'Back' });
+    const header = document.querySelector('header')!;
+    const [back] = screen
+      .getAllByRole('button', { name: 'Back' })
+      .filter((button) => !header.contains(button));
     const actions = screen.getByRole('button', { name: 'More actions' });
     expect(back.parentElement).toBe(actions.parentElement!.parentElement);
   });
