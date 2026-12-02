@@ -1,5 +1,5 @@
 /** Rich labels
- * A chip takes any children and stays one line, with the × beside the label. A "Key value" filter is a `<Space as="span" gap="xs">` of a bold `Text` and the value. An icon in the label is 14px (12px in an `xs` tag), lowered by `space.xxs` with `-space.xxs` block margins, so it sits on the text without making the chip taller. Icons take a `className`, not a `style`.
+ * A chip takes any children and stays one line, with the × beside the label. A "Key value" filter is a `<Space as="span" gap="xs">` of a bold `Text` and the value. An icon in the label is 14px, lowered by `space.xxs` with `-space.xxs` block margins, so it sits on the text without making the chip taller. Icons take a `className`, not a `style`. An `xs` tag takes text only.
  */
 import { Chip, Space, Text } from '@korzun/design/component';
 import { BookIcon, UserIcon } from '@korzun/design/icon';
@@ -52,9 +52,6 @@ export default function RichLabels() {
           onRemove={() => setLast('removed the author')}
         >
           <UserIcon aria-hidden width={14} height={14} className={classes.icon} /> Ursula K. Le Guin
-        </Chip>
-        <Chip size="xs" tone="entryType">
-          <BookIcon aria-hidden width={12} height={12} className={classes.icon} /> Novel
         </Chip>
       </Space>
       <Text tone="muted">

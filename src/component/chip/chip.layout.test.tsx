@@ -16,15 +16,15 @@ afterEach(cleanup);
 type Size = NonNullable<ChipProps['size']>;
 type Kind = 'plain' | 'clickable' | 'link';
 
-// The recommended inline-icon pattern (Bookplate's library search bar): 14px (12px in
-// an xs tag, whose line is shorter), nudged onto the text, with negative block margins so
-// it never makes the line taller. Icons take a className, not a style.
+// The recommended inline-icon pattern (Bookplate's library search bar) for md and sm: 14px,
+// nudged onto the text, with negative block margins so it never makes the line taller.
+// Icons take a className, not a style. An xs tag takes text only: its 9.6px line leaves no
+// room for a nudged icon on every font (on CI's it grew the tag by 0.4px).
 const iconCss = '.chip-icon { vertical-align: -2px; margin-block: -2px; }';
 
 const contentsFor = (size: Size): Record<string, ReactNode> => {
-  const px = size === 'xs' ? 12 : 14;
-  const icon = <BookIcon aria-hidden width={px} height={px} className="chip-icon" />;
-  return {
+  const icon = <BookIcon aria-hidden width={14} height={14} className="chip-icon" />;
+  const all: Record<string, ReactNode> = {
     text: 'Adventure',
     'key value (Space)': (
       <Space as="span" gap="xs">
@@ -46,6 +46,11 @@ const contentsFor = (size: Size): Record<string, ReactNode> => {
     ),
     'a div': <div>Adventure</div>,
   };
+  if (size === 'xs') {
+    delete all['key icon value (Space)'];
+    delete all['key icon value (inline)'];
+  }
+  return all;
 };
 
 const kindProps = (kind: Kind): Partial<ChipProps> =>

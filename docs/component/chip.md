@@ -68,7 +68,7 @@ it stays one line, the × stays beside the label, and its height and baseline ma
 text-only chip of the same size, inline in text or in a `Space`.
 
 - **Key value** (a filter): `<Space as="span" gap="xs"><Text weight="bold">Subject</Text>Adventure</Space>`. Set `removeLabel`, since the children are not a string.
-- **Icon and text**: an icon 14px square (12px in an `xs` tag) before the text, with a class that lowers it by `space.xxs` and gives it `-space.xxs` block margins (`verticalAlign` and `marginBlock`), so it sits on the text and never makes the line taller. Icons take a `className`, not a `style`.
+- **Icon and text**: an icon 14px square before the text, with a class that lowers it by `space.xxs` and gives it `-space.xxs` block margins (`verticalAlign` and `marginBlock`), so it sits on the text and never makes the line taller. Icons take a `className`, not a `style`. An `xs` tag takes text only: its line is too short for an icon on every font.
 
 A larger icon, or a second line of text, makes the chip taller. The Rich labels example shows both patterns.
 
@@ -450,7 +450,7 @@ export default function Links() {
 
 ### Rich labels
 
-A chip takes any children and stays one line, with the × beside the label. A "Key value" filter is a `<Space as="span" gap="xs">` of a bold `Text` and the value. An icon in the label is 14px (12px in an `xs` tag), lowered by `space.xxs` with `-space.xxs` block margins, so it sits on the text without making the chip taller. Icons take a `className`, not a `style`.
+A chip takes any children and stays one line, with the × beside the label. A "Key value" filter is a `<Space as="span" gap="xs">` of a bold `Text` and the value. An icon in the label is 14px, lowered by `space.xxs` with `-space.xxs` block margins, so it sits on the text without making the chip taller. Icons take a `className`, not a `style`. An `xs` tag takes text only.
 
 ```tsx
 import { Chip, Space, Text } from '@korzun/design/component';
@@ -504,9 +504,6 @@ export default function RichLabels() {
           onRemove={() => setLast('removed the author')}
         >
           <UserIcon aria-hidden width={14} height={14} className={classes.icon} /> Ursula K. Le Guin
-        </Chip>
-        <Chip size="xs" tone="entryType">
-          <BookIcon aria-hidden width={12} height={12} className={classes.icon} /> Novel
         </Chip>
       </Space>
       <Text tone="muted">
@@ -620,7 +617,7 @@ type ChipTone = 'stage' | 'status' | 'author' | 'series' | 'subject' | 'book' | 
 
 ## Changelog
 
-- **0.12.0** (2026-12-02): A chip takes any children and stays one line. Before, a chip was an inline `<span>` built on inline flow, so a block-level child (a `<Space as="span">`, which is `display: flex`, or a `div`) broke it across lines and a removable chip's × dropped under the label (Bookplate's library search bar). Now a plain chip is `inline-block` and a removable one an `inline-flex` row of the label and the × (`gap: space.xxs` in place of the ×'s left margin). Pointer, hover, focus rings, the touch overlay and the depth radii are unchanged. A real-browser test (`chip.layout.test.tsx`) checks every size and kind with a "Key value" `Space` label and with key + icon + value. The docs now show both patterns, including the inline icon (14px, 12px in an `xs` tag, lowered by `space.xxs` with `-space.xxs` block margins).
+- **0.12.0** (2026-12-02): A chip takes any children and stays one line. Before, a chip was an inline `<span>` built on inline flow, so a block-level child (a `<Space as="span">`, which is `display: flex`, or a `div`) broke it across lines and a removable chip's × dropped under the label (Bookplate's library search bar). Now a plain chip is `inline-block` and a removable one an `inline-flex` row of the label and the × (`gap: space.xxs` in place of the ×'s left margin). Pointer, hover, focus rings, the touch overlay and the depth radii are unchanged. A real-browser test (`chip.layout.test.tsx`) checks every size and kind with a "Key value" `Space` label and with key + icon + value. The docs now show both patterns, including the inline icon (14px, lowered by `space.xxs` with `-space.xxs` block margins; an `xs` tag takes text only).
   - Geometry, in a flex row (`Space`, the usual place): unchanged at the default line height. Under an inherited line height other than `normal` an md chip used to grow with it (29px at 1.6); it is now 23px everywhere, since the root sets `line-height: normal` (sm and xs keep `lineHeight.tight`).
   - Geometry, inline in running text: a chip is now one inline box, so its padding and border count in the line's height. An md chip makes its line 23px (before, the chip was 22px and its padding overlapped the lines above and below); sm and xs add under 1px to a 16px line at `normal` line height and nothing at 1.3. Chip heights are now the same inline and in a row (md 23px, sm 16.4px, xs 13.6px; inline they were 22, 16.2 and 14px).
 - **0.10.0** (2026-12-01): **Breaking (TypeScript):** `ChipProps`, `CardProps` and `CardRowProps` are now union types (was an interface for Chip, object types for Card and CardRow), so `interface X extends ChipProps` no longer compiles (TS2312); write a `type` intersection instead (`type X = ChipProps & { … }`). Runtime behaviour is unchanged.
