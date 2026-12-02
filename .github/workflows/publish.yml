@@ -30,6 +30,8 @@ jobs:
       # step just makes the requirement explicit in the log.
       - run: npm --version
       - run: npm ci
+      # Chromium for the `layout` Vitest project (real layout, `*.layout.test.tsx`).
+      - run: npx playwright install --with-deps chromium
       - run: npm run lint
       - run: npm test
       - run: npm run smoke
