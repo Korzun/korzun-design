@@ -2,6 +2,7 @@ import cx from 'classnames';
 import { MouseEvent, ReactNode, useCallback } from 'react';
 import { Link } from 'react-router';
 
+import { hoverSurfaceProps } from '../../shared/hover-border.js';
 import { isModifiedClick } from '../../shared/modified-click.js';
 import { useTheme } from '../../theme/index.js';
 import {
@@ -25,7 +26,7 @@ export type CardRowProps = CardRowBaseProps &
   (
     | {
         /**
-         * Adds a pointer cursor; fires on click and Enter/Space. The row has no `role` or `tabIndex`, so
+         * Adds a pointer cursor and a `border.hover` border on hover; fires on click and Enter/Space. The row has no `role` or `tabIndex`, so
          * keys only reach it from a focused child, and Space still scrolls the page. For a
          * keyboard-reachable action, put a real control such as a link `Button` inside; for
          * navigation use `to` instead.
@@ -84,6 +85,7 @@ export const CardRow = ({
   );
 
   const linked = to !== undefined || href !== undefined;
+  const hoverable = linked || onClick !== undefined;
   // A plain click stops here, so a clickable Card around the row does not fire
   // too; a modified one belongs to the browser and is left alone.
   const onLinkClick = (event: MouseEvent<HTMLAnchorElement>) => {
@@ -95,7 +97,9 @@ export const CardRow = ({
       className={cx(styles.root, styles[`depth${depthClass(depth)}`], {
         [styles.clickable]: onClick !== undefined,
         [styles.linked]: linked,
+        [styles.hoverable]: hoverable,
       })}
+      {...hoverSurfaceProps(hoverable)}
       onClick={onClick}
       onKeyDown={handleBookKeyDown}
     >

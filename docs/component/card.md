@@ -26,6 +26,8 @@ a disclosure section with no card chrome (`CollapsibleSection`), a modal
 The header renders only if one of `title`, `subTitle`, `headerAction`,
 `onClickHeader`, or `isCollapsible` is set.
 
+A clickable card (`onClick`, `to` or `href`; not `onClickHeader` alone) shows a `border.hover` border under the pointer, except while the pointer is on a clickable `CardRow` or `Card` inside it.
+
 ### Surprising behaviour
 
 - **Keyboard on `onClick` is incomplete.** The root gets no `role` or
@@ -161,7 +163,8 @@ export default function Collapsible() {
 
 ### Clickable rows
 
-`size="small"` with `onClick` makes a whole-card list row: a pointer cursor and only 1px of body
+`size="small"` with `onClick` makes a whole-card list row: a pointer cursor, a `border.hover`
+border under the pointer, and only 1px of body
 padding, so the child supplies its own padding and corner. A `CardRow` inside is flush with the
 card and concentric with it. Clicking anywhere on a row fires `onClick`.
 
@@ -259,7 +262,8 @@ export default function Nested() {
 ### Link cards
 
 `to` (or `href`) turns the `title` into a link whose overlay covers the card, so a click
-anywhere follows it; a link card needs a `title`. A `headerAction` and controls in the body sit
+anywhere follows it, and the border turns `border.hover` under the pointer; a link card needs a
+`title`. A `headerAction` and controls in the body sit
 above the overlay and keep their own clicks. Tab reaches the link first, then the controls.
 
 ```tsx
@@ -323,7 +327,7 @@ A card is plain, clickable (`onClick`, `onClickHeader`), collapsible, or a link 
 | `headerAction` | `ReactNode \| ReactElement[]` |  | Right side of the header. Clicks and keys here don't bubble to `onClick` or the collapse toggle, and on a link card it sits above the link's overlay. |
 | `href` | `string` |  | Render the title as a plain `<a href>` whose overlay covers the card, for a URL outside the app's router. Works without a router. |
 | `isCollapsible` | `boolean` | `false` | Header becomes a `role="button"` toggle (Enter/Space) with a rotating chevron before the title. A header click still bubbles to `onClick`, so both fire. Excluded with `to` and `href`. |
-| `onClick` | `() => void` |  | Whole-card click; adds a pointer cursor. The card is not focusable: Enter/Space bubbling from any focused child fires it, so keep form fields out of a clickable card. For navigation use `to` instead. |
+| `onClick` | `() => void` |  | Whole-card click; adds a pointer cursor and a `border.hover` border on hover. The card is not focusable: Enter/Space bubbling from any focused child fires it, so keep form fields out of a clickable card. For navigation use `to` instead. |
 | `onClickHeader` | `() => void` |  | Header click. Ignored when `isCollapsible` (the header toggles instead); its presence renders a header. |
 | `size` | `'small' \| 'large'` | `'large'` | `'large'`: `space.xl` body padding. `'small'`: 1px body padding and a corner 1px over the next step down, for list rows; see [Corners](#corners). |
 | `subTitle` | `string` |  | Small faint text after the title. |
@@ -339,6 +343,7 @@ A card is plain, clickable (`onClick`, `onClickHeader`), collapsible, or a link 
 | Token | Light | Dark |
 | --- | --- | --- |
 | `theme.color.border.focus` | `#0758d9` | `#3696fe` |
+| `theme.color.border.hover` | `#91CAFF` | `#1D4ED8` |
 | `theme.color.danger.default` | `#FF4D4F` | `#FF4D4F` |
 | `theme.color.text.faint` | `#9ca3af` | `#6E7480` |
 | `theme.color.text.muted` | `#6E6E6E` | `#9CA1AB` |
@@ -353,11 +358,13 @@ A card is plain, clickable (`onClick`, `onClickHeader`), collapsible, or a link 
 | `theme.recipe.card.footer` | [recipe](../tokens.md#recipe) | [recipe](../tokens.md#recipe) |
 | `theme.recipe.card.header` | [recipe](../tokens.md#recipe) | [recipe](../tokens.md#recipe) |
 | `theme.recipe.card.shell` | [recipe](../tokens.md#recipe) | [recipe](../tokens.md#recipe) |
+| `theme.recipe.card.shell.borderColor` | [recipe](../tokens.md#recipe) | [recipe](../tokens.md#recipe) |
 | `theme.recipe.card.shell.borderWidth` | [recipe](../tokens.md#recipe) | [recipe](../tokens.md#recipe) |
 | `theme.recipe.focusRing` | [recipe](../tokens.md#recipe) | [recipe](../tokens.md#recipe) |
 | `theme.space.sm` | `0.375rem` | `0.375rem` |
 | `theme.space.xl` | `0.75rem` | `0.75rem` |
 | `theme.space.xs` | `0.25rem` | `0.25rem` |
+| `theme.transition.fast` | `0.1s ease-in` | `0.1s ease-in` |
 | `theme.transition.medium` | `0.2s ease-in` | `0.2s ease-in` |
 | `theme.zIndex.base` | `1` | `1` |
 
@@ -367,6 +374,7 @@ A card is plain, clickable (`onClick`, `onClickHeader`), collapsible, or a link 
 
 ## Changelog
 
+- **0.14.0** (2026-12-02): A clickable surface shows it can be clicked: under the pointer its border turns `border.hover` (with a `transition.fast` border-colour fade, as on `FileDrop`). That means a `CardRow` with `onClick`, `to` or `href`, and a `Card` with `onClick`, `to` or `href`. A plain row or card, and a card with only `onClickHeader` or `isCollapsible`, are unchanged. The rule outranks the shell's `borderColor` at every depth. While the pointer is on a clickable row or card inside a clickable card, only the inner one lights up (`:has()`; a browser without it lights both). Keyboard focus is unchanged: a link surface keeps its focus ring, and hover adds no focus style. Apps that drew this hover themselves (a wrapper `<div>` around a `CardRow`) can drop it. Visual only, no API change.
 - **0.11.0** (2026-12-02): New `useCornerRadius()` (`@korzun/design/component`): called inside a surface, it returns the radius for content in that surface's corner, against its padding on both sides (a cover or thumbnail in a `CardRow`): the surface's radius minus its inset (border plus padding), as a CSS length clamped at `0px`. In a `CardRow` that is `9px` on the page, `1px` in a Card and `0px` deeper. `CardRow`, `Card` (by `size`) and `Alert` now provide their radius and inset to the content, defined once beside the padding that creates them; the nearest surface wins. Inside `Page`, `Modal`, `Popover` or `Surface` it returns the depth radius, and with no surface `radius.md`. No visual change, and no token or padding changes.
 - **0.10.0** (2026-12-01): **Breaking (TypeScript):** `ChipProps`, `CardProps` and `CardRowProps` are now union types (was an interface for Chip, object types for Card and CardRow), so `interface X extends ChipProps` no longer compiles (TS2312); write a `type` intersection instead (`type X = ChipProps & { … }`). Runtime behaviour is unchanged.
 - **0.10.0** (2026-12-01): New `to` and `href` (with `external`): the `title` renders as an `<a>` whose `::after` overlay covers the card, so a click anywhere follows it. Interactive elements inside are raised above the overlay (`position: relative`, `z-index: zIndex.base`) and keep their own clicks, and the card draws the focus ring while the link has keyboard focus. A link card requires `title` and excludes `onClick`, `onClickHeader`, `isCollapsible` and `defaultCollapsed` in the types. `CardProps` is now a union type. In development, a link card with an empty `title` (which renders no link) logs a console warning.

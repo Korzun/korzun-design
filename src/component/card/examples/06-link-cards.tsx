@@ -1,6 +1,7 @@
 /** Link cards
  * `to` (or `href`) turns the `title` into a link whose overlay covers the card, so a click
- * anywhere follows it; a link card needs a `title`. A `headerAction` and controls in the body sit
+ * anywhere follows it, and the border turns `border.hover` under the pointer; a link card needs a
+ * `title`. A `headerAction` and controls in the body sit
  * above the overlay and keep their own clicks. Tab reaches the link first, then the controls.
  */
 import { Card, Space, Text } from '@korzun/design/component';

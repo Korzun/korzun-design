@@ -1,5 +1,6 @@
 /** Clickable rows
- * `size="small"` with `onClick` makes a whole-card list row: a pointer cursor and only 1px of body
+ * `size="small"` with `onClick` makes a whole-card list row: a pointer cursor, a `border.hover`
+ * border under the pointer, and only 1px of body
  * padding, so the child supplies its own padding and corner. A `CardRow` inside is flush with the
  * card and concentric with it. Clicking anywhere on a row fires `onClick`.
  */

@@ -1,3 +1,4 @@
+import { hoverBorderStyles } from '../../shared/hover-border.js';
 import { stretchedLinkStyles } from '../../shared/stretched-link.js';
 import { createUseStyles, type Theme } from '../../theme/index.js';
 import { sumLengths } from '../surface/index.js';
@@ -22,6 +23,8 @@ export const useStyle = createUseStyles((theme: Theme) => ({
   clickable: {
     cursor: 'pointer',
   },
+  // `onClick`, `to` or `href`: the border turns `border.hover` under the pointer.
+  hoverable: hoverBorderStyles(theme),
   // `to` or `href`: an <a> whose overlay covers the row.
   ...stretchedLinkStyles(theme),
 }));

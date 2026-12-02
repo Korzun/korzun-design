@@ -1,3 +1,4 @@
+import { hoverBorderStyles } from '../../shared/hover-border.js';
 import { stretchedLinkStyles } from '../../shared/stretched-link.js';
 import { createUseStyles, type Theme } from '../../theme/index.js';
 import { radiusForDepth, sumLengths } from '../surface/index.js';
@@ -91,6 +92,9 @@ export const useStyle = createUseStyles((theme: Theme) => ({
     transform: 'rotate(90deg)',
   },
   clickable: { cursor: 'pointer' },
+  // The root with `onClick`, `to` or `href` (not a clickable header): the border
+  // turns `border.hover` under the pointer.
+  hoverable: hoverBorderStyles(theme),
   // `to` or `href`: the title is an <a> whose overlay covers the card.
   ...stretchedLinkStyles(theme),
   collapsed: {},

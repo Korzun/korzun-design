@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.14.0 — 2026-12-02
+
+- [CardRow, Card] A clickable surface shows it can be clicked: under the pointer its border turns `border.hover` (with a `transition.fast` border-colour fade, as on `FileDrop`). That means a `CardRow` with `onClick`, `to` or `href`, and a `Card` with `onClick`, `to` or `href`. A plain row or card, and a card with only `onClickHeader` or `isCollapsible`, are unchanged. The rule outranks the shell's `borderColor` at every depth. While the pointer is on a clickable row or card inside a clickable card, only the inner one lights up (`:has()`; a browser without it lights both). Keyboard focus is unchanged: a link surface keeps its focus ring, and hover adds no focus style. Apps that drew this hover themselves (a wrapper `<div>` around a `CardRow`) can drop it. Visual only, no API change.
+
 ## 0.13.0 — 2026-12-02
 
 - [Page] **Visible change:** `back` now shows a back button on desktop too. Before, `Page back` showed the button on mobile only; every app that passes `back` now also gets one on desktop, at the start of the header row, before `header` and the actions bar. It is the same glass circle with a left chevron as on mobile, sized to the header row (`2.25rem`, 36px) rather than 46px, so the row is no taller and a page with `back` starts its content at the same height as one without. It keeps its size; `header` and the actions bar share the rest of the row, and the actions trigger stays hard right. Mobile is unchanged: the 46px button in the sticky controls row. Each width hides the other copy with `display: none`, so one "Back" button is in the accessibility tree at a time; in jsdom both are in the DOM, so scope queries with `within(document.querySelector('header'))`. `type="form"` still ignores `back`, and `type="minimal"` (no header row) still shows it on mobile only. Navigation is unchanged (`to` with `state: { restoreScroll: true }`, Enter and Space).

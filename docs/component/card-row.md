@@ -25,6 +25,8 @@ Use something else for: a shaded row inside a `Card` body (a row built on
 
 No `className`, no `ariaLabel`, no `role`.
 
+A clickable row (`onClick`, `to` or `href`) shows a `border.hover` border under the pointer; a plain row does not, and in a clickable `Card` only the row lights up.
+
 ### Surprising behaviour
 
 - **Not keyboard-reachable.** With `onClick` it still gets no `role="button"`
@@ -69,8 +71,8 @@ the page, 1px in a Card and 0 deeper. See [A cover in the corner](#a-cover-in-th
 
 ### Basic
 
-A stack of compact rows on the page. With `onClick` a row gets a pointer cursor and fires on
-click, but it cannot be focused, so each row also holds a link `Button` with an `ariaLabel`:
+A stack of compact rows on the page. With `onClick` a row gets a pointer cursor and a
+`border.hover` border under the pointer, and fires on click, but it cannot be focused, so each row also holds a link `Button` with an `ariaLabel`:
 the keyboard-reachable way to the same action. A row without `onClick` is plain content.
 
 ```tsx
@@ -130,8 +132,9 @@ export default function Depth() {
 ### Link rows
 
 `to` (or `href`) with a `linkLabel` makes the whole row a link: the `<a>` has no visible text,
-so `linkLabel` names it, and its overlay covers the row. A `Button` in the row sits above the
-overlay and keeps its own click. Tab reaches the row's link first, then the Button.
+so `linkLabel` names it, and its overlay covers the row; the border turns `border.hover` under
+the pointer. A `Button` in the row sits above the overlay and keeps its own click. Tab reaches
+the row's link first, then the Button.
 
 ```tsx
 import { CardRow, Space, Text } from '@korzun/design/component';
@@ -242,7 +245,7 @@ A row is plain, clickable (`onClick`), or a link (`to` or `href`, which need a `
 | `external` | `boolean` | `false` | With `href`: open in a new tab (`target="_blank"`, `rel="noopener noreferrer"`). |
 | `href` | `string` |  | Render a plain `<a href>` whose overlay covers the row, for a URL outside the app's router. Works without a router. |
 | `linkLabel` | `string` |  | The link's accessible name, required with `to` or `href`: the link has no visible text of its own, so name where it goes ("Open Atlas"). |
-| `onClick` | `() => void` |  | Adds a pointer cursor; fires on click and Enter/Space. The row has no `role` or `tabIndex`, so keys only reach it from a focused child, and Space still scrolls the page. For a keyboard-reachable action, put a real control such as a link `Button` inside; for navigation use `to` instead. |
+| `onClick` | `() => void` |  | Adds a pointer cursor and a `border.hover` border on hover; fires on click and Enter/Space. The row has no `role` or `tabIndex`, so keys only reach it from a focused child, and Space still scrolls the page. For a keyboard-reachable action, put a real control such as a link `Button` inside; for navigation use `to` instead. |
 | `to` | `string` |  | Render a react-router `<Link>` to this path whose overlay covers the row, so a click anywhere follows it. Needs a router above it. Tab reaches the link before any control in the row. |
 
 <!-- /generated:props -->
@@ -255,14 +258,17 @@ A row is plain, clickable (`onClick`), or a link (`to` or `href`, which need a `
 | --- | --- | --- |
 | `theme.color.bg.card` | `#FCFCFC` | `#1A1B1E` |
 | `theme.color.border.focus` | `#0758d9` | `#3696fe` |
+| `theme.color.border.hover` | `#91CAFF` | `#1D4ED8` |
 | `theme.radius.circle` | `50%` | `50%` |
 | `theme.radius.lg` | `16px` | `16px` |
 | `theme.radius.md` | `8px` | `8px` |
 | `theme.radius.pill` | `999px` | `999px` |
 | `theme.radius.sm` | `4px` | `4px` |
 | `theme.recipe.card.shell` | [recipe](../tokens.md#recipe) | [recipe](../tokens.md#recipe) |
+| `theme.recipe.card.shell.borderColor` | [recipe](../tokens.md#recipe) | [recipe](../tokens.md#recipe) |
 | `theme.recipe.card.shell.borderWidth` | [recipe](../tokens.md#recipe) | [recipe](../tokens.md#recipe) |
 | `theme.recipe.focusRing` | [recipe](../tokens.md#recipe) | [recipe](../tokens.md#recipe) |
+| `theme.transition.fast` | `0.1s ease-in` | `0.1s ease-in` |
 | `theme.zIndex.base` | `1` | `1` |
 
 <!-- /generated:tokens -->
@@ -271,6 +277,7 @@ A row is plain, clickable (`onClick`), or a link (`to` or `href`, which need a `
 
 ## Changelog
 
+- **0.14.0** (2026-12-02): A clickable surface shows it can be clicked: under the pointer its border turns `border.hover` (with a `transition.fast` border-colour fade, as on `FileDrop`). That means a `CardRow` with `onClick`, `to` or `href`, and a `Card` with `onClick`, `to` or `href`. A plain row or card, and a card with only `onClickHeader` or `isCollapsible`, are unchanged. The rule outranks the shell's `borderColor` at every depth. While the pointer is on a clickable row or card inside a clickable card, only the inner one lights up (`:has()`; a browser without it lights both). Keyboard focus is unchanged: a link surface keeps its focus ring, and hover adds no focus style. Apps that drew this hover themselves (a wrapper `<div>` around a `CardRow`) can drop it. Visual only, no API change.
 - **0.11.0** (2026-12-02): New `useCornerRadius()` (`@korzun/design/component`): called inside a surface, it returns the radius for content in that surface's corner, against its padding on both sides (a cover or thumbnail in a `CardRow`): the surface's radius minus its inset (border plus padding), as a CSS length clamped at `0px`. In a `CardRow` that is `9px` on the page, `1px` in a Card and `0px` deeper. `CardRow`, `Card` (by `size`) and `Alert` now provide their radius and inset to the content, defined once beside the padding that creates them; the nearest surface wins. Inside `Page`, `Modal`, `Popover` or `Surface` it returns the depth radius, and with no surface `radius.md`. No visual change, and no token or padding changes.
 - **0.10.0** (2026-12-01): **Breaking (TypeScript):** `ChipProps`, `CardProps` and `CardRowProps` are now union types (was an interface for Chip, object types for Card and CardRow), so `interface X extends ChipProps` no longer compiles (TS2312); write a `type` intersection instead (`type X = ChipProps & { … }`). Runtime behaviour is unchanged.
 - **0.10.0** (2026-12-01): New `to` and `href` (with `external`), plus `linkLabel`, required with either: an `<a>` named by `linkLabel` comes first in the row, its `::after` overlay covers the row, controls inside are raised above it and keep their own clicks, and the row draws the focus ring while the link has keyboard focus. Excludes `onClick` in the types. `CardRowProps` is now a union type.

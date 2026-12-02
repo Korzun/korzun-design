@@ -4,6 +4,11 @@ import { Route, Routes, useLocation } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { Button } from '../../control/button/index.js';
+import {
+  classOf,
+  hasBorderRule,
+  restingBorderSelectors,
+} from '../../shared/hover-border.test.helpers.js';
 import { renderWithProviders } from '../../test-utils.js';
 import { lightTheme } from '../../theme/theme.js';
 import { Page } from '../page/index.js';
@@ -171,8 +176,6 @@ describe('Card links', () => {
       { initialEntries: ['/'] }
     );
   const css = () => [...document.querySelectorAll('style')].map((el) => el.textContent).join('');
-  const classOf = (el: Element, name: string) =>
-    [...el.classList].find((c) => c.startsWith(`${name}-`))!;
 
   it('renders the title as a router <a> that stretches over the card, and a click navigates', async () => {
     const user = userEvent.setup();
@@ -188,7 +191,7 @@ describe('Card links', () => {
     // The ::after overlay (jsdom cannot compute pseudo-elements, so read the sheet).
     expect(css()).toMatch(
       new RegExp(
-        `\\.${classOf(link, 'link')}::after\\s*\\{(?=[^}]*position: absolute)(?=[^}]*inset: 0)`
+        `\\.${classOf(link, 'link')!}::after\\s*\\{(?=[^}]*position: absolute)(?=[^}]*inset: 0)`
       )
     );
     expect(screen.queryByRole('button')).toBeNull();
@@ -243,8 +246,8 @@ describe('Card links', () => {
 
   it('rings the whole card only while the link has keyboard focus, :focus-within as the no-:has() fallback', () => {
     const { container } = renderAt(<Card title="Atlas" to="/projects/atlas" />);
-    const linked = classOf(container.firstElementChild!, 'linked');
-    const link = classOf(screen.getByRole('link', { name: 'Atlas' }), 'link');
+    const linked = classOf(container.firstElementChild!, 'linked')!;
+    const link = classOf(screen.getByRole('link', { name: 'Atlas' }), 'link')!;
     const focus = lightTheme.color.border.focus;
     const sheet = css();
     // Its own rule (no selector list), so a browser without :has() drops only it.
@@ -313,5 +316,70 @@ describe('Card links', () => {
     // @ts-expect-error external needs href
     const d = <Card title="D" to="/d" external />;
     expect([a, b, c, d]).toHaveLength(4);
+  });
+});
+
+describe('Card hover border', () => {
+  const { hover } = lightTheme.color.border;
+  const rootOf = (text: string) => screen.getByText(text).closest('[class*="root-"]')!;
+
+  it.each([0, 1, 2])(
+    'a clickable or link card turns border.hover on hover, over the shell, at depth %i',
+    (depth) => {
+      const cards = (
+        <>
+          <Card onClick={() => {}}>click</Card>
+          <Card to="/a" title="To">
+            to
+          </Card>
+          <Card href="/b" title="Href">
+            href
+          </Card>
+        </>
+      );
+      renderWithProviders(
+        <Page>
+          {depth === 0 ? (
+            cards
+          ) : depth === 1 ? (
+            <Card>{cards}</Card>
+          ) : (
+            <Card>
+              <Card>{cards}</Card>
+            </Card>
+          )}
+        </Page>
+      );
+      for (const text of ['click', 'to', 'href']) {
+        const card = rootOf(text);
+        const hoverable = classOf(card, 'hoverable');
+        expect(hoverable).toBeDefined();
+        expect(card).toHaveAttribute('data-hover-surface');
+        expect(hasBorderRule(`.${hoverable}:hover`, hover)).toBe(true);
+        // Only the root (one class) sets the resting border colour, so the
+        // two-part `.hoverable:hover` wins at every depth.
+        expect(restingBorderSelectors(card)).toEqual([`.${classOf(card, 'root')}`]);
+      }
+    }
+  );
+
+  it('a plain card, or one with only a clickable header, has no hover border', () => {
+    renderWithProviders(
+      <>
+        <Card>plain</Card>
+        <Card title="Header" onClickHeader={() => {}}>
+          header click
+        </Card>
+        <Card title="Toggle" isCollapsible defaultCollapsed={false}>
+          collapsible
+        </Card>
+      </>
+    );
+    for (const text of ['plain', 'header click', 'collapsible']) {
+      const card = rootOf(text);
+      expect(classOf(card, 'hoverable')).toBeUndefined();
+      expect(card).not.toHaveAttribute('data-hover-surface');
+    }
+    expect(document.querySelector('[class*="hoverable-"]')).toBeNull();
   });
 });

@@ -1,7 +1,8 @@
 /** Link rows
  * `to` (or `href`) with a `linkLabel` makes the whole row a link: the `<a>` has no visible text,
- * so `linkLabel` names it, and its overlay covers the row. A `Button` in the row sits above the
- * overlay and keeps its own click. Tab reaches the row's link first, then the Button.
+ * so `linkLabel` names it, and its overlay covers the row; the border turns `border.hover` under
+ * the pointer. A `Button` in the row sits above the overlay and keeps its own click. Tab reaches
+ * the row's link first, then the Button.
  */
 import { CardRow, Space, Text } from '@korzun/design/component';
 import { Button } from '@korzun/design/control';
