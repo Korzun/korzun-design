@@ -114,6 +114,72 @@ describe('Timeline', () => {
     expect(getComputedStyle(title).fontWeight).toBe(String(lightTheme.fontWeight.semibold));
   });
 
+  describe('branches', () => {
+    const branched = [
+      {
+        key: 'a',
+        title: 'Edited',
+        branches: [{ key: 'm', title: 'Merged copy', meta: 'Monday', tone: 'success' as const }],
+      },
+      {
+        key: 'b',
+        title: 'Imported',
+        branches: [
+          { key: 'x', title: 'From Kobo', description: 'Progress moved.' },
+          { key: 'y', title: 'From Calibre', icon: CheckIcon },
+        ],
+      },
+    ];
+
+    it("nests each item's branches as an ordered list inside its list item", () => {
+      renderWithProviders(<Timeline items={branched} />);
+      const [outer] = screen.getAllByRole('list');
+      const entries = Array.from(outer.children);
+      expect(entries).toHaveLength(2);
+      const nested = within(entries[1] as HTMLElement).getByRole('list');
+      expect(nested.tagName).toBe('OL');
+      const rows = within(nested).getAllByRole('listitem');
+      expect(rows).toHaveLength(2);
+      expect(within(rows[0]).getByText('From Kobo')).toBeTruthy();
+      expect(within(rows[0]).getByText('Progress moved.')).toBeTruthy();
+      expect(within(rows[1]).getByText('From Calibre')).toBeTruthy();
+    });
+
+    it('draws each branch a node in its tone and a curve to the main line, hidden from assistive technology', () => {
+      renderWithProviders(<Timeline items={branched} />);
+      const nodes = screen.getAllByTestId('timeline-node');
+      expect(nodes).toHaveLength(5);
+      expect(channels(getComputedStyle(nodes[1]).color)).toEqual(
+        channels(lightTheme.color.chip.success.text)
+      );
+      expect(nodes[4].querySelector('svg')).not.toBeNull();
+      const elbows = screen.getAllByTestId('timeline-branch-connector');
+      expect(elbows).toHaveLength(3);
+      for (const el of [...nodes, ...elbows]) {
+        expect(el.closest('[aria-hidden="true"]')).not.toBeNull();
+      }
+    });
+
+    it("runs the last item's line on to its last branch, and no further", () => {
+      renderWithProviders(<Timeline items={branched} />);
+      const [outer] = screen.getAllByRole('list');
+      const [first, last] = Array.from(outer.children) as HTMLElement[];
+      // The first item: one line on to the next item, which passes its branch.
+      expect(within(first).getAllByTestId('timeline-connector')).toHaveLength(1);
+      // The last item: a stem from its node, then a line past every branch but the last.
+      const lines = within(last).getAllByTestId('timeline-connector');
+      expect(lines).toHaveLength(2);
+      const [, lastBranch] = within(within(last).getByRole('list')).getAllByRole('listitem');
+      expect(within(lastBranch).queryAllByTestId('timeline-connector')).toHaveLength(0);
+    });
+
+    it('draws no line under a last item without branches', () => {
+      renderWithProviders(<Timeline items={[{ key: 'a', title: 'One', branches: [] }]} />);
+      expect(screen.queryAllByTestId('timeline-connector')).toHaveLength(0);
+      expect(screen.getAllByRole('list')).toHaveLength(1);
+    });
+  });
+
   describe('in dark mode', () => {
     it('colours each node from the dark chip tones', () => {
       localStorage.setItem('theme-setting:test', 'dark');

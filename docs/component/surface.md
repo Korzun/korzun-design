@@ -7,7 +7,14 @@ category: Layout
 
 <!-- generated:import -->
 
-`import { Surface, useSurfaceRadius, type SurfaceProps } from '@korzun/design/component'`
+```ts
+import {
+  Surface,
+  useCornerRadius,
+  useSurfaceRadius,
+  type SurfaceProps,
+} from '@korzun/design/component';
+```
 
 <!-- /generated:import -->
 
@@ -37,6 +44,32 @@ it in the component that draws the box, outside its own `Surface`: the box
 then gets the radius for where it sits, and `Surface` steps the controls inside
 it one level deeper. With no `Page`, `Modal`, `Card`, `CardRow`, `Alert` or
 `Surface` above it, it returns the depth 0 radius.
+
+### `useCornerRadius()`
+
+```ts
+useCornerRadius(): string
+```
+
+Returns the radius for content that sits in the corner of the surface around
+it, against its padding on both sides of the corner (a cover, thumbnail, avatar
+or media block): the surface's radius minus its inset (border plus padding),
+never below `0px`. See [corners](../corners.md#content-in-a-corner). Call it
+inside the surface, from the content; `useSurfaceRadius()` is the other way
+round, called outside a box for the box's own radius.
+
+| Nearest surface | Returns |
+| --- | --- |
+| `CardRow` (1px border, 6px padding) | `9px` on the page, `1px` in a Card, `0px` deeper |
+| `Card` | its radius minus 1px border and its body padding: `max(0px, 16px - calc(1px + 0.75rem))` for a default Card on the page; a `size="small"` Card insets 2px |
+| `Alert` | its radius minus 1px border and `space.lg` padding |
+| `Page`, `Modal`, `Popover`, `Surface` | the radius for the current depth, as the step-down rule gives |
+| none | `radius.md` |
+
+The nearest surface wins: a `Surface` inside a `CardRow` hides the row's
+corner, since its own box sits between. The value is a CSS length: plain px
+when the radius and inset are, otherwise a `max()` expression for the browser
+to resolve. Apply it with a JSS function value (see [corners](../corners.md#in-your-own-styles)).
 
 ### Depth table
 
@@ -75,6 +108,7 @@ Depth never goes below `sm`; deeper nesting stays at `sm`. Hand-drawn boxes are 
 
 - Do wrap the contents of a hand-made box that holds library controls in `Surface`.
 - Do take the box's own radius from `useSurfaceRadius()`, never a literal.
+- Do take the radius of content in a surface's corner (a cover in a `CardRow`) from `useCornerRadius()`, called inside that surface.
 - Do wrap chrome outside any `Page` in `<Surface depth={0}>` rather than passing `surface="page"` to each control.
 - Don't wrap library `Card`, `CardRow` or `Modal` in `Surface`.
 
@@ -239,6 +273,7 @@ export default function AbsoluteDepth() {
 
 ## Changelog
 
+- **0.11.0** (2026-12-02): New `useCornerRadius()` (`@korzun/design/component`): called inside a surface, it returns the radius for content in that surface's corner, against its padding on both sides (a cover or thumbnail in a `CardRow`): the surface's radius minus its inset (border plus padding), as a CSS length clamped at `0px`. In a `CardRow` that is `9px` on the page, `1px` in a Card and `0px` deeper. `CardRow`, `Card` (by `size`) and `Alert` now provide their radius and inset to the content, defined once beside the padding that creates them; the nearest surface wins. Inside `Page`, `Modal`, `Popover` or `Surface` it returns the depth radius, and with no surface `radius.md`. No visual change, and no token or padding changes.
 - **0.9.0** (2026-11-30): New `depth` (number): an absolute depth for the contents instead of one level deeper than the surface around, so `<Surface depth={0}>` gives page-level corners with no `Page`.
 - **0.5.0** (2026-11-24): Surface depth: corners are concentric site-wide with no radius props. `Page` provides depth 0, `Dialog` 1, and `Card`, `CardRow` and `Alert` each provide one level deeper than where they sit; `Popover` (so `Menu` and the `Select` list) provides a fixed 2. Depth 0 is `radius.lg`, 1 is `md`, 2 and deeper is `sm`. `Button`, `Select`, `Card`, `CardRow` and `Alert` follow it; an explicit `Button radius` or `Select surface` still wins. With no `Page`, `Dialog`, `Card`, `CardRow`, `Alert` or `Surface` above it, a component keeps its 0.4.0 look; a bare `Card` (no `Page`) still counts as depth 0 and gives its contents depth 1, so its Buttons and nested Cards change as below.
 - **0.5.0** (2026-11-24): New `Surface` and `useSurfaceRadius` (component) for hand-made boxes that hold library controls: `Surface` marks its children one level deeper, and `useSurfaceRadius()` returns the radius token for the current depth.

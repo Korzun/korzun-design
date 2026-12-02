@@ -2,8 +2,14 @@ import cx from 'classnames';
 import type { ComponentType, ReactNode } from 'react';
 
 import type { IconProps } from '../../icon/index.js';
-import { depthClass, SurfaceDepthProvider, useSurfaceDepth } from '../surface/index.js';
-import { useStyle } from './style.js';
+import { useTheme } from '../../theme/index.js';
+import {
+  depthClass,
+  radiusForDepth,
+  SurfaceDepthProvider,
+  useSurfaceDepth,
+} from '../surface/index.js';
+import { alertInset, useStyle } from './style.js';
 
 export type AlertTone = 'warning' | 'danger' | 'success' | 'info';
 
@@ -25,6 +31,7 @@ export interface AlertProps {
 /** A tinted box for a status message, with an optional title, icon and action. Its corners follow where it sits. */
 export const Alert = ({ tone, title, children, Icon, action, className }: AlertProps) => {
   const styles = useStyle();
+  const theme = useTheme();
   const depth = useSurfaceDepth() ?? 0;
   const role = tone === 'danger' || tone === 'warning' ? 'alert' : 'status';
 
@@ -33,7 +40,11 @@ export const Alert = ({ tone, title, children, Icon, action, className }: AlertP
       role={role}
       className={cx(styles.root, styles[`depth${depthClass(depth)}`], styles[tone], className)}
     >
-      <SurfaceDepthProvider depth={depth + 1}>
+      <SurfaceDepthProvider
+        depth={depth + 1}
+        cornerRadius={radiusForDepth(theme.radius, depth)}
+        cornerInset={alertInset(theme)}
+      >
         <div className={styles.text}>
           {(title || Icon) && (
             <div className={styles.heading}>

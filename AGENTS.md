@@ -63,8 +63,11 @@ Every component exports its props type as `<Name>Props` (`ButtonProps`,
 2. **Corners follow depth.** On the page background use `lg`. Inside a card or
    modal use `md`. Inside one of those use `sm`. A flush child takes its
    parent's radius. Popovers, menus, and toasts use `md`, and their items `sm`.
-   Step down one token per level; don't subtract padding. Never write a
-   literal `borderRadius`. Library components do this for you; see
+   Step down one token per level; don't subtract padding. The one exception
+   is content in a surface's corner, against its padding on both sides (a
+   cover in a `CardRow`): it takes `useCornerRadius()`, called inside the
+   surface, never a hand-written `radius − padding`. Never write a literal
+   `borderRadius`. Library components do this for you; see
    [corners](docs/corners.md).
 3. **Don't pass `radius` or `surface` by default.** `Button`, `Select`, `Card`,
    `CardRow` and `Alert` take their corners from where they sit (`Page` 0,

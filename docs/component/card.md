@@ -345,11 +345,15 @@ A card is plain, clickable (`onClick`, `onClickHeader`), collapsible, or a link 
 | `theme.fontSize.md` | `0.875rem` | `0.875rem` |
 | `theme.fontSize.xs` | `0.7rem` | `0.7rem` |
 | `theme.fontWeight.semibold` | `600` | `600` |
+| `theme.radius.circle` | `50%` | `50%` |
+| `theme.radius.lg` | `16px` | `16px` |
 | `theme.radius.md` | `8px` | `8px` |
+| `theme.radius.pill` | `999px` | `999px` |
 | `theme.radius.sm` | `4px` | `4px` |
 | `theme.recipe.card.footer` | [recipe](../tokens.md#recipe) | [recipe](../tokens.md#recipe) |
 | `theme.recipe.card.header` | [recipe](../tokens.md#recipe) | [recipe](../tokens.md#recipe) |
 | `theme.recipe.card.shell` | [recipe](../tokens.md#recipe) | [recipe](../tokens.md#recipe) |
+| `theme.recipe.card.shell.borderWidth` | [recipe](../tokens.md#recipe) | [recipe](../tokens.md#recipe) |
 | `theme.recipe.focusRing` | [recipe](../tokens.md#recipe) | [recipe](../tokens.md#recipe) |
 | `theme.space.sm` | `0.375rem` | `0.375rem` |
 | `theme.space.xl` | `0.75rem` | `0.75rem` |
@@ -363,6 +367,7 @@ A card is plain, clickable (`onClick`, `onClickHeader`), collapsible, or a link 
 
 ## Changelog
 
+- **0.11.0** (2026-12-02): New `useCornerRadius()` (`@korzun/design/component`): called inside a surface, it returns the radius for content in that surface's corner, against its padding on both sides (a cover or thumbnail in a `CardRow`): the surface's radius minus its inset (border plus padding), as a CSS length clamped at `0px`. In a `CardRow` that is `9px` on the page, `1px` in a Card and `0px` deeper. `CardRow`, `Card` (by `size`) and `Alert` now provide their radius and inset to the content, defined once beside the padding that creates them; the nearest surface wins. Inside `Page`, `Modal`, `Popover` or `Surface` it returns the depth radius, and with no surface `radius.md`. No visual change, and no token or padding changes.
 - **0.10.0** (2026-12-01): **Breaking (TypeScript):** `ChipProps`, `CardProps` and `CardRowProps` are now union types (was an interface for Chip, object types for Card and CardRow), so `interface X extends ChipProps` no longer compiles (TS2312); write a `type` intersection instead (`type X = ChipProps & { … }`). Runtime behaviour is unchanged.
 - **0.10.0** (2026-12-01): New `to` and `href` (with `external`): the `title` renders as an `<a>` whose `::after` overlay covers the card, so a click anywhere follows it. Interactive elements inside are raised above the overlay (`position: relative`, `z-index: zIndex.base`) and keep their own clicks, and the card draws the focus ring while the link has keyboard focus. A link card requires `title` and excludes `onClick`, `onClickHeader`, `isCollapsible` and `defaultCollapsed` in the types. `CardProps` is now a union type. In development, a link card with an empty `title` (which renders no link) logs a console warning.
 - **0.9.0** (2026-11-30): A `Switch` in a Card's `headerAction` now defaults to `radius="pill"` (it was `inset` there, as anywhere); an explicit `radius` still wins. Card provides an internal header-slot context for it.

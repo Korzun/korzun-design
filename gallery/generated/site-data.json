@@ -1,5 +1,5 @@
 {
-  "version": "0.10.0",
+  "version": "0.11.0",
   "modules": [
     {
       "id": "component/card",
@@ -216,10 +216,28 @@
           "dark": "600"
         },
         {
+          "path": "radius.circle",
+          "kind": "value",
+          "light": "50%",
+          "dark": "50%"
+        },
+        {
+          "path": "radius.lg",
+          "kind": "value",
+          "light": "16px",
+          "dark": "16px"
+        },
+        {
           "path": "radius.md",
           "kind": "value",
           "light": "8px",
           "dark": "8px"
+        },
+        {
+          "path": "radius.pill",
+          "kind": "value",
+          "light": "999px",
+          "dark": "999px"
         },
         {
           "path": "radius.sm",
@@ -244,6 +262,12 @@
           "kind": "recipe",
           "light": null,
           "dark": null
+        },
+        {
+          "path": "recipe.card.shell.borderWidth",
+          "kind": "recipe",
+          "light": "1px",
+          "dark": "1px"
         },
         {
           "path": "recipe.focusRing",
@@ -283,6 +307,17 @@
         }
       ],
       "changelog": [
+        {
+          "version": "0.11.0",
+          "date": "2026-12-02",
+          "tags": [
+            "Surface",
+            "CardRow",
+            "Card",
+            "Alert"
+          ],
+          "text": "New `useCornerRadius()` (`@korzun/design/component`): called inside a surface, it returns the radius for content in that surface's corner, against its padding on both sides (a cover or thumbnail in a `CardRow`): the surface's radius minus its inset (border plus padding), as a CSS length clamped at `0px`. In a `CardRow` that is `9px` on the page, `1px` in a Card and `0px` deeper. `CardRow`, `Card` (by `size`) and `Alert` now provide their radius and inset to the content, defined once beside the padding that creates them; the nearest surface wins. Inside `Page`, `Modal`, `Popover` or `Surface` it returns the depth radius, and with no surface `radius.md`. No visual change, and no token or padding changes."
+        },
         {
           "version": "0.10.0",
           "date": "2026-12-01",
@@ -397,7 +432,7 @@
         "CardRowProps"
       ],
       "importLine": "import { CardRow, type CardRowProps } from '@korzun/design/component'",
-      "body": "A compact card-shell row (card background, border, stacked shadow, 6px\npadding) that sits on the page or in a Card, for a stack of list items. Optionally\nclickable, or a link (`to` or `href` with a `linkLabel`).\n\nUse something else for: a shaded row inside a `Card` body (a row built on\n`theme.recipe.row`), a section split (`Divider`), a key/value line\n(`MetaLine` with labelled pairs). Bookplate itself lists items with `<Card size=\"small\" onClick>`.\n\n## Usage\n\n### Styling\n\nNo `className`, no `ariaLabel`, no `role`.\n\n### Surprising behaviour\n\n- **Not keyboard-reachable.** With `onClick` it still gets no `role=\"button\"`\n  and no `tabIndex`, so it cannot be focused; the Enter/Space handler only\n  fires for keys bubbling from a focused child, and Space is not\n  `preventDefault`ed (the page scrolls). For a keyboard-accessible clickable\n  row, put a real control (`Button type=\"link\"`) inside it.\n- Bookplate itself does not use `CardRow`; it is the least-exercised layout\n  primitive here.\n\n### Link rows\n\n`to` (a route) or `href` (any other URL, `external` for a new tab) puts an `<a>`\nfirst in the row, with no visible text: `linkLabel` is its accessible name, and\nis a type error to leave out. The link's `::after` overlay covers the row, so a\nclick anywhere follows it, but the row is never wrapped in the `<a>`: controls\nin it are raised above the overlay (`position: relative`, `z-index:\nzIndex.base`) and keep their own clicks. Tab reaches the link first, then the\ncontrols. The focus ring is drawn on the whole row while the link has\nkeyboard focus (`:focus-within` where `:has()` is unsupported). `onClick` is a type error with `to` or `href`.\n\n### Corners\n\nFollows depth: 16px (`radius.lg`) on the page, 8px (`md`) in a Card, `sm`\ndeeper. Content inside it steps down one level. See [corners](../corners.md).\n\n## Do / don't\n\n- Place it on the page or inside a `Card`; its corners follow.\n- Don't rely on `onClick` as the only way to reach an action from the keyboard.\n- Do make a row that opens a page a link row (`to` or `href`), never `onClick` with `navigate()`: it is focusable and middle-click works.",
+      "body": "A compact card-shell row (card background, border, stacked shadow, 6px\npadding) that sits on the page or in a Card, for a stack of list items. Optionally\nclickable, or a link (`to` or `href` with a `linkLabel`).\n\nUse something else for: a shaded row inside a `Card` body (a row built on\n`theme.recipe.row`), a section split (`Divider`), a key/value line\n(`MetaLine` with labelled pairs). Bookplate itself lists items with `<Card size=\"small\" onClick>`.\n\n## Usage\n\n### Styling\n\nNo `className`, no `ariaLabel`, no `role`.\n\n### Surprising behaviour\n\n- **Not keyboard-reachable.** With `onClick` it still gets no `role=\"button\"`\n  and no `tabIndex`, so it cannot be focused; the Enter/Space handler only\n  fires for keys bubbling from a focused child, and Space is not\n  `preventDefault`ed (the page scrolls). For a keyboard-accessible clickable\n  row, put a real control (`Button type=\"link\"`) inside it.\n- Bookplate itself does not use `CardRow`; it is the least-exercised layout\n  primitive here.\n\n### Link rows\n\n`to` (a route) or `href` (any other URL, `external` for a new tab) puts an `<a>`\nfirst in the row, with no visible text: `linkLabel` is its accessible name, and\nis a type error to leave out. The link's `::after` overlay covers the row, so a\nclick anywhere follows it, but the row is never wrapped in the `<a>`: controls\nin it are raised above the overlay (`position: relative`, `z-index:\nzIndex.base`) and keep their own clicks. Tab reaches the link first, then the\ncontrols. The focus ring is drawn on the whole row while the link has\nkeyboard focus (`:focus-within` where `:has()` is unsupported). `onClick` is a type error with `to` or `href`.\n\n### Corners\n\nFollows depth: 16px (`radius.lg`) on the page, 8px (`md`) in a Card, `sm`\ndeeper. Content inside it steps down one level. See [corners](../corners.md).\n\nContent in the row's corner, against its padding on both sides (a cover, the\ntallest thing in the row), takes `useCornerRadius()` instead, called inside the\nrow: the row's radius minus its 7px inset (1px border, 6px padding), so 9px on\nthe page, 1px in a Card and 0 deeper. See [A cover in the corner](#a-cover-in-the-corner).\n\n## Do / don't\n\n- Place it on the page or inside a `Card`; its corners follow.\n- Do give a cover or thumbnail in the row's corner `useCornerRadius()`; don't subtract the row's padding yourself.\n- Don't rely on `onClick` as the only way to reach an action from the keyboard.\n- Do make a row that opens a page a link row (`to` or `href`), never `onClick` with `navigate()`: it is focusable and middle-click works.",
       "examples": [
         {
           "file": "src/component/card-row/examples/01-basic.tsx",
@@ -422,6 +457,14 @@
           "title": "Link rows",
           "description": "`to` (or `href`) with a `linkLabel` makes the whole row a link: the `<a>` has no visible text,\nso `linkLabel` names it, and its overlay covers the row. A `Button` in the row sits above the\noverlay and keeps its own click. Tab reaches the row's link first, then the Button.",
           "code": "import { CardRow, Space, Text } from '@korzun/design/component';\nimport { Button } from '@korzun/design/control';\nimport { useState } from 'react';\n\nconst files = ['roadmap.pdf', 'budget.xlsx', 'minutes.docx'];\n\nexport default function LinkRows() {\n  const [shared, setShared] = useState<string | undefined>();\n  return (\n    <Space direction=\"vertical\">\n      {files.map((fileName) => (\n        <CardRow key={fileName} to={`/files/${fileName}`} linkLabel={`Open ${fileName}`}>\n          <Space justify=\"between\">\n            <Text>{fileName}</Text>\n            <Button type=\"link\" ariaLabel={`Share ${fileName}`} onClick={() => setShared(fileName)}>\n              Share\n            </Button>\n          </Space>\n        </CardRow>\n      ))}\n      <Text tone=\"muted\">Shared: {shared ?? 'nothing yet'}</Text>\n    </Space>\n  );\n}\n"
+        },
+        {
+          "file": "src/component/card-row/examples/04-cover-in-corner.tsx",
+          "slug": "cover-in-corner",
+          "order": 4,
+          "title": "A cover in the corner",
+          "description": "A cover is the tallest thing in its row, so it sits against the row's padding on three sides, in\nthe row's corners. It takes `useCornerRadius()`, called inside the row: the row's radius minus\nits 7px inset, so its curve follows the row's. That is 9px on the page and 1px in a Card.",
+          "code": "import { Card, CardRow, Space, Text, useCornerRadius } from '@korzun/design/component';\nimport { createUseStyles } from '@korzun/design/theme';\n\nconst useStyle = createUseStyles({\n  cover: {\n    display: 'block',\n    width: 48,\n    height: 72,\n    objectFit: 'cover',\n    borderRadius: ({ radius }: { radius: string }) => radius,\n  },\n});\n\nconst coverOf = (hue: number) =>\n  'data:image/svg+xml,' +\n  encodeURIComponent(\n    `<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"96\" height=\"144\"><rect width=\"96\" height=\"144\" fill=\"hsl(${hue} 45% 40%)\"/><rect x=\"12\" y=\"24\" width=\"72\" height=\"4\" fill=\"hsl(${hue} 60% 85%)\"/><rect x=\"12\" y=\"34\" width=\"48\" height=\"4\" fill=\"hsl(${hue} 60% 85%)\"/></svg>`\n  );\n\n/** Rendered inside a CardRow, so the hook reads that row's corner. */\nconst Cover = ({ hue, title }: { hue: number; title: string }) => {\n  const styles = useStyle({ radius: useCornerRadius() });\n  return <img className={styles.cover} src={coverOf(hue)} alt={`Cover of ${title}`} />;\n};\n\nconst Book = ({ hue, title, author }: { hue: number; title: string; author: string }) => (\n  <CardRow>\n    <Space align=\"start\">\n      <Cover hue={hue} title={title} />\n      <Space direction=\"vertical\" gap=\"xxs\">\n        <Text>{title}</Text>\n        <Text size=\"sm\" tone=\"muted\">\n          {author}\n        </Text>\n      </Space>\n    </Space>\n  </CardRow>\n);\n\nexport default function CoverInCorner() {\n  return (\n    <Space direction=\"vertical\" gap=\"xl\">\n      <Space direction=\"vertical\" gap=\"xs\">\n        <Text size=\"sm\" tone=\"muted\">\n          On the page: 16px row, 9px cover\n        </Text>\n        <Book hue={20} title=\"Middlemarch\" author=\"George Eliot\" />\n      </Space>\n      <Space direction=\"vertical\" gap=\"xs\">\n        <Text size=\"sm\" tone=\"muted\">\n          In a Card: 8px row, 1px cover\n        </Text>\n        <Card title=\"Shelf\">\n          <Book hue={210} title=\"Villette\" author=\"Charlotte Brontë\" />\n        </Card>\n      </Space>\n    </Space>\n  );\n}\n"
         }
       ],
       "preview": {
@@ -492,10 +535,28 @@
           "dark": "#3696fe"
         },
         {
+          "path": "radius.circle",
+          "kind": "value",
+          "light": "50%",
+          "dark": "50%"
+        },
+        {
+          "path": "radius.lg",
+          "kind": "value",
+          "light": "16px",
+          "dark": "16px"
+        },
+        {
           "path": "radius.md",
           "kind": "value",
           "light": "8px",
           "dark": "8px"
+        },
+        {
+          "path": "radius.pill",
+          "kind": "value",
+          "light": "999px",
+          "dark": "999px"
         },
         {
           "path": "radius.sm",
@@ -508,6 +569,12 @@
           "kind": "recipe",
           "light": null,
           "dark": null
+        },
+        {
+          "path": "recipe.card.shell.borderWidth",
+          "kind": "recipe",
+          "light": "1px",
+          "dark": "1px"
         },
         {
           "path": "recipe.focusRing",
@@ -523,6 +590,17 @@
         }
       ],
       "changelog": [
+        {
+          "version": "0.11.0",
+          "date": "2026-12-02",
+          "tags": [
+            "Surface",
+            "CardRow",
+            "Card",
+            "Alert"
+          ],
+          "text": "New `useCornerRadius()` (`@korzun/design/component`): called inside a surface, it returns the radius for content in that surface's corner, against its padding on both sides (a cover or thumbnail in a `CardRow`): the surface's radius minus its inset (border plus padding), as a CSS length clamped at `0px`. In a `CardRow` that is `9px` on the page, `1px` in a Card and `0px` deeper. `CardRow`, `Card` (by `size`) and `Alert` now provide their radius and inset to the content, defined once beside the padding that creates them; the nearest surface wins. Inside `Page`, `Modal`, `Popover` or `Surface` it returns the depth radius, and with no surface `radius.md`. No visual change, and no token or padding changes."
+        },
         {
           "version": "0.10.0",
           "date": "2026-12-01",
@@ -2428,13 +2506,14 @@
       "category": "Layout",
       "values": [
         "Surface",
+        "useCornerRadius",
         "useSurfaceRadius"
       ],
       "types": [
         "SurfaceProps"
       ],
-      "importLine": "import { Surface, useSurfaceRadius, type SurfaceProps } from '@korzun/design/component'",
-      "body": "Marks a hand-made box as one more level of nesting. Every library control\ninside it (`Button`, `Select`, `Card`, `CardRow`, ...) takes its corner radius\nfrom how deep it sits, following the one-radius-step-per-level rule in\n[corners](../corners.md). `Page` marks its whole area as depth 0, `Modal` as\ndepth 1, and `Card`, `CardRow` and `Alert` each one level deeper than where\nthey sit. `Surface` adds one more level for a box you draw yourself.\n\nWrap the box's contents, not the box: the box itself takes the surrounding depth.\n\nUse `Surface` when you build your own bordered or filled box that contains\nlibrary controls. Do not use it around a library `Card`, `CardRow` or `Modal`;\nthey already count themselves.\n\n## Usage\n\n### `useSurfaceRadius()`\n\n```ts\nuseSurfaceRadius(): string\n```\n\nReturns the radius string (a theme `radius` token) for the current depth. Call\nit in the component that draws the box, outside its own `Surface`: the box\nthen gets the radius for where it sits, and `Surface` steps the controls inside\nit one level deeper. With no `Page`, `Modal`, `Card`, `CardRow`, `Alert` or\n`Surface` above it, it returns the depth 0 radius.\n\n### Depth table\n\n| Depth | Radius                       | Where                                    |\n| ----- | ---------------------------- | ---------------------------------------- |\n| 0     | `radius.lg`                  | on the page background                   |\n| 1     | `radius.md`                  | inside a Card or Modal                  |\n| 2+    | `radius.sm`                  | inside a surface inside a Card or Modal |\n| none  | each component's own default | no Page, Modal, Card, CardRow, Alert or Surface above it |\n\n`<Surface depth={0}>` sets an absolute depth instead of one level deeper, for a box that sits at page level whatever is above it (its controls then get the page radius, even with no `Page`).\n\n### Outside a Page\n\nApp chrome that sits outside any `Page` (a top bar, a workspace switcher, a\nnav layout) has no depth above it, so its controls fall back to their own\ndefaults. Wrap that chrome in `<Surface depth={0}>`: its `Select`s and\n`Button`s then take the page radius, and they need no `surface` or `radius`\nprop.\n\n```tsx\n<header className={classes.bar}>\n  <Surface depth={0}>\n    <Select name=\"workspace\" label=\"Workspace\" layout=\"inline\" options={workspaces} value={workspace} onChange={setWorkspace} />\n  </Surface>\n</header>\n```\n\nDepth never goes below `sm`; deeper nesting stays at `sm`. Hand-drawn boxes are invisible to depth, so wrap their contents in `Surface`.\n\n### Styling\n\n`Surface` renders no element of its own, so it has no `className`.\n\n## Do / don't\n\n- Do wrap the contents of a hand-made box that holds library controls in `Surface`.\n- Do take the box's own radius from `useSurfaceRadius()`, never a literal.\n- Do wrap chrome outside any `Page` in `<Surface depth={0}>` rather than passing `surface=\"page\"` to each control.\n- Don't wrap library `Card`, `CardRow` or `Modal` in `Surface`.",
+      "importLine": "import { Surface, useCornerRadius, useSurfaceRadius, type SurfaceProps } from '@korzun/design/component'",
+      "body": "Marks a hand-made box as one more level of nesting. Every library control\ninside it (`Button`, `Select`, `Card`, `CardRow`, ...) takes its corner radius\nfrom how deep it sits, following the one-radius-step-per-level rule in\n[corners](../corners.md). `Page` marks its whole area as depth 0, `Modal` as\ndepth 1, and `Card`, `CardRow` and `Alert` each one level deeper than where\nthey sit. `Surface` adds one more level for a box you draw yourself.\n\nWrap the box's contents, not the box: the box itself takes the surrounding depth.\n\nUse `Surface` when you build your own bordered or filled box that contains\nlibrary controls. Do not use it around a library `Card`, `CardRow` or `Modal`;\nthey already count themselves.\n\n## Usage\n\n### `useSurfaceRadius()`\n\n```ts\nuseSurfaceRadius(): string\n```\n\nReturns the radius string (a theme `radius` token) for the current depth. Call\nit in the component that draws the box, outside its own `Surface`: the box\nthen gets the radius for where it sits, and `Surface` steps the controls inside\nit one level deeper. With no `Page`, `Modal`, `Card`, `CardRow`, `Alert` or\n`Surface` above it, it returns the depth 0 radius.\n\n### `useCornerRadius()`\n\n```ts\nuseCornerRadius(): string\n```\n\nReturns the radius for content that sits in the corner of the surface around\nit, against its padding on both sides of the corner (a cover, thumbnail, avatar\nor media block): the surface's radius minus its inset (border plus padding),\nnever below `0px`. See [corners](../corners.md#content-in-a-corner). Call it\ninside the surface, from the content; `useSurfaceRadius()` is the other way\nround, called outside a box for the box's own radius.\n\n| Nearest surface | Returns |\n| --- | --- |\n| `CardRow` (1px border, 6px padding) | `9px` on the page, `1px` in a Card, `0px` deeper |\n| `Card` | its radius minus 1px border and its body padding: `max(0px, 16px - calc(1px + 0.75rem))` for a default Card on the page; a `size=\"small\"` Card insets 2px |\n| `Alert` | its radius minus 1px border and `space.lg` padding |\n| `Page`, `Modal`, `Popover`, `Surface` | the radius for the current depth, as the step-down rule gives |\n| none | `radius.md` |\n\nThe nearest surface wins: a `Surface` inside a `CardRow` hides the row's\ncorner, since its own box sits between. The value is a CSS length: plain px\nwhen the radius and inset are, otherwise a `max()` expression for the browser\nto resolve. Apply it with a JSS function value (see [corners](../corners.md#in-your-own-styles)).\n\n### Depth table\n\n| Depth | Radius                       | Where                                    |\n| ----- | ---------------------------- | ---------------------------------------- |\n| 0     | `radius.lg`                  | on the page background                   |\n| 1     | `radius.md`                  | inside a Card or Modal                  |\n| 2+    | `radius.sm`                  | inside a surface inside a Card or Modal |\n| none  | each component's own default | no Page, Modal, Card, CardRow, Alert or Surface above it |\n\n`<Surface depth={0}>` sets an absolute depth instead of one level deeper, for a box that sits at page level whatever is above it (its controls then get the page radius, even with no `Page`).\n\n### Outside a Page\n\nApp chrome that sits outside any `Page` (a top bar, a workspace switcher, a\nnav layout) has no depth above it, so its controls fall back to their own\ndefaults. Wrap that chrome in `<Surface depth={0}>`: its `Select`s and\n`Button`s then take the page radius, and they need no `surface` or `radius`\nprop.\n\n```tsx\n<header className={classes.bar}>\n  <Surface depth={0}>\n    <Select name=\"workspace\" label=\"Workspace\" layout=\"inline\" options={workspaces} value={workspace} onChange={setWorkspace} />\n  </Surface>\n</header>\n```\n\nDepth never goes below `sm`; deeper nesting stays at `sm`. Hand-drawn boxes are invisible to depth, so wrap their contents in `Surface`.\n\n### Styling\n\n`Surface` renders no element of its own, so it has no `className`.\n\n## Do / don't\n\n- Do wrap the contents of a hand-made box that holds library controls in `Surface`.\n- Do take the box's own radius from `useSurfaceRadius()`, never a literal.\n- Do take the radius of content in a surface's corner (a cover in a `CardRow`) from `useCornerRadius()`, called inside that surface.\n- Do wrap chrome outside any `Page` in `<Surface depth={0}>` rather than passing `surface=\"page\"` to each control.\n- Don't wrap library `Card`, `CardRow` or `Modal` in `Surface`.",
       "examples": [
         {
           "file": "src/component/surface/examples/01-basic.tsx",
@@ -2510,6 +2589,17 @@
         }
       ],
       "changelog": [
+        {
+          "version": "0.11.0",
+          "date": "2026-12-02",
+          "tags": [
+            "Surface",
+            "CardRow",
+            "Card",
+            "Alert"
+          ],
+          "text": "New `useCornerRadius()` (`@korzun/design/component`): called inside a surface, it returns the radius for content in that surface's corner, against its padding on both sides (a cover or thumbnail in a `CardRow`): the surface's radius minus its inset (border plus padding), as a CSS length clamped at `0px`. In a `CardRow` that is `9px` on the page, `1px` in a Card and `0px` deeper. `CardRow`, `Card` (by `size`) and `Alert` now provide their radius and inset to the content, defined once beside the padding that creates them; the nearest surface wins. Inside `Page`, `Modal`, `Popover` or `Surface` it returns the depth radius, and with no surface `radius.md`. No visual change, and no token or padding changes."
+        },
         {
           "version": "0.9.0",
           "date": "2026-11-30",
@@ -13977,17 +14067,18 @@
       "entry": "@korzun/design/component",
       "docPath": "docs/component/timeline.md",
       "title": "Timeline",
-      "description": "A vertical list of events, each a coloured dot or icon joined by a line, with a title, meta line and description.",
+      "description": "A vertical list of events, each a coloured dot or icon joined by a line, with a title, meta line, description and optional side branches.",
       "category": "Data display",
       "values": [
         "Timeline"
       ],
       "types": [
+        "TimelineBranch",
         "TimelineItem",
         "TimelineProps"
       ],
-      "importLine": "import { Timeline, type TimelineItem, type TimelineProps } from '@korzun/design/component'",
-      "body": "A vertical list of events, such as a record's history. Each entry has a dot or an\nicon in a tone colour, a title, and optionally a meta line and a description;\na line joins each node to the next. It only displays: the entries have no\ninteraction of their own.\n\nUse something else for: rows of one kind of data across records (`Table`), a\nshort run of facts about one record (`MetaLine`).\n\n## Usage\n\n### Content\n\n`title`, `meta` and `description` take any node, so they can hold a link, a\n`time` element or a `Chip`. Links in them are focusable as usual; the Timeline\nadds nothing to the tab order.\n\n### Tones and icons\n\n`tone` takes a `Chip` tone and colours the dot, or the icon, with that tone's\ntext colour. An entry with no `tone` is `neutral`. `icon` takes an icon\ncomponent, not an element (`icon: CheckIcon`), and replaces the dot. The node\nis decorative and hidden from screen readers, so the title must say what\nhappened.\n\n### Layout\n\nThe node stays beside the title's first line when the title wraps, and the\nconnector runs from under one node to just above the next however tall the\nentry grows. Long unbroken words wrap instead of widening the list.\n\n### Semantics\n\nAn ordered list (`ol`) with one `li` per entry, in the order given. Pass the\nnewest first or last as the reading needs.\n\n### Styling\n\n`className` goes on the list. Spacing, sizes and colours come from theme\ntokens. The dot is a fixed circle, a glyph smaller than a line of text, so it\ndoes not follow surface depth (see [corners](../corners.md)).\n\n## Do / don't\n\n- Do pass a stable `key` per entry; it keys the list.\n- Do pick `tone` by meaning (`success`, `danger`), as for `Chip`.\n- Don't rely on the node colour alone to tell entries apart; say it in the title.\n- Don't put a button in `title` to make the entry clickable; the Timeline is for reading.",
+      "importLine": "import { Timeline, type TimelineBranch, type TimelineItem, type TimelineProps } from '@korzun/design/component'",
+      "body": "A vertical list of events, such as a record's history. Each entry has a dot or an\nicon in a tone colour, a title, and optionally a meta line and a description;\na line joins each node to the next. An entry may carry branches: entries\nthat join the line from the side, such as records merged into this one. It only\ndisplays: the entries have no interaction of their own.\n\nUse something else for: rows of one kind of data across records (`Table`), a\nshort run of facts about one record (`MetaLine`).\n\n## Usage\n\n### Content\n\n`title`, `meta` and `description` take any node, so they can hold a link, a\n`time` element or a `Chip`. Links in them are focusable as usual; the Timeline\nadds nothing to the tab order.\n\n### Tones and icons\n\n`tone` takes a `Chip` tone and colours the dot, or the icon, with that tone's\ntext colour. An entry with no `tone` is `neutral`. `icon` takes an icon\ncomponent, not an element (`icon: CheckIcon`), and replaces the dot. The node\nis decorative and hidden from screen readers, so the title must say what\nhappened.\n\n### Branches\n\n`branches` hangs entries off an item: each has the same `title`, `meta`,\n`description`, `icon` and `tone` as an item, and sits under the item's text,\nits node in line with the item's title, joined to the main line by a curve. Use\nthem for something that fed into one entry rather than following it in order,\nsuch as a duplicate merged into a book or a branch merged into a release.\nBranches do not nest: a branch has no `branches` of its own.\n\nOn a middle item the main line passes the branches on its way to the next item.\nOn the last item it runs on from the node to the last branch and stops there.\n\n### Layout\n\nThe node stays beside the title's first line when the title wraps, and the\nconnector runs from under one node to just above the next however tall the\nentry grows. Long unbroken words wrap instead of widening the list.\n\n### Semantics\n\nAn ordered list (`ol`) with one `li` per entry, in the order given. Pass the\nnewest first or last as the reading needs. An item's branches are a nested `ol`\ninside its `li`, so a screen reader announces them as a list within the entry.\n\n### Styling\n\n`className` goes on the list. Spacing, sizes and colours come from theme\ntokens. The dot is a fixed circle, a glyph smaller than a line of text, so it\ndoes not follow surface depth (see [corners](../corners.md)).\n\n## Do / don't\n\n- Do pass a stable `key` per entry; it keys the list.\n- Do pick `tone` by meaning (`success`, `danger`), as for `Chip`.\n- Do use `branches` for what joined an entry from outside the sequence, and plain items for what followed it.\n- Don't rely on the node colour alone to tell entries apart; say it in the title.\n- Don't put a button in `title` to make the entry clickable; the Timeline is for reading.",
       "examples": [
         {
           "file": "src/component/timeline/examples/01-basic.tsx",
@@ -14028,6 +14119,14 @@
           "title": "Long text",
           "description": "A title that wraps keeps the dot beside its first line, and a long unbroken word wraps instead of widening the list.",
           "code": "import { Card, Timeline } from '@korzun/design/component';\n\nexport default function LongText() {\n  return (\n    <Card title=\"Activity\">\n      <Timeline\n        items={[\n          {\n            key: 'a',\n            title:\n              'Imported “The Brothers Karamazov (Translated by Constance Garnett, with an introduction and notes)” from the shared library',\n            meta: 'checksum 9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08',\n            description:\n              'The file was converted from MOBI, the cover was re-cut to 2:3, and three chapters whose headings were missing were given titles from the contents page.',\n            tone: 'success',\n          },\n          { key: 'b', title: 'Short entry', meta: 'Yesterday', tone: 'info' },\n        ]}\n      />\n    </Card>\n  );\n}\n"
+        },
+        {
+          "file": "src/component/timeline/examples/06-branches.tsx",
+          "slug": "branches",
+          "order": 6,
+          "title": "Branches",
+          "description": "`branches` hangs entries off an item, such as copies merged into a record: each sits under the item's text and joins the main line on a curve. On the last item the line runs on to its last branch.",
+          "code": "import { Code, Timeline } from '@korzun/design/component';\n\nexport default function Branches() {\n  return (\n    <Timeline\n      items={[\n        {\n          key: 'current',\n          title: <Code>9f86d081</Code>,\n          meta: 'Current · 28 Nov 2026',\n          tone: 'info',\n        },\n        {\n          key: 'edited',\n          title: <Code>60303ae2</Code>,\n          meta: 'Metadata edited · 3 Nov 2026',\n          branches: [\n            { key: 'dup', title: <Code>fd61a03a</Code>, meta: 'Merged duplicate · 2 Nov 2026' },\n          ],\n        },\n        {\n          key: 'imported',\n          title: <Code>a1b2c3d4</Code>,\n          meta: 'Imported · 14 Oct 2026',\n          branches: [\n            { key: 'kobo', title: <Code>e5f6a7b8</Code>, meta: 'Merged from Kobo · 16 Oct 2026' },\n            {\n              key: 'calibre',\n              title: <Code>c9d0e1f2</Code>,\n              meta: 'Merged from Calibre · 15 Oct 2026',\n              description: 'Its reading progress moved to this book.',\n              tone: 'success',\n            },\n          ],\n        },\n      ]}\n    />\n  );\n}\n"
         }
       ],
       "preview": {
@@ -14064,9 +14163,58 @@
           ]
         },
         {
+          "name": "TimelineBranch",
+          "kind": "object",
+          "rows": [
+            {
+              "name": "description",
+              "type": "ReactNode",
+              "required": false,
+              "description": "Longer text under the meta. May hold links."
+            },
+            {
+              "name": "icon",
+              "type": "ComponentType<IconProps>",
+              "required": false,
+              "description": "An icon component (not an element) drawn in place of the dot. It is decorative: hidden from screen readers."
+            },
+            {
+              "name": "key",
+              "type": "string",
+              "required": true,
+              "description": "Identifies the branch across renders; unique among its entry's branches."
+            },
+            {
+              "name": "meta",
+              "type": "ReactNode",
+              "required": false,
+              "description": "A smaller line under the title, such as a time or an author. May hold a link."
+            },
+            {
+              "name": "title",
+              "type": "ReactNode",
+              "required": true,
+              "description": "The branch's first line, in semibold weight. May hold a link."
+            },
+            {
+              "name": "tone",
+              "type": "'stage' | 'status' | 'author' | 'series' | 'subject' | 'book' | 'entryType' | 'user' | 'rating' | 'neutral' | 'success' | 'warning' | 'danger' | 'info'",
+              "required": false,
+              "description": "Colour of the dot or icon, from the theme's `color.chip` text colours. Unset is `neutral`."
+            }
+          ],
+          "description": "An entry that joins the main line from the side, such as a record merged into this one."
+        },
+        {
           "name": "TimelineItem",
           "kind": "object",
           "rows": [
+            {
+              "name": "branches",
+              "type": "TimelineBranch[]",
+              "required": false,
+              "description": "Entries that join this one from the side, drawn under its text as a nested list, each joined to the main line by a curve. On the last item the main line runs on to its last branch. See [Branches](#branches)."
+            },
             {
               "name": "description",
               "type": "ReactNode",
@@ -14378,6 +14526,18 @@
           "dark": "50%"
         },
         {
+          "path": "radius.md",
+          "kind": "value",
+          "light": "8px",
+          "dark": "8px"
+        },
+        {
+          "path": "space.md",
+          "kind": "value",
+          "light": "0.5rem",
+          "dark": "0.5rem"
+        },
+        {
           "path": "space.xs",
           "kind": "value",
           "light": "0.25rem",
@@ -14391,6 +14551,14 @@
         }
       ],
       "changelog": [
+        {
+          "version": "0.11.0",
+          "date": "2026-12-02",
+          "tags": [
+            "Timeline"
+          ],
+          "text": "New `branches` on an item (`TimelineBranch[]`, type exported from `@korzun/design/component`): entries that join the line from the side, such as records merged into this one, ported from Bookplate's lineage merge rows. Each branch takes an item's `title`, `meta`, `description`, `icon` and `tone`, sits under the item's text as a nested `ol`, and joins the main line on a `radius.md` curve. On the last item the line runs on to its last branch. Items without branches render as before; the bottom spacing moved from the text column to the `li`, with the same result."
+        },
         {
           "version": "0.8.0",
           "date": "2026-11-28",
@@ -14616,6 +14784,12 @@
           "dark": "1.3"
         },
         {
+          "path": "radius.circle",
+          "kind": "value",
+          "light": "50%",
+          "dark": "50%"
+        },
+        {
           "path": "radius.lg",
           "kind": "value",
           "light": "16px",
@@ -14626,6 +14800,12 @@
           "kind": "value",
           "light": "8px",
           "dark": "8px"
+        },
+        {
+          "path": "radius.pill",
+          "kind": "value",
+          "light": "999px",
+          "dark": "999px"
         },
         {
           "path": "radius.sm",
@@ -14659,6 +14839,17 @@
         }
       ],
       "changelog": [
+        {
+          "version": "0.11.0",
+          "date": "2026-12-02",
+          "tags": [
+            "Surface",
+            "CardRow",
+            "Card",
+            "Alert"
+          ],
+          "text": "New `useCornerRadius()` (`@korzun/design/component`): called inside a surface, it returns the radius for content in that surface's corner, against its padding on both sides (a cover or thumbnail in a `CardRow`): the surface's radius minus its inset (border plus padding), as a CSS length clamped at `0px`. In a `CardRow` that is `9px` on the page, `1px` in a Card and `0px` deeper. `CardRow`, `Card` (by `size`) and `Alert` now provide their radius and inset to the content, defined once beside the padding that creates them; the nearest surface wins. Inside `Page`, `Modal`, `Popover` or `Surface` it returns the depth radius, and with no surface `radius.md`. No visual change, and no token or padding changes."
+        },
         {
           "version": "0.5.0",
           "date": "2026-11-24",
@@ -16945,7 +17136,7 @@
       "docPath": "docs/corners.md",
       "title": "Corners",
       "description": "Corner radius by nesting depth, one radius step per level.",
-      "body": "Corner radius tracks **depth**, not size. Surfaces on the page background have\nthe roundest corners. Each surface nested inside another gets a squarer,\nconcentric corner, so the inner curve follows the outer one.\n\n## Tokens\n\n| Token | Value | Use |\n|---|---|---|\n| `theme.radius.lg` | 16px | Surfaces on the page background |\n| `theme.radius.md` | 8px | One level in: inside a card or modal; also floating layers |\n| `theme.radius.sm` | 4px | Two levels in: inside an input, inset box, row, or menu |\n| `theme.radius.pill` | 999px | Capsules: nav bar, a Switch with no nearby corner |\n| `theme.radius.circle` | 50% | Round glass buttons |\n\n## The rule\n\nFind where the element sits, then read its radius from this table:\n\n| Where the element sits | Radius | Examples |\n|---|---|---|\n| On the page background | `lg` | `Card`, modal dialog (`recipe.modal.dialog`), and any control directly on a `Page`: `Button`, `Select`, `CardRow`, text fields, `Chip` (automatic) |\n| Inside a card or modal | `md` | inputs and their shaded rows, Buttons, Selects, Tags and SegmentedControls in a Card or Modal (automatic), shaded rows (`recipe.row`), inset boxes |\n| Inside one of those | `sm` | a chip inside an input, controls in a nested Card, CardRow, inset box (`Surface`) or Popover (automatic), a menu item, a Switch track in a shaded row |\n| Flush with its parent (zero inset, edges touch) | the parent's radius | an unlabelled Select's trigger, an input filling its row |\n| Inset 4px or less from its parent | `calc(parent − inset)` | a Switch thumb 2px inside a 4px track is 2px |\n| A small control with no nearby corner | `pill` / `circle` | a Switch in a full-width card header |\n| A floating layer (popover, menu, dropdown, toast) | `md`, plus `shadow.hoverLift` or `recipe.glass` | its items are `sm` |\n\n**Step down one token per level** (`lg` → `md` → `sm`). Do not subtract the\npadding: a Card has 13px of inset, but the inputs inside it are `md` (8px), not\n16 − 13 = 3px. Exact subtraction applies only to tight insets of 4px or less.\n\n## It's automatic\n\nComponents read their corners from the **surface depth** they sit at, so you\npass no radius prop:\n\n| Depth | Radius | Where |\n|---|---|---|\n| 0 | `lg` (16px) | On the page background, inside a `Page` |\n| 1 | `md` (8px) | Inside a `Card`, `CardRow`, `Alert` or `Modal` on the page |\n| 2+ | `sm` (4px) | One more level in; deeper levels stay `sm` |\n| none | each component's old default | No `Page`, `Modal`, `Card`, `CardRow`, `Alert` or `Surface` above it (tests, a component rendered on its own) |\n\nWho provides depth:\n\n- `Page` provides 0, to its header, content and footer actions.\n- `Modal` provides 1 to its header, body and footer.\n- `Card`, `CardRow` and `Alert` each provide one level deeper than where\n  they sit, so a Card in a Card steps down.\n- `Popover` (and so `Menu` and the `Select` list) provides a fixed 2: a\n  floating layer is `md` and its items `sm`, whatever opened it.\n\nWhat follows depth with no prop: `Button`, `Select`, `Card`, `CardRow`,\n`Alert`, `TextInput`, `TextArea`, `NumberInput`, `DateTimeInput`,\n`ChipsInput` (its chips a step further in), `SegmentedControl`, `Chip`, and a\n`Switch` row (`layout=\"horizontal\"`, its `inset` track a step further in). A\nfield's shaded row and the field in it are flush, so both take the depth\nradius. For a hand-made box that holds Buttons or Selects, wrap its contents\nin `<Surface>` and read its own radius with `useSurfaceRadius()`; see\n[surface](component/surface.md).\n\nHand-drawn boxes (your own `recipe.card.shell` or `recipe.row` styles, a `useModal` modal) are invisible to depth: wrap their contents in `Surface`.\n\nAn explicit prop (`Button radius`, `Select surface`) is an **override** and\nalways wins over depth. It pins that radius even where depth would step down,\nwhich breaks concentricity, so set it only when the surface really is different\n(`radius=\"background\"` on a Button that must stay round inside a Card).\n\n`Switch` still takes `radius` (`inset` or `pill`) by hand for its track;\n`inset` follows the row as above, `pill` stays a capsule. `type=\"link\"`\nbuttons have no padding or background, so radius doesn't apply. Floating\nlayers (`Toast`, a `Popover` surface, the `ChipsInput` suggestion list) stay\n`md` wherever they open.\n\n## In your own styles\n\n```ts\nconst useStyles = createUseStyles((theme: Theme) => ({\n  panel: { ...theme.recipe.card.shell },  // already lg\n  inset: {\n    backgroundColor: theme.color.bg.cardHeader,\n    borderRadius: theme.radius.md,        // one level in\n    padding: theme.space.md,\n  },\n  chip: { borderRadius: theme.radius.sm }, // two levels in\n  knob: { borderRadius: `calc(${theme.radius.sm} - 2px)` }, // 2px inset\n}));\n```\n\n- Never write a literal `borderRadius` (`'12px'`, `'50%'`). The only\n  non-token form allowed is `calc(theme.radius.X ± Npx)` for tight insets.\n- A 1px inset works the other way too: `Card size=\"small\"` is\n  `calc(radius.md + 1px)` so its flush `md` children stay concentric."
+      "body": "Corner radius tracks **depth**, not size. Surfaces on the page background have\nthe roundest corners. Each surface nested inside another gets a squarer,\nconcentric corner, so the inner curve follows the outer one.\n\n## Tokens\n\n| Token | Value | Use |\n|---|---|---|\n| `theme.radius.lg` | 16px | Surfaces on the page background |\n| `theme.radius.md` | 8px | One level in: inside a card or modal; also floating layers |\n| `theme.radius.sm` | 4px | Two levels in: inside an input, inset box, row, or menu |\n| `theme.radius.pill` | 999px | Capsules: nav bar, a Switch with no nearby corner |\n| `theme.radius.circle` | 50% | Round glass buttons |\n\n## The rule\n\nFind where the element sits, then read its radius from this table:\n\n| Where the element sits | Radius | Examples |\n|---|---|---|\n| On the page background | `lg` | `Card`, modal dialog (`recipe.modal.dialog`), and any control directly on a `Page`: `Button`, `Select`, `CardRow`, text fields, `Chip` (automatic) |\n| Inside a card or modal | `md` | inputs and their shaded rows, Buttons, Selects, Tags and SegmentedControls in a Card or Modal (automatic), shaded rows (`recipe.row`), inset boxes |\n| Inside one of those | `sm` | a chip inside an input, controls in a nested Card, CardRow, inset box (`Surface`) or Popover (automatic), a menu item, a Switch track in a shaded row |\n| Flush with its parent (zero inset, edges touch) | the parent's radius | an unlabelled Select's trigger, an input filling its row |\n| Inset 4px or less from its parent | `calc(parent − inset)` | a Switch thumb 2px inside a 4px track is 2px |\n| In a surface's corner: against its padding on both sides of the corner, at any inset | `calc(surface − inset)`, from `useCornerRadius()` | a book cover in a `CardRow`: 16 − 7 = 9px on the page |\n| A small control with no nearby corner | `pill` / `circle` | a Switch in a full-width card header |\n| A floating layer (popover, menu, dropdown, toast) | `md`, plus `shadow.hoverLift` or `recipe.glass` | its items are `sm` |\n\n**Step down one token per level** (`lg` → `md` → `sm`). Do not subtract the\npadding: a Card has 13px of inset, but the inputs inside it are `md` (8px), not\n16 − 13 = 3px. Exact subtraction applies only to tight insets of 4px or less,\nand to content in a corner (below).\n\n### Content in a corner\n\nContent that touches a surface's padding on both sides of one of its corners\n(a cover, thumbnail, avatar or media block, the tallest thing in its row)\ntakes the surface's radius minus its inset, whatever the inset: `calc(surface\nradius − inset)`, never below 0. The inset is measured from the surface's\nouter edge, border plus padding. A `CardRow` has a 1px border and 6px padding,\nso a cover in it is 16 − 7 = 9px on the page, 8 − 7 = 1px in a Card, and 0\ndeeper.\n\nThis differs from the step-down rule because here the two curves sit side by\nside, a few pixels apart, and a mismatch shows: an 8px cover in a 16px row's\ncorner bulges away from the row's curve. Content that floats inside a surface,\nclear of its corners (the inputs in a Card body, with a header above them),\nkeeps the step-down rule: they are `md`, not 16 − 13 = 3px.\n\nRead the value with `useCornerRadius()` from inside the surface; `Card`,\n`CardRow` and `Alert` provide their radius and inset, so you never write the\ninset yourself. See [surface](component/surface.md#usecornerradius).\n\n## It's automatic\n\nComponents read their corners from the **surface depth** they sit at, so you\npass no radius prop:\n\n| Depth | Radius | Where |\n|---|---|---|\n| 0 | `lg` (16px) | On the page background, inside a `Page` |\n| 1 | `md` (8px) | Inside a `Card`, `CardRow`, `Alert` or `Modal` on the page |\n| 2+ | `sm` (4px) | One more level in; deeper levels stay `sm` |\n| none | each component's old default | No `Page`, `Modal`, `Card`, `CardRow`, `Alert` or `Surface` above it (tests, a component rendered on its own) |\n\nWho provides depth:\n\n- `Page` provides 0, to its header, content and footer actions.\n- `Modal` provides 1 to its header, body and footer.\n- `Card`, `CardRow` and `Alert` each provide one level deeper than where\n  they sit, so a Card in a Card steps down.\n- `Popover` (and so `Menu` and the `Select` list) provides a fixed 2: a\n  floating layer is `md` and its items `sm`, whatever opened it.\n\nWhat follows depth with no prop: `Button`, `Select`, `Card`, `CardRow`,\n`Alert`, `TextInput`, `TextArea`, `NumberInput`, `DateTimeInput`,\n`ChipsInput` (its chips a step further in), `SegmentedControl`, `Chip`, and a\n`Switch` row (`layout=\"horizontal\"`, its `inset` track a step further in). A\nfield's shaded row and the field in it are flush, so both take the depth\nradius. For a hand-made box that holds Buttons or Selects, wrap its contents\nin `<Surface>` and read its own radius with `useSurfaceRadius()`; see\n[surface](component/surface.md).\n\nHand-drawn boxes (your own `recipe.card.shell` or `recipe.row` styles, a `useModal` modal) are invisible to depth: wrap their contents in `Surface`.\n\nAn explicit prop (`Button radius`, `Select surface`) is an **override** and\nalways wins over depth. It pins that radius even where depth would step down,\nwhich breaks concentricity, so set it only when the surface really is different\n(`radius=\"background\"` on a Button that must stay round inside a Card).\n\n`Switch` still takes `radius` (`inset` or `pill`) by hand for its track;\n`inset` follows the row as above, `pill` stays a capsule. `type=\"link\"`\nbuttons have no padding or background, so radius doesn't apply. Floating\nlayers (`Toast`, a `Popover` surface, the `ChipsInput` suggestion list) stay\n`md` wherever they open.\n\n## In your own styles\n\n```ts\nconst useStyles = createUseStyles((theme: Theme) => ({\n  panel: { ...theme.recipe.card.shell },  // already lg\n  inset: {\n    backgroundColor: theme.color.bg.cardHeader,\n    borderRadius: theme.radius.md,        // one level in\n    padding: theme.space.md,\n  },\n  chip: { borderRadius: theme.radius.sm }, // two levels in\n  knob: { borderRadius: `calc(${theme.radius.sm} - 2px)` }, // 2px inset\n}));\n```\n\nContent in a surface's corner reads its radius from the hook, called inside\nthe surface (here, rendered inside a `CardRow`):\n\n```tsx\nconst useCoverStyles = createUseStyles({\n  cover: { borderRadius: ({ radius }: { radius: string }) => radius },\n});\n\nconst Cover = ({ src }: { src: string }) => {\n  const styles = useCoverStyles({ radius: useCornerRadius() }); // 9px in a row on the page\n  return <img className={styles.cover} src={src} alt=\"\" />;\n};\n```\n\n- Never write a literal `borderRadius` (`'12px'`, `'50%'`). The only\n  non-token forms allowed are `calc(theme.radius.X ± Npx)` for tight insets\n  and `useCornerRadius()` for content in a corner; never subtract a\n  component's padding yourself (`max(0px, 16px - 7px)`).\n- A 1px inset works the other way too: `Card size=\"small\"` is\n  `calc(radius.md + 1px)` so its flush `md` children stay concentric."
     },
     {
       "slug": "disabled",
@@ -17038,6 +17229,39 @@
     }
   ],
   "changelog": [
+    {
+      "version": "0.11.0",
+      "date": "2026-12-02",
+      "entries": [
+        {
+          "version": "0.11.0",
+          "date": "2026-12-02",
+          "tags": [
+            "Timeline"
+          ],
+          "text": "New `branches` on an item (`TimelineBranch[]`, type exported from `@korzun/design/component`): entries that join the line from the side, such as records merged into this one, ported from Bookplate's lineage merge rows. Each branch takes an item's `title`, `meta`, `description`, `icon` and `tone`, sits under the item's text as a nested `ol`, and joins the main line on a `radius.md` curve. On the last item the line runs on to its last branch. Items without branches render as before; the bottom spacing moved from the text column to the `li`, with the same result."
+        },
+        {
+          "version": "0.11.0",
+          "date": "2026-12-02",
+          "tags": [
+            "Surface",
+            "CardRow",
+            "Card",
+            "Alert"
+          ],
+          "text": "New `useCornerRadius()` (`@korzun/design/component`): called inside a surface, it returns the radius for content in that surface's corner, against its padding on both sides (a cover or thumbnail in a `CardRow`): the surface's radius minus its inset (border plus padding), as a CSS length clamped at `0px`. In a `CardRow` that is `9px` on the page, `1px` in a Card and `0px` deeper. `CardRow`, `Card` (by `size`) and `Alert` now provide their radius and inset to the content, defined once beside the padding that creates them; the nearest surface wins. Inside `Page`, `Modal`, `Popover` or `Surface` it returns the depth radius, and with no surface `radius.md`. No visual change, and no token or padding changes."
+        },
+        {
+          "version": "0.11.0",
+          "date": "2026-12-02",
+          "tags": [
+            "General"
+          ],
+          "text": "Docs: [corners](docs/corners.md) gains the corner rule. Content in a surface's corner takes `calc(surface radius − inset)` at any inset, read from `useCornerRadius()`; content that floats inside a surface keeps the step-down rule."
+        }
+      ]
+    },
     {
       "version": "0.10.0",
       "date": "2026-12-01",
@@ -19003,6 +19227,7 @@
     "TableProps": "table",
     "TableColumn": "table",
     "TimelineProps": "timeline",
+    "TimelineBranch": "timeline",
     "TimelineItem": "timeline",
     "AlertProps": "alert",
     "AlertTone": "alert",
