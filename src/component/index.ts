@@ -47,5 +47,10 @@ export { Table, type TableColumn, type TableProps } from './table/index.js';
 export { Text, type TextProps } from './text/index.js';
 export { ThemeSetting, type ThemeSettingProps } from './theme-setting/index.js';
 export { StickyBar, type StickyBarProps } from './sticky-bar/index.js';
-export { Timeline, type TimelineItem, type TimelineProps } from './timeline/index.js';
+export {
+  Timeline,
+  type TimelineBranch,
+  type TimelineItem,
+  type TimelineProps,
+} from './timeline/index.js';
 export { TopFade, type TopFadeProps } from './top-fade/index.js';

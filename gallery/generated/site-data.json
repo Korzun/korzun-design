@@ -1,5 +1,5 @@
 {
-  "version": "0.10.0",
+  "version": "0.11.0",
   "modules": [
     {
       "id": "component/card",
@@ -13977,17 +13977,18 @@
       "entry": "@korzun/design/component",
       "docPath": "docs/component/timeline.md",
       "title": "Timeline",
-      "description": "A vertical list of events, each a coloured dot or icon joined by a line, with a title, meta line and description.",
+      "description": "A vertical list of events, each a coloured dot or icon joined by a line, with a title, meta line, description and optional side branches.",
       "category": "Data display",
       "values": [
         "Timeline"
       ],
       "types": [
+        "TimelineBranch",
         "TimelineItem",
         "TimelineProps"
       ],
-      "importLine": "import { Timeline, type TimelineItem, type TimelineProps } from '@korzun/design/component'",
-      "body": "A vertical list of events, such as a record's history. Each entry has a dot or an\nicon in a tone colour, a title, and optionally a meta line and a description;\na line joins each node to the next. It only displays: the entries have no\ninteraction of their own.\n\nUse something else for: rows of one kind of data across records (`Table`), a\nshort run of facts about one record (`MetaLine`).\n\n## Usage\n\n### Content\n\n`title`, `meta` and `description` take any node, so they can hold a link, a\n`time` element or a `Chip`. Links in them are focusable as usual; the Timeline\nadds nothing to the tab order.\n\n### Tones and icons\n\n`tone` takes a `Chip` tone and colours the dot, or the icon, with that tone's\ntext colour. An entry with no `tone` is `neutral`. `icon` takes an icon\ncomponent, not an element (`icon: CheckIcon`), and replaces the dot. The node\nis decorative and hidden from screen readers, so the title must say what\nhappened.\n\n### Layout\n\nThe node stays beside the title's first line when the title wraps, and the\nconnector runs from under one node to just above the next however tall the\nentry grows. Long unbroken words wrap instead of widening the list.\n\n### Semantics\n\nAn ordered list (`ol`) with one `li` per entry, in the order given. Pass the\nnewest first or last as the reading needs.\n\n### Styling\n\n`className` goes on the list. Spacing, sizes and colours come from theme\ntokens. The dot is a fixed circle, a glyph smaller than a line of text, so it\ndoes not follow surface depth (see [corners](../corners.md)).\n\n## Do / don't\n\n- Do pass a stable `key` per entry; it keys the list.\n- Do pick `tone` by meaning (`success`, `danger`), as for `Chip`.\n- Don't rely on the node colour alone to tell entries apart; say it in the title.\n- Don't put a button in `title` to make the entry clickable; the Timeline is for reading.",
+      "importLine": "import { Timeline, type TimelineBranch, type TimelineItem, type TimelineProps } from '@korzun/design/component'",
+      "body": "A vertical list of events, such as a record's history. Each entry has a dot or an\nicon in a tone colour, a title, and optionally a meta line and a description;\na line joins each node to the next. An entry may carry branches: entries\nthat join the line from the side, such as records merged into this one. It only\ndisplays: the entries have no interaction of their own.\n\nUse something else for: rows of one kind of data across records (`Table`), a\nshort run of facts about one record (`MetaLine`).\n\n## Usage\n\n### Content\n\n`title`, `meta` and `description` take any node, so they can hold a link, a\n`time` element or a `Chip`. Links in them are focusable as usual; the Timeline\nadds nothing to the tab order.\n\n### Tones and icons\n\n`tone` takes a `Chip` tone and colours the dot, or the icon, with that tone's\ntext colour. An entry with no `tone` is `neutral`. `icon` takes an icon\ncomponent, not an element (`icon: CheckIcon`), and replaces the dot. The node\nis decorative and hidden from screen readers, so the title must say what\nhappened.\n\n### Branches\n\n`branches` hangs entries off an item: each has the same `title`, `meta`,\n`description`, `icon` and `tone` as an item, and sits under the item's text,\nits node in line with the item's title, joined to the main line by a curve. Use\nthem for something that fed into one entry rather than following it in order,\nsuch as a duplicate merged into a book or a branch merged into a release.\nBranches do not nest: a branch has no `branches` of its own.\n\nOn a middle item the main line passes the branches on its way to the next item.\nOn the last item it runs on from the node to the last branch and stops there.\n\n### Layout\n\nThe node stays beside the title's first line when the title wraps, and the\nconnector runs from under one node to just above the next however tall the\nentry grows. Long unbroken words wrap instead of widening the list.\n\n### Semantics\n\nAn ordered list (`ol`) with one `li` per entry, in the order given. Pass the\nnewest first or last as the reading needs. An item's branches are a nested `ol`\ninside its `li`, so a screen reader announces them as a list within the entry.\n\n### Styling\n\n`className` goes on the list. Spacing, sizes and colours come from theme\ntokens. The dot is a fixed circle, a glyph smaller than a line of text, so it\ndoes not follow surface depth (see [corners](../corners.md)).\n\n## Do / don't\n\n- Do pass a stable `key` per entry; it keys the list.\n- Do pick `tone` by meaning (`success`, `danger`), as for `Chip`.\n- Do use `branches` for what joined an entry from outside the sequence, and plain items for what followed it.\n- Don't rely on the node colour alone to tell entries apart; say it in the title.\n- Don't put a button in `title` to make the entry clickable; the Timeline is for reading.",
       "examples": [
         {
           "file": "src/component/timeline/examples/01-basic.tsx",
@@ -14028,6 +14029,14 @@
           "title": "Long text",
           "description": "A title that wraps keeps the dot beside its first line, and a long unbroken word wraps instead of widening the list.",
           "code": "import { Card, Timeline } from '@korzun/design/component';\n\nexport default function LongText() {\n  return (\n    <Card title=\"Activity\">\n      <Timeline\n        items={[\n          {\n            key: 'a',\n            title:\n              'Imported “The Brothers Karamazov (Translated by Constance Garnett, with an introduction and notes)” from the shared library',\n            meta: 'checksum 9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08',\n            description:\n              'The file was converted from MOBI, the cover was re-cut to 2:3, and three chapters whose headings were missing were given titles from the contents page.',\n            tone: 'success',\n          },\n          { key: 'b', title: 'Short entry', meta: 'Yesterday', tone: 'info' },\n        ]}\n      />\n    </Card>\n  );\n}\n"
+        },
+        {
+          "file": "src/component/timeline/examples/06-branches.tsx",
+          "slug": "branches",
+          "order": 6,
+          "title": "Branches",
+          "description": "`branches` hangs entries off an item, such as copies merged into a record: each sits under the item's text and joins the main line on a curve. On the last item the line runs on to its last branch.",
+          "code": "import { Code, Timeline } from '@korzun/design/component';\n\nexport default function Branches() {\n  return (\n    <Timeline\n      items={[\n        {\n          key: 'current',\n          title: <Code>9f86d081</Code>,\n          meta: 'Current · 28 Nov 2026',\n          tone: 'info',\n        },\n        {\n          key: 'edited',\n          title: <Code>60303ae2</Code>,\n          meta: 'Metadata edited · 3 Nov 2026',\n          branches: [\n            { key: 'dup', title: <Code>fd61a03a</Code>, meta: 'Merged duplicate · 2 Nov 2026' },\n          ],\n        },\n        {\n          key: 'imported',\n          title: <Code>a1b2c3d4</Code>,\n          meta: 'Imported · 14 Oct 2026',\n          branches: [\n            { key: 'kobo', title: <Code>e5f6a7b8</Code>, meta: 'Merged from Kobo · 16 Oct 2026' },\n            {\n              key: 'calibre',\n              title: <Code>c9d0e1f2</Code>,\n              meta: 'Merged from Calibre · 15 Oct 2026',\n              description: 'Its reading progress moved to this book.',\n              tone: 'success',\n            },\n          ],\n        },\n      ]}\n    />\n  );\n}\n"
         }
       ],
       "preview": {
@@ -14064,9 +14073,58 @@
           ]
         },
         {
+          "name": "TimelineBranch",
+          "kind": "object",
+          "rows": [
+            {
+              "name": "description",
+              "type": "ReactNode",
+              "required": false,
+              "description": "Longer text under the meta. May hold links."
+            },
+            {
+              "name": "icon",
+              "type": "ComponentType<IconProps>",
+              "required": false,
+              "description": "An icon component (not an element) drawn in place of the dot. It is decorative: hidden from screen readers."
+            },
+            {
+              "name": "key",
+              "type": "string",
+              "required": true,
+              "description": "Identifies the branch across renders; unique among its entry's branches."
+            },
+            {
+              "name": "meta",
+              "type": "ReactNode",
+              "required": false,
+              "description": "A smaller line under the title, such as a time or an author. May hold a link."
+            },
+            {
+              "name": "title",
+              "type": "ReactNode",
+              "required": true,
+              "description": "The branch's first line, in semibold weight. May hold a link."
+            },
+            {
+              "name": "tone",
+              "type": "'stage' | 'status' | 'author' | 'series' | 'subject' | 'book' | 'entryType' | 'user' | 'rating' | 'neutral' | 'success' | 'warning' | 'danger' | 'info'",
+              "required": false,
+              "description": "Colour of the dot or icon, from the theme's `color.chip` text colours. Unset is `neutral`."
+            }
+          ],
+          "description": "An entry that joins the main line from the side, such as a record merged into this one."
+        },
+        {
           "name": "TimelineItem",
           "kind": "object",
           "rows": [
+            {
+              "name": "branches",
+              "type": "TimelineBranch[]",
+              "required": false,
+              "description": "Entries that join this one from the side, drawn under its text as a nested list, each joined to the main line by a curve. On the last item the main line runs on to its last branch. See [Branches](#branches)."
+            },
             {
               "name": "description",
               "type": "ReactNode",
@@ -14378,6 +14436,18 @@
           "dark": "50%"
         },
         {
+          "path": "radius.md",
+          "kind": "value",
+          "light": "8px",
+          "dark": "8px"
+        },
+        {
+          "path": "space.md",
+          "kind": "value",
+          "light": "0.5rem",
+          "dark": "0.5rem"
+        },
+        {
           "path": "space.xs",
           "kind": "value",
           "light": "0.25rem",
@@ -14391,6 +14461,14 @@
         }
       ],
       "changelog": [
+        {
+          "version": "0.11.0",
+          "date": "2026-12-01",
+          "tags": [
+            "Timeline"
+          ],
+          "text": "New `branches` on an item (`TimelineBranch[]`, type exported from `@korzun/design/component`): entries that join the line from the side, such as records merged into this one, ported from Bookplate's lineage merge rows. Each branch takes an item's `title`, `meta`, `description`, `icon` and `tone`, sits under the item's text as a nested `ol`, and joins the main line on a `radius.md` curve. On the last item the line runs on to its last branch. Items without branches render as before; the bottom spacing moved from the text column to the `li`, with the same result."
+        },
         {
           "version": "0.8.0",
           "date": "2026-11-28",
@@ -17039,6 +17117,20 @@
   ],
   "changelog": [
     {
+      "version": "0.11.0",
+      "date": "2026-12-01",
+      "entries": [
+        {
+          "version": "0.11.0",
+          "date": "2026-12-01",
+          "tags": [
+            "Timeline"
+          ],
+          "text": "New `branches` on an item (`TimelineBranch[]`, type exported from `@korzun/design/component`): entries that join the line from the side, such as records merged into this one, ported from Bookplate's lineage merge rows. Each branch takes an item's `title`, `meta`, `description`, `icon` and `tone`, sits under the item's text as a nested `ol`, and joins the main line on a `radius.md` curve. On the last item the line runs on to its last branch. Items without branches render as before; the bottom spacing moved from the text column to the `li`, with the same result."
+        }
+      ]
+    },
+    {
       "version": "0.10.0",
       "date": "2026-12-01",
       "entries": [
@@ -19003,6 +19095,7 @@
     "TableProps": "table",
     "TableColumn": "table",
     "TimelineProps": "timeline",
+    "TimelineBranch": "timeline",
     "TimelineItem": "timeline",
     "AlertProps": "alert",
     "AlertTone": "alert",
