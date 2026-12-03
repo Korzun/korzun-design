@@ -3,9 +3,11 @@ import { PropsWithChildren, useCallback, useEffect, useMemo, useState } from 're
 import { Fragment } from 'react/jsx-runtime';
 
 import { BackButton } from '../../control/back-button/index.js';
+import { Button } from '../../control/button/index.js';
 import { PageActionsBar } from '../../control/page-actions-bar/index.js';
 import { PageActionsMenu, type PageActionItem } from '../../control/page-actions-menu/index.js';
 import { PageFooterActions, type FooterAction } from '../../control/page-footer-actions/index.js';
+import { ChevronIcon, type IconProps } from '../../icon/index.js';
 import { useDocumentTitle } from '../document-title/index.js';
 import { PageColumnProvider } from '../space/page-column-context.js';
 import { SurfaceDepthProvider } from '../surface/index.js';
@@ -27,13 +29,20 @@ export type PageProps = PropsWithChildren<{
    */
   type?: PageTypeValue;
   /**
-   * Route path for the back button, which shows at every width: on desktop at the start of the
-   * header row, sized to the row, and on mobile in the sticky row at the top, beside the actions
-   * menu. It navigates to the path with `state: { restoreScroll: true }` (a new history entry);
-   * needs a react-router router above the page. Ignored on `form`; `minimal` has no header row, so
-   * there it shows on mobile only.
+   * Route path for the back control, which shows at every width. On desktop it is a `Button`
+   * link, the same size and variant as the actions bar's, with a left chevron and `backLabel`,
+   * leading the header row; on mobile it is the round `BackButton` in the sticky row at the top,
+   * beside the actions menu. Both navigate to the path with `state: { restoreScroll: true }` (a
+   * new history entry); needs a react-router router above the page. Ignored on `form`;
+   * `minimal` has no header row, so there it shows on mobile only.
    */
   back?: string;
+  /**
+   * Names where `back` goes ("Library", a series name). On desktop it is the button's visible
+   * label, and the accessible name at every width is "Back to {backLabel}". Unset, the desktop
+   * label and the accessible name are both "Back". Ignored without `back`.
+   */
+  backLabel?: string;
   /**
    * Page-level actions (type from `@korzun/design/control`). On desktop `primary` items are
    * buttons and the rest sit in a "More…" menu; on mobile all of them sit in a floating menu next
@@ -74,12 +83,20 @@ export type PageProps = PropsWithChildren<{
 // Longer than the transition, so a lost transitionend still ends the easing.
 const EASING_MS = 500;
 
+// ChevronIcon points right; the back button's points left, as BackButton's does.
+// A component, not an element, because Button's `prefix` takes one.
+const BackChevronIcon = ({ className, ...props }: IconProps) => {
+  const styles = useStyle();
+  return <ChevronIcon {...props} className={cx(className, styles.backChevron)} />;
+};
+
 /** The `<main>` of every screen: a centred column of Cards, plus back button, header and footer actions. */
 export const Page = ({
   children,
   type = PageType.default as PageTypeValue,
   width = 'default',
   back,
+  backLabel,
   headerActions,
   actionsLabel,
   header,
@@ -128,6 +145,7 @@ export const Page = ({
   const isForm = type === PageType.form;
   const hasHeaderActions = !isForm && headerActions !== undefined && headerActions.length > 0;
   const hasControls = (!isForm && back !== undefined) || hasHeaderActions;
+  const backAriaLabel = backLabel ? `Back to ${backLabel}` : 'Back';
 
   return (
     <Fragment>
@@ -154,7 +172,9 @@ export const Page = ({
           <SurfaceDepthProvider depth={0}>
             {hasControls && (
               <div className={styles.controlsRow}>
-                {!isForm && back !== undefined && <BackButton to={back} />}
+                {!isForm && back !== undefined && (
+                  <BackButton to={back} ariaLabel={backAriaLabel} />
+                )}
                 {hasHeaderActions && <PageActionsMenu items={headerActions} />}
               </div>
             )}
@@ -165,10 +185,22 @@ export const Page = ({
               up with, so it gets no row. */}
             {type === PageType.default && (
               <header className={styles.headerRow}>
-                {/* The desktop copy; the mobile one is in the controls row above.
-                  Each is display: none at the other width, so only one is ever in
-                  the accessibility tree. */}
-                {back !== undefined && <BackButton to={back} className={styles.headerBack} />}
+                {/* The desktop copy, a labelled Button like the actions bar's; the
+                  mobile one is the glass circle in the controls row above. Each is
+                  display: none at the other width, so only one is ever in the
+                  accessibility tree. A real link, so a modified click opens the
+                  destination in a new tab. */}
+                {back !== undefined && (
+                  <Button
+                    to={back}
+                    state={{ restoreScroll: true }}
+                    prefix={BackChevronIcon}
+                    ariaLabel={backLabel ? backAriaLabel : undefined}
+                    className={styles.headerBack}
+                  >
+                    {backLabel || 'Back'}
+                  </Button>
+                )}
                 {header}
                 {hasHeaderActions && (
                   <PageActionsBar items={headerActions} actionsLabel={actionsLabel} />

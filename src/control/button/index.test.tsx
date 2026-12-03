@@ -500,6 +500,26 @@ describe('Button as a link', () => {
     expect(screen.getByTestId('where')).toHaveTextContent('/books');
   });
 
+  it('passes `state` to the destination with `to`, and keeps a real href', async () => {
+    const user = userEvent.setup();
+    const StateProbe = () => <p data-testid="state">{JSON.stringify(useLocation().state)}</p>;
+    renderWithProviders(
+      <>
+        <Button to="/books" state={{ restoreScroll: true }}>
+          Books
+        </Button>
+        <Routes>
+          <Route path="*" element={<StateProbe />} />
+        </Routes>
+      </>,
+      { initialEntries: ['/'] }
+    );
+    const link = screen.getByRole('link', { name: 'Books' });
+    expect(link).toHaveAttribute('href', '/books');
+    await user.click(link);
+    expect(screen.getByTestId('state')).toHaveTextContent('{"restoreScroll":true}');
+  });
+
   it('calls onClick when a link is clicked and still navigates', async () => {
     const user = userEvent.setup();
     const onClick = vi.fn();
@@ -758,6 +778,12 @@ describe('Button as a link', () => {
     const linkForm = <Button to="/a" form="f" />;
     // @ts-expect-error a link cannot name a form to submit
     const hrefForm = <Button href="/a" form="f" />;
-    expect([both, linkSubmit, toExternal, linkForm, hrefForm]).toHaveLength(5);
+    // @ts-expect-error `state` belongs to `to`
+    const hrefState = <Button href="/a" state={{}} />;
+    // @ts-expect-error `state` belongs to `to`
+    const actionState = <Button state={{}} />;
+    expect([both, linkSubmit, toExternal, linkForm, hrefForm, hrefState, actionState]).toHaveLength(
+      7
+    );
   });
 });

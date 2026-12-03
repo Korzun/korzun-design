@@ -76,6 +76,12 @@ a plain `<a>`, no router needed. Add `external` to open an `href` in a new tab
 (`target="_blank"`, `rel="noopener noreferrer"`). `to`, `href` and `submit`
 exclude each other.
 
+With `to`, `state` is router state for the destination, read there with
+`useLocation().state`. A back link passes `state={{ restoreScroll: true }}`,
+as `Page`'s desktop back button does. Prefer it to navigating in `onClick`:
+the button stays a real `<a href>`, so a middle-click or Cmd-click still opens
+the path in a new tab (without the state).
+
 A link is a real link: Enter follows it, Space does not (the button's Enter and
 Space handling is not applied), and `ref` is the `<a>`. `onClick` still runs on
 click. While `disabled` or `loading` it renders an `<a>` with no `href`, with
@@ -481,6 +487,7 @@ Three forms: an action (the default, or `submit`), a router link (`to`) or a pla
 | `prefix` | `ComponentType<IconProps>` |  | Icon component shown before the label (`prefix={SearchIcon}`), not an element. |
 | `radius` | `'background' \| 'card' \| 'inset' \| 'modal'` |  | Unset, it follows surface depth: 16px on a page or outside any surface, 8px in a Card or Modal, 4px in a Popover or nested Card. Set, it names the surface the button sits on, which sets its corner radius. Pass it only to override; see [corners](../corners.md). |
 | `ref` | `Ref<HTMLElement>` |  | Ref to the root element (the `<button>` in action and submit modes, or the `<a>` of a link), e.g. to `.focus()` it. A plain prop; no `forwardRef`. |
+| `state` | `unknown` |  | With `to`: router state for the destination, passed to react-router's `Link` and read there with `useLocation().state` (`{ restoreScroll: true }` from a back link). It is still a real `<a href>`, so a modified click opens the path in a new tab, without state. |
 | `submit` | `boolean` | `false` | Render a native `<button type="submit">`. Also shows the spinner while the enclosing form action is pending (`useFormStatus`). `onClick` is then ignored. |
 | `suffix` | `ComponentType<IconProps>` |  | Icon component shown after the label (`suffix={ChevronIcon}`), not an element. |
 | `tabIndex` | `number` | `0` | In action mode the button gets `tabIndex={0}` by default; an explicit value wins, except it is forced to `-1` while `disabled` or `loading`. Submit and link modes pass it through to the native element, which is focusable anyway (a disabled or loading link gets `-1`). |
@@ -545,6 +552,7 @@ type ButtonTypeValue = 'default' | 'primary' | 'text' | 'link' | 'dashed';
 
 ## Changelog
 
+- **0.15.0** (2026-12-02): New `state` on the link form (`to`): router state passed to react-router's `Link`, read at the destination with `useLocation().state`. TypeScript rejects it with `href`, `submit` or an action button.
 - **0.9.0** (2026-11-30): **Breaking:** action mode (no `submit`, `to` or `href`) renders a native `<button type="button">` instead of a `<div role="button">`, with the native-chrome reset `submit` mode already used, so it looks the same in a `Space`, a footer or any flex or grid container. Placed directly in block flow (a Card body, a plain `<div>`) it is now as wide as its label, like a `submit` Button, where the div stretched to the container width; give it a width through `className` if you relied on that. `getByRole('button')` is unaffected, but CSS or tests that select `div[role="button"]` or expect a `DIV` break. It never submits a form it sits in. Disabled or loading it stays focusable with `aria-disabled` and `tabIndex` `-1`, not native `disabled`. Enter and Space still activate it once and stop there, so a clickable `Card` or `CardRow` around it does not fire; Enter is still preventDefaulted, and Space now activates natively on key up. Don't nest a Button in a `<button>` or an `<a>` (invalid HTML). No prop changes.
 - **0.9.0** (2026-11-30): New `ariaDescribedBy` (ids, as `aria-describedby`), rendered in every mode: action, submit, `to` and `href` links, inert links included.
 - **0.8.0** (2026-11-28): New `to` (a react-router `Link`, needs a router) and `href` (a plain `<a>`, with `external` for a new tab): the button's look as a link. A link keeps native keyboard behaviour; `disabled` or `loading` drops its destination and sets `aria-disabled`. **Breaking** for TypeScript: `ButtonProps` is now a union (`to`, `href` and `submit` are mutually exclusive), so `interface X extends ButtonProps` no longer compiles; use a type alias or `Omit` on a member.

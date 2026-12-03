@@ -1,10 +1,9 @@
 import { createUseStyles, type Theme } from '../../theme/index.js';
 
 export const useStyle = createUseStyles((theme: Theme) => ({
-  // Positioned by the row `component/page` puts it in, not by itself: on mobile
-  // the sticky controls row (so it rides the page up and then holds), on desktop
-  // the start of the header row, which also sizes it to the row. Shown at every
-  // width; the page decides which copy is on screen.
+  // Positioned by the row `component/page` puts it in, not by itself: the
+  // sticky mobile controls row, so it rides the page up and then holds. Shown at
+  // every width; on desktop the page renders a labelled Button instead.
   root: {
     ...theme.recipe.glass,
     display: 'flex',

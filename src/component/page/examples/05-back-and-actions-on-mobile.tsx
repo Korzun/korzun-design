@@ -2,8 +2,8 @@
  * On a phone `back` shows the 46px round back button and `headerActions`
  * collapses into one "More actions" menu beside it, in a sticky row at the top.
  * The `header` content, a search field here, leads the page content. On desktop
- * the same page puts a header-row-sized back button first in the header row,
- * then the search field, then the actions bar (see [Back](#back)).
+ * the same page puts a labelled back button first in the header row, then the
+ * search field, then the actions bar (see [Back](#back)).
  * @viewport mobile
  */
 import { Card, Page, Space, Text } from '@korzun/design/component';
