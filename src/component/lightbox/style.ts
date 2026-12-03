@@ -10,6 +10,9 @@ import { createUseStyles, type Theme } from '../../theme/index.js';
 // - contain (overscroll-behavior) / none (touch-action): scrolling gestures on the frame never reach the page.
 // - auto: the picture keeps its own aspect ratio while it shrinks to fit.
 // - contain: when the figure squeezes the picture's box, the pixels still keep their ratio.
+// - none / auto (pointer-events): the figure is as wide as the picture's natural width, so a
+//   picture scaled down to fit leaves empty figure on its sides; that empty part lets clicks
+//   through to the dialog (a backdrop click), while the picture and caption still take them.
 // - 2px (via recipe.focusRing) / 0.125rem outline offset: a gap between the Close button and its ring,
 //   so the ring reads against the button's own fill.
 
@@ -52,6 +55,8 @@ export const useStyle = createUseStyles((theme: Theme) => ({
     maxHeight: '90vh',
     // Scales with the viewport, not its content, so a tall picture still leaves room for the caption.
     minHeight: 0,
+    // Its empty part is backdrop: a click there reaches the dialog and closes it.
+    pointerEvents: 'none',
   },
   image: {
     display: 'block',
@@ -62,10 +67,12 @@ export const useStyle = createUseStyles((theme: Theme) => ({
     objectFit: 'contain',
     // The picture sits straight on the backdrop (depth 0), so it takes the page radius.
     borderRadius: theme.radius.lg,
+    pointerEvents: 'auto',
   },
   caption: {
     textAlign: 'center',
     maxWidth: '100%',
+    pointerEvents: 'auto',
   },
   close: {
     ...theme.recipe.focusRing,

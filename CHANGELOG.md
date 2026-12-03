@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.15.1 — 2026-12-02
+
+- [Lightbox] A click on the dark area beside a picture closes it. The figure is as wide as the picture’s natural width, so a picture scaled down to fit (a tall cover on a landscape screen) left empty figure on its sides, and a click there landed on the figure, not the backdrop, and did nothing; only the outer strips of the screen closed it. The figure now lets clicks through (`pointer-events: none`) and the picture and caption take them as before, so a click on either still does not close it. A real-browser test (`lightbox.layout.test.tsx`) covers it. No API change.
+
 ## 0.15.0 — 2026-12-02
 
 - [Page] **Visible change:** the desktop back button is a `Button` like the actions bar's. Before (0.13.0), `Page back` put the mobile glass circle, shrunk to 36px, at the start of the header row: its glass shadow made it look like it floated over the content, it was taller than the "Edit" and "More…" buttons beside it, and a bare chevron did not say where it went. Now the header row leads with the same default `Button` the actions bar renders (so height, radius, border, background and shadow match), with a left chevron before a label, at its natural width. It is a real `<a href>` link (`Button to` with `state: { restoreScroll: true }`), so a middle-click or Cmd-click opens the destination in a new tab; navigation is otherwise unchanged. The header row keeps its `2.25rem` floor, so content starts at the same height with or without `back`, and the actions trigger stays hard right. Mobile is unchanged: the 46px glass circle in the sticky controls row, with no label. In jsdom the desktop copy is now `getByRole('link', { name: 'Back' })`; the mobile one is still a `button`.
