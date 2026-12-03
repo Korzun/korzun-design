@@ -289,6 +289,7 @@ export default function TallCaption() {
 
 ## Changelog
 
+- **0.15.1** (2026-12-02): A click on the dark area beside a picture closes it. The figure is as wide as the picture’s natural width, so a picture scaled down to fit (a tall cover on a landscape screen) left empty figure on its sides, and a click there landed on the figure, not the backdrop, and did nothing; only the outer strips of the screen closed it. The figure now lets clicks through (`pointer-events: none`) and the picture and caption take them as before, so a click on either still does not close it. A real-browser test (`lightbox.layout.test.tsx`) covers it. No API change.
 - **0.8.0** (2026-11-28): New `Lightbox` (component): a picture enlarged on a native modal `<dialog>` over a dark backdrop (dark in both themes), for a thumbnail that opens its full-size image. Takes `open`, `onClose` (Escape, a backdrop click and the Close button; a click on the picture or caption does not close it), `src`, `alt` (names the dialog, unless `caption` is given) and an optional `caption`. The picture scales to fit 90vw by 90vh and keeps its aspect ratio; it loads on first open. Focus goes to Close on open and returns to the opener on close; it joins the layer stack, so Escape closes it before a Menu or Popover beneath. Takes a `ref` to the dialog.
 
 <!-- /generated:changelog -->

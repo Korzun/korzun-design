@@ -1,5 +1,5 @@
 {
-  "version": "0.15.0",
+  "version": "0.15.1",
   "modules": [
     {
       "id": "component/card",
@@ -11581,6 +11581,14 @@
       ],
       "changelog": [
         {
+          "version": "0.15.1",
+          "date": "2026-12-02",
+          "tags": [
+            "Lightbox"
+          ],
+          "text": "A click on the dark area beside a picture closes it. The figure is as wide as the picture’s natural width, so a picture scaled down to fit (a tall cover on a landscape screen) left empty figure on its sides, and a click there landed on the figure, not the backdrop, and did nothing; only the outer strips of the screen closed it. The figure now lets clicks through (`pointer-events: none`) and the picture and caption take them as before, so a click on either still does not close it. A real-browser test (`lightbox.layout.test.tsx`) covers it. No API change."
+        },
+        {
           "version": "0.8.0",
           "date": "2026-11-28",
           "tags": [
@@ -17383,6 +17391,20 @@
     }
   ],
   "changelog": [
+    {
+      "version": "0.15.1",
+      "date": "2026-12-02",
+      "entries": [
+        {
+          "version": "0.15.1",
+          "date": "2026-12-02",
+          "tags": [
+            "Lightbox"
+          ],
+          "text": "A click on the dark area beside a picture closes it. The figure is as wide as the picture’s natural width, so a picture scaled down to fit (a tall cover on a landscape screen) left empty figure on its sides, and a click there landed on the figure, not the backdrop, and did nothing; only the outer strips of the screen closed it. The figure now lets clicks through (`pointer-events: none`) and the picture and caption take them as before, so a click on either still does not close it. A real-browser test (`lightbox.layout.test.tsx`) covers it. No API change."
+        }
+      ]
+    },
     {
       "version": "0.15.0",
       "date": "2026-12-02",
