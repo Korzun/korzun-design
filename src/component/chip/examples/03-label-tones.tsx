@@ -19,6 +19,11 @@ const TONES = [
   { tone: 'author', label: 'George Eliot', note: 'a person who wrote something' },
   { tone: 'series', label: 'Discworld', note: 'a series name' },
   { tone: 'subject', label: 'Fiction', note: 'a subject, genre or keyword' },
+  {
+    tone: 'collection',
+    label: '100 Best Novels',
+    note: 'a named, ordered list a thing has a place in',
+  },
   { tone: 'book', label: 'Annual report', note: 'a document or title' },
   { tone: 'entryType', label: 'Essay', note: 'the kind of an entry or record' },
   { tone: 'user', label: 'simon', note: 'an app user or account' },

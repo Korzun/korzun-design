@@ -13,6 +13,7 @@ const COLORS: ChipTone[] = [
   'author',
   'series',
   'subject',
+  'collection',
   'book',
   'entryType',
   'user',

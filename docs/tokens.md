@@ -23,7 +23,7 @@ Surfaces, text, borders and state colours, mode-aware. Keys are grouped as follo
 - `color.brand`: `default hover active light outline loading loadingHover loadingActive linkHover`
 - `color.danger`: `default hover active light outline loading loadingHover loadingActive`
 - `color.overlay`: `backdrop`
-- `color.chip`: thirteen tinted colourways, each `{ text, bg, border }`. Status tones: `success warning danger info neutral`. Label tones: `status author series subject book entryType user rating` (the `status` label tone is not a status tone). `neutral` text holds 4.5:1 on its own tint over `page`, `card` and `cardHeader` in both modes. See Slated for curation.
+- `color.chip`: fifteen tinted colourways, each `{ text, bg, border }`, typed by the `ChipTones` interface. Status tones: `success warning danger info neutral`. Label tones: `stage status author series subject collection book entryType user rating` (`status` is the deprecated alias of `stage`, a label tone, not a status tone). `collection` is `labelTone(120)`, olive, the first tone built by the label-tone rule; an app adds tones of its own the same way ([Adding a label tone](theme.md#adding-a-label-tone)). Every chip tone's text holds 4.5:1 on its own tint over `bg.card`, except light `entryType`, `success` and `danger`; `neutral` and `collection` hold it over `page`, `card` and `cardHeader` in both modes. `neutral` text holds 4.5:1 on its own tint over `page`, `card` and `cardHeader` in both modes. See Slated for curation.
 
 ## space
 
@@ -95,6 +95,6 @@ JSS-spreadable style fragments (`...theme.recipe.x`), not components.
 
 The group below moved into the package byte-for-byte in 0.0.1 and is due for a decision before the API settles.
 
-- `color.chip.*`: the eight label colourways (`status author series subject book entryType user rating`) are named after Bookplate's metadata chips, not after a general role.
+- `color.chip.*`: the label colourways (`stage status author series subject collection book entryType user rating`) are named after Bookplate's metadata chips, not after a general role. New label tones come from `labelTone`, so a renamed or regrouped set can keep their colours.
 
 No other token name or comment in `src/theme/theme.ts` is clearly Bookplate-specific. Two comments mention app internals (`floatingControlTopBase` refers to the admin picker and `router/nav-layout-style`), but the tokens themselves are generic.

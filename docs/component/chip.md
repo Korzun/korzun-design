@@ -27,7 +27,7 @@ Use something else for: an editable list of chips (`ChipsInput` in
 
 ### Choosing a tone
 
-`ChipTone` is `keyof Theme['color']['chip']`. There are two groups: label tones
+`ChipTone` is `keyof ChipTones`, the keys of `theme.color.chip`. There are two groups: label tones
 are **domain names** (what kind of thing the tag names) and status tones are
 **meanings** (what state it reports). Neither group is a set of colour names:
 never pick a tone for its colour. Pick by what the tag *is*:
@@ -50,6 +50,7 @@ Label tones name a kind of thing:
 | `author` | A person who wrote something. |
 | `series` | A series name. |
 | `subject` | A subject / genre / keyword. The default. |
+| `collection` | A named, ordered list a thing has a place in (a reading list such as "The 100 Best Novels"), not a series and not a keyword. |
 | `book` | A book or title. |
 | `entryType` | The kind of an entry or record. |
 | `user` | An app user / account. |
@@ -58,7 +59,10 @@ Label tones name a kind of thing:
 Note the old name clash: `status` (now `stage`) is a label tone, not a health state; for a health state use `success`/`warning`/`danger`/`info`, or `neutral` when it carries no meaning.
 
 Each tone has its own `text`, `bg`, and `border` in both light and dark themes.
-A consumer's theme can't add tones; the list is fixed by the `Theme` type.
+
+### A kind of thing with no tone
+
+When the app tags a kind of thing that no label tone fits, give it a tone of its own rather than borrowing one: a borrowed tone makes two kinds of thing look the same, and they often sit side by side (in one suggestion list or one row of filter chips). Build it with `labelTone(hue)` from `@korzun/design/theme`, which follows the rule the library's own tones are checked against (text 4.5:1 on its tint over every surface, light and dark), add it to `color.chip` through `ThemeProvider extend`, and type it by augmenting `ChipTones`; see [Adding a label tone](../theme.md#adding-a-label-tone). Pick a hue at least 25° from the label tones in use. If the kind is general enough for other apps, ask for it in the library instead, as `collection` was.
 
 ### What a chip can hold
 
@@ -186,6 +190,11 @@ const TONES = [
   { tone: 'author', label: 'George Eliot', note: 'a person who wrote something' },
   { tone: 'series', label: 'Discworld', note: 'a series name' },
   { tone: 'subject', label: 'Fiction', note: 'a subject, genre or keyword' },
+  {
+    tone: 'collection',
+    label: '100 Best Novels',
+    note: 'a named, ordered list a thing has a place in',
+  },
   { tone: 'book', label: 'Annual report', note: 'a document or title' },
   { tone: 'entryType', label: 'Essay', note: 'the kind of an entry or record' },
   { tone: 'user', label: 'simon', note: 'an app user or account' },
@@ -514,6 +523,62 @@ export default function RichLabels() {
 }
 ```
 
+### Kinds side by side
+
+A search that mixes kinds of thing: each suggestion leads with a tag naming its kind, and each picked filter is a removable chip in that kind's tone. `collection` (a named, ordered list a book has a place in), `series` and `subject` are different kinds, so they never share a colour, even in one row.
+
+```tsx
+import { Chip, Space, Text, type ChipTone } from '@korzun/design/component';
+import { useState } from 'react';
+
+type Kind = 'Collection' | 'Series' | 'Subject';
+
+const TONES: Record<Kind, ChipTone> = {
+  Collection: 'collection',
+  Series: 'series',
+  Subject: 'subject',
+};
+
+const SUGGESTIONS: { kind: Kind; name: string }[] = [
+  { kind: 'Collection', name: 'The 100 Best Novels' },
+  { kind: 'Series', name: 'The Barchester Chronicles' },
+  { kind: 'Subject', name: 'Victorian fiction' },
+];
+
+export default function KindsSideBySide() {
+  const [filters, setFilters] = useState(SUGGESTIONS);
+  return (
+    <Space direction="vertical" gap="lg" align="start">
+      <Space direction="vertical" gap="sm">
+        {SUGGESTIONS.map(({ kind, name }) => (
+          <Space key={name}>
+            <Chip size="xs" tone={TONES[kind]}>
+              {kind}
+            </Chip>
+            <Text>{name}</Text>
+          </Space>
+        ))}
+      </Space>
+      <Space wrap>
+        {filters.map(({ kind, name }) => (
+          <Chip
+            key={name}
+            tone={TONES[kind]}
+            removeLabel={`Remove ${kind} ${name}`}
+            onRemove={() => setFilters(filters.filter((f) => f.name !== name))}
+          >
+            <Space as="span" gap="xs">
+              <Text weight="bold">{kind}</Text>
+              {name}
+            </Space>
+          </Chip>
+        ))}
+      </Space>
+    </Space>
+  );
+}
+```
+
 <!-- /generated:examples -->
 
 <!-- generated:props -->
@@ -532,14 +597,14 @@ At most one of `onClick` (a button), `to` (a route in the app) or `href` (any ot
 | `removeLabel` | `string` |  | The remove button's accessible name. Defaults to `Remove <label>` when the children are a string; set it for any other children, or in a language other than English. In development a missing one logs a console warning naming the children, once per kind of children. |
 | `size` | `'xs' \| 'sm' \| 'md'` | `'md'` | `sm` is compact (tight line height) and fits inside a normal text line, so rows keep the same height with or without chips. `xs` is a tag: the smallest size, bold uppercase caps with a transparent border, for a kind or status label that leads a row (an option in a Combobox, say). |
 | `to` | `string` |  | Render a react-router `<Link>` to this path with the clickable look. Needs a router above it. A modified click (Ctrl, Cmd, Shift, Alt or a non-primary button) is left to the browser. |
-| `tone` | `'stage' \| 'status' \| 'author' \| 'series' \| 'subject' \| 'book' \| 'entryType' \| 'user' \| 'rating' \| 'neutral' \| 'success' \| 'warning' \| 'danger' \| 'info'` | `'subject'` | Colour, from the theme's `color.chip` tokens. Status tones report a state; label tones name a kind of thing. `stage` is the label tone for where an item is in a workflow the user moves it through (draft, in review, published); `status` is its deprecated alias, same colours, removed in 1.0. See [Choosing a tone](#choosing-a-tone). |
+| `tone` | `'stage' \| 'status' \| 'author' \| 'series' \| 'subject' \| 'collection' \| 'book' \| 'entryType' \| 'user' \| 'rating' \| 'neutral' \| 'success' \| 'warning' \| 'danger' \| 'info'` | `'subject'` | Colour, from the theme's `color.chip` tokens. Status tones report a state; label tones name a kind of thing. `stage` is the label tone for where an item is in a workflow the user moves it through (draft, in review, published); `status` is its deprecated alias, same colours, removed in 1.0. See [Choosing a tone](#choosing-a-tone). |
 
 Also accepts: `AriaAttributes`.
 
 ### Types
 
 ```ts
-type ChipTone = 'stage' | 'status' | 'author' | 'series' | 'subject' | 'book' | 'entryType' | 'user' | 'rating' | 'neutral' | 'success' | 'warning' | 'danger' | 'info';
+type ChipTone = 'stage' | 'status' | 'author' | 'series' | 'subject' | 'collection' | 'book' | 'entryType' | 'user' | 'rating' | 'neutral' | 'success' | 'warning' | 'danger' | 'info';
 ```
 
 <!-- /generated:props -->
@@ -557,6 +622,9 @@ type ChipTone = 'stage' | 'status' | 'author' | 'series' | 'subject' | 'book' | 
 | `theme.color.chip.book.bg` | `rgba(14, 107, 125, 0.08)` | `rgba(45, 170, 190, 0.18)` |
 | `theme.color.chip.book.border` | `rgba(14, 107, 125, 0.22)` | `rgba(45, 170, 190, 0.32)` |
 | `theme.color.chip.book.text` | `#0e6b7d` | `#7FD0DE` |
+| `theme.color.chip.collection.bg` | `rgba(91, 108, 2, 0.08)` | `rgba(132, 155, 17, 0.16)` |
+| `theme.color.chip.collection.border` | `rgba(91, 108, 2, 0.22)` | `rgba(132, 155, 17, 0.3)` |
+| `theme.color.chip.collection.text` | `#5b6c02` | `#b5c87d` |
 | `theme.color.chip.danger.bg` | `rgba(255, 77, 79, 0.08)` | `rgba(255, 77, 79, 0.16)` |
 | `theme.color.chip.danger.border` | `rgba(255, 77, 79, 0.22)` | `rgba(255, 77, 79, 0.3)` |
 | `theme.color.chip.danger.text` | `#D9373e` | `#FF8E8E` |
@@ -617,6 +685,7 @@ type ChipTone = 'stage' | 'status' | 'author' | 'series' | 'subject' | 'book' | 
 
 ## Changelog
 
+- **0.16.0** (2026-12-04): New label tone `collection`, for a named, ordered list a thing has a place in (a reading list such as "The 100 Best Novels"), so it no longer has to borrow `subject` and look like a keyword. Olive (light text `#5b6c02`, dark `#b5c87d`), in the widest gap between the label hues: between `subject`'s amber and `author`'s green, far from `series`' blue, so the three read as different kinds in one suggestion list or row of filter chips. Text holds 4.5:1 on its tint over `bg.page`, `bg.card` and `bg.cardHeader` in both modes. No existing tone changes colour.
 - **0.12.0** (2026-12-02): A chip takes any children and stays one line. Before, a chip was an inline `<span>` built on inline flow, so a block-level child (a `<Space as="span">`, which is `display: flex`, or a `div`) broke it across lines and a removable chip's × dropped under the label (Bookplate's library search bar). Now a plain chip is `inline-block` and a removable one an `inline-flex` row of the label and the × (`gap: space.xxs` in place of the ×'s left margin). Pointer, hover, focus rings, the touch overlay and the depth radii are unchanged. A real-browser test (`chip.layout.test.tsx`) checks every size and kind with a "Key value" `Space` label and with key + icon + value. The docs now show both patterns, including the inline icon (14px, lowered by `space.xxs` with `-space.xxs` block margins; an `xs` tag takes text only).
   - Geometry, in a flex row (`Space`, the usual place): unchanged at the default line height. Under an inherited line height other than `normal` an md chip used to grow with it (29px at 1.6); it is now 23px everywhere, since the root sets `line-height: normal` (sm and xs keep `lineHeight.tight`).
   - Geometry, inline in running text: a chip is now one inline box, so its padding and border count in the line's height. An md chip makes its line 23px (before, the chip was 22px and its padding overlapped the lines above and below); sm and xs add under 1px to a 16px line at `normal` line height and nothing at 1.3. Chip heights are now the same inline and in a row (md 23px, sm 16.4px, xs 13.6px; inline they were 22, 16.2 and 14px).

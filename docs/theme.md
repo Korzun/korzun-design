@@ -13,10 +13,14 @@ import {
   ThemeProvider,
   createUseStyles,
   darkTheme,
+  labelTone,
   lightTheme,
   useTheme,
   useThemeGlobalStyles,
   useThemeSetting,
+  type ChipColourway,
+  type ChipTones,
+  type LabelTone,
   type SpaceValue,
   type Theme,
   type ThemeExtension,
@@ -107,6 +111,41 @@ declare module '@korzun/design/theme' {
 is augmented, `cover` is required in `Theme` but optional in an extension, so
 add the new keys to both modes.
 
+### Adding a label tone
+
+A label tone names a kind of thing (an author, a series, a collection). When an app
+has a kind of thing that no library tone fits, it adds one: `labelTone(hue)` builds
+the colourway for both modes from one OKLCH hue (0–360) by the rule below, add its
+`light` and `dark` under `color.chip` through `extend`, and type the key by
+augmenting `ChipTones`. `Chip`, `ChipsInput` and `Timeline` then take the new tone.
+
+```tsx
+import { labelTone, type ChipColourway, type ThemeExtension } from '@korzun/design/theme';
+
+declare module '@korzun/design/theme' {
+  interface ChipTones {
+    podcast: ChipColourway;
+  }
+}
+
+const podcast = labelTone(190);
+const extend: { light: ThemeExtension; dark: ThemeExtension } = {
+  light: { color: { chip: { podcast: podcast.light } } },
+  dark: { color: { chip: { podcast: podcast.dark } } },
+};
+
+<ThemeProvider extend={extend}>{app}</ThemeProvider>; // then <Chip tone="podcast">
+```
+
+The rule, which every hue passes (`label-tone.test.ts` checks all 360):
+
+| | Text | Tint (`bg`) | `border` |
+|---|---|---|---|
+| Light | The hue at OKLCH chroma 0.13, as light as it can be (from lightness 0.75 down) while holding 4.5:1 on its tint over `bg.page`, `bg.card` and `bg.cardHeader` | the text at 0.08 | the text at 0.22 |
+| Dark | The hue at lightness 0.80, chroma 0.10, lighter only where that is needed for 4.5:1 on its tint over the dark surfaces | a mid-tone of the hue (lightness 0.65, chroma 0.15) at 0.16 | the mid-tone at 0.30 |
+
+Chroma drops where a colour falls outside sRGB. Choose the hue so the new kind reads as its own: at least 25° from every label tone in use. The library's label hues are about: `entryType` 10, `rating` 39, `subject` 77, `collection` 120, `author` 160, `book` 215, `series` 254, `stage` 295, `user` 333 (and the status tones `danger` 24, `warning` 62, `success` 150, `info` 261). Choose by hue, never by copying hex values: the rule is what keeps a new tone legible in both modes. Pass a hue only; the rule fixes the rest.
+
 ### Writing styles
 
 ```ts
@@ -147,7 +186,7 @@ chosen by nesting depth; see [corners](corners.md).
 | `color.success` | (a string) | Solid green |
 | `color.warning` | (a string) | Solid amber |
 | `color.info` | (a string) | Solid blue, the mode's `brand.default` |
-| `color.chip.<tone>` | `{ text, bg, border }` for 13 tones. Status tones: `success`, `warning`, `danger`, `info`, `neutral`. Label tones: `status`, `author`, `series`, `subject`, `book`, `entryType`, `user`, `rating` | Used by `Chip`; `neutral` text holds 4.5:1 on its tint |
+| `color.chip.<tone>` | `{ text, bg, border }` for 15 tones (the `ChipTones` interface). Status tones: `success`, `warning`, `danger`, `info`, `neutral`. Label tones: `stage` (and its deprecated alias `status`), `author`, `series`, `subject`, `collection`, `book`, `entryType`, `user`, `rating` | Used by `Chip`, `ChipsInput` and `Timeline`; `neutral` and `collection` text hold 4.5:1 on their tint. An app adds its own with `labelTone` (below) |
 | `color.overlay` | `backdrop` | Modal backdrop |
 | `color.gray` / `blue` / `red` | primitive scales | Don't use these in app code; use the semantic tokens above |
 | `space` | `xxxs` 0.1rem, `xxs` 0.125, `xs` 0.25, `sm` 0.375, `md` 0.5, `lg` 0.625, `xl` 0.75, `xxl` 1, `xxxl` 1.25, `xxxxl` 1.5, `xxxxxl` 2rem | `md` is the default gap between stacked fields |
@@ -387,6 +426,38 @@ export default function Extend() {
 }
 ```
 
+### Add a label tone
+
+`labelTone(hue)` builds a chip colourway for both modes from one OKLCH hue (0–360) by the library's rule, so its text holds 4.5:1 on its tint over every surface, light and dark. Pass its `light` and `dark` through `extend` under `color.chip`, type the key by augmenting `ChipTones` with `declare module '@korzun/design/theme'`, and every component that takes a `ChipTone` (Chip, ChipsInput, Timeline) takes the new tone. Pick a hue at least 25° from the label tones already in use.
+
+```tsx
+import { Chip, Space, type ChipTone } from '@korzun/design/component';
+import { ThemeProvider, labelTone, type ThemeExtension } from '@korzun/design/theme';
+
+// A real app types the key once, and needs no casts below:
+//   declare module '@korzun/design/theme' {
+//     interface ChipTones { podcast: ChipColourway }
+//   }
+const podcast = labelTone(190);
+
+const extend = {
+  light: { color: { chip: { podcast: podcast.light } } },
+  dark: { color: { chip: { podcast: podcast.dark } } },
+} as { light: ThemeExtension; dark: ThemeExtension };
+
+export default function AddLabelTone() {
+  return (
+    <ThemeProvider extend={extend}>
+      <Space wrap>
+        <Chip tone={'podcast' as ChipTone}>In Our Time</Chip>
+        <Chip tone="series">Discworld</Chip>
+        <Chip tone="book">Middlemarch</Chip>
+      </Space>
+    </ThemeProvider>
+  );
+}
+```
+
 <!-- /generated:examples -->
 
 <!-- generated:props -->
@@ -398,6 +469,47 @@ export default function Extend() {
 | `children` (required) | `ReactNode` |  | The app. |
 | `extend` | `{ light?:` [ThemeExtension](#types)`; dark?:` [ThemeExtension](#types)`; }` |  | Tokens of the app's own, merged over the library's theme for each mode: any part of `Theme`, overriding a library token or adding a new key (type new keys by augmenting `Theme`). Define the object once, at module level: the theme is rebuilt only when an object you pass changes. |
 | `identity` | `string \| null` | `null` | Whose light, dark or auto choice this is, for example the signed-in user's id. With `null` (the default) the choice is saved for the whole device in `localStorage` under `theme-setting`. With an identity it is saved per user under `theme-setting:<identity>` and restored when they return; a user with no saved choice starts from the device's. |
+
+### ChipColourway
+
+One chip colourway: text, tint and border. Every `theme.color.chip` tone is one.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `bg` (required) | `string` |  |  |
+| `border` (required) | `string` |  |  |
+| `text` (required) | `string` |  |  |
+
+### ChipTones
+
+The chip colourways, `theme.color.chip`: one `{ text, bg, border }` per tone, and the list `ChipTone` is drawn from. Label tones name a kind of thing; status tones report a state. An app adds a label tone of its own by augmenting this interface and passing the colours through `ThemeProvider extend`, built with `labelTone(hue)` so they follow the library's rule (see "Adding a label tone" in the theme docs).
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `author` (required) | [ChipColourway](#chipcolourway) |  |  |
+| `book` (required) | [ChipColourway](#chipcolourway) |  |  |
+| `collection` (required) | [ChipColourway](#chipcolourway) |  | Label tone for a named, ordered list a thing has a place in (a reading list, a collection), as opposed to a `series` or a `subject` keyword. Built by `labelTone(120)`. |
+| `danger` (required) | [ChipColourway](#chipcolourway) |  |  |
+| `entryType` (required) | [ChipColourway](#chipcolourway) |  |  |
+| `info` (required) | [ChipColourway](#chipcolourway) |  |  |
+| `neutral` (required) | [ChipColourway](#chipcolourway) |  |  |
+| `rating` (required) | [ChipColourway](#chipcolourway) |  |  |
+| `series` (required) | [ChipColourway](#chipcolourway) |  |  |
+| `stage` (required) | [ChipColourway](#chipcolourway) |  | Label tone for where an item is in a workflow the user moves it through (draft, in review, published). |
+| `status` (required) | [ChipColourway](#chipcolourway) |  | **Deprecated.** |
+| `subject` (required) | [ChipColourway](#chipcolourway) |  |  |
+| `success` (required) | [ChipColourway](#chipcolourway) |  |  |
+| `user` (required) | [ChipColourway](#chipcolourway) |  |  |
+| `warning` (required) | [ChipColourway](#chipcolourway) |  |  |
+
+### LabelTone
+
+A label tone for both modes, as `labelTone` builds it.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `dark` (required) | [ChipColourway](#chipcolourway) |  |  |
+| `light` (required) | [ChipColourway](#chipcolourway) |  |  |
 
 ### Theme
 
@@ -447,6 +559,8 @@ This module has no styles of its own.
 
 ## Changelog
 
+- **0.16.0** (2026-12-04): New label tone `collection`, for a named, ordered list a thing has a place in (a reading list such as "The 100 Best Novels"), so it no longer has to borrow `subject` and look like a keyword. Olive (light text `#5b6c02`, dark `#b5c87d`), in the widest gap between the label hues: between `subject`'s amber and `author`'s green, far from `series`' blue, so the three read as different kinds in one suggestion list or row of filter chips. Text holds 4.5:1 on its tint over `bg.page`, `bg.card` and `bg.cardHeader` in both modes. No existing tone changes colour.
+- **0.16.0** (2026-12-04): New `labelTone(hue)`: builds a label tone for both modes from one OKLCH hue by a fixed rule (light text as light as 4.5:1 allows at chroma 0.13, tint 0.08 and border 0.22; dark text at lightness 0.80, chroma 0.10, tint 0.16 and border 0.30 of a mid-tone), which every hue passes. `collection` is `labelTone(120)`. An app adds a label tone of its own by passing it through `ThemeProvider extend` under `color.chip` and augmenting the new exported `ChipTones` interface (what `theme.color.chip` and `ChipTone` are now drawn from); `Chip`, `ChipsInput` and `Timeline` then take it. Also exported: `ChipColourway` (`{ text, bg, border }`) and `LabelTone` (`{ light, dark }`). Before, the tone list was closed. See "Adding a label tone" in the theme docs.
 - **0.10.0** (2026-12-01): New token `letterSpacing.caps` (`0.06em`), the tracking for small uppercase text, in both modes and overridable through `extend`.
 - **0.9.0** (2026-11-30): New layout tokens `layout.pageWidth` (`800px`) and `layout.pageWidthWide` (`1400px`): `Page`'s two column widths, now overridable through `ThemeProvider`'s `extend`.
 - **0.8.0** (2026-11-28): With no `identity` the light/dark/auto choice is now saved for the device (`theme-setting`); signed in, it is saved per user as before, a user with no saved choice starts from the device's, and signing out returns to the device's choice instead of `'auto'`.

@@ -1,5 +1,5 @@
 {
-  "version": "0.15.1",
+  "version": "0.16.0",
   "modules": [
     {
       "id": "component/card",
@@ -6052,7 +6052,7 @@
           "order": 4,
           "title": "Tones",
           "description": "`tone` picks the colour family for a field's chips. Use the one that\ntags the same values elsewhere in the app, so a subject looks like a subject\neverywhere.",
-          "code": "import { Space, Text, type ChipTone } from '@korzun/design/component';\nimport { ChipsInput } from '@korzun/design/control';\nimport { createUseStyles, type Theme } from '@korzun/design/theme';\nimport { useState } from 'react';\n\nconst COLORS: ChipTone[] = [\n  'status',\n  'author',\n  'series',\n  'subject',\n  'book',\n  'entryType',\n  'user',\n  'rating',\n  'neutral',\n  'success',\n  'warning',\n  'danger',\n  'info',\n];\n\n// A grid of small fields, as many to a row as fit, instead of one full-width field each.\nconst useStyles = createUseStyles((theme: Theme) => ({\n  grid: {\n    display: 'grid',\n    // Columns about ten rem wide: room for a chip and the typing area.\n    gridTemplateColumns: `repeat(auto-fill, minmax(calc(${theme.space.xxxxxl} * 5), 1fr))`,\n    gap: `${theme.space.lg} ${theme.space.md}`,\n  },\n}));\n\nfunction ColorField({ tone }: { tone: ChipTone }) {\n  const [value, setValue] = useState<string[]>([tone]);\n  return (\n    <Space direction=\"vertical\" gap=\"xs\">\n      <Text size=\"sm\" tone=\"muted\">\n        {tone}\n      </Text>\n      <ChipsInput value={value} suggestions={[]} onChange={setValue} tone={tone} />\n    </Space>\n  );\n}\n\nexport default function ChipTones() {\n  const styles = useStyles();\n  return (\n    <div className={styles.grid}>\n      {COLORS.map((tone) => (\n        <ColorField key={tone} tone={tone} />\n      ))}\n    </div>\n  );\n}\n"
+          "code": "import { Space, Text, type ChipTone } from '@korzun/design/component';\nimport { ChipsInput } from '@korzun/design/control';\nimport { createUseStyles, type Theme } from '@korzun/design/theme';\nimport { useState } from 'react';\n\nconst COLORS: ChipTone[] = [\n  'status',\n  'author',\n  'series',\n  'subject',\n  'collection',\n  'book',\n  'entryType',\n  'user',\n  'rating',\n  'neutral',\n  'success',\n  'warning',\n  'danger',\n  'info',\n];\n\n// A grid of small fields, as many to a row as fit, instead of one full-width field each.\nconst useStyles = createUseStyles((theme: Theme) => ({\n  grid: {\n    display: 'grid',\n    // Columns about ten rem wide: room for a chip and the typing area.\n    gridTemplateColumns: `repeat(auto-fill, minmax(calc(${theme.space.xxxxxl} * 5), 1fr))`,\n    gap: `${theme.space.lg} ${theme.space.md}`,\n  },\n}));\n\nfunction ColorField({ tone }: { tone: ChipTone }) {\n  const [value, setValue] = useState<string[]>([tone]);\n  return (\n    <Space direction=\"vertical\" gap=\"xs\">\n      <Text size=\"sm\" tone=\"muted\">\n        {tone}\n      </Text>\n      <ChipsInput value={value} suggestions={[]} onChange={setValue} tone={tone} />\n    </Space>\n  );\n}\n\nexport default function ChipTones() {\n  const styles = useStyles();\n  return (\n    <div className={styles.grid}>\n      {COLORS.map((tone) => (\n        <ColorField key={tone} tone={tone} />\n      ))}\n    </div>\n  );\n}\n"
         },
         {
           "file": "src/control/chips-input/examples/05-disabled.tsx",
@@ -6152,7 +6152,7 @@
             },
             {
               "name": "tone",
-              "type": "'stage' | 'status' | 'author' | 'series' | 'subject' | 'book' | 'entryType' | 'user' | 'rating' | 'neutral' | 'success' | 'warning' | 'danger' | 'info'",
+              "type": "'stage' | 'status' | 'author' | 'series' | 'subject' | 'collection' | 'book' | 'entryType' | 'user' | 'rating' | 'neutral' | 'success' | 'warning' | 'danger' | 'info'",
               "required": false,
               "description": "The chips' colour, a `ChipTone` (as on `Chip`). Pick the one that tags the same values elsewhere.",
               "default": "'subject'"
@@ -6307,6 +6307,18 @@
         }
       ],
       "changelog": [
+        {
+          "version": "0.16.0",
+          "date": "2026-12-04",
+          "tags": [
+            "Chip",
+            "ChipsInput",
+            "Timeline",
+            "lightTheme",
+            "darkTheme"
+          ],
+          "text": "New label tone `collection`, for a named, ordered list a thing has a place in (a reading list such as \"The 100 Best Novels\"), so it no longer has to borrow `subject` and look like a keyword. Olive (light text `#5b6c02`, dark `#b5c87d`), in the widest gap between the label hues: between `subject`'s amber and `author`'s green, far from `series`' blue, so the three read as different kinds in one suggestion list or row of filter chips. Text holds 4.5:1 on its tint over `bg.page`, `bg.card` and `bg.cardHeader` in both modes. No existing tone changes colour."
+        },
         {
           "version": "0.8.0",
           "date": "2026-11-28",
@@ -12793,7 +12805,7 @@
         "ChipTone"
       ],
       "importLine": "import { Chip, type ChipProps, type ChipTone } from '@korzun/design/component'",
-      "body": "A small coloured chip (an inline-block `<span>`) for a category, status, or value:\nan author, a subject, \"Read only\". Optionally clickable, in which case it\nbecomes `role=\"button\"` with `tabIndex=0` and Enter/Space. With `to` (a route)\nor `href` (any other URL, `external` for a new tab) it is an `<a>` with the\nsame clickable look, so middle-click and open-in-new-tab work. `onRemove` adds a\nsmall × button after the label (named `Remove <label>`; set `removeLabel` for\nnon-text children), and pressing it does not fire the chip's `onClick`. On a chip that has both, the pointer, hover tint and focus ring belong to the label alone (the `<a>` on a link chip, a sibling of the ×) and stop at the ×; the × click is a normal click event that bubbles (it only does not call `onClick`).\n\nUse something else for: an editable list of chips (`ChipsInput` in\n`@korzun/design/control`, which builds on `onRemove`), an action (`Button`), a count on a nav tab\n(`NavItem.badge`).\n\n## Usage\n\n### Choosing a tone\n\n`ChipTone` is `keyof Theme['color']['chip']`. There are two groups: label tones\nare **domain names** (what kind of thing the tag names) and status tones are\n**meanings** (what state it reports). Neither group is a set of colour names:\nnever pick a tone for its colour. Pick by what the tag *is*:\n\nStatus tones report a state:\n\n| Tone | Use for |\n|---|---|\n| `success` | Something went well (Published, Paid). |\n| `warning` | Needs attention soon (Overdue, Expiring). |\n| `danger` | Something failed or is blocked (Failed, Rejected). |\n| `info` | Neutral news (Scheduled, New). |\n| `neutral` | A state with no category (\"no change\"): quiet grey. |\n\nLabel tones name a kind of thing:\n\n| Tone | Use for |\n|---|---|\n| `stage` | Where an item is in a workflow the user moves it through (draft, in review, published). Not a health state. `status` is its deprecated alias, same colours, removed in 1.0. |\n| `author` | A person who wrote something. |\n| `series` | A series name. |\n| `subject` | A subject / genre / keyword. The default. |\n| `book` | A book or title. |\n| `entryType` | The kind of an entry or record. |\n| `user` | An app user / account. |\n| `rating` | A rating value. |\n\nNote the old name clash: `status` (now `stage`) is a label tone, not a health state; for a health state use `success`/`warning`/`danger`/`info`, or `neutral` when it carries no meaning.\n\nEach tone has its own `text`, `bg`, and `border` in both light and dark themes.\nA consumer's theme can't add tones; the list is fixed by the `Theme` type.\n\n### What a chip can hold\n\nThe children can be any content: text, a `Space`, an icon, even a block. A chip is\nits own inline box (a removable one is an inline flex row of the label and the ×), so\nit stays one line, the × stays beside the label, and its height and baseline match a\ntext-only chip of the same size, inline in text or in a `Space`.\n\n- **Key value** (a filter): `<Space as=\"span\" gap=\"xs\"><Text weight=\"bold\">Subject</Text>Adventure</Space>`. Set `removeLabel`, since the children are not a string.\n- **Icon and text**: an icon 14px square before the text, with a class that lowers it by `space.xxs` and gives it `-space.xxs` block margins (`verticalAlign` and `marginBlock`), so it sits on the text and never makes the line taller. Icons take a `className`, not a `style`. An `xs` tag takes text only: its line is too short for an icon on every font.\n\nA larger icon, or a second line of text, makes the chip taller. The Rich labels example shows both patterns.\n\n### Styling\n\nNo `className`, no `ariaLabel`. `data-*` and `aria-*` attributes are passed to the root element: the `<span>`, or the `<a>` of a link chip without `onRemove`.\n\n### Corners\n\nAt `md` and `sm` the corners follow surface depth: `md` in a Card or modal, `lg`\ndirectly on a `Page`, `sm` one more level in (a `CardRow` in a Card, a Popover);\nsee [corners](../corners.md). `xs` keeps `sm` corners (4px) at every depth: a larger radius on a tag that small makes a pill.\n\n## Do / don't\n\n- Do choose `tone` by meaning, so the same kind of thing is the same colour\n  everywhere.\n- Do use `tone=\"warning\"` for \"Overdue\".\n- Do use `size=\"sm\"` inside text rows and lists.\n- Don't use `neutral` just to make a tag grey when it has a category.\n- Don't use `subject` or `author` to mean warning or success.\n- Don't use `info` to look like a link (it shares a hue with links; use\n  `Button type=\"link\"` for actions).\n- Don't use `status` (deprecated, use `stage`); and don't use `stage` for health: use a status tone.\n- Do navigate with `to` (or `href`), never `onClick` with `navigate()`, so the chip is a real link.\n- Don't nest a clickable Chip inside another clickable element (Button, a\n  clickable Card); both would fire.",
+      "body": "A small coloured chip (an inline-block `<span>`) for a category, status, or value:\nan author, a subject, \"Read only\". Optionally clickable, in which case it\nbecomes `role=\"button\"` with `tabIndex=0` and Enter/Space. With `to` (a route)\nor `href` (any other URL, `external` for a new tab) it is an `<a>` with the\nsame clickable look, so middle-click and open-in-new-tab work. `onRemove` adds a\nsmall × button after the label (named `Remove <label>`; set `removeLabel` for\nnon-text children), and pressing it does not fire the chip's `onClick`. On a chip that has both, the pointer, hover tint and focus ring belong to the label alone (the `<a>` on a link chip, a sibling of the ×) and stop at the ×; the × click is a normal click event that bubbles (it only does not call `onClick`).\n\nUse something else for: an editable list of chips (`ChipsInput` in\n`@korzun/design/control`, which builds on `onRemove`), an action (`Button`), a count on a nav tab\n(`NavItem.badge`).\n\n## Usage\n\n### Choosing a tone\n\n`ChipTone` is `keyof ChipTones`, the keys of `theme.color.chip`. There are two groups: label tones\nare **domain names** (what kind of thing the tag names) and status tones are\n**meanings** (what state it reports). Neither group is a set of colour names:\nnever pick a tone for its colour. Pick by what the tag *is*:\n\nStatus tones report a state:\n\n| Tone | Use for |\n|---|---|\n| `success` | Something went well (Published, Paid). |\n| `warning` | Needs attention soon (Overdue, Expiring). |\n| `danger` | Something failed or is blocked (Failed, Rejected). |\n| `info` | Neutral news (Scheduled, New). |\n| `neutral` | A state with no category (\"no change\"): quiet grey. |\n\nLabel tones name a kind of thing:\n\n| Tone | Use for |\n|---|---|\n| `stage` | Where an item is in a workflow the user moves it through (draft, in review, published). Not a health state. `status` is its deprecated alias, same colours, removed in 1.0. |\n| `author` | A person who wrote something. |\n| `series` | A series name. |\n| `subject` | A subject / genre / keyword. The default. |\n| `collection` | A named, ordered list a thing has a place in (a reading list such as \"The 100 Best Novels\"), not a series and not a keyword. |\n| `book` | A book or title. |\n| `entryType` | The kind of an entry or record. |\n| `user` | An app user / account. |\n| `rating` | A rating value. |\n\nNote the old name clash: `status` (now `stage`) is a label tone, not a health state; for a health state use `success`/`warning`/`danger`/`info`, or `neutral` when it carries no meaning.\n\nEach tone has its own `text`, `bg`, and `border` in both light and dark themes.\n\n### A kind of thing with no tone\n\nWhen the app tags a kind of thing that no label tone fits, give it a tone of its own rather than borrowing one: a borrowed tone makes two kinds of thing look the same, and they often sit side by side (in one suggestion list or one row of filter chips). Build it with `labelTone(hue)` from `@korzun/design/theme`, which follows the rule the library's own tones are checked against (text 4.5:1 on its tint over every surface, light and dark), add it to `color.chip` through `ThemeProvider extend`, and type it by augmenting `ChipTones`; see [Adding a label tone](../theme.md#adding-a-label-tone). Pick a hue at least 25° from the label tones in use. If the kind is general enough for other apps, ask for it in the library instead, as `collection` was.\n\n### What a chip can hold\n\nThe children can be any content: text, a `Space`, an icon, even a block. A chip is\nits own inline box (a removable one is an inline flex row of the label and the ×), so\nit stays one line, the × stays beside the label, and its height and baseline match a\ntext-only chip of the same size, inline in text or in a `Space`.\n\n- **Key value** (a filter): `<Space as=\"span\" gap=\"xs\"><Text weight=\"bold\">Subject</Text>Adventure</Space>`. Set `removeLabel`, since the children are not a string.\n- **Icon and text**: an icon 14px square before the text, with a class that lowers it by `space.xxs` and gives it `-space.xxs` block margins (`verticalAlign` and `marginBlock`), so it sits on the text and never makes the line taller. Icons take a `className`, not a `style`. An `xs` tag takes text only: its line is too short for an icon on every font.\n\nA larger icon, or a second line of text, makes the chip taller. The Rich labels example shows both patterns.\n\n### Styling\n\nNo `className`, no `ariaLabel`. `data-*` and `aria-*` attributes are passed to the root element: the `<span>`, or the `<a>` of a link chip without `onRemove`.\n\n### Corners\n\nAt `md` and `sm` the corners follow surface depth: `md` in a Card or modal, `lg`\ndirectly on a `Page`, `sm` one more level in (a `CardRow` in a Card, a Popover);\nsee [corners](../corners.md). `xs` keeps `sm` corners (4px) at every depth: a larger radius on a tag that small makes a pill.\n\n## Do / don't\n\n- Do choose `tone` by meaning, so the same kind of thing is the same colour\n  everywhere.\n- Do use `tone=\"warning\"` for \"Overdue\".\n- Do use `size=\"sm\"` inside text rows and lists.\n- Don't use `neutral` just to make a tag grey when it has a category.\n- Don't use `subject` or `author` to mean warning or success.\n- Don't use `info` to look like a link (it shares a hue with links; use\n  `Button type=\"link\"` for actions).\n- Don't use `status` (deprecated, use `stage`); and don't use `stage` for health: use a status tone.\n- Do navigate with `to` (or `href`), never `onClick` with `navigate()`, so the chip is a real link.\n- Don't nest a clickable Chip inside another clickable element (Button, a\n  clickable Card); both would fire.",
       "examples": [
         {
           "file": "src/component/chip/examples/01-basic.tsx",
@@ -12817,7 +12829,7 @@
           "order": 3,
           "title": "Label tones",
           "description": "Label tones name a kind of thing, so the same kind of thing is the same colour everywhere. `stage` is for where an item is in a workflow the user moves it through; for health use a status tone. Each tag is labelled with its tone.",
-          "code": "import { Chip, Text } from '@korzun/design/component';\nimport { createUseStyles, type Theme } from '@korzun/design/theme';\nimport { Fragment } from 'react';\n\n// Two columns, so every caption starts at the same x whatever its tag's width.\nconst useStyles = createUseStyles((theme: Theme) => ({\n  grid: {\n    display: 'grid',\n    gridTemplateColumns: 'max-content 1fr',\n    alignItems: 'center',\n    gap: `${theme.space.sm} ${theme.space.lg}`,\n  },\n}));\n\nconst TONES = [\n  { tone: 'author', label: 'George Eliot', note: 'a person who wrote something' },\n  { tone: 'series', label: 'Discworld', note: 'a series name' },\n  { tone: 'subject', label: 'Fiction', note: 'a subject, genre or keyword' },\n  { tone: 'book', label: 'Annual report', note: 'a document or title' },\n  { tone: 'entryType', label: 'Essay', note: 'the kind of an entry or record' },\n  { tone: 'user', label: 'simon', note: 'an app user or account' },\n  { tone: 'rating', label: '4.5', note: 'a rating value' },\n  { tone: 'stage', label: 'In review', note: 'where an item is in a workflow' },\n] as const;\n\nexport default function LabelTones() {\n  const styles = useStyles();\n  return (\n    <div className={styles.grid}>\n      {TONES.map(({ tone, label, note }) => (\n        <Fragment key={tone}>\n          <Chip tone={tone}>{label}</Chip>\n          <Text tone=\"muted\">\n            {tone}: {note}\n          </Text>\n        </Fragment>\n      ))}\n    </div>\n  );\n}\n"
+          "code": "import { Chip, Text } from '@korzun/design/component';\nimport { createUseStyles, type Theme } from '@korzun/design/theme';\nimport { Fragment } from 'react';\n\n// Two columns, so every caption starts at the same x whatever its tag's width.\nconst useStyles = createUseStyles((theme: Theme) => ({\n  grid: {\n    display: 'grid',\n    gridTemplateColumns: 'max-content 1fr',\n    alignItems: 'center',\n    gap: `${theme.space.sm} ${theme.space.lg}`,\n  },\n}));\n\nconst TONES = [\n  { tone: 'author', label: 'George Eliot', note: 'a person who wrote something' },\n  { tone: 'series', label: 'Discworld', note: 'a series name' },\n  { tone: 'subject', label: 'Fiction', note: 'a subject, genre or keyword' },\n  {\n    tone: 'collection',\n    label: '100 Best Novels',\n    note: 'a named, ordered list a thing has a place in',\n  },\n  { tone: 'book', label: 'Annual report', note: 'a document or title' },\n  { tone: 'entryType', label: 'Essay', note: 'the kind of an entry or record' },\n  { tone: 'user', label: 'simon', note: 'an app user or account' },\n  { tone: 'rating', label: '4.5', note: 'a rating value' },\n  { tone: 'stage', label: 'In review', note: 'where an item is in a workflow' },\n] as const;\n\nexport default function LabelTones() {\n  const styles = useStyles();\n  return (\n    <div className={styles.grid}>\n      {TONES.map(({ tone, label, note }) => (\n        <Fragment key={tone}>\n          <Chip tone={tone}>{label}</Chip>\n          <Text tone=\"muted\">\n            {tone}: {note}\n          </Text>\n        </Fragment>\n      ))}\n    </div>\n  );\n}\n"
         },
         {
           "file": "src/component/chip/examples/04-sizes.tsx",
@@ -12882,6 +12894,14 @@
           "title": "Rich labels",
           "description": "A chip takes any children and stays one line, with the × beside the label. A \"Key value\" filter is a `<Space as=\"span\" gap=\"xs\">` of a bold `Text` and the value. An icon in the label is 14px, lowered by `space.xxs` with `-space.xxs` block margins, so it sits on the text without making the chip taller. Icons take a `className`, not a `style`. An `xs` tag takes text only.",
           "code": "import { Chip, Space, Text } from '@korzun/design/component';\nimport { BookIcon, UserIcon } from '@korzun/design/icon';\nimport { createUseStyles, type Theme } from '@korzun/design/theme';\nimport { useState } from 'react';\n\nconst useStyles = createUseStyles((theme: Theme) => ({\n  icon: {\n    verticalAlign: `-${theme.space.xxs}`,\n    marginBlock: `-${theme.space.xxs}`,\n  },\n}));\n\nconst initial = [\n  { key: 'Subject', value: 'Adventure' },\n  { key: 'Author', value: 'Ursula K. Le Guin' },\n  { key: 'Series', value: 'Earthsea' },\n];\n\nexport default function RichLabels() {\n  const classes = useStyles();\n  const [filters, setFilters] = useState(initial);\n  const [last, setLast] = useState('none');\n  return (\n    <Space direction=\"vertical\" gap=\"sm\" align=\"start\">\n      <Space wrap>\n        {filters.map(({ key, value }) => (\n          <Chip\n            key={key}\n            removeLabel={`Remove ${key.toLowerCase()} filter`}\n            onRemove={() => setFilters(filters.filter((f) => f.key !== key))}\n          >\n            <Space as=\"span\" gap=\"xs\">\n              <Text weight=\"bold\">{key}</Text>\n              {value}\n            </Space>\n          </Chip>\n        ))}\n      </Space>\n      <Space wrap>\n        <Chip tone=\"book\" onClick={() => setLast('opened the book')}>\n          <BookIcon aria-hidden width={14} height={14} className={classes.icon} /> A Wizard of\n          Earthsea\n        </Chip>\n        <Chip\n          size=\"sm\"\n          tone=\"author\"\n          onClick={() => setLast('opened the author')}\n          removeLabel=\"Remove author\"\n          onRemove={() => setLast('removed the author')}\n        >\n          <UserIcon aria-hidden width={14} height={14} className={classes.icon} /> Ursula K. Le Guin\n        </Chip>\n      </Space>\n      <Text tone=\"muted\">\n        {filters.length} filters · Last action: {last}\n      </Text>\n    </Space>\n  );\n}\n"
+        },
+        {
+          "file": "src/component/chip/examples/12-kinds-side-by-side.tsx",
+          "slug": "kinds-side-by-side",
+          "order": 12,
+          "title": "Kinds side by side",
+          "description": "A search that mixes kinds of thing: each suggestion leads with a tag naming its kind, and each picked filter is a removable chip in that kind's tone. `collection` (a named, ordered list a book has a place in), `series` and `subject` are different kinds, so they never share a colour, even in one row.",
+          "code": "import { Chip, Space, Text, type ChipTone } from '@korzun/design/component';\nimport { useState } from 'react';\n\ntype Kind = 'Collection' | 'Series' | 'Subject';\n\nconst TONES: Record<Kind, ChipTone> = {\n  Collection: 'collection',\n  Series: 'series',\n  Subject: 'subject',\n};\n\nconst SUGGESTIONS: { kind: Kind; name: string }[] = [\n  { kind: 'Collection', name: 'The 100 Best Novels' },\n  { kind: 'Series', name: 'The Barchester Chronicles' },\n  { kind: 'Subject', name: 'Victorian fiction' },\n];\n\nexport default function KindsSideBySide() {\n  const [filters, setFilters] = useState(SUGGESTIONS);\n  return (\n    <Space direction=\"vertical\" gap=\"lg\" align=\"start\">\n      <Space direction=\"vertical\" gap=\"sm\">\n        {SUGGESTIONS.map(({ kind, name }) => (\n          <Space key={name}>\n            <Chip size=\"xs\" tone={TONES[kind]}>\n              {kind}\n            </Chip>\n            <Text>{name}</Text>\n          </Space>\n        ))}\n      </Space>\n      <Space wrap>\n        {filters.map(({ kind, name }) => (\n          <Chip\n            key={name}\n            tone={TONES[kind]}\n            removeLabel={`Remove ${kind} ${name}`}\n            onRemove={() => setFilters(filters.filter((f) => f.name !== name))}\n          >\n            <Space as=\"span\" gap=\"xs\">\n              <Text weight=\"bold\">{kind}</Text>\n              {name}\n            </Space>\n          </Chip>\n        ))}\n      </Space>\n    </Space>\n  );\n}\n"
         }
       ],
       "preview": {
@@ -12949,7 +12969,7 @@
             },
             {
               "name": "tone",
-              "type": "'stage' | 'status' | 'author' | 'series' | 'subject' | 'book' | 'entryType' | 'user' | 'rating' | 'neutral' | 'success' | 'warning' | 'danger' | 'info'",
+              "type": "'stage' | 'status' | 'author' | 'series' | 'subject' | 'collection' | 'book' | 'entryType' | 'user' | 'rating' | 'neutral' | 'success' | 'warning' | 'danger' | 'info'",
               "required": false,
               "description": "Colour, from the theme's `color.chip` tokens. Status tones report a state; label tones name a kind of thing. `stage` is the label tone for where an item is in a workflow the user moves it through (draft, in review, published); `status` is its deprecated alias, same colours, removed in 1.0. See [Choosing a tone](#choosing-a-tone).",
               "default": "'subject'"
@@ -12964,7 +12984,7 @@
           "name": "ChipTone",
           "kind": "alias",
           "rows": [],
-          "text": "'stage' | 'status' | 'author' | 'series' | 'subject' | 'book' | 'entryType' | 'user' | 'rating' | 'neutral' | 'success' | 'warning' | 'danger' | 'info'"
+          "text": "'stage' | 'status' | 'author' | 'series' | 'subject' | 'collection' | 'book' | 'entryType' | 'user' | 'rating' | 'neutral' | 'success' | 'warning' | 'danger' | 'info'"
         }
       ],
       "tokens": [
@@ -13009,6 +13029,24 @@
           "kind": "color",
           "light": "#0e6b7d",
           "dark": "#7FD0DE"
+        },
+        {
+          "path": "color.chip.collection.bg",
+          "kind": "color",
+          "light": "rgba(91, 108, 2, 0.08)",
+          "dark": "rgba(132, 155, 17, 0.16)"
+        },
+        {
+          "path": "color.chip.collection.border",
+          "kind": "color",
+          "light": "rgba(91, 108, 2, 0.22)",
+          "dark": "rgba(132, 155, 17, 0.3)"
+        },
+        {
+          "path": "color.chip.collection.text",
+          "kind": "color",
+          "light": "#5b6c02",
+          "dark": "#b5c87d"
         },
         {
           "path": "color.chip.danger.bg",
@@ -13330,6 +13368,18 @@
         }
       ],
       "changelog": [
+        {
+          "version": "0.16.0",
+          "date": "2026-12-04",
+          "tags": [
+            "Chip",
+            "ChipsInput",
+            "Timeline",
+            "lightTheme",
+            "darkTheme"
+          ],
+          "text": "New label tone `collection`, for a named, ordered list a thing has a place in (a reading list such as \"The 100 Best Novels\"), so it no longer has to borrow `subject` and look like a keyword. Olive (light text `#5b6c02`, dark `#b5c87d`), in the widest gap between the label hues: between `subject`'s amber and `author`'s green, far from `series`' blue, so the three read as different kinds in one suggestion list or row of filter chips. Text holds 4.5:1 on its tint over `bg.page`, `bg.card` and `bg.cardHeader` in both modes. No existing tone changes colour."
+        },
         {
           "version": "0.12.0",
           "date": "2026-12-02",
@@ -14360,7 +14410,7 @@
             },
             {
               "name": "tone",
-              "type": "'stage' | 'status' | 'author' | 'series' | 'subject' | 'book' | 'entryType' | 'user' | 'rating' | 'neutral' | 'success' | 'warning' | 'danger' | 'info'",
+              "type": "'stage' | 'status' | 'author' | 'series' | 'subject' | 'collection' | 'book' | 'entryType' | 'user' | 'rating' | 'neutral' | 'success' | 'warning' | 'danger' | 'info'",
               "required": false,
               "description": "Colour of the dot or icon, from the theme's `color.chip` text colours. Unset is `neutral`."
             }
@@ -14409,7 +14459,7 @@
             },
             {
               "name": "tone",
-              "type": "'stage' | 'status' | 'author' | 'series' | 'subject' | 'book' | 'entryType' | 'user' | 'rating' | 'neutral' | 'success' | 'warning' | 'danger' | 'info'",
+              "type": "'stage' | 'status' | 'author' | 'series' | 'subject' | 'collection' | 'book' | 'entryType' | 'user' | 'rating' | 'neutral' | 'success' | 'warning' | 'danger' | 'info'",
               "required": false,
               "description": "Colour of the dot or icon, from the theme's `color.chip` text colours. Unset is `neutral`."
             }
@@ -14458,6 +14508,24 @@
           "kind": "color",
           "light": "#0e6b7d",
           "dark": "#7FD0DE"
+        },
+        {
+          "path": "color.chip.collection.bg",
+          "kind": "color",
+          "light": "rgba(91, 108, 2, 0.08)",
+          "dark": "rgba(132, 155, 17, 0.16)"
+        },
+        {
+          "path": "color.chip.collection.border",
+          "kind": "color",
+          "light": "rgba(91, 108, 2, 0.22)",
+          "dark": "rgba(132, 155, 17, 0.3)"
+        },
+        {
+          "path": "color.chip.collection.text",
+          "kind": "color",
+          "light": "#5b6c02",
+          "dark": "#b5c87d"
         },
         {
           "path": "color.chip.danger.bg",
@@ -14713,6 +14781,18 @@
         }
       ],
       "changelog": [
+        {
+          "version": "0.16.0",
+          "date": "2026-12-04",
+          "tags": [
+            "Chip",
+            "ChipsInput",
+            "Timeline",
+            "lightTheme",
+            "darkTheme"
+          ],
+          "text": "New label tone `collection`, for a named, ordered list a thing has a place in (a reading list such as \"The 100 Best Novels\"), so it no longer has to borrow `subject` and look like a keyword. Olive (light text `#5b6c02`, dark `#b5c87d`), in the widest gap between the label hues: between `subject`'s amber and `author`'s green, far from `series`' blue, so the three read as different kinds in one suggestion list or row of filter chips. Text holds 4.5:1 on its tint over `bg.page`, `bg.card` and `bg.cardHeader` in both modes. No existing tone changes colour."
+        },
         {
           "version": "0.11.0",
           "date": "2026-12-02",
@@ -16504,12 +16584,16 @@
         "ThemeProvider",
         "createUseStyles",
         "darkTheme",
+        "labelTone",
         "lightTheme",
         "useTheme",
         "useThemeGlobalStyles",
         "useThemeSetting"
       ],
       "types": [
+        "ChipColourway",
+        "ChipTones",
+        "LabelTone",
         "SpaceValue",
         "Theme",
         "ThemeExtension",
@@ -16517,8 +16601,8 @@
         "ThemeProviderProps",
         "ThemeSetting"
       ],
-      "importLine": "import { GlobalStyles, ThemeProvider, createUseStyles, darkTheme, lightTheme, useTheme, useThemeGlobalStyles, useThemeSetting, type SpaceValue, type Theme, type ThemeExtension, type ThemeMode, type ThemeProviderProps, type ThemeSetting } from '@korzun/design/theme'",
-      "body": "Every visual value comes from the theme. App styles use `createUseStyles` (the\nsame function react-jss exports, re-exported here) with a typed `theme`\nargument. Don't add another CSS-in-JS library, and don't write literal colours,\nspacing, font sizes, or radii.\n\nUse something else for: a ready-made light/dark/auto picker (`ThemeSetting`),\nthe full list of token keys ([tokens](tokens.md)).\n\n## Usage\n\n### Setup\n\n```tsx\n<ThemeProvider identity={userId /* or null when signed out */}>\n  <ToastProvider>{app}</ToastProvider>\n</ThemeProvider>\n```\n\n- `ThemeProvider` renders `GlobalStyles`: the page background, the body font,\n  a 16px input floor on iOS, scroll lock while a `<dialog>` is open, and the\n  `theme-rotation` and `theme-slide-*` keyframes. Don't render\n  `GlobalStyles` yourself, or `useThemeGlobalStyles()`, the hook it calls.\n- `lightTheme` / `darkTheme` are the two concrete themes (for tests).\n\n### `useThemeSetting()`\n\n```ts\nuseThemeSetting(): [ThemeSetting, (setting: ThemeSetting) => void]\n```\n\nReturns `[setting, setSetting]`, where `ThemeSetting` is `'light' | 'dark' |\n'auto'`. `'auto'` follows the OS `prefers-color-scheme` live. The\n`ThemeSetting` component is a ready-made picker for it. Without a\n`ThemeProvider` above it, the setter does nothing.\n\n### `useTheme()`\n\n```ts\nuseTheme(): Theme\n```\n\nReturns the current `Theme` object, for values needed outside a stylesheet.\n`theme.colorScheme` is the mode it resolved to, `'light'` or `'dark'`.\n\n### Moving an app onto the library theme\n\nReplace the app's own provider with `ThemeProvider` and pass the app's tokens\nthrough `extend`, one object per mode. Define it at module level: the theme is\nrebuilt only when an object you pass changes, so an inline literal rebuilds it\non every render.\n\n```tsx\n// `cover` type-checks once `Theme` is augmented, as shown below.\nconst extend: { light: ThemeExtension; dark: ThemeExtension } = {\n  light: { color: { brand: { default: '#7c3aed' } }, cover: { accent: '#db2777' } },\n  dark: { color: { brand: { default: '#a78bfa' } }, cover: { accent: '#f472b6' } },\n};\n\n<ThemeProvider extend={extend}>{app}</ThemeProvider>\n```\n\n`ThemeExtension` is `Theme` with every key optional, recursively (it is\n`DeepPartial<Theme>`, a helper type that is not exported). An extension is\nmerged deeply over the library's theme: a key you give replaces\nthat token, every other token stays, and arrays and strings are replaced whole.\nType the keys you add by augmenting `Theme`:\n\n```ts\ndeclare module '@korzun/design/theme' {\n  interface Theme {\n    cover: { accent: string };\n  }\n}\n```\n\n`ThemeExtension` (any part of `Theme`) types an extension object. Once `Theme`\nis augmented, `cover` is required in `Theme` but optional in an extension, so\nadd the new keys to both modes.\n\n### Writing styles\n\n```ts\n// style.ts, next to the component\nimport { createUseStyles, type Theme } from '@korzun/design/theme';\nimport { applyTransparency } from '@korzun/design';\n\nexport const useStyle = createUseStyles((theme: Theme) => ({\n  root: {\n    padding: theme.space.md,\n    backgroundColor: theme.color.bg.card,\n  },\n  highlight: { backgroundColor: applyTransparency(theme.color.brand.default, 0.12) },\n  [theme.breakpoint.mobile]: { root: { padding: theme.space.sm } },\n}));\n```\n\n- Style files are for padding, borders, backgrounds, and one-offs (borders come from the border tokens). Lay out with\n  `Space` and set text with `Text`/`Heading`.\n- `applyTransparency(color, alpha)` turns a hex or rgb token into an `rgba()`\n  string. Use it for tints instead of writing an rgba literal.\n- Media queries: use the `theme.breakpoint.mobile` / `.normal` strings as keys.\n\n### Tokens\n\nThe token groups (`color`, `space`, `radius`, `fontSize`, `shadow`, `zIndex`,\n`breakpoint` and the rest) are listed key by key in [tokens](tokens.md). Use the\nsemantic tokens, never the primitive `gray`, `blue` and `red` scales. Radii are\nchosen by nesting depth; see [corners](corners.md).\n\n| Group | Keys | Notes |\n|---|---|---|\n| `color.text` | `primary`, `secondary`, `muted`, `faint`, `description`, `onPrimary`, `onDanger` | `muted` for labels and meta, `faint` for placeholders |\n| `color.bg` | `page`, `card`, `cardHeader`, `track`, `switchOff`, `input`, `footer`, `glass`, `glassFallback`, `glassActive`, `selected`, `hover`, `success`, `placeholder` | `cardHeader` is also the shaded-row and inset-box fill; `hover` is a translucent scrim |\n| `color.border` | `default`, `strong`, `light`, `focus`, `hover`, `danger`, `glass`, `glassActive`, `faint`, `loading`, `success`, `section` | Cards and dividers use `strong`; inputs use `default`; `light` is a hairline rule inside a card |\n| `color.brand` | `default`, `hover`, `active`, `light`, `outline`, `loading*`, `linkHover` | The primary action colour |\n| `color.danger` | `default`, `hover`, `active`, `light`, `outline`, `loading*` | Destructive actions and errors |\n| `color.success` | (a string) | Solid green |\n| `color.warning` | (a string) | Solid amber |\n| `color.info` | (a string) | Solid blue, the mode's `brand.default` |\n| `color.chip.<tone>` | `{ text, bg, border }` for 13 tones. Status tones: `success`, `warning`, `danger`, `info`, `neutral`. Label tones: `status`, `author`, `series`, `subject`, `book`, `entryType`, `user`, `rating` | Used by `Chip`; `neutral` text holds 4.5:1 on its tint |\n| `color.overlay` | `backdrop` | Modal backdrop |\n| `color.gray` / `blue` / `red` | primitive scales | Don't use these in app code; use the semantic tokens above |\n| `space` | `xxxs` 0.1rem, `xxs` 0.125, `xs` 0.25, `sm` 0.375, `md` 0.5, `lg` 0.625, `xl` 0.75, `xxl` 1, `xxxl` 1.25, `xxxxl` 1.5, `xxxxxl` 2rem | `md` is the default gap between stacked fields |\n| `radius` | `sm` 4px, `md` 8px, `lg` 16px, `circle`, `pill` | Chosen by nesting depth; see [corners](corners.md) |\n| `fontSize` | `xxs` 0.6rem, `xs` 0.7, `sm` 0.75, `md` 0.875, `lg` 1, `xl` 1.25, `xxl` 1.75rem | Control text is `'0.80rem'`, the one sanctioned literal (already applied by `recipe.input` and Button) |\n| `fontWeight` | `regular` 400, `medium` 500, `semibold` 600, `bold` 700, `extrabold` 800 | |\n| `lineHeight` | `tight` 1, `body` 1.3 | |\n| `letterSpacing` | `caps` 0.06em | Tracking for small uppercase text, such as `Chip size=\"xs\"` |\n| `fontFamily` | `body`, `mono` | |\n| `shadow` | `card`, `cardStack`, `hoverLift`, `dangerStack`, `brandStack`, `glass`, `glassActive` | Floating layers use `hoverLift` |\n| `transition` | `fast`, `medium`, `slide`, `slow`, `spring` | Values like `'0.2s ease-in'` |\n| `zIndex` | `behind`, `base`, `stack.{lo,md,hi}`, `header`, `sticky`, `toast` | |\n| `breakpoint` | `mobile` (≤640px), `normal` | Media query strings |\n| `layout` | `navHeightMobile`, `modalWidth`, `formWidth`, `pageWidth`, `pageWidthWide`, `controlHeight`, `floatingControlTopBase` | Measured chrome sizes and page column widths to lay out around |\n\n### Recipes\n\nRecipes are style fragments that you spread into a rule: `{ ...theme.recipe.input }`.\n\n| Recipe | Gives you |\n|---|---|\n| `recipe.input` | Text-input chrome: font, `md` radius, border, hover and focus colours, iOS 16px floor; `&$danger` turns the border red if your sheet declares a `danger: {}` class |\n| `recipe.label` | Field label: semibold, `md`, muted; `&$danger` is `color.text.danger` |\n| `recipe.focusRing` | Transparent 2px outline; set `outlineColor: theme.color.brand.outline` on `'&:focus'` |\n| `recipe.spinner` | 1em rotating box. `Spinner` is the normal way to show a spinner; use the recipe only for a custom rotating element |\n| `recipe.glass` / `glassHighlight` | Frosted translucent surface (floating chrome) and its active state |\n| `recipe.row` | The shaded field row a control sits in inside a card: `bg.cardHeader`, `md` corners, padding `md lg md sm`. Use it for custom rows next to form fields |\n| `recipe.card.shell` / `header` / `footer` | The Card surface (`lg`), its header bar, and its footer bar |\n| `recipe.modal.dialog` / `header` / `footer` | A `<dialog>` surface (`lg`, shared width, backdrop), its title, and its button bar |\n\nRecipes that use `$name` references need an empty class with that name in the\nsame sheet (`danger: {}`).\n\nRecipe corners are fixed, drawn for one depth. `recipe.row` has the `md`\ncorners of depth 1, a row inside a card. A custom row at another depth (on the\npage, or two levels in) keeps the recipe and sets `style={{ borderRadius }}`\nfrom `useSurfaceRadius()`, the radius where the row renders (see\n[Surface](component/surface.md) and [corners](corners.md)).\n\n## Do / don't\n\n- Do style with `theme.*` tokens and `createUseStyles`.\n- Do use `applyTransparency` for a tint instead of an rgba literal.\n- Don't render `GlobalStyles` yourself; `ThemeProvider` does.\n- Don't use the primitive `gray`, `blue` and `red` scales in app code.",
+      "importLine": "import { GlobalStyles, ThemeProvider, createUseStyles, darkTheme, labelTone, lightTheme, useTheme, useThemeGlobalStyles, useThemeSetting, type ChipColourway, type ChipTones, type LabelTone, type SpaceValue, type Theme, type ThemeExtension, type ThemeMode, type ThemeProviderProps, type ThemeSetting } from '@korzun/design/theme'",
+      "body": "Every visual value comes from the theme. App styles use `createUseStyles` (the\nsame function react-jss exports, re-exported here) with a typed `theme`\nargument. Don't add another CSS-in-JS library, and don't write literal colours,\nspacing, font sizes, or radii.\n\nUse something else for: a ready-made light/dark/auto picker (`ThemeSetting`),\nthe full list of token keys ([tokens](tokens.md)).\n\n## Usage\n\n### Setup\n\n```tsx\n<ThemeProvider identity={userId /* or null when signed out */}>\n  <ToastProvider>{app}</ToastProvider>\n</ThemeProvider>\n```\n\n- `ThemeProvider` renders `GlobalStyles`: the page background, the body font,\n  a 16px input floor on iOS, scroll lock while a `<dialog>` is open, and the\n  `theme-rotation` and `theme-slide-*` keyframes. Don't render\n  `GlobalStyles` yourself, or `useThemeGlobalStyles()`, the hook it calls.\n- `lightTheme` / `darkTheme` are the two concrete themes (for tests).\n\n### `useThemeSetting()`\n\n```ts\nuseThemeSetting(): [ThemeSetting, (setting: ThemeSetting) => void]\n```\n\nReturns `[setting, setSetting]`, where `ThemeSetting` is `'light' | 'dark' |\n'auto'`. `'auto'` follows the OS `prefers-color-scheme` live. The\n`ThemeSetting` component is a ready-made picker for it. Without a\n`ThemeProvider` above it, the setter does nothing.\n\n### `useTheme()`\n\n```ts\nuseTheme(): Theme\n```\n\nReturns the current `Theme` object, for values needed outside a stylesheet.\n`theme.colorScheme` is the mode it resolved to, `'light'` or `'dark'`.\n\n### Moving an app onto the library theme\n\nReplace the app's own provider with `ThemeProvider` and pass the app's tokens\nthrough `extend`, one object per mode. Define it at module level: the theme is\nrebuilt only when an object you pass changes, so an inline literal rebuilds it\non every render.\n\n```tsx\n// `cover` type-checks once `Theme` is augmented, as shown below.\nconst extend: { light: ThemeExtension; dark: ThemeExtension } = {\n  light: { color: { brand: { default: '#7c3aed' } }, cover: { accent: '#db2777' } },\n  dark: { color: { brand: { default: '#a78bfa' } }, cover: { accent: '#f472b6' } },\n};\n\n<ThemeProvider extend={extend}>{app}</ThemeProvider>\n```\n\n`ThemeExtension` is `Theme` with every key optional, recursively (it is\n`DeepPartial<Theme>`, a helper type that is not exported). An extension is\nmerged deeply over the library's theme: a key you give replaces\nthat token, every other token stays, and arrays and strings are replaced whole.\nType the keys you add by augmenting `Theme`:\n\n```ts\ndeclare module '@korzun/design/theme' {\n  interface Theme {\n    cover: { accent: string };\n  }\n}\n```\n\n`ThemeExtension` (any part of `Theme`) types an extension object. Once `Theme`\nis augmented, `cover` is required in `Theme` but optional in an extension, so\nadd the new keys to both modes.\n\n### Adding a label tone\n\nA label tone names a kind of thing (an author, a series, a collection). When an app\nhas a kind of thing that no library tone fits, it adds one: `labelTone(hue)` builds\nthe colourway for both modes from one OKLCH hue (0–360) by the rule below, add its\n`light` and `dark` under `color.chip` through `extend`, and type the key by\naugmenting `ChipTones`. `Chip`, `ChipsInput` and `Timeline` then take the new tone.\n\n```tsx\nimport { labelTone, type ChipColourway, type ThemeExtension } from '@korzun/design/theme';\n\ndeclare module '@korzun/design/theme' {\n  interface ChipTones {\n    podcast: ChipColourway;\n  }\n}\n\nconst podcast = labelTone(190);\nconst extend: { light: ThemeExtension; dark: ThemeExtension } = {\n  light: { color: { chip: { podcast: podcast.light } } },\n  dark: { color: { chip: { podcast: podcast.dark } } },\n};\n\n<ThemeProvider extend={extend}>{app}</ThemeProvider>; // then <Chip tone=\"podcast\">\n```\n\nThe rule, which every hue passes (`label-tone.test.ts` checks all 360):\n\n| | Text | Tint (`bg`) | `border` |\n|---|---|---|---|\n| Light | The hue at OKLCH chroma 0.13, as light as it can be (from lightness 0.75 down) while holding 4.5:1 on its tint over `bg.page`, `bg.card` and `bg.cardHeader` | the text at 0.08 | the text at 0.22 |\n| Dark | The hue at lightness 0.80, chroma 0.10, lighter only where that is needed for 4.5:1 on its tint over the dark surfaces | a mid-tone of the hue (lightness 0.65, chroma 0.15) at 0.16 | the mid-tone at 0.30 |\n\nChroma drops where a colour falls outside sRGB. Choose the hue so the new kind reads as its own: at least 25° from every label tone in use. The library's label hues are about: `entryType` 10, `rating` 39, `subject` 77, `collection` 120, `author` 160, `book` 215, `series` 254, `stage` 295, `user` 333 (and the status tones `danger` 24, `warning` 62, `success` 150, `info` 261). Choose by hue, never by copying hex values: the rule is what keeps a new tone legible in both modes. Pass a hue only; the rule fixes the rest.\n\n### Writing styles\n\n```ts\n// style.ts, next to the component\nimport { createUseStyles, type Theme } from '@korzun/design/theme';\nimport { applyTransparency } from '@korzun/design';\n\nexport const useStyle = createUseStyles((theme: Theme) => ({\n  root: {\n    padding: theme.space.md,\n    backgroundColor: theme.color.bg.card,\n  },\n  highlight: { backgroundColor: applyTransparency(theme.color.brand.default, 0.12) },\n  [theme.breakpoint.mobile]: { root: { padding: theme.space.sm } },\n}));\n```\n\n- Style files are for padding, borders, backgrounds, and one-offs (borders come from the border tokens). Lay out with\n  `Space` and set text with `Text`/`Heading`.\n- `applyTransparency(color, alpha)` turns a hex or rgb token into an `rgba()`\n  string. Use it for tints instead of writing an rgba literal.\n- Media queries: use the `theme.breakpoint.mobile` / `.normal` strings as keys.\n\n### Tokens\n\nThe token groups (`color`, `space`, `radius`, `fontSize`, `shadow`, `zIndex`,\n`breakpoint` and the rest) are listed key by key in [tokens](tokens.md). Use the\nsemantic tokens, never the primitive `gray`, `blue` and `red` scales. Radii are\nchosen by nesting depth; see [corners](corners.md).\n\n| Group | Keys | Notes |\n|---|---|---|\n| `color.text` | `primary`, `secondary`, `muted`, `faint`, `description`, `onPrimary`, `onDanger` | `muted` for labels and meta, `faint` for placeholders |\n| `color.bg` | `page`, `card`, `cardHeader`, `track`, `switchOff`, `input`, `footer`, `glass`, `glassFallback`, `glassActive`, `selected`, `hover`, `success`, `placeholder` | `cardHeader` is also the shaded-row and inset-box fill; `hover` is a translucent scrim |\n| `color.border` | `default`, `strong`, `light`, `focus`, `hover`, `danger`, `glass`, `glassActive`, `faint`, `loading`, `success`, `section` | Cards and dividers use `strong`; inputs use `default`; `light` is a hairline rule inside a card |\n| `color.brand` | `default`, `hover`, `active`, `light`, `outline`, `loading*`, `linkHover` | The primary action colour |\n| `color.danger` | `default`, `hover`, `active`, `light`, `outline`, `loading*` | Destructive actions and errors |\n| `color.success` | (a string) | Solid green |\n| `color.warning` | (a string) | Solid amber |\n| `color.info` | (a string) | Solid blue, the mode's `brand.default` |\n| `color.chip.<tone>` | `{ text, bg, border }` for 15 tones (the `ChipTones` interface). Status tones: `success`, `warning`, `danger`, `info`, `neutral`. Label tones: `stage` (and its deprecated alias `status`), `author`, `series`, `subject`, `collection`, `book`, `entryType`, `user`, `rating` | Used by `Chip`, `ChipsInput` and `Timeline`; `neutral` and `collection` text hold 4.5:1 on their tint. An app adds its own with `labelTone` (below) |\n| `color.overlay` | `backdrop` | Modal backdrop |\n| `color.gray` / `blue` / `red` | primitive scales | Don't use these in app code; use the semantic tokens above |\n| `space` | `xxxs` 0.1rem, `xxs` 0.125, `xs` 0.25, `sm` 0.375, `md` 0.5, `lg` 0.625, `xl` 0.75, `xxl` 1, `xxxl` 1.25, `xxxxl` 1.5, `xxxxxl` 2rem | `md` is the default gap between stacked fields |\n| `radius` | `sm` 4px, `md` 8px, `lg` 16px, `circle`, `pill` | Chosen by nesting depth; see [corners](corners.md) |\n| `fontSize` | `xxs` 0.6rem, `xs` 0.7, `sm` 0.75, `md` 0.875, `lg` 1, `xl` 1.25, `xxl` 1.75rem | Control text is `'0.80rem'`, the one sanctioned literal (already applied by `recipe.input` and Button) |\n| `fontWeight` | `regular` 400, `medium` 500, `semibold` 600, `bold` 700, `extrabold` 800 | |\n| `lineHeight` | `tight` 1, `body` 1.3 | |\n| `letterSpacing` | `caps` 0.06em | Tracking for small uppercase text, such as `Chip size=\"xs\"` |\n| `fontFamily` | `body`, `mono` | |\n| `shadow` | `card`, `cardStack`, `hoverLift`, `dangerStack`, `brandStack`, `glass`, `glassActive` | Floating layers use `hoverLift` |\n| `transition` | `fast`, `medium`, `slide`, `slow`, `spring` | Values like `'0.2s ease-in'` |\n| `zIndex` | `behind`, `base`, `stack.{lo,md,hi}`, `header`, `sticky`, `toast` | |\n| `breakpoint` | `mobile` (≤640px), `normal` | Media query strings |\n| `layout` | `navHeightMobile`, `modalWidth`, `formWidth`, `pageWidth`, `pageWidthWide`, `controlHeight`, `floatingControlTopBase` | Measured chrome sizes and page column widths to lay out around |\n\n### Recipes\n\nRecipes are style fragments that you spread into a rule: `{ ...theme.recipe.input }`.\n\n| Recipe | Gives you |\n|---|---|\n| `recipe.input` | Text-input chrome: font, `md` radius, border, hover and focus colours, iOS 16px floor; `&$danger` turns the border red if your sheet declares a `danger: {}` class |\n| `recipe.label` | Field label: semibold, `md`, muted; `&$danger` is `color.text.danger` |\n| `recipe.focusRing` | Transparent 2px outline; set `outlineColor: theme.color.brand.outline` on `'&:focus'` |\n| `recipe.spinner` | 1em rotating box. `Spinner` is the normal way to show a spinner; use the recipe only for a custom rotating element |\n| `recipe.glass` / `glassHighlight` | Frosted translucent surface (floating chrome) and its active state |\n| `recipe.row` | The shaded field row a control sits in inside a card: `bg.cardHeader`, `md` corners, padding `md lg md sm`. Use it for custom rows next to form fields |\n| `recipe.card.shell` / `header` / `footer` | The Card surface (`lg`), its header bar, and its footer bar |\n| `recipe.modal.dialog` / `header` / `footer` | A `<dialog>` surface (`lg`, shared width, backdrop), its title, and its button bar |\n\nRecipes that use `$name` references need an empty class with that name in the\nsame sheet (`danger: {}`).\n\nRecipe corners are fixed, drawn for one depth. `recipe.row` has the `md`\ncorners of depth 1, a row inside a card. A custom row at another depth (on the\npage, or two levels in) keeps the recipe and sets `style={{ borderRadius }}`\nfrom `useSurfaceRadius()`, the radius where the row renders (see\n[Surface](component/surface.md) and [corners](corners.md)).\n\n## Do / don't\n\n- Do style with `theme.*` tokens and `createUseStyles`.\n- Do use `applyTransparency` for a tint instead of an rgba literal.\n- Don't render `GlobalStyles` yourself; `ThemeProvider` does.\n- Don't use the primitive `gray`, `blue` and `red` scales in app code.",
       "examples": [
         {
           "file": "src/theme/examples/01-styles.tsx",
@@ -16551,6 +16635,14 @@
           "title": "Extend the theme with app tokens",
           "description": "`extend` merges the app's own tokens over the library's, per mode: it can override a library token (here the brand colour) or add keys of your own. Type your keys by augmenting `Theme` with `declare module '@korzun/design/theme'`. Define the object once, at module level, so the theme is not rebuilt on every render.",
           "code": "import { Space, Text } from '@korzun/design/component';\nimport {\n  ThemeProvider,\n  createUseStyles,\n  type Theme,\n  type ThemeExtension,\n} from '@korzun/design/theme';\n\ntype AppTheme = Theme & { cover: { accent: string } };\n\n// `cover` is not a key of `Theme` until the app augments it, so the compiler\n// rejects it in a `ThemeExtension` literal; the cast says \"I know\" (a real app\n// would augment `Theme` and need no cast).\nconst extend: { light: ThemeExtension; dark: ThemeExtension } = {\n  light: {\n    color: { brand: { default: '#7c3aed' } },\n    cover: { accent: '#db2777' },\n  } as ThemeExtension,\n  dark: {\n    color: { brand: { default: '#a78bfa' } },\n    cover: { accent: '#f472b6' },\n  } as ThemeExtension,\n};\n\nconst useStyle = createUseStyles((theme: AppTheme) => ({\n  swatch: {\n    width: 40,\n    height: 40,\n    borderRadius: theme.radius.md,\n    border: `1px solid ${theme.color.border.default}`,\n  },\n  brand: { backgroundColor: theme.color.brand.default },\n  accent: { backgroundColor: theme.cover.accent },\n}));\n\nconst Swatches = () => {\n  const styles = useStyle();\n  return (\n    <Space gap=\"md\" align=\"center\">\n      <div className={`${styles.swatch} ${styles.brand}`} />\n      <Text tone=\"muted\">brand (overridden)</Text>\n      <div className={`${styles.swatch} ${styles.accent}`} />\n      <Text tone=\"muted\">cover.accent (added)</Text>\n    </Space>\n  );\n};\n\nexport default function Extend() {\n  return (\n    <ThemeProvider extend={extend}>\n      <Swatches />\n    </ThemeProvider>\n  );\n}\n"
+        },
+        {
+          "file": "src/theme/examples/05-label-tone.tsx",
+          "slug": "label-tone",
+          "order": 5,
+          "title": "Add a label tone",
+          "description": "`labelTone(hue)` builds a chip colourway for both modes from one OKLCH hue (0–360) by the library's rule, so its text holds 4.5:1 on its tint over every surface, light and dark. Pass its `light` and `dark` through `extend` under `color.chip`, type the key by augmenting `ChipTones` with `declare module '@korzun/design/theme'`, and every component that takes a `ChipTone` (Chip, ChipsInput, Timeline) takes the new tone. Pick a hue at least 25° from the label tones already in use.",
+          "code": "import { Chip, Space, type ChipTone } from '@korzun/design/component';\nimport { ThemeProvider, labelTone, type ThemeExtension } from '@korzun/design/theme';\n\n// A real app types the key once, and needs no casts below:\n//   declare module '@korzun/design/theme' {\n//     interface ChipTones { podcast: ChipColourway }\n//   }\nconst podcast = labelTone(190);\n\nconst extend = {\n  light: { color: { chip: { podcast: podcast.light } } },\n  dark: { color: { chip: { podcast: podcast.dark } } },\n} as { light: ThemeExtension; dark: ThemeExtension };\n\nexport default function AddLabelTone() {\n  return (\n    <ThemeProvider extend={extend}>\n      <Space wrap>\n        <Chip tone={'podcast' as ChipTone}>In Our Time</Chip>\n        <Chip tone=\"series\">Discworld</Chip>\n        <Chip tone=\"book\">Middlemarch</Chip>\n      </Space>\n    </ThemeProvider>\n  );\n}\n"
         }
       ],
       "preview": {
@@ -16586,6 +16678,148 @@
               "default": "null"
             }
           ]
+        },
+        {
+          "name": "ChipColourway",
+          "kind": "object",
+          "rows": [
+            {
+              "name": "bg",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "border",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "text",
+              "type": "string",
+              "required": true,
+              "description": ""
+            }
+          ],
+          "description": "One chip colourway: text, tint and border. Every `theme.color.chip` tone is one."
+        },
+        {
+          "name": "ChipTones",
+          "kind": "object",
+          "rows": [
+            {
+              "name": "author",
+              "type": "ChipColourway",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "book",
+              "type": "ChipColourway",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "collection",
+              "type": "ChipColourway",
+              "required": true,
+              "description": "Label tone for a named, ordered list a thing has a place in (a reading list, a collection), as opposed to a `series` or a `subject` keyword. Built by `labelTone(120)`."
+            },
+            {
+              "name": "danger",
+              "type": "ChipColourway",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "entryType",
+              "type": "ChipColourway",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "info",
+              "type": "ChipColourway",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "neutral",
+              "type": "ChipColourway",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "rating",
+              "type": "ChipColourway",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "series",
+              "type": "ChipColourway",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "stage",
+              "type": "ChipColourway",
+              "required": true,
+              "description": "Label tone for where an item is in a workflow the user moves it through (draft, in review, published)."
+            },
+            {
+              "name": "status",
+              "type": "ChipColourway",
+              "required": true,
+              "description": "",
+              "deprecated": true
+            },
+            {
+              "name": "subject",
+              "type": "ChipColourway",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "success",
+              "type": "ChipColourway",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "user",
+              "type": "ChipColourway",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "warning",
+              "type": "ChipColourway",
+              "required": true,
+              "description": ""
+            }
+          ],
+          "description": "The chip colourways, `theme.color.chip`: one `{ text, bg, border }` per tone, and the list `ChipTone` is drawn from. Label tones name a kind of thing; status tones report a state. An app adds a label tone of its own by augmenting this interface and passing the colours through `ThemeProvider extend`, built with `labelTone(hue)` so they follow the library's rule (see \"Adding a label tone\" in the theme docs)."
+        },
+        {
+          "name": "LabelTone",
+          "kind": "object",
+          "rows": [
+            {
+              "name": "dark",
+              "type": "ChipColourway",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "light",
+              "type": "ChipColourway",
+              "required": true,
+              "description": ""
+            }
+          ],
+          "description": "A label tone for both modes, as `labelTone` builds it."
         },
         {
           "name": "Theme",
@@ -16714,6 +16948,29 @@
       ],
       "tokens": [],
       "changelog": [
+        {
+          "version": "0.16.0",
+          "date": "2026-12-04",
+          "tags": [
+            "Chip",
+            "ChipsInput",
+            "Timeline",
+            "lightTheme",
+            "darkTheme"
+          ],
+          "text": "New label tone `collection`, for a named, ordered list a thing has a place in (a reading list such as \"The 100 Best Novels\"), so it no longer has to borrow `subject` and look like a keyword. Olive (light text `#5b6c02`, dark `#b5c87d`), in the widest gap between the label hues: between `subject`'s amber and `author`'s green, far from `series`' blue, so the three read as different kinds in one suggestion list or row of filter chips. Text holds 4.5:1 on its tint over `bg.page`, `bg.card` and `bg.cardHeader` in both modes. No existing tone changes colour."
+        },
+        {
+          "version": "0.16.0",
+          "date": "2026-12-04",
+          "tags": [
+            "labelTone",
+            "ThemeProvider",
+            "lightTheme",
+            "darkTheme"
+          ],
+          "text": "New `labelTone(hue)`: builds a label tone for both modes from one OKLCH hue by a fixed rule (light text as light as 4.5:1 allows at chroma 0.13, tint 0.08 and border 0.22; dark text at lightness 0.80, chroma 0.10, tint 0.16 and border 0.30 of a mid-tone), which every hue passes. `collection` is `labelTone(120)`. An app adds a label tone of its own by passing it through `ThemeProvider extend` under `color.chip` and augmenting the new exported `ChipTones` interface (what `theme.color.chip` and `ChipTone` are now drawn from); `Chip`, `ChipsInput` and `Timeline` then take it. Also exported: `ChipColourway` (`{ text, bg, border }`) and `LabelTone` (`{ light, dark }`). Before, the tone list was closed. See \"Adding a label tone\" in the theme docs."
+        },
         {
           "version": "0.10.0",
           "date": "2026-12-01",
@@ -17333,7 +17590,7 @@
       "docPath": "docs/tokens.md",
       "title": "Tokens",
       "description": "Every theme token key in detail, group by group.",
-      "body": "Every token lives in `src/theme/theme.ts`. The `Theme` interface declares the groups; `lightTheme` and `darkTheme` are both built by `buildTheme(mode)` and share every key, differing only in values. Consumers read tokens with `useTheme()` or inside `createUseStyles((theme: Theme) => ...)`. The groups below follow the order of the `Theme` type; the key lists are taken from it.\n\nThe top-level `colorScheme` key holds the mode, `'light'` or `'dark'` (type `ThemeMode`), and is also the only non-group key of the type.\n\n## color\n\nSurfaces, text, borders and state colours, mode-aware. Keys are grouped as follows.\n\n- `color.gray`: primitive palette, steps `50 100 150 200 300 400 500 600 700 900`. Identical in both modes.\n- `color.blue`: primitive palette, steps `50 100 200 300 400 500 600 700 800`. Identical in both modes.\n- `color.red`: primitive palette, steps `50 100 300 400 500 600 700`. Identical in both modes.\n- `color.text`: `primary secondary muted faint onPrimary onDanger description`\n- `color.bg`: `page card cardHeader track switchOff input footer glass glassFallback glassActive selected hover success placeholder`. `track` must read against both `page` and `card`; `switchOff` is an unchecked Switch track, 3:1 on `page`, `card` and `cardHeader`; `hover` is a translucent scrim; `glass*` feed `recipe.glass`.\n- `color.border`: `default strong light focus hover danger glass glassActive faint loading success section`. `light` is the hairline rule inside a card or between rows, a step on `page` and `card` in both modes (dark 1.24:1 and 1.39:1, light 1.15:1 and 1.21:1).\n- `color.success`, `color.warning`, `color.info`: a single value each.\n- `color.brand`: `default hover active light outline loading loadingHover loadingActive linkHover`\n- `color.danger`: `default hover active light outline loading loadingHover loadingActive`\n- `color.overlay`: `backdrop`\n- `color.chip`: thirteen tinted colourways, each `{ text, bg, border }`. Status tones: `success warning danger info neutral`. Label tones: `status author series subject book entryType user rating` (the `status` label tone is not a status tone). `neutral` text holds 4.5:1 on its own tint over `page`, `card` and `cardHeader` in both modes. See Slated for curation.\n\n## space\n\nThe spacing scale, in `rem`: `xxxs xxs xs sm md lg xl xxl xxxl xxxxl xxxxxl` (`0.1rem` up to `2rem`).\n\n## radius\n\nCorner radii: `sm md lg circle pill` (`4px`, `8px`, `16px`, `50%`, `999px`).\n\n## layout\n\nIntrinsic sizes of chrome that other elements must lay out around. They are measured, not derived, so they are tuned on a device and kept in one place. Keys: `navHeightMobile` (the floating mobile nav, `96px`), `modalWidth` (the one width for every dialog, `500px`), `formWidth` (a standalone form column such as sign-in, `400px`), `pageWidth` and `pageWidthWide` (`Page`'s content column and its `wide` column, `800px` and `1400px`; `StickyBar` lines up with them), `controlHeight` (the shared single-line control height, `2.0625rem`), and `floatingControlTopBase`, a position rather than a size: the `top` at which the mobile back button and actions menu pin, `max(space.xxxl, env(safe-area-inset-top) + space.xxxxl)`.\n\n## fontSize\n\nThe type scale: `xxs xs sm md lg xl xxl` (`0.6rem` up to `1.75rem`).\n\n## letterSpacing\n\nTracking for small uppercase text: `caps` (`0.06em`). `Chip` with `size=\"xs\"` uses it; spread it on any other all-caps label.\n\n## fontFamily\n\nTwo stacks: `body` (`system-ui, sans-serif`) and `mono`.\n\n## fontWeight\n\nNumeric weights: `regular medium semibold bold extrabold` (400, 500, 600, 700, 800).\n\n## lineHeight\n\nTwo values: `tight` (1) and `body` (1.3).\n\n## shadow\n\nMode-aware elevation. `card` is a soft one-pixel shadow (defined, with no consumer outside the theme); `cardStack`, `dangerStack` and `brandStack` are the hard `0px 2px 0px` offset shadows for cards and buttons; `hoverLift` is the elevation of floating surfaces (the toast and the select and chips-input dropdowns); `glass` and `glassActive` belong to `recipe.glass` and `recipe.glassHighlight`. Keys: `card cardStack hoverLift dangerStack brandStack glass glassActive`.\n\n## transition\n\nShorthand durations and easings: `fast medium slide slow spring`.\n\n## zIndex\n\nStacking layers: `behind base stack header sticky toast`, where `stack` is a nested `{ lo, md, hi }` (1, 2, 3). Values run from `-1` (`behind`) to `9999` (`toast`).\n\n## breakpoint\n\nMedia-query strings, ready to use as JSS keys: `mobile` (`@media (max-width: 640px)`) and `normal` (`@media (min-width: 641px)`).\n\n## recipe\n\nJSS-spreadable style fragments (`...theme.recipe.x`), not components.\n\n- `recipe.input`: the base text-field look (border, radius, hover and focus colours, 16px font on mobile).\n- `recipe.focusRing`: a transparent 2px outline that controls recolour on focus.\n- `recipe.label`: form label text, with a `$danger` variant.\n- `recipe.spinner`: a 1em rotating indicator using the `theme-rotation` keyframes.\n- `recipe.glass`: frosted, blurred chrome with a solid fallback where backdrop blur is unsupported.\n- `recipe.glassHighlight`: the active or pressed fill that sits on top of glass.\n- `recipe.row`: the shaded field row (`bg.cardHeader` fill, `radius.md`, padding `space.md space.lg space.md space.sm`) that `Switch`'s horizontal layout uses; spread it for any custom row that sits beside form fields in a card.\n- `recipe.modal.dialog`: the shared dialog shell (one width, backdrop, mobile margins and safe-area insets).\n- `recipe.modal.header`: dialog title row.\n- `recipe.modal.footer`: dialog action row.\n- `recipe.card.shell`: card container with border, radius and `shadow.cardStack`.\n- `recipe.card.header`: card title bar.\n- `recipe.card.footer`: card action row.\n\n## Slated for curation\n\nThe group below moved into the package byte-for-byte in 0.0.1 and is due for a decision before the API settles.\n\n- `color.chip.*`: the eight label colourways (`status author series subject book entryType user rating`) are named after Bookplate's metadata chips, not after a general role.\n\nNo other token name or comment in `src/theme/theme.ts` is clearly Bookplate-specific. Two comments mention app internals (`floatingControlTopBase` refers to the admin picker and `router/nav-layout-style`), but the tokens themselves are generic."
+      "body": "Every token lives in `src/theme/theme.ts`. The `Theme` interface declares the groups; `lightTheme` and `darkTheme` are both built by `buildTheme(mode)` and share every key, differing only in values. Consumers read tokens with `useTheme()` or inside `createUseStyles((theme: Theme) => ...)`. The groups below follow the order of the `Theme` type; the key lists are taken from it.\n\nThe top-level `colorScheme` key holds the mode, `'light'` or `'dark'` (type `ThemeMode`), and is also the only non-group key of the type.\n\n## color\n\nSurfaces, text, borders and state colours, mode-aware. Keys are grouped as follows.\n\n- `color.gray`: primitive palette, steps `50 100 150 200 300 400 500 600 700 900`. Identical in both modes.\n- `color.blue`: primitive palette, steps `50 100 200 300 400 500 600 700 800`. Identical in both modes.\n- `color.red`: primitive palette, steps `50 100 300 400 500 600 700`. Identical in both modes.\n- `color.text`: `primary secondary muted faint onPrimary onDanger description`\n- `color.bg`: `page card cardHeader track switchOff input footer glass glassFallback glassActive selected hover success placeholder`. `track` must read against both `page` and `card`; `switchOff` is an unchecked Switch track, 3:1 on `page`, `card` and `cardHeader`; `hover` is a translucent scrim; `glass*` feed `recipe.glass`.\n- `color.border`: `default strong light focus hover danger glass glassActive faint loading success section`. `light` is the hairline rule inside a card or between rows, a step on `page` and `card` in both modes (dark 1.24:1 and 1.39:1, light 1.15:1 and 1.21:1).\n- `color.success`, `color.warning`, `color.info`: a single value each.\n- `color.brand`: `default hover active light outline loading loadingHover loadingActive linkHover`\n- `color.danger`: `default hover active light outline loading loadingHover loadingActive`\n- `color.overlay`: `backdrop`\n- `color.chip`: fifteen tinted colourways, each `{ text, bg, border }`, typed by the `ChipTones` interface. Status tones: `success warning danger info neutral`. Label tones: `stage status author series subject collection book entryType user rating` (`status` is the deprecated alias of `stage`, a label tone, not a status tone). `collection` is `labelTone(120)`, olive, the first tone built by the label-tone rule; an app adds tones of its own the same way ([Adding a label tone](theme.md#adding-a-label-tone)). Every chip tone's text holds 4.5:1 on its own tint over `bg.card`, except light `entryType`, `success` and `danger`; `neutral` and `collection` hold it over `page`, `card` and `cardHeader` in both modes. `neutral` text holds 4.5:1 on its own tint over `page`, `card` and `cardHeader` in both modes. See Slated for curation.\n\n## space\n\nThe spacing scale, in `rem`: `xxxs xxs xs sm md lg xl xxl xxxl xxxxl xxxxxl` (`0.1rem` up to `2rem`).\n\n## radius\n\nCorner radii: `sm md lg circle pill` (`4px`, `8px`, `16px`, `50%`, `999px`).\n\n## layout\n\nIntrinsic sizes of chrome that other elements must lay out around. They are measured, not derived, so they are tuned on a device and kept in one place. Keys: `navHeightMobile` (the floating mobile nav, `96px`), `modalWidth` (the one width for every dialog, `500px`), `formWidth` (a standalone form column such as sign-in, `400px`), `pageWidth` and `pageWidthWide` (`Page`'s content column and its `wide` column, `800px` and `1400px`; `StickyBar` lines up with them), `controlHeight` (the shared single-line control height, `2.0625rem`), and `floatingControlTopBase`, a position rather than a size: the `top` at which the mobile back button and actions menu pin, `max(space.xxxl, env(safe-area-inset-top) + space.xxxxl)`.\n\n## fontSize\n\nThe type scale: `xxs xs sm md lg xl xxl` (`0.6rem` up to `1.75rem`).\n\n## letterSpacing\n\nTracking for small uppercase text: `caps` (`0.06em`). `Chip` with `size=\"xs\"` uses it; spread it on any other all-caps label.\n\n## fontFamily\n\nTwo stacks: `body` (`system-ui, sans-serif`) and `mono`.\n\n## fontWeight\n\nNumeric weights: `regular medium semibold bold extrabold` (400, 500, 600, 700, 800).\n\n## lineHeight\n\nTwo values: `tight` (1) and `body` (1.3).\n\n## shadow\n\nMode-aware elevation. `card` is a soft one-pixel shadow (defined, with no consumer outside the theme); `cardStack`, `dangerStack` and `brandStack` are the hard `0px 2px 0px` offset shadows for cards and buttons; `hoverLift` is the elevation of floating surfaces (the toast and the select and chips-input dropdowns); `glass` and `glassActive` belong to `recipe.glass` and `recipe.glassHighlight`. Keys: `card cardStack hoverLift dangerStack brandStack glass glassActive`.\n\n## transition\n\nShorthand durations and easings: `fast medium slide slow spring`.\n\n## zIndex\n\nStacking layers: `behind base stack header sticky toast`, where `stack` is a nested `{ lo, md, hi }` (1, 2, 3). Values run from `-1` (`behind`) to `9999` (`toast`).\n\n## breakpoint\n\nMedia-query strings, ready to use as JSS keys: `mobile` (`@media (max-width: 640px)`) and `normal` (`@media (min-width: 641px)`).\n\n## recipe\n\nJSS-spreadable style fragments (`...theme.recipe.x`), not components.\n\n- `recipe.input`: the base text-field look (border, radius, hover and focus colours, 16px font on mobile).\n- `recipe.focusRing`: a transparent 2px outline that controls recolour on focus.\n- `recipe.label`: form label text, with a `$danger` variant.\n- `recipe.spinner`: a 1em rotating indicator using the `theme-rotation` keyframes.\n- `recipe.glass`: frosted, blurred chrome with a solid fallback where backdrop blur is unsupported.\n- `recipe.glassHighlight`: the active or pressed fill that sits on top of glass.\n- `recipe.row`: the shaded field row (`bg.cardHeader` fill, `radius.md`, padding `space.md space.lg space.md space.sm`) that `Switch`'s horizontal layout uses; spread it for any custom row that sits beside form fields in a card.\n- `recipe.modal.dialog`: the shared dialog shell (one width, backdrop, mobile margins and safe-area insets).\n- `recipe.modal.header`: dialog title row.\n- `recipe.modal.footer`: dialog action row.\n- `recipe.card.shell`: card container with border, radius and `shadow.cardStack`.\n- `recipe.card.header`: card title bar.\n- `recipe.card.footer`: card action row.\n\n## Slated for curation\n\nThe group below moved into the package byte-for-byte in 0.0.1 and is due for a decision before the API settles.\n\n- `color.chip.*`: the label colourways (`stage status author series subject collection book entryType user rating`) are named after Bookplate's metadata chips, not after a general role. New label tones come from `labelTone`, so a renamed or regrouped set can keep their colours.\n\nNo other token name or comment in `src/theme/theme.ts` is clearly Bookplate-specific. Two comments mention app internals (`floatingControlTopBase` refers to the admin picker and `router/nav-layout-style`), but the tokens themselves are generic."
     }
   ],
   "recipes": [
@@ -17391,6 +17648,35 @@
     }
   ],
   "changelog": [
+    {
+      "version": "0.16.0",
+      "date": "2026-12-04",
+      "entries": [
+        {
+          "version": "0.16.0",
+          "date": "2026-12-04",
+          "tags": [
+            "Chip",
+            "ChipsInput",
+            "Timeline",
+            "lightTheme",
+            "darkTheme"
+          ],
+          "text": "New label tone `collection`, for a named, ordered list a thing has a place in (a reading list such as \"The 100 Best Novels\"), so it no longer has to borrow `subject` and look like a keyword. Olive (light text `#5b6c02`, dark `#b5c87d`), in the widest gap between the label hues: between `subject`'s amber and `author`'s green, far from `series`' blue, so the three read as different kinds in one suggestion list or row of filter chips. Text holds 4.5:1 on its tint over `bg.page`, `bg.card` and `bg.cardHeader` in both modes. No existing tone changes colour."
+        },
+        {
+          "version": "0.16.0",
+          "date": "2026-12-04",
+          "tags": [
+            "labelTone",
+            "ThemeProvider",
+            "lightTheme",
+            "darkTheme"
+          ],
+          "text": "New `labelTone(hue)`: builds a label tone for both modes from one OKLCH hue by a fixed rule (light text as light as 4.5:1 allows at chroma 0.13, tint 0.08 and border 0.22; dark text at lightness 0.80, chroma 0.10, tint 0.16 and border 0.30 of a mid-tone), which every hue passes. `collection` is `labelTone(120)`. An app adds a label tone of its own by passing it through `ThemeProvider extend` under `color.chip` and augmenting the new exported `ChipTones` interface (what `theme.color.chip` and `ChipTone` are now drawn from); `Chip`, `ChipsInput` and `Timeline` then take it. Also exported: `ChipColourway` (`{ text, bg, border }`) and `LabelTone` (`{ light, dark }`). Before, the tone list was closed. See \"Adding a label tone\" in the theme docs."
+        }
+      ]
+    },
     {
       "version": "0.15.1",
       "date": "2026-12-02",
@@ -19514,6 +19800,9 @@
     "ToastProviderProps": "toast",
     "IconProps": "icon",
     "ThemeProviderProps": "theme",
+    "ChipColourway": "theme",
+    "ChipTones": "theme",
+    "LabelTone": "theme",
     "Theme": "theme",
     "SpaceValue": "theme",
     "ThemeExtension": "theme",

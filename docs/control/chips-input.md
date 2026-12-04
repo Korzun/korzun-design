@@ -196,6 +196,7 @@ const COLORS: ChipTone[] = [
   'author',
   'series',
   'subject',
+  'collection',
   'book',
   'entryType',
   'user',
@@ -384,7 +385,7 @@ export default function InDialog() {
 | `onChange` (required) | `(values: string[]) => void` |  | Receives the whole new array, not an event. |
 | `placeholder` | `string` |  | Shown only while there are no chips. |
 | `suggestions` (required) | `string[]` |  | Suggestion pool; pass `[]` for none. Values already chosen are hidden, and matching is a case-insensitive substring. |
-| `tone` | `'stage' \| 'status' \| 'author' \| 'series' \| 'subject' \| 'book' \| 'entryType' \| 'user' \| 'rating' \| 'neutral' \| 'success' \| 'warning' \| 'danger' \| 'info'` | `'subject'` | The chips' colour, a `ChipTone` (as on `Chip`). Pick the one that tags the same values elsewhere. |
+| `tone` | `'stage' \| 'status' \| 'author' \| 'series' \| 'subject' \| 'collection' \| 'book' \| 'entryType' \| 'user' \| 'rating' \| 'neutral' \| 'success' \| 'warning' \| 'danger' \| 'info'` | `'subject'` | The chips' colour, a `ChipTone` (as on `Chip`). Pick the one that tags the same values elsewhere. |
 | `value` (required) | `string[]` |  | The chips. Controlled: you own the array. |
 
 <!-- /generated:props -->
@@ -425,6 +426,7 @@ export default function InDialog() {
 
 ## Changelog
 
+- **0.16.0** (2026-12-04): New label tone `collection`, for a named, ordered list a thing has a place in (a reading list such as "The 100 Best Novels"), so it no longer has to borrow `subject` and look like a keyword. Olive (light text `#5b6c02`, dark `#b5c87d`), in the widest gap between the label hues: between `subject`'s amber and `author`'s green, far from `series`' blue, so the three read as different kinds in one suggestion list or row of filter chips. Text holds 4.5:1 on its tint over `bg.page`, `bg.card` and `bg.cardHeader` in both modes. No existing tone changes colour.
 - **0.8.0** (2026-11-28): New `Chip` `onRemove` and `removeLabel`: a × button after the label, named `Remove <label>` for a text label (a development warning asks for `removeLabel` otherwise), with the theme focus ring and a larger touch target on touch screens. A removable chip is the same height and sits on the same baseline as a plain one, at both sizes and inside a line of text (a plain chip is unchanged), and on a touch screen its × has a 24x24px hit area that starts at the × and grows right into the chip's edge, so it never covers a clickable label. A chip with `onClick` shows the theme focus ring on keyboard focus; with `onRemove` too, the pointer, hover tint and ring belong to the label and stop at the ×. The development warning names the children (for example `<b>`) and is logged once per kind of children, from an effect. `ChipsInput` now draws its chips with it; they look and behave as before.
 - **0.7.0** (2026-11-28): **Breaking:** `chipColor` is renamed `tone` and takes a `ChipTone`, as `Chip` does; the `ChipColor` type is removed (use `ChipTone` from `@korzun/design/component`).
 - **0.7.0** (2026-11-28): A `disabled` field hides its chips' remove (×) buttons instead of showing them dimmed, so the chips read as plain values.
