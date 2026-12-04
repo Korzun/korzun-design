@@ -5,6 +5,7 @@ import { useMemo, useRef, type MouseEvent } from 'react';
 import { useLocation, useNavigate } from 'react-router';
 
 import { anchor } from '../../scripts/docs-gen/slug.mjs';
+import generated from '../generated/site-data.json';
 import { useScrollHint } from '../layout/scroll-hint.js';
 import { PROSE_WIDTH, scrollHint } from '../layout/type.js';
 import { highlight } from './highlight.js';
@@ -12,13 +13,18 @@ import { highlight } from './highlight.js';
 // Schemes a rendered link may use; any other (`javascript:`, `data:`) becomes `#`.
 const SAFE_SCHEMES = new Set(['http:', 'https:', 'mailto:']);
 
+// A module's doc by path, for the top-level ones (theme, toast, icon): they are
+// module pages, not guides, though they sit beside the guides in `docs/`.
+const MODULE_DOCS = new Map(generated.modules.map((m) => [m.docPath, m.slug]));
+
 /**
  * The site href for a link in a doc at `from`, shown on the page at `route`:
  * - `#section` goes after the route (`#/components/popover#layers`): the
  *   route lives in the hash, so a bare fragment would be read as a route.
  * - A relative link to a doc becomes its route, fragment kept: a top-level
- *   doc is a guide (`#/guides/tokens#recipe`), a `docs/recipes/` doc a recipe
- *   (`#/recipes/login`), any other area doc a component page.
+ *   doc is a guide (`#/guides/tokens#recipe`) unless it is a module's (`theme.md` is
+ *   `#/components/theme`), a `docs/recipes/` doc a recipe (`#/recipes/login`), any
+ *   other area doc a component page.
  * - http(s) and mailto links and other relative links pass through; any
  *   other scheme becomes `#`.
  */
@@ -36,6 +42,8 @@ export const docHref = (href: string, from: string, route: string): string => {
   const resolved = new URL(path, `file:///${from}`).pathname.slice(1);
   const recipe = /^docs\/recipes\/([^/]+)\.md$/.exec(resolved);
   if (recipe) return `#/recipes/${recipe[1]}${fragment}`;
+  const module = MODULE_DOCS.get(resolved);
+  if (module) return `#/components/${module}${fragment}`;
   const guide = /^docs\/([^/]+)\.md$/.exec(resolved);
   if (guide) return `#/guides/${guide[1]}${fragment}`;
   const component = /^docs\/[^/]+\/([^/]+)\.md$/.exec(resolved);

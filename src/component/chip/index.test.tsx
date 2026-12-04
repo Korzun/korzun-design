@@ -1,12 +1,14 @@
-import { fireEvent, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Route, Routes, useLocation } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { contrast, renderWithProviders } from '../../test-utils.js';
-import { darkTheme, lightTheme } from '../../theme/theme.js';
+import { labelTone } from '../../theme/label-tone.js';
+import { ThemeProvider } from '../../theme/provider.js';
+import { darkTheme, lightTheme, type ThemeExtension } from '../../theme/theme.js';
 import { SurfaceDepthProvider } from '../surface/index.js';
-import { Chip, resetRemoveLabelWarnings } from './index.js';
+import { Chip, type ChipTone, resetRemoveLabelWarnings } from './index.js';
 
 // jsdom normalises colours (`#8a5e00` → `rgb(138, 94, 0)`, spacing in rgba());
 // compare channel lists so a hex token and its computed rgb() form match.
@@ -178,6 +180,38 @@ describe('Chip', () => {
   it('colours from the given tone', () => {
     renderWithProviders(<Chip tone="author">Published</Chip>);
     expectTone(screen.getByText('Published'), lightTheme.color.chip.author);
+  });
+
+  it('renders the collection tone, distinct from series and subject', () => {
+    renderWithProviders(
+      <>
+        <Chip tone="collection">100 Best Novels</Chip>
+        <Chip tone="series">Discworld</Chip>
+        <Chip tone="subject">Fiction</Chip>
+      </>
+    );
+    expectTone(screen.getByText('100 Best Novels'), lightTheme.color.chip.collection);
+    expect(getComputedStyle(screen.getByText('100 Best Novels')).color).not.toBe(
+      getComputedStyle(screen.getByText('Discworld')).color
+    );
+    expect(getComputedStyle(screen.getByText('100 Best Novels')).color).not.toBe(
+      getComputedStyle(screen.getByText('Fiction')).color
+    );
+  });
+
+  it('renders a label tone an app adds through ThemeProvider extend', () => {
+    const podcast = labelTone(190);
+    // Untyped here: an app types the key by augmenting `ChipTones`.
+    const extend = {
+      light: { color: { chip: { podcast: podcast.light } } },
+      dark: { color: { chip: { podcast: podcast.dark } } },
+    } as unknown as { light: ThemeExtension; dark: ThemeExtension };
+    render(
+      <ThemeProvider extend={extend}>
+        <Chip tone={'podcast' as ChipTone}>Podcast</Chip>
+      </ThemeProvider>
+    );
+    expectTone(screen.getByText('Podcast'), podcast.light);
   });
 
   it('renders the neutral tone grey', () => {

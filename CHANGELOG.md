@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.16.0 — 2026-12-04
+
+- [Chip, ChipsInput, Timeline, lightTheme, darkTheme] New label tone `collection`, for a named, ordered list a thing has a place in (a reading list such as "The 100 Best Novels"), so it no longer has to borrow `subject` and look like a keyword. Olive (light text `#5b6c02`, dark `#b5c87d`), in the widest gap between the label hues: between `subject`'s amber and `author`'s green, far from `series`' blue, so the three read as different kinds in one suggestion list or row of filter chips. Text holds 4.5:1 on its tint over `bg.page`, `bg.card` and `bg.cardHeader` in both modes. No existing tone changes colour.
+- [labelTone, ThemeProvider, lightTheme, darkTheme] New `labelTone(hue)`: builds a label tone for both modes from one OKLCH hue by a fixed rule (light text as light as 4.5:1 allows at chroma 0.13, tint 0.08 and border 0.22; dark text at lightness 0.80, chroma 0.10, tint 0.16 and border 0.30 of a mid-tone), which every hue passes. `collection` is `labelTone(120)`. An app adds a label tone of its own by passing it through `ThemeProvider extend` under `color.chip` and augmenting the new exported `ChipTones` interface (what `theme.color.chip` and `ChipTone` are now drawn from); `Chip`, `ChipsInput` and `Timeline` then take it. Also exported: `ChipColourway` (`{ text, bg, border }`) and `LabelTone` (`{ light, dark }`). Before, the tone list was closed. See "Adding a label tone" in the theme docs.
+
 ## 0.15.1 — 2026-12-02
 
 - [Lightbox] A click on the dark area beside a picture closes it. The figure is as wide as the picture’s natural width, so a picture scaled down to fit (a tall cover on a landscape screen) left empty figure on its sides, and a click there landed on the figure, not the backdrop, and did nothing; only the outer strips of the screen closed it. The figure now lets clicks through (`pointer-events: none`) and the picture and caption take them as before, so a click on either still does not close it. A real-browser test (`lightbox.layout.test.tsx`) covers it. No API change.

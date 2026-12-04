@@ -27,6 +27,13 @@ describe('docHref', () => {
     expect(docHref('corners.md', 'docs/index.md', route)).toBe('#/guides/corners');
   });
 
+  it('maps a top-level module doc to its component page, not a guide', () => {
+    expect(docHref('../theme.md#adding-a-label-tone', 'docs/component/chip.md', route)).toBe(
+      '#/components/theme#adding-a-label-tone'
+    );
+    expect(docHref('toast.md', 'docs/tokens.md', '/guides/tokens')).toBe('#/components/toast');
+  });
+
   it('maps a recipe doc link to its recipe route, not a component page', () => {
     expect(docHref('recipes/login.md', 'docs/patterns.md', '/guides/patterns')).toBe(
       '#/recipes/login'

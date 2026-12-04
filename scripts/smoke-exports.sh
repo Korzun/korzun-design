@@ -74,7 +74,7 @@ import { ThemeProvider, type SpaceValue, type Theme, type ThemeExtension } from 
 import { useToast } from '@korzun/design/toast';
 
 export const typeProbe: [ButtonProps['radius'], CardProps['size']] = ['card', 'small'];
-export const toneProbe: [ChipTone, PopoverSide] = ['warning', 'top'];
+export const toneProbe: [ChipTone, ChipTone, PopoverSide] = ['warning', 'collection', 'top'];
 export const codeProbe: [CodeProps['className']] = ['x'];
 export const tableProbe: [TableColumn<{ a: string }>['align'], TableProps<{ a: string }>['minWidth']] = ['end', '40rem'];
 export const metaLineProbe: [MetaLineItem, MetaLinePair['label'], typeof MetaLine] = [{ label: 'format', value: 'PDF' }, 'format', MetaLine];
@@ -106,9 +106,31 @@ export const navProbe: [NavDesktopProps['variant'], NavDesktopProps['mobile'], N
 export const probe = [Alert, Code, CodeBlock, Surface, Table, Timeline, StickyBar, Lightbox, ProgressBar, PullToRefreshIndicator, useSurfaceRadius, ThemeProvider, Anchor, Button, Checkbox, CheckboxGroup, Combobox, CopyField, CopyFieldList, FileDrop, Menu, Modal, PickList, RadioGroup, Slider, Tabs, TextLink, useModal, Page, DocumentTitleProvider, CheckIcon, CopyIcon, DownloadIcon, EyeIcon, EyeOffIcon, useToast, useToastFromHooks, useIsStandalone, useOpenKey, applyTransparency];
 TS
 
+# An app adds a label tone of its own: augment ChipTones, pass labelTone's colours
+# through extend, and Chip takes the new tone.
+cat >"$tmp/app/augment.ts" <<'TS'
+import { Chip, type ChipTone } from '@korzun/design/component';
+import { labelTone, type ChipColourway, type ThemeExtension } from '@korzun/design/theme';
+
+declare module '@korzun/design/theme' {
+  interface ChipTones {
+    podcast: ChipColourway;
+  }
+}
+
+const podcast = labelTone(190);
+export const extend: { light: ThemeExtension; dark: ThemeExtension } = {
+  light: { color: { chip: { podcast: podcast.light } } },
+  dark: { color: { chip: { podcast: podcast.dark } } },
+};
+export const augmentProbe: [ChipTone, typeof Chip] = ['podcast', Chip];
+// @ts-expect-error a tone nobody added is still rejected
+export const unknownTone: ChipTone = 'nope';
+TS
+
 cd "$tmp/app"
 npm install --silent --no-audit --no-fund
-npx --no-install tsc --noEmit --moduleResolution bundler --module esnext --target es2022 --jsx react-jsx --strict --skipLibCheck index.ts
+npx --no-install tsc --noEmit --moduleResolution bundler --module esnext --target es2022 --jsx react-jsx --strict --skipLibCheck index.ts augment.ts
 
 for p in "" /theme /control /component /icon /toast /hooks; do
   node --input-type=module -e "await import('@korzun/design$p')" ||

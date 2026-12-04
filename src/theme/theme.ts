@@ -1,4 +1,5 @@
 import { applyTransparency } from '../utils.js';
+import { type ChipColourway, labelTone } from './label-tone.js';
 
 export type ThemeMode = 'light' | 'dark';
 
@@ -56,6 +57,37 @@ type DeepPartial<T> = T extends readonly unknown[] | ((...args: never[]) => unkn
 
 /** What `ThemeProvider`'s `extend` takes for one mode: `Theme` with every key optional, recursively (that is what `DeepPartial<Theme>` means), merged over the library's tokens. Arrays and strings are replaced whole. Add keys of your own by augmenting `Theme`. */
 export type ThemeExtension = DeepPartial<Theme>;
+
+/**
+ * The chip colourways, `theme.color.chip`: one `{ text, bg, border }` per tone, and the
+ * list `ChipTone` is drawn from. Label tones name a kind of thing; status tones report a
+ * state. An app adds a label tone of its own by augmenting this interface and passing the
+ * colours through `ThemeProvider extend`, built with `labelTone(hue)` so they follow the
+ * library's rule (see "Adding a label tone" in the theme docs).
+ */
+export interface ChipTones {
+  /** Label tone for where an item is in a workflow the user moves it through (draft, in review, published). */
+  stage: ChipColourway;
+  /** @deprecated Use `stage`: the same object. Removed in 1.0. */
+  status: ChipColourway;
+  author: ChipColourway;
+  series: ChipColourway;
+  subject: ChipColourway;
+  /** Label tone for a named, ordered list a thing has a place in (a reading list, a collection), as opposed to a `series` or a `subject` keyword. Built by `labelTone(120)`. */
+  collection: ChipColourway;
+  book: ChipColourway;
+  entryType: ChipColourway;
+  user: ChipColourway;
+  rating: ChipColourway;
+  // Quiet grey for states that carry no category (e.g. "no change"): a tint
+  // of the mode's muted text colour, with text a step stronger for 4.5:1.
+  neutral: ChipColourway;
+  // Status tones for state, as opposed to the label tones above.
+  success: ChipColourway;
+  warning: ChipColourway;
+  danger: ChipColourway;
+  info: ChipColourway;
+}
 
 /** The token object that `useTheme` returns and `createUseStyles` passes to a style function. Every key is described in [tokens](tokens.md). */
 export interface Theme {
@@ -164,27 +196,7 @@ export interface Theme {
       /** Links and URLs. */
       link: string;
     };
-    chip: {
-      /** Label tone for where an item is in a workflow the user moves it through (draft, in review, published). */
-      stage: { text: string; bg: string; border: string };
-      /** @deprecated Use `stage`: the same object. Removed in 1.0. */
-      status: { text: string; bg: string; border: string };
-      author: { text: string; bg: string; border: string };
-      series: { text: string; bg: string; border: string };
-      subject: { text: string; bg: string; border: string };
-      book: { text: string; bg: string; border: string };
-      entryType: { text: string; bg: string; border: string };
-      user: { text: string; bg: string; border: string };
-      rating: { text: string; bg: string; border: string };
-      // Quiet grey for states that carry no category (e.g. "no change"): a tint
-      // of the mode's muted text colour, with text a step stronger for 4.5:1.
-      neutral: { text: string; bg: string; border: string };
-      // Status tones for state, as opposed to the label tones above.
-      success: { text: string; bg: string; border: string };
-      warning: { text: string; bg: string; border: string };
-      danger: { text: string; bg: string; border: string };
-      info: { text: string; bg: string; border: string };
-    };
+    chip: ChipTones;
   };
   space: {
     xxxs: SpaceValue;
@@ -306,6 +318,10 @@ const lightStage = {
   bg: 'rgba(109,63,192,0.08)',
   border: 'rgba(109,63,192,0.22)',
 };
+// Collections (named, ordered reading lists): olive, the widest gap among the label
+// hues, between subject's amber and author's green and far from series' blue.
+const collection = labelTone(120);
+
 const darkStage = {
   text: '#C9B0F2',
   bg: 'rgba(167,139,250,0.16)',
@@ -395,6 +411,7 @@ function buildTheme(mode: ThemeMode): Theme {
       author: { text: '#1a7a52', bg: 'rgba(26,122,82,0.08)', border: 'rgba(26,122,82,0.22)' },
       series: { text: '#1a5fa8', bg: 'rgba(26,95,168,0.08)', border: 'rgba(26,95,168,0.22)' },
       subject: { text: '#8a5e00', bg: 'rgba(138,94,0,0.08)', border: 'rgba(138,94,0,0.22)' },
+      collection: collection.light,
       book: { text: '#0e6b7d', bg: 'rgba(14, 107, 125, 0.08)', border: 'rgba(14, 107, 125, 0.22)' },
       entryType: {
         text: '#c0415e',
@@ -513,6 +530,7 @@ function buildTheme(mode: ThemeMode): Theme {
       author: { text: '#7EE6B4', bg: 'rgba(52,211,153,0.16)', border: 'rgba(52,211,153,0.30)' },
       series: { text: '#8EC3F5', bg: 'rgba(96,165,250,0.16)', border: 'rgba(96,165,250,0.30)' },
       subject: { text: '#E8C879', bg: 'rgba(217,168,67,0.16)', border: 'rgba(217,168,67,0.30)' },
+      collection: collection.dark,
       book: { text: '#7FD0DE', bg: 'rgba(45, 170, 190, 0.18)', border: 'rgba(45, 170, 190, 0.32)' },
       entryType: {
         text: '#E89BAC',

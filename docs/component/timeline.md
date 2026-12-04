@@ -329,7 +329,7 @@ An entry that joins the main line from the side, such as a record merged into th
 | `key` (required) | `string` |  | Identifies the branch across renders; unique among its entry's branches. |
 | `meta` | `ReactNode` |  | A smaller line under the title, such as a time or an author. May hold a link. |
 | `title` (required) | `ReactNode` |  | The branch's first line, in semibold weight. May hold a link. |
-| `tone` | `'stage' \| 'status' \| 'author' \| 'series' \| 'subject' \| 'book' \| 'entryType' \| 'user' \| 'rating' \| 'neutral' \| 'success' \| 'warning' \| 'danger' \| 'info'` |  | Colour of the dot or icon, from the theme's `color.chip` text colours. Unset is `neutral`. |
+| `tone` | `'stage' \| 'status' \| 'author' \| 'series' \| 'subject' \| 'collection' \| 'book' \| 'entryType' \| 'user' \| 'rating' \| 'neutral' \| 'success' \| 'warning' \| 'danger' \| 'info'` |  | Colour of the dot or icon, from the theme's `color.chip` text colours. Unset is `neutral`. |
 
 ### TimelineItem
 
@@ -341,7 +341,7 @@ An entry that joins the main line from the side, such as a record merged into th
 | `key` (required) | `string` |  | Identifies the item across renders; unique in the list. |
 | `meta` | `ReactNode` |  | A smaller line under the title, such as a time or an author. May hold a link. |
 | `title` (required) | `ReactNode` |  | The item's first line, in semibold weight. May hold a link. |
-| `tone` | `'stage' \| 'status' \| 'author' \| 'series' \| 'subject' \| 'book' \| 'entryType' \| 'user' \| 'rating' \| 'neutral' \| 'success' \| 'warning' \| 'danger' \| 'info'` |  | Colour of the dot or icon, from the theme's `color.chip` text colours. Unset is `neutral`. |
+| `tone` | `'stage' \| 'status' \| 'author' \| 'series' \| 'subject' \| 'collection' \| 'book' \| 'entryType' \| 'user' \| 'rating' \| 'neutral' \| 'success' \| 'warning' \| 'danger' \| 'info'` |  | Colour of the dot or icon, from the theme's `color.chip` text colours. Unset is `neutral`. |
 
 <!-- /generated:props -->
 
@@ -358,6 +358,9 @@ An entry that joins the main line from the side, such as a record merged into th
 | `theme.color.chip.book.bg` | `rgba(14, 107, 125, 0.08)` | `rgba(45, 170, 190, 0.18)` |
 | `theme.color.chip.book.border` | `rgba(14, 107, 125, 0.22)` | `rgba(45, 170, 190, 0.32)` |
 | `theme.color.chip.book.text` | `#0e6b7d` | `#7FD0DE` |
+| `theme.color.chip.collection.bg` | `rgba(91, 108, 2, 0.08)` | `rgba(132, 155, 17, 0.16)` |
+| `theme.color.chip.collection.border` | `rgba(91, 108, 2, 0.22)` | `rgba(132, 155, 17, 0.3)` |
+| `theme.color.chip.collection.text` | `#5b6c02` | `#b5c87d` |
 | `theme.color.chip.danger.bg` | `rgba(255, 77, 79, 0.08)` | `rgba(255, 77, 79, 0.16)` |
 | `theme.color.chip.danger.border` | `rgba(255, 77, 79, 0.22)` | `rgba(255, 77, 79, 0.3)` |
 | `theme.color.chip.danger.text` | `#D9373e` | `#FF8E8E` |
@@ -407,6 +410,7 @@ An entry that joins the main line from the side, such as a record merged into th
 
 ## Changelog
 
+- **0.16.0** (2026-12-04): New label tone `collection`, for a named, ordered list a thing has a place in (a reading list such as "The 100 Best Novels"), so it no longer has to borrow `subject` and look like a keyword. Olive (light text `#5b6c02`, dark `#b5c87d`), in the widest gap between the label hues: between `subject`'s amber and `author`'s green, far from `series`' blue, so the three read as different kinds in one suggestion list or row of filter chips. Text holds 4.5:1 on its tint over `bg.page`, `bg.card` and `bg.cardHeader` in both modes. No existing tone changes colour.
 - **0.11.0** (2026-12-02): New `branches` on an item (`TimelineBranch[]`, type exported from `@korzun/design/component`): entries that join the line from the side, such as records merged into this one, ported from Bookplate's lineage merge rows. Each branch takes an item's `title`, `meta`, `description`, `icon` and `tone`, sits under the item's text as a nested `ol`, and joins the main line on a `radius.md` curve. On the last item the line runs on to its last branch. Items without branches render as before; the bottom spacing moved from the text column to the `li`, with the same result.
 - **0.8.0** (2026-11-28): New `Timeline` (component): a vertical list of events from `items` (`key`, `title`, optional `meta`, `description`, `icon` (an icon component, drawn in place of the dot) and `tone` (a `Chip` tone, neutral when unset)), each node joined to the next by a line. The node stays beside the title's first line however the entry wraps. Display only; content may hold links. New `TimelineItem` type export. Titles are semibold. Takes a `ref` to the list.
 
