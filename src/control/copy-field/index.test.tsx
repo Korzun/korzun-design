@@ -149,6 +149,43 @@ describe('CopyField', () => {
       renderWithProviders(<CopyField value={'x'.repeat(60)} secret />);
       expect(screen.getByText(/^•+$/).textContent).toBe(short);
     });
+
+    describe('revealed (set by the app)', () => {
+      it('draws no Show button, and false keeps the value out of the DOM and the title', () => {
+        const { container } = renderWithProviders(
+          <CopyField value="hunter2" secret revealed={false} layout="inline" />
+        );
+        expect(screen.queryByRole('button', { name: /Show|Hide/ })).not.toBeInTheDocument();
+        expect(container.innerHTML).not.toContain('hunter2');
+      });
+
+      it('true shows the value, with its inline title, and still no Show button', () => {
+        renderWithProviders(<CopyField value="hunter2" secret revealed layout="inline" />);
+        expect(screen.getByTitle('hunter2')).toHaveTextContent('hunter2');
+        expect(screen.queryByRole('button', { name: /Show|Hide/ })).not.toBeInTheDocument();
+      });
+
+      it('follows the prop as the app changes it', () => {
+        const { rerender, container } = renderWithProviders(
+          <CopyField value="hunter2" secret revealed={false} />
+        );
+        rerender(<CopyField value="hunter2" secret revealed />);
+        expect(screen.getByText('hunter2')).toBeInTheDocument();
+        rerender(<CopyField value="hunter2" secret revealed={false} />);
+        expect(container.innerHTML).not.toContain('hunter2');
+      });
+
+      it('Copy copies the real value while it is hidden', async () => {
+        renderWithProviders(<CopyField value="hunter2" secret revealed={false} />);
+        await press('Copy');
+        expect(writeText).toHaveBeenCalledWith('hunter2');
+      });
+
+      it('is ignored without secret', () => {
+        renderWithProviders(<CopyField value="hunter2" revealed={false} />);
+        expect(screen.getByText('hunter2')).toBeInTheDocument();
+      });
+    });
   });
 
   describe('download', () => {

@@ -18,6 +18,14 @@ export type CopyFieldProps = {
   label?: string;
   /** Shows a fixed row of dots instead of the value until the Show button is pressed. Copy and Download use the real value either way. */
   secret?: boolean;
+  /**
+   * With `secret`: whether the value is shown, set by the app. Set it and the field draws no
+   * Show button of its own, so the app shows and hides the value from elsewhere (a Reveal
+   * action in a `Card` header). While it is `false` the value is dots, has no hover `title` and
+   * is not in the page, and Copy and Download still use the real value. Unset, the Show button
+   * toggles it. Ignored without `secret`.
+   */
+  revealed?: boolean;
   /** Adds a Download button that saves `value` as a file named `filename`, of MIME `type` (plain text unless set). */
   download?: { filename: string; type?: string };
   /** Keeps the line breaks of `value` in a `pre`, wrapping lines that are too long. */
@@ -36,7 +44,7 @@ export type CopyFieldProps = {
   truncate?: 'end' | 'start';
   /** Called once after Copy has written to the clipboard, not when it fails. It fires even if the field unmounted while the write was pending, so a countdown or toast started from it can still end. */
   onCopy?: () => void;
-  /** Draws the shown value, such as digits and symbols in different colours. Copy and Download still use `value`. Not called while a `secret` is hidden. */
+  /** Draws the shown value, such as digits and symbols in different colours. Copy and Download still use `value`. Not called while a `secret` is hidden. Not a way to hide a value: inline, the hover `title` is still `value`; use `secret`. */
   renderValue?: (value: string) => ReactNode;
   /** Extra class on the root, merged after the component's own. */
   className?: string;
@@ -70,6 +78,7 @@ export const CopyField = ({
   value,
   label,
   secret = false,
+  revealed: revealedProp,
   download,
   multiline = false,
   copyLabel = 'Copy',
@@ -86,7 +95,10 @@ export const CopyField = ({
   const styles = useStyle();
   const depth = useSurfaceDepth() ?? 0;
   const labelId = useId();
-  const [revealed, setRevealed] = useState(false);
+  const [revealedState, setRevealed] = useState(false);
+  // Controlled when the app passes `revealed`; the app then owns the Show control too.
+  const controlled = revealedProp !== undefined;
+  const revealed = controlled ? revealedProp : revealedState;
   const hidden = secret && !revealed;
   const inline = layout === 'inline';
   const multi = multiline && !inline && !hidden;
@@ -181,7 +193,7 @@ export const CopyField = ({
         gap="sm"
         className={cx(inline && inList && styles.listActions)}
       >
-        {secret && (
+        {secret && !controlled && (
           <Button
             type={buttonType}
             prefix={revealed ? EyeOffIcon : EyeIcon}

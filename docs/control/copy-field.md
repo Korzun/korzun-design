@@ -36,6 +36,11 @@ says what is copied ("Copy API key") when a page holds several fields.
 The Show button reads Hide while the value is visible; its text carries the
 state, so it sets no `aria-pressed`. Copy and Download use the real value in either state.
 
+With `revealed` the app owns that state instead: the field draws no Show
+button, and the value shows only while `revealed` is true. Use it when the
+Reveal action lives elsewhere, such as a `Card` header. Don't mask a value with
+`renderValue` instead: inline, the hover `title` still holds the raw value.
+
 This is a display convenience, not protection: the value is still in the page's
 memory and in the props while it is hidden (not in the DOM until shown), and
 anyone with the page open can read it. Never pass a server secret you would not
@@ -293,6 +298,40 @@ export default function StackedPrefix() {
 }
 ```
 
+### Revealed from the card
+
+Pass `revealed` with `secret` and the app decides when the value shows: here a Reveal link in the `Card` header, so the field draws no Show button of its own. While it is hidden the value is dots, with no hover title, and Copy still copies the real key. `renderValue` cannot do this: inline, the title would still give the value away.
+
+```tsx
+import { Card } from '@korzun/design/component';
+import { Button, CopyField } from '@korzun/design/control';
+import { KeyIcon } from '@korzun/design/icon';
+import { useState } from 'react';
+
+export default function RevealFromTheCard() {
+  const [revealed, setRevealed] = useState(false);
+  return (
+    <Card
+      title="Secret Key"
+      headerAction={[
+        <Button key="reveal" type="link" onClick={() => setRevealed((on) => !on)}>
+          {revealed ? 'Hide' : 'Reveal'}
+        </Button>,
+      ]}
+    >
+      <CopyField
+        layout="inline"
+        prefix={KeyIcon}
+        value="A1-47WLY-GO5EU-PFZUO-QS7V6-NLY4ZY"
+        secret
+        revealed={revealed}
+        copyLabel="Copy Secret Key"
+      />
+    </Card>
+  );
+}
+```
+
 <!-- /generated:examples -->
 
 <!-- generated:props -->
@@ -311,7 +350,8 @@ export default function StackedPrefix() {
 | `onCopy` | `() => void` |  | Called once after Copy has written to the clipboard, not when it fails. It fires even if the field unmounted while the write was pending, so a countdown or toast started from it can still end. |
 | `prefix` | `ComponentType<IconProps>` |  | A decorative icon before the value (`prefix={KeyIcon}`), an icon component, not an element. It sits left of the value box in the stacked layout, where the box still fills the row, and before the value inline. It is `text.faint`, the size of `TextInput`'s prefix, and hidden from screen readers, so name the field with `label`. |
 | `ref` | `Ref<HTMLDivElement>` |  | Ref to the root `<div>`. |
-| `renderValue` | `(value: string) => ReactNode` |  | Draws the shown value, such as digits and symbols in different colours. Copy and Download still use `value`. Not called while a `secret` is hidden. |
+| `renderValue` | `(value: string) => ReactNode` |  | Draws the shown value, such as digits and symbols in different colours. Copy and Download still use `value`. Not called while a `secret` is hidden. Not a way to hide a value: inline, the hover `title` is still `value`; use `secret`. |
+| `revealed` | `boolean` |  | With `secret`: whether the value is shown, set by the app. Set it and the field draws no Show button of its own, so the app shows and hides the value from elsewhere (a Reveal action in a `Card` header). While it is `false` the value is dots, has no hover `title` and is not in the page, and Copy and Download still use the real value. Unset, the Show button toggles it. Ignored without `secret`. |
 | `secret` | `boolean` | `false` | Shows a fixed row of dots instead of the value until the Show button is pressed. Copy and Download use the real value either way. |
 | `truncate` | `'end' \| 'start'` | `'end'` | Inline only: which end of a long value is clipped. `'start'` keeps the end visible (a URL's path) and draws the ellipsis on the left. |
 | `value` (required) | `string` |  | The text shown, copied and downloaded. |
@@ -361,6 +401,7 @@ export default function StackedPrefix() {
 
 ## Changelog
 
+- **0.17.0** (2026-12-06): New `revealed` prop: with `secret`, the app decides when the value shows, and the field draws no Show button of its own, so a Reveal action can live elsewhere (a `Card` header). While hidden the value stays dots, out of the page and out of the inline hover `title`, and Copy and Download still use the real value. Unset, the Show button works as before. The `renderValue` doc now warns that it does not hide a value: inline, the hover `title` is still the raw value.
 - **0.10.0** (2026-12-01): The inline value is plain mono text. Before, `layout="inline"` drew the value in a filled `bg.cardHeader` box; now it has no box and no padding. New `variant` (`'box' | 'plain'`) sets it either way: `variant="box"` restores the inline box, and a stacked field with `variant="plain"` loses its box. Stacked is unchanged.
 - **0.10.0** (2026-12-01): The inline label is small and quiet. Before it was body size and semibold; now it is `fontSize.sm`, `text.secondary` and `fontWeight.medium`. It still names the group. The stacked label is unchanged.
 - **0.10.0** (2026-12-01): The inline Copy, Show and Download buttons are bordered. Before they were text buttons and Copy showed a copy icon; now they are default Buttons and Copy shows no icon while idle, then "Copied" with a check. New `copyButtonType` (`'text' | 'default'`): `copyButtonType="text"` restores the old inline look, and a stacked field with `'default'` gets the bordered buttons. Stacked keeps text buttons and the icon.
