@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.17.0 — 2026-12-06
+
+- [CopyField] New `revealed` prop: with `secret`, the app decides when the value shows, and the field draws no Show button of its own, so a Reveal action can live elsewhere (a `Card` header). While hidden the value stays dots, out of the page and out of the inline hover `title`, and Copy and Download still use the real value. Unset, the Show button works as before. The `renderValue` doc now warns that it does not hide a value: inline, the hover `title` is still the raw value.
+
 ## 0.16.0 — 2026-12-04
 
 - [Chip, ChipsInput, Timeline, lightTheme, darkTheme] New label tone `collection`, for a named, ordered list a thing has a place in (a reading list such as "The 100 Best Novels"), so it no longer has to borrow `subject` and look like a keyword. Olive (light text `#5b6c02`, dark `#b5c87d`), in the widest gap between the label hues: between `subject`'s amber and `author`'s green, far from `series`' blue, so the three read as different kinds in one suggestion list or row of filter chips. Text holds 4.5:1 on its tint over `bg.page`, `bg.card` and `bg.cardHeader` in both modes. No existing tone changes colour.

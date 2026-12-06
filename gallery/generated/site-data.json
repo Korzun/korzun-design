@@ -1,5 +1,5 @@
 {
-  "version": "0.16.0",
+  "version": "0.17.0",
   "modules": [
     {
       "id": "component/card",
@@ -6984,7 +6984,7 @@
         "CopyFieldProps"
       ],
       "importLine": "import { CopyField, type CopyFieldProps } from '@korzun/design/control'",
-      "body": "`CopyField` shows a value in a mono box with a Copy button under it: an API key,\na token, a list of recovery codes. With `layout=\"inline\"` it is one quiet row\nfor a settings page. A `secret` value starts as dots with a Show\nbutton, and `download` adds a button that saves the value as a file.\n\nUse something else for: a value the user edits (`TextInput`, `TextArea`), code\nwith highlighting (`CodeBlock`), a short name or expression inside a sentence\n(`Code`).\n\n## Usage\n\n### Copy\n\nCopy tries the clipboard API and falls back to the legacy copy command where the\nAPI is missing (a page on plain HTTP), the same as `CodeBlock`. The button reads\nCopied for two seconds, or Could not copy, and a status region announces the\nresult. `copyLabel` is the idle button's accessible name; give it a name that\nsays what is copied (\"Copy API key\") when a page holds several fields.\n\n### Secrets\n\n`secret` hides the value behind a fixed row of dots, so its length is not shown.\nThe Show button reads Hide while the value is visible; its text carries the\nstate, so it sets no `aria-pressed`. Copy and Download use the real value in either state.\n\nThis is a display convenience, not protection: the value is still in the page's\nmemory and in the props while it is hidden (not in the DOM until shown), and\nanyone with the page open can read it. Never pass a server secret you would not\nshow the user.\n\n### Multiline\n\nWith `multiline` the value sits in a `pre` that keeps its line breaks. A line\nthat is too long wraps inside the box, and a single-line value with no spaces\nbreaks anywhere, so a long token never widens the page.\n\n### Download\n\n`download` makes a Blob of the value, clicks a temporary anchor with the given\n`filename` and revokes the blob URL. The file type is plain text unless\n`download.type` says otherwise.\n\n### Forms\n\n`CopyField` shows a value; it is not a form field and submits nothing. Use an\ninput for a value the user edits.\n\n### Stacked and inline\n\nStacked (the default) puts the label above a filled box and the actions below it,\nwith borderless text buttons: the form for an API key or recovery codes.\n\n`layout=\"inline\"` is one row: a small `text.secondary` label, the value as plain\nmono text, then bordered Copy (and Show, Download) buttons. Copy reads \"Copy\" with\nno icon, then \"Copied\" with a check. `variant=\"box\"` puts the filled box back on an\ninline value, `variant=\"plain\"` takes it off a stacked one, and\n`copyButtonType=\"text\"` gives an inline row the borderless buttons and the Copy\nicon (`\"default\"` does the opposite for a stacked one). `prefix` draws a faint\ndecorative icon before the value in either layout (`prefix={KeyIcon}`), so name the\nfield with `label`; a stacked box beside it still fills the row. See the Settings\nrows and Stacked with a prefix examples.\n\n### On a phone\n\nAn inline row never wraps: the label, the value and the buttons stay on one line\nand the value shrinks first, ending in an ellipsis (on the left with\n`truncate=\"start\"`). If the row is still too tight, the label shrinks next and\nends in an ellipsis, with its full text in a `title`; it still names the group in\nfull for assistive tech. The buttons never shrink. With Show, Download and Copy together the value gets short,\nso use the stacked layout for a secret you also download. Each action keeps its\n44px hit area.\n\n### Styling\n\n`className` lands on the root, which is a `group` named by `label` (with no\n`label` there is no group). A boxed value uses the `cardHeader` background with corners\nthat follow surface depth ([corners](../corners.md)), and a hairline ring in both\nschemes directly on a page, since the box is barely distinct from the page there. On a phone each action has a 44px hit area.\n\n## Do / don't\n\n- Do give each field on a page a `label` and a specific `copyLabel`.\n- Do use `multiline` for a list, one item per line, with `download` when the user\n  will want to keep it.\n- Don't rely on `secret` to protect a value that the page should not hold.",
+      "body": "`CopyField` shows a value in a mono box with a Copy button under it: an API key,\na token, a list of recovery codes. With `layout=\"inline\"` it is one quiet row\nfor a settings page. A `secret` value starts as dots with a Show\nbutton, and `download` adds a button that saves the value as a file.\n\nUse something else for: a value the user edits (`TextInput`, `TextArea`), code\nwith highlighting (`CodeBlock`), a short name or expression inside a sentence\n(`Code`).\n\n## Usage\n\n### Copy\n\nCopy tries the clipboard API and falls back to the legacy copy command where the\nAPI is missing (a page on plain HTTP), the same as `CodeBlock`. The button reads\nCopied for two seconds, or Could not copy, and a status region announces the\nresult. `copyLabel` is the idle button's accessible name; give it a name that\nsays what is copied (\"Copy API key\") when a page holds several fields.\n\n### Secrets\n\n`secret` hides the value behind a fixed row of dots, so its length is not shown.\nThe Show button reads Hide while the value is visible; its text carries the\nstate, so it sets no `aria-pressed`. Copy and Download use the real value in either state.\n\nWith `revealed` the app owns that state instead: the field draws no Show\nbutton, and the value shows only while `revealed` is true. Use it when the\nReveal action lives elsewhere, such as a `Card` header. Don't mask a value with\n`renderValue` instead: inline, the hover `title` still holds the raw value.\n\nThis is a display convenience, not protection: the value is still in the page's\nmemory and in the props while it is hidden (not in the DOM until shown), and\nanyone with the page open can read it. Never pass a server secret you would not\nshow the user.\n\n### Multiline\n\nWith `multiline` the value sits in a `pre` that keeps its line breaks. A line\nthat is too long wraps inside the box, and a single-line value with no spaces\nbreaks anywhere, so a long token never widens the page.\n\n### Download\n\n`download` makes a Blob of the value, clicks a temporary anchor with the given\n`filename` and revokes the blob URL. The file type is plain text unless\n`download.type` says otherwise.\n\n### Forms\n\n`CopyField` shows a value; it is not a form field and submits nothing. Use an\ninput for a value the user edits.\n\n### Stacked and inline\n\nStacked (the default) puts the label above a filled box and the actions below it,\nwith borderless text buttons: the form for an API key or recovery codes.\n\n`layout=\"inline\"` is one row: a small `text.secondary` label, the value as plain\nmono text, then bordered Copy (and Show, Download) buttons. Copy reads \"Copy\" with\nno icon, then \"Copied\" with a check. `variant=\"box\"` puts the filled box back on an\ninline value, `variant=\"plain\"` takes it off a stacked one, and\n`copyButtonType=\"text\"` gives an inline row the borderless buttons and the Copy\nicon (`\"default\"` does the opposite for a stacked one). `prefix` draws a faint\ndecorative icon before the value in either layout (`prefix={KeyIcon}`), so name the\nfield with `label`; a stacked box beside it still fills the row. See the Settings\nrows and Stacked with a prefix examples.\n\n### On a phone\n\nAn inline row never wraps: the label, the value and the buttons stay on one line\nand the value shrinks first, ending in an ellipsis (on the left with\n`truncate=\"start\"`). If the row is still too tight, the label shrinks next and\nends in an ellipsis, with its full text in a `title`; it still names the group in\nfull for assistive tech. The buttons never shrink. With Show, Download and Copy together the value gets short,\nso use the stacked layout for a secret you also download. Each action keeps its\n44px hit area.\n\n### Styling\n\n`className` lands on the root, which is a `group` named by `label` (with no\n`label` there is no group). A boxed value uses the `cardHeader` background with corners\nthat follow surface depth ([corners](../corners.md)), and a hairline ring in both\nschemes directly on a page, since the box is barely distinct from the page there. On a phone each action has a 44px hit area.\n\n## Do / don't\n\n- Do give each field on a page a `label` and a specific `copyLabel`.\n- Do use `multiline` for a list, one item per line, with `download` when the user\n  will want to keep it.\n- Don't rely on `secret` to protect a value that the page should not hold.",
       "examples": [
         {
           "file": "src/control/copy-field/examples/01-basic.tsx",
@@ -7041,6 +7041,14 @@
           "title": "Stacked with a prefix",
           "description": "`prefix` puts a faint decorative icon left of the value box in the stacked layout too. The box still fills the row, however short the value, so a column of keys lines up.",
           "code": "import { Space } from '@korzun/design/component';\nimport { CopyField } from '@korzun/design/control';\nimport { KeyIcon } from '@korzun/design/icon';\n\nexport default function StackedPrefix() {\n  return (\n    <Space direction=\"vertical\" gap=\"lg\">\n      <CopyField\n        prefix={KeyIcon}\n        label=\"Publishable key\"\n        value=\"pk_live_51Hx\"\n        copyLabel=\"Copy publishable key\"\n      />\n      <CopyField\n        prefix={KeyIcon}\n        secret\n        label=\"Secret key\"\n        value=\"demo_secret_4Rk9Qx7Lm0Zk3VnPcR5yT2b\"\n        copyLabel=\"Copy secret key\"\n      />\n    </Space>\n  );\n}\n"
+        },
+        {
+          "file": "src/control/copy-field/examples/08-reveal-from-the-card.tsx",
+          "slug": "reveal-from-the-card",
+          "order": 8,
+          "title": "Revealed from the card",
+          "description": "Pass `revealed` with `secret` and the app decides when the value shows: here a Reveal link in the `Card` header, so the field draws no Show button of its own. While it is hidden the value is dots, with no hover title, and Copy still copies the real key. `renderValue` cannot do this: inline, the title would still give the value away.",
+          "code": "import { Card } from '@korzun/design/component';\nimport { Button, CopyField } from '@korzun/design/control';\nimport { KeyIcon } from '@korzun/design/icon';\nimport { useState } from 'react';\n\nexport default function RevealFromTheCard() {\n  const [revealed, setRevealed] = useState(false);\n  return (\n    <Card\n      title=\"Secret Key\"\n      headerAction={[\n        <Button key=\"reveal\" type=\"link\" onClick={() => setRevealed((on) => !on)}>\n          {revealed ? 'Hide' : 'Reveal'}\n        </Button>,\n      ]}\n    >\n      <CopyField\n        layout=\"inline\"\n        prefix={KeyIcon}\n        value=\"A1-47WLY-GO5EU-PFZUO-QS7V6-NLY4ZY\"\n        secret\n        revealed={revealed}\n        copyLabel=\"Copy Secret Key\"\n      />\n    </Card>\n  );\n}\n"
         }
       ],
       "preview": {
@@ -7123,7 +7131,13 @@
               "name": "renderValue",
               "type": "(value: string) => ReactNode",
               "required": false,
-              "description": "Draws the shown value, such as digits and symbols in different colours. Copy and Download still use `value`. Not called while a `secret` is hidden."
+              "description": "Draws the shown value, such as digits and symbols in different colours. Copy and Download still use `value`. Not called while a `secret` is hidden. Not a way to hide a value: inline, the hover `title` is still `value`; use `secret`."
+            },
+            {
+              "name": "revealed",
+              "type": "boolean",
+              "required": false,
+              "description": "With `secret`: whether the value is shown, set by the app. Set it and the field draws no Show button of its own, so the app shows and hides the value from elsewhere (a Reveal action in a `Card` header). While it is `false` the value is dots, has no hover `title` and is not in the page, and Copy and Download still use the real value. Unset, the Show button toggles it. Ignored without `secret`."
             },
             {
               "name": "secret",
@@ -7331,6 +7345,14 @@
         }
       ],
       "changelog": [
+        {
+          "version": "0.17.0",
+          "date": "2026-12-06",
+          "tags": [
+            "CopyField"
+          ],
+          "text": "New `revealed` prop: with `secret`, the app decides when the value shows, and the field draws no Show button of its own, so a Reveal action can live elsewhere (a `Card` header). While hidden the value stays dots, out of the page and out of the inline hover `title`, and Copy and Download still use the real value. Unset, the Show button works as before. The `renderValue` doc now warns that it does not hide a value: inline, the hover `title` is still the raw value."
+        },
         {
           "version": "0.10.0",
           "date": "2026-12-01",
@@ -17648,6 +17670,20 @@
     }
   ],
   "changelog": [
+    {
+      "version": "0.17.0",
+      "date": "2026-12-06",
+      "entries": [
+        {
+          "version": "0.17.0",
+          "date": "2026-12-06",
+          "tags": [
+            "CopyField"
+          ],
+          "text": "New `revealed` prop: with `secret`, the app decides when the value shows, and the field draws no Show button of its own, so a Reveal action can live elsewhere (a `Card` header). While hidden the value stays dots, out of the page and out of the inline hover `title`, and Copy and Download still use the real value. Unset, the Show button works as before. The `renderValue` doc now warns that it does not hide a value: inline, the hover `title` is still the raw value."
+        }
+      ]
+    },
     {
       "version": "0.16.0",
       "date": "2026-12-04",
