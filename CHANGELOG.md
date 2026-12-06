@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.17.1 — 2026-12-06
+
+- [Modal, ConfirmModal, useModal] Closing a dialog with the pointer (a Cancel or Done click, a backdrop click) gives focus back to the opener without a focus ring. `close()` returns focus by script, which Safari rings as if it came from the keyboard, so a link Button that opened a dialog showed a ring after a plain click on Cancel; the hook now focuses the opener again with `focusVisible: false` (Safari 18.4+, Chromium, Firefox). Closed from the keyboard (Escape, Enter on a button), the ring stays, so a keyboard user still sees where focus went. The opener sees one extra blur and focus pair on a pointer close. A real-browser test (`modal.layout.test.tsx`) covers both. No API change.
+
 ## 0.17.0 — 2026-12-06
 
 - [CopyField] New `revealed` prop: with `secret`, the app decides when the value shows, and the field draws no Show button of its own, so a Reveal action can live elsewhere (a `Card` header). While hidden the value stays dots, out of the page and out of the inline hover `title`, and Copy and Download still use the real value. Unset, the Show button works as before. The `renderValue` doc now warns that it does not hide a value: inline, the hover `title` is still the raw value.
