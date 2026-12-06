@@ -24,6 +24,13 @@ import { useLayer } from '../layer-stack/index.js';
  * it. Modals keep their own `onClick` only to stop the click bubbling to a
  * clickable ancestor; they no longer decide dismissal.
  *
+ * Closed by the pointer (a Cancel or Done click, a backdrop click), focus goes
+ * back to the opener without a focus ring: `close()` returns focus by script,
+ * which Safari, unlike Chromium, rings as if it came from the keyboard, so the
+ * opener is focused again with `focusVisible: false`. Closed from the keyboard
+ * (Escape, Enter on a button), the ring stays, so a keyboard user still sees
+ * where focus went.
+ *
  * While open, the dialog is a layer on the layer stack: a popover opened
  * beneath it neither takes its Escape nor closes on a press inside it.
  *
@@ -36,6 +43,17 @@ import { useLayer } from '../layer-stack/index.js';
  * @param canDismiss When `false`, Escape and backdrop clicks are swallowed; pass `!loading`.
  * @returns A ref to attach to a `<dialog>` that stays mounted.
  */
+/**
+ * Focuses `target` with no focus ring. `focus()` on the element that already has
+ * focus does nothing, so it is blurred first; the opener then sees one extra
+ * blur and focus pair.
+ */
+const quietFocus = (target: Element | null) => {
+  if (!(target instanceof HTMLElement) || target === target.ownerDocument.body) return;
+  if (target.ownerDocument.activeElement === target) target.blur();
+  target.focus({ focusVisible: false } as FocusOptions);
+};
+
 export function useModal(
   isOpen: boolean,
   onDismiss: () => void,
@@ -49,6 +67,8 @@ export function useModal(
 
   // Where focus was before a fallback open, to give it back on close as close() does.
   const returnFocusRef = useRef<HTMLElement | null>(null);
+  // How the user last acted inside the dialog, so a close by pointer returns focus without a ring.
+  const lastInputRef = useRef<'pointer' | 'keyboard' | null>(null);
 
   useEffect(() => {
     const element = ref.current;
@@ -58,6 +78,7 @@ export function useModal(
     // Without the native methods (jsdom), toggle the `open` attribute ourselves,
     // so the content is visible to queries and focus comes back on close.
     if (isOpen) {
+      lastInputRef.current = null;
       if (typeof element.showModal === 'function') {
         element.showModal();
       } else if (!element.hasAttribute('open')) {
@@ -67,6 +88,9 @@ export function useModal(
       }
     } else if (typeof element.close === 'function') {
       element.close();
+      if (lastInputRef.current === 'pointer') {
+        quietFocus(element.ownerDocument.activeElement);
+      }
     } else if (element.hasAttribute('open')) {
       element.removeAttribute('open');
       const returnTo = returnFocusRef.current;
@@ -75,7 +99,8 @@ export function useModal(
       const focusLeft =
         !active || active === element.ownerDocument.body || element.contains(active);
       if (returnTo?.isConnected && focusLeft) {
-        returnTo.focus();
+        if (lastInputRef.current === 'pointer') quietFocus(returnTo);
+        else returnTo.focus();
       }
     }
   }, [isOpen]);
@@ -104,11 +129,21 @@ export function useModal(
         onDismiss();
       }
     };
+    const handlePointerDown = () => {
+      lastInputRef.current = 'pointer';
+    };
+    const handleKeyDown = () => {
+      lastInputRef.current = 'keyboard';
+    };
     element.addEventListener('cancel', handleCancel);
+    element.addEventListener('pointerdown', handlePointerDown, true);
+    element.addEventListener('keydown', handleKeyDown, true);
     element.addEventListener('mousedown', handleMouseDown);
     element.addEventListener('click', handleClick);
     return () => {
       element.removeEventListener('cancel', handleCancel);
+      element.removeEventListener('pointerdown', handlePointerDown, true);
+      element.removeEventListener('keydown', handleKeyDown, true);
       element.removeEventListener('mousedown', handleMouseDown);
       element.removeEventListener('click', handleClick);
     };

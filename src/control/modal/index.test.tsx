@@ -373,6 +373,51 @@ describe('Modal without the dialog methods (jsdom)', () => {
     expect(opener).toHaveFocus();
   });
 
+  describe('focus ring on return', () => {
+    const Harness = () => {
+      const [open, setOpen] = useState(false);
+      return (
+        <>
+          <Button onClick={() => setOpen(true)}>Review fixes</Button>
+          <Modal
+            open={open}
+            onClose={() => setOpen(false)}
+            title="Fixes waiting"
+            footer={<Button onClick={() => setOpen(false)}>Done</Button>}
+          />
+        </>
+      );
+    };
+
+    it('a pointer close returns focus with focusVisible false', async () => {
+      const user = userEvent.setup();
+      renderWithProviders(<Harness />);
+      const opener = screen.getByRole('button', { name: 'Review fixes' });
+      await user.click(opener);
+      const focus = vi.spyOn(opener, 'focus');
+      await user.click(screen.getByRole('button', { name: 'Done' }));
+      expect(opener).toHaveFocus();
+      expect(focus).toHaveBeenLastCalledWith({ focusVisible: false });
+    });
+
+    it('a keyboard close returns focus as usual, so the ring shows', async () => {
+      const user = userEvent.setup();
+      renderWithProviders(<Harness />);
+      const opener = screen.getByRole('button', { name: 'Review fixes' });
+      await user.click(opener);
+      const focus = vi.spyOn(opener, 'focus');
+      // A browser moves focus into the dialog on open; jsdom does not.
+      screen.getByRole('button', { name: 'Done' }).focus();
+      // jsdom turns no Escape into a cancel event, so send both, as a browser would.
+      const dialog = screen.getByRole('dialog');
+      fireEvent.keyDown(dialog, { key: 'Escape' });
+      fireEvent(dialog, new Event('cancel', { cancelable: true }));
+      expect(opener).toHaveFocus();
+      expect(focus).toHaveBeenCalled();
+      expect(focus).not.toHaveBeenCalledWith({ focusVisible: false });
+    });
+  });
+
   it('keepMounted={false} renders no title, body or footer while closed', () => {
     renderWithProviders(
       <Modal
