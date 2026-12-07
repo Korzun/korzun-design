@@ -52,8 +52,9 @@ a text one. Keyboard focus (`:focus-visible`) on `text` and `link` draws a solid
 - `dashed`: an "add a row" affordance (as in `FieldList`).
 - Add `danger` for destructive actions (Delete, Log out), on `primary` in a
   confirm or on `default` otherwise.
-- Add `warning` (on `default`) for a button that reports a state rather than
-  acting, in the warning chip's yellow, such as "Revoked" opening what that
+- Add `warning` for a button that reports a state rather than acting: on
+  `default`, yellow text and border; on `primary`, a solid
+  yellow fill with dark text; such as "Revoked" opening what that
   means. With `danger`, `danger` wins. Page actions take it too, on primary items.
 - To show an action is done (Copy turning into Copied!), change the label and
   add a `CheckIcon` prefix; there is no green button.
@@ -464,7 +465,7 @@ export default function Links() {
 
 ### Warning
 
-`warning` gives a `default` button the warning chip's yellow, for a button that
+`warning` gives a `default` button yellow text and border (a `primary` one a solid yellow fill), for a button that
 reports a state and opens more on it, such as an assistant's "Revoked" in the
 page header, where the live one had Revoke. It is not for actions.
 
@@ -521,7 +522,7 @@ Three forms: an action (the default, or `submit`), a router link (`to`) or a pla
 | `title` | `string` |  | Native tooltip; passed through. |
 | `to` | `string` |  | Render a react-router `<Link>` to this path, looking like a button. Needs a router above it. `onClick` still runs on click, and also on a modified click (Ctrl, Cmd, Shift, Alt or a non-primary button), which is otherwise left entirely to the browser, as with react-router's `Link`. While `disabled` or `loading` it renders an `<a>` with no `href` and `aria-disabled`. |
 | `type` | `'default' \| 'primary' \| 'text' \| 'link' \| 'dashed'` | `'default'` | **Visual variant**, not the HTML `type`. Use `submit` for a submit button. |
-| `warning` | `boolean` | `false` | The warning chip's yellow (its tint, border and text), on `default` only: a button that reports a state the user should know about and opens more on it, such as "Revoked". Not for an action; with `danger`, `danger` wins. |
+| `warning` | `boolean` | `false` | Marks a button that reports a state, as `danger` marks a destructive one: on `default`, the warning chip's text and border colour on the usual fill; on `primary`, a solid `color.warning` fill with `text.onWarning`. For a button that reports a state the user should know about and opens more on it, such as "Revoked". Not for an action; with `danger`, `danger` wins. |
 
 ### Types
 
@@ -551,7 +552,6 @@ type ButtonTypeValue = 'default' | 'primary' | 'text' | 'link' | 'dashed';
 | `theme.color.brand.loadingActive` | `#6893e7` | `#33507F` |
 | `theme.color.brand.loadingHover` | `#87BAFF` | `#1D4ED8` |
 | `theme.color.brand.outline` | `#91CAFF` | `rgba(54, 150, 254, 0.45)` |
-| `theme.color.chip.warning.bg` | `rgba(234,179,8,0.16)` | `rgba(234,179,8,0.20)` |
 | `theme.color.chip.warning.border` | `rgba(202,138,4,0.40)` | `rgba(234,179,8,0.42)` |
 | `theme.color.chip.warning.text` | `#854d0e` | `#FDE047` |
 | `theme.color.danger.active` | `#D9373e` | `#D9373e` |
@@ -564,6 +564,7 @@ type ButtonTypeValue = 'default' | 'primary' | 'text' | 'link' | 'dashed';
 | `theme.color.danger.outline` | `rgba(255, 120, 116, 0.5)` | `rgba(255, 120, 116, 0.5)` |
 | `theme.color.text.muted` | `#6E6E6E` | `#9CA1AB` |
 | `theme.color.text.onPrimary` | `#FFFFFF` | `#FFFFFF` |
+| `theme.color.text.onWarning` | `#1C1917` | `#1C1917` |
 | `theme.color.text.primary` | `#111` | `#F5F5F7` |
 | `theme.color.warning` | `#ca8a04` | `#EAB308` |
 | `theme.fontFamily.body` | `system-ui, sans-serif` | `system-ui, sans-serif` |
@@ -584,6 +585,7 @@ type ButtonTypeValue = 'default' | 'primary' | 'text' | 'link' | 'dashed';
 
 ## Changelog
 
+- **0.20.0** (2026-12-06): `warning` now works like `danger`: on `default` it keeps the usual fill and takes the warning chip's text and border colour, no longer its tint; on `primary` it is a solid `color.warning` fill with dark text, from the new `color.text.onWarning` token.
 - **0.19.0** (2026-12-06): New `warning` on `Button` (`default` type): the warning chip's yellow (its tint, border and text), for a button that reports a state rather than acting and opens more on it, such as "Revoked". With `danger`, `danger` wins. `PageActionItem` takes `warning` too, which `PageActionsBar` passes to a primary item's Button; menus ignore it, so on a phone, where every page action is in the menu, the item shows as plain text. New gallery example, "Warning".
 - **0.15.0** (2026-12-02): New `state` on the link form (`to`): router state passed to react-router's `Link`, read at the destination with `useLocation().state`. TypeScript rejects it with `href`, `submit` or an action button.
 - **0.9.0** (2026-11-30): **Breaking:** action mode (no `submit`, `to` or `href`) renders a native `<button type="button">` instead of a `<div role="button">`, with the native-chrome reset `submit` mode already used, so it looks the same in a `Space`, a footer or any flex or grid container. Placed directly in block flow (a Card body, a plain `<div>`) it is now as wide as its label, like a `submit` Button, where the div stretched to the container width; give it a width through `className` if you relied on that. `getByRole('button')` is unaffected, but CSS or tests that select `div[role="button"]` or expect a `DIV` break. It never submits a form it sits in. Disabled or loading it stays focusable with `aria-disabled` and `tabIndex` `-1`, not native `disabled`. Enter and Space still activate it once and stop there, so a clickable `Card` or `CardRow` around it does not fire; Enter is still preventDefaulted, and Space now activates natively on key up. Don't nest a Button in a `<button>` or an `<a>` (invalid HTML). No prop changes.

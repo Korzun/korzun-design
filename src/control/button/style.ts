@@ -167,24 +167,26 @@ export const useStyle = createUseStyles((theme: Theme) => ({
       },
       '&$disabled': { cursor: 'not-allowed', filter: 'saturate(0)' },
     },
-    // `warning`: the warning chip's colourway, so it reads as the same state.
+    // `warning`: as `danger` is, on the default fill: the solid warning colour
+    // for the border and its own stack shadow, with `text.warning`, a shade
+    // darker, since the solid yellow is too faint to read as text on white.
     '&$warning': {
-      color: theme.color.chip.warning.text,
-      backgroundColor: theme.color.chip.warning.bg,
-      borderColor: theme.color.chip.warning.border,
+      color: theme.color.text.warning,
+      borderColor: theme.color.warning,
+      boxShadow: theme.shadow.warningStack,
       '&:focus': {
-        color: theme.color.chip.warning.text,
-        borderColor: theme.color.chip.warning.border,
+        color: theme.color.text.warning,
+        borderColor: theme.color.warning,
         outlineColor: applyTransparency(theme.color.warning, 0.5),
         boxShadow: `0px 2px 0px transparent`,
       },
       '&:hover': {
-        color: theme.color.chip.warning.text,
-        borderColor: theme.color.warning,
+        color: theme.color.text.warning,
+        borderColor: applyTransparency(theme.color.warning, 0.67),
         outlineColor: 'transparent',
       },
       '&:active': {
-        color: theme.color.chip.warning.text,
+        color: theme.color.text.warning,
         borderColor: theme.color.warning,
       },
       '&$disabled': { cursor: 'not-allowed', filter: 'saturate(0)' },
@@ -326,6 +328,29 @@ export const useStyle = createUseStyles((theme: Theme) => ({
         },
         '&:active': { backgroundColor: theme.color.danger.loadingActive },
         '&:focus': { outlineColor: 'transparent' },
+      },
+      '&$disabled': { cursor: 'not-allowed', filter: 'saturate(0)' },
+    },
+    // A primary `warning` is a solid warning fill, with dark text: white on
+    // yellow is under 3:1.
+    '&$warning': {
+      color: theme.color.text.onWarning,
+      backgroundColor: theme.color.warning,
+      boxShadow: `0px 2px 0px transparent`,
+      '&:focus': {
+        backgroundColor: applyTransparency(theme.color.warning, 0.85),
+        borderColor: '#FFFFFF',
+        outlineColor: applyTransparency(theme.color.warning, 0.5),
+      },
+      '&:hover': {
+        backgroundColor: applyTransparency(theme.color.warning, 0.85),
+        outlineColor: 'transparent',
+        borderColor: 'transparent',
+      },
+      '&:active': {
+        backgroundColor: theme.color.warning,
+        outlineColor: 'transparent',
+        borderColor: 'transparent',
       },
       '&$disabled': { cursor: 'not-allowed', filter: 'saturate(0)' },
     },

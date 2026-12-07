@@ -533,7 +533,21 @@ describe('Button as a link', () => {
     expect(screen.getByTestId('where')).toHaveTextContent('/books');
   });
 
-  it('warning takes the warning chip tint, and danger wins over it', () => {
+  it('a primary warning is a solid fill with its own text colour', () => {
+    renderWithProviders(
+      <>
+        <Button type="primary">Plain</Button>
+        <Button type="primary" warning>
+          Revoked
+        </Button>
+      </>
+    );
+    const style = (name: string) => getComputedStyle(screen.getByRole('button', { name }));
+    expect(style('Revoked').backgroundColor).not.toBe(style('Plain').backgroundColor);
+    expect(style('Revoked').color).not.toBe(style('Plain').color);
+  });
+
+  it('warning takes the warning chip text and border on the default fill, and danger wins over it', () => {
     renderWithProviders(
       <>
         <Button>Plain</Button>
@@ -545,7 +559,8 @@ describe('Button as a link', () => {
       </>
     );
     const style = (name: string) => getComputedStyle(screen.getByRole('button', { name }));
-    expect(style('Revoked').backgroundColor).not.toBe(style('Plain').backgroundColor);
+    expect(style('Revoked').backgroundColor).toBe(style('Plain').backgroundColor);
+    expect(style('Revoked').borderColor).not.toBe(style('Plain').borderColor);
     expect(style('Revoked').color).not.toBe(style('Plain').color);
     expect(style('Both').color).toBe(style('Delete').color);
     expect(style('Both').backgroundColor).toBe(style('Delete').backgroundColor);

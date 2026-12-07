@@ -196,7 +196,7 @@ chosen by nesting depth; see [corners](corners.md).
 | `lineHeight` | `tight` 1, `body` 1.3 | |
 | `letterSpacing` | `caps` 0.06em | Tracking for small uppercase text, such as `Chip size="xs"` |
 | `fontFamily` | `body`, `mono` | |
-| `shadow` | `card`, `cardStack`, `hoverLift`, `dangerStack`, `brandStack`, `glass`, `glassActive` | Floating layers use `hoverLift` |
+| `shadow` | `card`, `cardStack`, `hoverLift`, `dangerStack`, `warningStack`, `brandStack`, `glass`, `glassActive` | Floating layers use `hoverLift` |
 | `transition` | `fast`, `medium`, `slide`, `slow`, `spring` | Values like `'0.2s ease-in'` |
 | `zIndex` | `behind`, `base`, `stack.{lo,md,hi}`, `header`, `sticky`, `toast` | |
 | `breakpoint` | `mobile` (≤640px), `normal` | Media query strings |
@@ -528,7 +528,7 @@ The token object that `useTheme` returns and `createUseStyles` passes to a style
 | `lineHeight` (required) | `{ tight: number; body: number; }` |  |  |
 | `radius` (required) | `{ sm: string; md: string; lg: string; circle: string; pill: string; }` |  |  |
 | `recipe` (required) | `{ input, focusRing, label, spinner, glass, glassHighlight, row, codeBlock, inlineCode, codeColours, modal, card }` |  |  |
-| `shadow` (required) | `{ card, cardStack, hoverLift, dangerStack, brandStack, glass, glassActive }` |  |  |
+| `shadow` (required) | `{ card, cardStack, hoverLift, dangerStack, warningStack, brandStack, glass, glassActive }` |  |  |
 | `space` (required) | `{ xxxs, xxs, xs, sm, md, lg, xl, xxl, xxxl, xxxxl, xxxxxl }` |  |  |
 | `transition` (required) | `{ fast: string; medium: string; slide: string; slow: string; spring: string; }` |  |  |
 | `zIndex` (required) | `{ behind: number; base: number; stack: { … }; header: number; sticky: number; toast: number; }` |  |  |
