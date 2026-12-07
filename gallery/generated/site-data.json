@@ -1,5 +1,5 @@
 {
-  "version": "0.18.0",
+  "version": "0.19.0",
   "modules": [
     {
       "id": "component/card",
@@ -1723,6 +1723,15 @@
       ],
       "changelog": [
         {
+          "version": "0.19.0",
+          "date": "2026-12-06",
+          "tags": [
+            "Button",
+            "PageActionsBar"
+          ],
+          "text": "New `warning` on `Button` (`default` type): the warning chip's yellow (its tint, border and text), for a button that reports a state rather than acting and opens more on it, such as \"Revoked\". With `danger`, `danger` wins. `PageActionItem` takes `warning` too, which `PageActionsBar` passes to a primary item's Button; menus ignore it, so on a phone, where every page action is in the menu, the item shows as plain text. New gallery example, \"Warning\"."
+        },
+        {
           "version": "0.9.0",
           "date": "2026-11-30",
           "tags": [
@@ -1902,6 +1911,12 @@
               "type": "string",
               "required": false,
               "description": "Router path. Renders a react-router `<Link>`, so middle-click and open-in-new-tab work. Needs a router above the Menu; a Menu of action items only does not."
+            },
+            {
+              "name": "warning",
+              "type": "boolean",
+              "required": false,
+              "description": "`PageActionsBar` primary items only: the warning chip's yellow, for an item that reports a state (see Button `warning`). Menus ignore it."
             }
           ],
           "description": "One page action, shared by `PageActionsBar` and `PageActionsMenu`: an action (`onClick`) or a link (`to`, a router path; the two exclude each other, so `to` and `submit`-style behaviour never mix). A link renders a link Button in the bar's primary row and a menu link in a menu. Needs a router above it."
@@ -5101,7 +5116,7 @@
         "ButtonTypeValue"
       ],
       "importLine": "import { Button, type ButtonProps, type ButtonRadiusValue, type ButtonTypeValue } from '@korzun/design/control'",
-      "body": "A clickable action with a visual variant, optional icons, and a loading state.\nRenders a native `<button type=\"button\">`, so it never submits a form it\nsits in, unless `submit` is set, in which case it renders a\n`<button type=\"submit\">`, or `to` or `href` is set, in which case it renders\na link drawn as a button. Enter and Space activate it once and stop there, so a\nclickable `Card` or `CardRow` around it does not fire too; Enter is\npreventDefaulted, so focus that `onClick` moves (a menu's first item) gets no\nstray activation. While `disabled` or `loading` it is `aria-disabled`, not\nnatively disabled, so a focused button keeps focus. Like any `<button>`, it is\nas wide as its label even directly in block flow (a link Button still\nstretches there). Don't put a Button inside a `<button>` or an `<a>`: nested\ninteractive elements are invalid HTML.\n\nUse something else for: navigating back (`BackButton`), page-level actions in\nthe header (`PageActionsBar`, `PageActionsMenu`), sticky footer actions\n(`PageFooterActions`), picking one of several options (`SegmentedControl`).\n\nEvery button but `link` is 32px tall: it pins its own line-height, so a\nparent's (a Modal's 1.3) does not stretch it, and an icon-only button matches\na text one. Keyboard focus (`:focus-visible`) on `text` and `link` draws a solid\n`border.focus` ring, since they have no border or fill of their own.\n\n## Usage\n\n### Choosing a variant\n\n- `primary`: the one main action of a card, modal, or page (Save, Confirm).\n- `default`: secondary actions; bordered.\n- `text`: Cancel in a modal footer.\n- `link`: inline row actions (Remove, Load more). It has no padding, so `radius`\n  doesn't matter for it.\n- `dashed`: an \"add a row\" affordance (as in `FieldList`).\n- Add `danger` for destructive actions (Delete, Log out), on `primary` in a\n  confirm or on `default` otherwise.\n- To show an action is done (Copy turning into Copied!), change the label and\n  add a `CheckIcon` prefix; there is no green button.\n\n### Corners\n\nThe radius follows where the button sits (16px on a page, 8px in a `Card` or\n`Modal`, 4px in a `Popover` or nested Card), so pass no `radius`; see\n[corners](../corners.md). Pass it only to override.\n\n### Submitting a form\n\n`submit` renders a native submit button and `onClick` is then ignored: handle\nthe form's `action` or `onSubmit`. For a button outside its form (a `Card`\nfooter), pass the form's id as `form`. While the form action is pending the\nbutton shows its spinner by itself.\n\n### Buttons that navigate\n\nPass `to` to go to a route: it renders a react-router `<Link>`, so it needs a\nrouter above it. Pass `href` for a URL outside the app (a file, another site):\na plain `<a>`, no router needed. Add `external` to open an `href` in a new tab\n(`target=\"_blank\"`, `rel=\"noopener noreferrer\"`). `to`, `href` and `submit`\nexclude each other.\n\nWith `to`, `state` is router state for the destination, read there with\n`useLocation().state`. A back link passes `state={{ restoreScroll: true }}`,\nas `Page`'s desktop back button does. Prefer it to navigating in `onClick`:\nthe button stays a real `<a href>`, so a middle-click or Cmd-click still opens\nthe path in a new tab (without the state).\n\nA link is a real link: Enter follows it, Space does not (the button's Enter and\nSpace handling is not applied), and `ref` is the `<a>`. `onClick` still runs on\nclick. While `disabled` or `loading` it renders an `<a>` with no `href`, with\n`aria-disabled=\"true\"` and `tabIndex` `-1`: nothing to follow, and clicks do\nnothing.\n\n## Do / don't\n\n- Don't set `radius` to match the surface; it follows depth. Pass it only to\n  override.\n- Do give repeated row actions a distinguishing `ariaLabel` (\"Remove Kindle\").\n- Don't pass `type=\"submit\"`: it is not a valid variant. Use `submit`.\n- Don't pass `onClick` to a submit button and expect it to run.\n- Don't pass an element to `prefix`/`suffix` (`prefix={<SearchIcon />}`); pass\n  the component.\n- Don't wrap Button in a `<button>` or `<a>`: it is already interactive. To\n  navigate, pass `to` or `href`.\n- Don't use `to` outside a router; use `href` there.",
+      "body": "A clickable action with a visual variant, optional icons, and a loading state.\nRenders a native `<button type=\"button\">`, so it never submits a form it\nsits in, unless `submit` is set, in which case it renders a\n`<button type=\"submit\">`, or `to` or `href` is set, in which case it renders\na link drawn as a button. Enter and Space activate it once and stop there, so a\nclickable `Card` or `CardRow` around it does not fire too; Enter is\npreventDefaulted, so focus that `onClick` moves (a menu's first item) gets no\nstray activation. While `disabled` or `loading` it is `aria-disabled`, not\nnatively disabled, so a focused button keeps focus. Like any `<button>`, it is\nas wide as its label even directly in block flow (a link Button still\nstretches there). Don't put a Button inside a `<button>` or an `<a>`: nested\ninteractive elements are invalid HTML.\n\nUse something else for: navigating back (`BackButton`), page-level actions in\nthe header (`PageActionsBar`, `PageActionsMenu`), sticky footer actions\n(`PageFooterActions`), picking one of several options (`SegmentedControl`).\n\nEvery button but `link` is 32px tall: it pins its own line-height, so a\nparent's (a Modal's 1.3) does not stretch it, and an icon-only button matches\na text one. Keyboard focus (`:focus-visible`) on `text` and `link` draws a solid\n`border.focus` ring, since they have no border or fill of their own.\n\n## Usage\n\n### Choosing a variant\n\n- `primary`: the one main action of a card, modal, or page (Save, Confirm).\n- `default`: secondary actions; bordered.\n- `text`: Cancel in a modal footer.\n- `link`: inline row actions (Remove, Load more). It has no padding, so `radius`\n  doesn't matter for it.\n- `dashed`: an \"add a row\" affordance (as in `FieldList`).\n- Add `danger` for destructive actions (Delete, Log out), on `primary` in a\n  confirm or on `default` otherwise.\n- Add `warning` (on `default`) for a button that reports a state rather than\n  acting, in the warning chip's yellow, such as \"Revoked\" opening what that\n  means. With `danger`, `danger` wins. Page actions take it too, on primary items.\n- To show an action is done (Copy turning into Copied!), change the label and\n  add a `CheckIcon` prefix; there is no green button.\n\n### Corners\n\nThe radius follows where the button sits (16px on a page, 8px in a `Card` or\n`Modal`, 4px in a `Popover` or nested Card), so pass no `radius`; see\n[corners](../corners.md). Pass it only to override.\n\n### Submitting a form\n\n`submit` renders a native submit button and `onClick` is then ignored: handle\nthe form's `action` or `onSubmit`. For a button outside its form (a `Card`\nfooter), pass the form's id as `form`. While the form action is pending the\nbutton shows its spinner by itself.\n\n### Buttons that navigate\n\nPass `to` to go to a route: it renders a react-router `<Link>`, so it needs a\nrouter above it. Pass `href` for a URL outside the app (a file, another site):\na plain `<a>`, no router needed. Add `external` to open an `href` in a new tab\n(`target=\"_blank\"`, `rel=\"noopener noreferrer\"`). `to`, `href` and `submit`\nexclude each other.\n\nWith `to`, `state` is router state for the destination, read there with\n`useLocation().state`. A back link passes `state={{ restoreScroll: true }}`,\nas `Page`'s desktop back button does. Prefer it to navigating in `onClick`:\nthe button stays a real `<a href>`, so a middle-click or Cmd-click still opens\nthe path in a new tab (without the state).\n\nA link is a real link: Enter follows it, Space does not (the button's Enter and\nSpace handling is not applied), and `ref` is the `<a>`. `onClick` still runs on\nclick. While `disabled` or `loading` it renders an `<a>` with no `href`, with\n`aria-disabled=\"true\"` and `tabIndex` `-1`: nothing to follow, and clicks do\nnothing.\n\n## Do / don't\n\n- Don't set `radius` to match the surface; it follows depth. Pass it only to\n  override.\n- Do give repeated row actions a distinguishing `ariaLabel` (\"Remove Kindle\").\n- Don't pass `type=\"submit\"`: it is not a valid variant. Use `submit`.\n- Don't pass `onClick` to a submit button and expect it to run.\n- Don't pass an element to `prefix`/`suffix` (`prefix={<SearchIcon />}`); pass\n  the component.\n- Don't wrap Button in a `<button>` or `<a>`: it is already interactive. To\n  navigate, pass `to` or `href`.\n- Don't use `to` outside a router; use `href` there.",
       "examples": [
         {
           "file": "src/control/button/examples/01-basic.tsx",
@@ -5174,6 +5189,14 @@
           "title": "Links",
           "description": "`to` renders a router link and `href` a plain anchor, both drawn as a button.\n`external` opens an `href` in a new tab. A link keeps native keyboard\nbehaviour (Enter follows it); `disabled` or `loading` leaves it with no\ndestination and `aria-disabled`. A Ctrl, Cmd, Shift or middle click is left to\nthe browser (a new tab), and `onClick` still runs. The gallery links point at\nthe page you are on, so they go nowhere.",
           "code": "import { Space } from '@korzun/design/component';\nimport { Button } from '@korzun/design/control';\n\nexport default function Links() {\n  return (\n    <Space wrap>\n      <Button to=\"\" type=\"primary\">\n        Library\n      </Button>\n      <Button href=\"https://github.com/Korzun/korzun-design\" external>\n        Source\n      </Button>\n      <Button to=\"\" disabled>\n        Disabled\n      </Button>\n      <Button to=\"\" loading>\n        Loading\n      </Button>\n    </Space>\n  );\n}\n"
+        },
+        {
+          "file": "src/control/button/examples/10-warning.tsx",
+          "slug": "warning",
+          "order": 10,
+          "title": "Warning",
+          "description": "`warning` gives a `default` button the warning chip's yellow, for a button that\nreports a state and opens more on it, such as an assistant's \"Revoked\" in the\npage header, where the live one had Revoke. It is not for actions.",
+          "code": "import { Space } from '@korzun/design/component';\nimport { Button } from '@korzun/design/control';\nimport { useState } from 'react';\n\nexport default function Warning() {\n  const [opened, setOpened] = useState(false);\n  return (\n    <Space>\n      <Button warning onClick={() => setOpened(!opened)}>\n        Revoked\n      </Button>\n      {opened && <span>Its access was revoked.</span>}\n    </Space>\n  );\n}\n"
         }
       ],
       "preview": {
@@ -5346,6 +5369,13 @@
               "required": false,
               "description": "**Visual variant**, not the HTML `type`. Use `submit` for a submit button.",
               "default": "'default'"
+            },
+            {
+              "name": "warning",
+              "type": "boolean",
+              "required": false,
+              "description": "The warning chip's yellow (its tint, border and text), on `default` only: a button that reports a state the user should know about and opens more on it, such as \"Revoked\". Not for an action; with `danger`, `danger` wins.",
+              "default": "false"
             }
           ],
           "description": "Three forms: an action (the default, or `submit`), a router link (`to`) or a plain anchor (`href`, with `external`). `to`, `href` and `submit` exclude each other."
@@ -5443,6 +5473,24 @@
           "dark": "rgba(54, 150, 254, 0.45)"
         },
         {
+          "path": "color.chip.warning.bg",
+          "kind": "color",
+          "light": "rgba(234,179,8,0.16)",
+          "dark": "rgba(234,179,8,0.20)"
+        },
+        {
+          "path": "color.chip.warning.border",
+          "kind": "color",
+          "light": "rgba(202,138,4,0.40)",
+          "dark": "rgba(234,179,8,0.42)"
+        },
+        {
+          "path": "color.chip.warning.text",
+          "kind": "color",
+          "light": "#854d0e",
+          "dark": "#FDE047"
+        },
+        {
           "path": "color.danger.active",
           "kind": "color",
           "light": "#D9373e",
@@ -5507,6 +5555,12 @@
           "kind": "color",
           "light": "#111",
           "dark": "#F5F5F7"
+        },
+        {
+          "path": "color.warning",
+          "kind": "color",
+          "light": "#ca8a04",
+          "dark": "#EAB308"
         },
         {
           "path": "fontFamily.body",
@@ -5576,6 +5630,15 @@
         }
       ],
       "changelog": [
+        {
+          "version": "0.19.0",
+          "date": "2026-12-06",
+          "tags": [
+            "Button",
+            "PageActionsBar"
+          ],
+          "text": "New `warning` on `Button` (`default` type): the warning chip's yellow (its tint, border and text), for a button that reports a state rather than acting and opens more on it, such as \"Revoked\". With `danger`, `danger` wins. `PageActionItem` takes `warning` too, which `PageActionsBar` passes to a primary item's Button; menus ignore it, so on a phone, where every page action is in the menu, the item shows as plain text. New gallery example, \"Warning\"."
+        },
         {
           "version": "0.15.0",
           "date": "2026-12-02",
@@ -17729,6 +17792,21 @@
     }
   ],
   "changelog": [
+    {
+      "version": "0.19.0",
+      "date": "2026-12-06",
+      "entries": [
+        {
+          "version": "0.19.0",
+          "date": "2026-12-06",
+          "tags": [
+            "Button",
+            "PageActionsBar"
+          ],
+          "text": "New `warning` on `Button` (`default` type): the warning chip's yellow (its tint, border and text), for a button that reports a state rather than acting and opens more on it, such as \"Revoked\". With `danger`, `danger` wins. `PageActionItem` takes `warning` too, which `PageActionsBar` passes to a primary item's Button; menus ignore it, so on a phone, where every page action is in the menu, the item shows as plain text. New gallery example, \"Warning\"."
+        }
+      ]
+    },
     {
       "version": "0.18.0",
       "date": "2026-12-06",

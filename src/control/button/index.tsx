@@ -31,6 +31,12 @@ type ButtonBaseProps = React.PropsWithChildren<{
   className?: string;
   /** Red treatment for destructive actions, on `default` or `primary`. */
   danger?: boolean;
+  /**
+   * The warning chip's yellow (its tint, border and text), on `default` only: a
+   * button that reports a state the user should know about and opens more on
+   * it, such as "Revoked". Not for an action; with `danger`, `danger` wins.
+   */
+  warning?: boolean;
   /** Greys the button out and blocks activation. It stays `aria-disabled` and leaves the tab order (`tabIndex` `-1`) rather than natively disabled, so a focused button keeps focus; see the disabled guide. */
   disabled?: boolean;
   /** Id of the `<form>` to submit, for a `submit` button outside its form (e.g. in a `Card` footer). */
@@ -161,6 +167,7 @@ export const Button = ({
   title,
   to,
   type = ButtonType.Default as ButtonTypeValue,
+  warning = false,
 }: ButtonProps) => {
   const styles = useStyle();
   // An explicit `radius` wins; otherwise the radius follows the surface depth.
@@ -176,6 +183,7 @@ export const Button = ({
     styles[type],
     styles[radius],
     { [styles.danger]: danger },
+    { [styles.warning]: warning && !danger },
     { [styles.loading]: busy },
     { [styles.disabled]: disabled },
     classNameProp

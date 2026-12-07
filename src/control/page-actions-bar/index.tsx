@@ -39,11 +39,23 @@ export function PageActionsBar({ items, actionsLabel }: PageActionsBarProps) {
 
   const renderButton = (item: PageActionItem) =>
     item.to !== undefined ? (
-      <Button key={item.label} to={item.to} disabled={item.disabled} danger={item.danger}>
+      <Button
+        key={item.label}
+        to={item.to}
+        disabled={item.disabled}
+        danger={item.danger}
+        warning={item.warning}
+      >
         {item.label}
       </Button>
     ) : (
-      <Button key={item.label} onClick={item.onClick} disabled={item.disabled} danger={item.danger}>
+      <Button
+        key={item.label}
+        onClick={item.onClick}
+        disabled={item.disabled}
+        danger={item.danger}
+        warning={item.warning}
+      >
         {item.label}
       </Button>
     );

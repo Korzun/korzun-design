@@ -18,4 +18,6 @@ export type PageActionItem = (MenuActionItem | MenuLinkItem) & {
   primary?: boolean;
   /** `PageActionsBar` primary items only: side of the bar; anything but `'leading'` is trailing. `PageActionsMenu` ignores it. */
   align?: 'leading' | 'trailing';
+  /** `PageActionsBar` primary items only: the warning chip's yellow, for an item that reports a state (see Button `warning`). Menus ignore it. */
+  warning?: boolean;
 };
