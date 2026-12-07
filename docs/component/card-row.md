@@ -11,13 +11,13 @@ category: Layout
 
 <!-- /generated:import -->
 
-A compact card-shell row (card background, border, stacked shadow, 6px
-padding) that sits on the page or in a Card, for a stack of list items. Optionally
+A card-shell row (card background, border, stacked shadow, compact 6px
+padding, or `space.xl` with `size="large"`) that sits on the page or in a Card, for a stack of list items. Optionally
 clickable, or a link (`to` or `href` with a `linkLabel`).
 
 Use something else for: a shaded row inside a `Card` body (a row built on
 `theme.recipe.row`), a section split (`Divider`), a key/value line
-(`MetaLine` with labelled pairs). Bookplate itself lists items with `<Card size="small" onClick>`.
+(`MetaLine` with labelled pairs). Bookplate's book and series rows are link `CardRow`s with a cover in the corner.
 
 ## Usage
 
@@ -27,6 +27,15 @@ No `className`, no `ariaLabel`, no `role`.
 
 A clickable row (`onClick`, `to` or `href`) shows a `border.hover` border under the pointer; a plain row does not, and in a clickable `Card` only the row lights up.
 
+### Size
+
+`size` sets the padding. `small`, the default, is a compact 6px, for a row with a cover or
+thumbnail in its corner, whose curve follows the row's (see
+[A cover in the corner](#a-cover-in-the-corner)). `large` is `space.xl`, a large `Card`'s
+body padding, for a row of text only, so its text has room and lines up with the cards
+beside it. `useCornerRadius()` inside a large row subtracts the larger inset.
+
+
 ### Surprising behaviour
 
 - **Not keyboard-reachable.** With `onClick` it still gets no `role="button"`
@@ -34,8 +43,6 @@ A clickable row (`onClick`, `to` or `href`) shows a `border.hover` border under 
   fires for keys bubbling from a focused child, and Space is not
   `preventDefault`ed (the page scrolls). For a keyboard-accessible clickable
   row, put a real control (`Button type="link"`) inside it.
-- Bookplate itself does not use `CardRow`; it is the least-exercised layout
-  primitive here.
 
 ### Link rows
 
@@ -231,6 +238,38 @@ export default function CoverInCorner() {
 }
 ```
 
+### Rows of text
+
+`size="large"` pads a row like a large card's body (`space.xl`), for rows of text
+with nothing in the corner: a list of link rows on the page, each a name and a
+line of detail. The default compact padding is for a row with a cover in its corner.
+
+```tsx
+import { CardRow, MetaLine, Space, Text } from '@korzun/design/component';
+
+const assistants = [
+  { id: 'claude', name: 'Claude', detail: ['Last used 4 hours ago', '9 calls this week'] },
+  { id: 'code', name: 'Claude Code', detail: ['Last used 2 hours ago', '4 calls this week'] },
+];
+
+export default function TextRows() {
+  return (
+    <Space direction="vertical" gap="sm">
+      {assistants.map((a) => (
+        <CardRow key={a.id} size="large" to={`/assistants/${a.id}`} linkLabel={`Open ${a.name}`}>
+          <Space direction="vertical" gap="xs">
+            <Text weight="medium">{a.name}</Text>
+            <Text size="sm" tone="muted">
+              <MetaLine separator="·" items={a.detail} />
+            </Text>
+          </Space>
+        </CardRow>
+      ))}
+    </Space>
+  );
+}
+```
+
 <!-- /generated:examples -->
 
 <!-- generated:props -->
@@ -246,6 +285,7 @@ A row is plain, clickable (`onClick`), or a link (`to` or `href`, which need a `
 | `href` | `string` |  | Render a plain `<a href>` whose overlay covers the row, for a URL outside the app's router. Works without a router. |
 | `linkLabel` | `string` |  | The link's accessible name, required with `to` or `href`: the link has no visible text of its own, so name where it goes ("Open Atlas"). |
 | `onClick` | `() => void` |  | Adds a pointer cursor and a `border.hover` border on hover; fires on click and Enter/Space. The row has no `role` or `tabIndex`, so keys only reach it from a focused child, and Space still scrolls the page. For a keyboard-reachable action, put a real control such as a link `Button` inside; for navigation use `to` instead. |
+| `size` | `'small' \| 'large'` | `'small'` | `small` (default): compact 6px padding, for a row with a cover or thumbnail in its corner. `large`: `space.xl`, a large card's body padding, for a row of text only, so it lines up with the cards beside it and the text has room. |
 | `to` | `string` |  | Render a react-router `<Link>` to this path whose overlay covers the row, so a click anywhere follows it. Needs a router above it. Tab reaches the link before any control in the row. |
 
 <!-- /generated:props -->
@@ -268,6 +308,7 @@ A row is plain, clickable (`onClick`), or a link (`to` or `href`, which need a `
 | `theme.recipe.card.shell.borderColor` | [recipe](../tokens.md#recipe) | [recipe](../tokens.md#recipe) |
 | `theme.recipe.card.shell.borderWidth` | [recipe](../tokens.md#recipe) | [recipe](../tokens.md#recipe) |
 | `theme.recipe.focusRing` | [recipe](../tokens.md#recipe) | [recipe](../tokens.md#recipe) |
+| `theme.space.xl` | `0.75rem` | `0.75rem` |
 | `theme.transition.fast` | `0.1s ease-in` | `0.1s ease-in` |
 | `theme.zIndex.base` | `1` | `1` |
 
@@ -277,6 +318,7 @@ A row is plain, clickable (`onClick`), or a link (`to` or `href`, which need a `
 
 ## Changelog
 
+- **0.18.0** (2026-12-06): New `size` prop. `small`, the default and unchanged, is the compact 6px padding a cover in the corner needs. `large` pads like a large `Card`'s body (`space.xl`), for rows of text only: on the page their text has room and lines up with the cards beside it. `useCornerRadius()` inside a large row subtracts its larger inset. New gallery example, "Rows of text". The `CardRowSize` type is exported. The doc no longer says Bookplate does not use `CardRow`.
 - **0.14.0** (2026-12-02): A clickable surface shows it can be clicked: under the pointer its border turns `border.hover` (with a `transition.fast` border-colour fade, as on `FileDrop`). That means a `CardRow` with `onClick`, `to` or `href`, and a `Card` with `onClick`, `to` or `href`. A plain row or card, and a card with only `onClickHeader` or `isCollapsible`, are unchanged. The rule outranks the shell's `borderColor` at every depth. While the pointer is on a clickable row or card inside a clickable card, only the inner one lights up (`:has()`; a browser without it lights both). Keyboard focus is unchanged: a link surface keeps its focus ring, and hover adds no focus style. Apps that drew this hover themselves (a wrapper `<div>` around a `CardRow`) can drop it. Visual only, no API change.
 - **0.11.0** (2026-12-02): New `useCornerRadius()` (`@korzun/design/component`): called inside a surface, it returns the radius for content in that surface's corner, against its padding on both sides (a cover or thumbnail in a `CardRow`): the surface's radius minus its inset (border plus padding), as a CSS length clamped at `0px`. In a `CardRow` that is `9px` on the page, `1px` in a Card and `0px` deeper. `CardRow`, `Card` (by `size`) and `Alert` now provide their radius and inset to the content, defined once beside the padding that creates them; the nearest surface wins. Inside `Page`, `Modal`, `Popover` or `Surface` it returns the depth radius, and with no surface `radius.md`. No visual change, and no token or padding changes.
 - **0.10.0** (2026-12-01): **Breaking (TypeScript):** `ChipProps`, `CardProps` and `CardRowProps` are now union types (was an interface for Chip, object types for Card and CardRow), so `interface X extends ChipProps` no longer compiles (TS2312); write a `type` intersection instead (`type X = ChipProps & { … }`). Runtime behaviour is unchanged.

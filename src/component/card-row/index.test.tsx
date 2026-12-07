@@ -33,6 +33,31 @@ describe('CardRow', () => {
   });
 });
 
+describe('CardRow size', () => {
+  const paddingOf = (el: Element) => getComputedStyle(el).padding;
+
+  it('is compact by default and pads like a large card body when large', () => {
+    const { container } = renderWithProviders(
+      <>
+        <CardRow>small</CardRow>
+        <CardRow size="large">large</CardRow>
+      </>
+    );
+    const [small, large] = Array.from(container.children);
+    expect(paddingOf(small!)).toBe('6px');
+    expect(paddingOf(large!)).toBe(lightTheme.space.xl);
+  });
+
+  it('a large link row keeps its overlay link', () => {
+    renderWithProviders(
+      <CardRow size="large" to="/atlas" linkLabel="Open Atlas">
+        Atlas
+      </CardRow>
+    );
+    expect(screen.getByRole('link', { name: 'Open Atlas' })).toHaveAttribute('href', '/atlas');
+  });
+});
+
 describe('CardRow corners', () => {
   it('takes the card shell radius (lg), since it sits on the page background', () => {
     const { container } = renderWithProviders(<CardRow>row</CardRow>);
