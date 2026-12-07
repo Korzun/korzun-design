@@ -196,7 +196,7 @@ chosen by nesting depth; see [corners](corners.md).
 | `lineHeight` | `tight` 1, `body` 1.3 | |
 | `letterSpacing` | `caps` 0.06em | Tracking for small uppercase text, such as `Chip size="xs"` |
 | `fontFamily` | `body`, `mono` | |
-| `shadow` | `card`, `cardStack`, `hoverLift`, `dangerStack`, `brandStack`, `glass`, `glassActive` | Floating layers use `hoverLift` |
+| `shadow` | `card`, `cardStack`, `hoverLift`, `dangerStack`, `warningStack`, `brandStack`, `glass`, `glassActive` | Floating layers use `hoverLift` |
 | `transition` | `fast`, `medium`, `slide`, `slow`, `spring` | Values like `'0.2s ease-in'` |
 | `zIndex` | `behind`, `base`, `stack.{lo,md,hi}`, `header`, `sticky`, `toast` | |
 | `breakpoint` | `mobile` (≤640px), `normal` | Media query strings |
@@ -528,7 +528,7 @@ The token object that `useTheme` returns and `createUseStyles` passes to a style
 | `lineHeight` (required) | `{ tight: number; body: number; }` |  |  |
 | `radius` (required) | `{ sm: string; md: string; lg: string; circle: string; pill: string; }` |  |  |
 | `recipe` (required) | `{ input, focusRing, label, spinner, glass, glassHighlight, row, codeBlock, inlineCode, codeColours, modal, card }` |  |  |
-| `shadow` (required) | `{ card, cardStack, hoverLift, dangerStack, brandStack, glass, glassActive }` |  |  |
+| `shadow` (required) | `{ card, cardStack, hoverLift, dangerStack, warningStack, brandStack, glass, glassActive }` |  |  |
 | `space` (required) | `{ xxxs, xxs, xs, sm, md, lg, xl, xxl, xxxl, xxxxl, xxxxxl }` |  |  |
 | `transition` (required) | `{ fast: string; medium: string; slide: string; slow: string; spring: string; }` |  |  |
 | `zIndex` (required) | `{ behind: number; base: number; stack: { … }; header: number; sticky: number; toast: number; }` |  |  |
@@ -559,6 +559,7 @@ This module has no styles of its own.
 
 ## Changelog
 
+- **0.20.0** (2026-12-06): `warning` now works like `danger`. On `default` it keeps the usual fill, no longer the warning chip's tint, with a solid `color.warning` border, a new `color.text.warning` label (`#A16207` in light, 4.9:1 on white, a shade darker than the border), and a new `shadow.warningStack` (the warning colour at 10% in light, as `dangerStack` is red). On `primary` it is a solid `color.warning` fill with dark text, from the new `color.text.onWarning` token. A theme passed to `ThemeProvider` in full now needs the three new tokens.
 - **0.16.0** (2026-12-04): New label tone `collection`, for a named, ordered list a thing has a place in (a reading list such as "The 100 Best Novels"), so it no longer has to borrow `subject` and look like a keyword. Olive (light text `#5b6c02`, dark `#b5c87d`), in the widest gap between the label hues: between `subject`'s amber and `author`'s green, far from `series`' blue, so the three read as different kinds in one suggestion list or row of filter chips. Text holds 4.5:1 on its tint over `bg.page`, `bg.card` and `bg.cardHeader` in both modes. No existing tone changes colour.
 - **0.16.0** (2026-12-04): New `labelTone(hue)`: builds a label tone for both modes from one OKLCH hue by a fixed rule (light text as light as 4.5:1 allows at chroma 0.13, tint 0.08 and border 0.22; dark text at lightness 0.80, chroma 0.10, tint 0.16 and border 0.30 of a mid-tone), which every hue passes. `collection` is `labelTone(120)`. An app adds a label tone of its own by passing it through `ThemeProvider extend` under `color.chip` and augmenting the new exported `ChipTones` interface (what `theme.color.chip` and `ChipTone` are now drawn from); `Chip`, `ChipsInput` and `Timeline` then take it. Also exported: `ChipColourway` (`{ text, bg, border }`) and `LabelTone` (`{ light, dark }`). Before, the tone list was closed. See "Adding a label tone" in the theme docs.
 - **0.10.0** (2026-12-01): New token `letterSpacing.caps` (`0.06em`), the tracking for small uppercase text, in both modes and overridable through `extend`.

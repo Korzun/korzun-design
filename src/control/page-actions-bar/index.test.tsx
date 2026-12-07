@@ -25,9 +25,8 @@ describe('PageActionsBar', () => {
         ]}
       />
     );
-    const bg = (name: string) =>
-      getComputedStyle(screen.getByRole('button', { name })).backgroundColor;
-    expect(bg('Revoked')).not.toBe(bg('Plain'));
+    const color = (name: string) => getComputedStyle(screen.getByRole('button', { name })).color;
+    expect(color('Revoked')).not.toBe(color('Plain'));
   });
 
   it('renders a primary item with `to` as a link and an overflow one as a menu link', async () => {

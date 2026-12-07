@@ -16,7 +16,7 @@ Surfaces, text, borders and state colours, mode-aware. Keys are grouped as follo
 - `color.gray`: primitive palette, steps `50 100 150 200 300 400 500 600 700 900`. Identical in both modes.
 - `color.blue`: primitive palette, steps `50 100 200 300 400 500 600 700 800`. Identical in both modes.
 - `color.red`: primitive palette, steps `50 100 300 400 500 600 700`. Identical in both modes.
-- `color.text`: `primary secondary muted faint onPrimary onDanger description`
+- `color.text`: `primary secondary muted faint onPrimary onDanger onWarning danger warning description`
 - `color.bg`: `page card cardHeader track switchOff input footer glass glassFallback glassActive selected hover success placeholder`. `track` must read against both `page` and `card`; `switchOff` is an unchecked Switch track, 3:1 on `page`, `card` and `cardHeader`; `hover` is a translucent scrim; `glass*` feed `recipe.glass`.
 - `color.border`: `default strong light focus hover danger glass glassActive faint loading success section`. `light` is the hairline rule inside a card or between rows, a step on `page` and `card` in both modes (dark 1.24:1 and 1.39:1, light 1.15:1 and 1.21:1).
 - `color.success`, `color.warning`, `color.info`: a single value each.
@@ -59,7 +59,7 @@ Two values: `tight` (1) and `body` (1.3).
 
 ## shadow
 
-Mode-aware elevation. `card` is a soft one-pixel shadow (defined, with no consumer outside the theme); `cardStack`, `dangerStack` and `brandStack` are the hard `0px 2px 0px` offset shadows for cards and buttons; `hoverLift` is the elevation of floating surfaces (the toast and the select and chips-input dropdowns); `glass` and `glassActive` belong to `recipe.glass` and `recipe.glassHighlight`. Keys: `card cardStack hoverLift dangerStack brandStack glass glassActive`.
+Mode-aware elevation. `card` is a soft one-pixel shadow (defined, with no consumer outside the theme); `cardStack`, `dangerStack`, `warningStack` and `brandStack` are the hard `0px 2px 0px` offset shadows for cards and buttons; `hoverLift` is the elevation of floating surfaces (the toast and the select and chips-input dropdowns); `glass` and `glassActive` belong to `recipe.glass` and `recipe.glassHighlight`. Keys: `card cardStack hoverLift dangerStack warningStack brandStack glass glassActive`.
 
 ## transition
 

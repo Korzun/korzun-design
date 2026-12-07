@@ -103,8 +103,12 @@ export interface Theme {
       faint: string;
       onPrimary: string;
       onDanger: string;
+      /** Text on a solid `warning` fill (a primary warning Button): dark, at least 4.5:1 on it in both themes. */
+      onWarning: string;
       /** Error and danger text on a surface (not a fill): at least 4.5:1 on `bg.page`, `bg.card` and `bg.cardHeader`. */
       danger: string;
+      /** Warning text on a surface (not a fill), such as a `warning` Button's label: at least 4.5:1 on `bg.page`, `bg.card` and `bg.cardHeader`. */
+      warning: string;
       description: string;
     };
     bg: {
@@ -254,6 +258,7 @@ export interface Theme {
     cardStack: string;
     hoverLift: string;
     dangerStack: string;
+    warningStack: string;
     brandStack: string;
     glass: string;
     glassActive: string;
@@ -340,7 +345,9 @@ function buildTheme(mode: ThemeMode): Theme {
       faint: gray[500],
       onPrimary: '#FFFFFF',
       onDanger: '#FFFFFF',
+      onWarning: '#1C1917',
       danger: '#B42318',
+      warning: '#A16207',
       description: '#585863',
     },
     bg: {
@@ -458,7 +465,9 @@ function buildTheme(mode: ThemeMode): Theme {
       faint: '#6E7480',
       onPrimary: '#FFFFFF',
       onDanger: '#FFFFFF',
+      onWarning: '#1C1917',
       danger: red[400],
+      warning: '#FDE047',
       description: '#A8ADB6',
     },
     bg: {
@@ -658,6 +667,7 @@ function buildTheme(mode: ThemeMode): Theme {
     cardStack: `0px 2px 0px ${applyTransparency('#D9D9D9', 0.2)}`,
     hoverLift: '0 2px 8px rgba(0,0,0,0.15)',
     dangerStack: `0px 2px 0px ${applyTransparency('#FF4D4F', 0.1)}`,
+    warningStack: `0px 2px 0px ${applyTransparency('#CA8A04', 0.1)}`,
     brandStack: `0px 2px 0px ${applyTransparency('#1777FF', 0.2)}`,
     glass: `0 8px 32px ${applyTransparency('#000', 0.12)}`,
     glassActive: `0 2px 6px ${applyTransparency('#000', 0.12)}`,
@@ -668,6 +678,7 @@ function buildTheme(mode: ThemeMode): Theme {
     cardStack: `0px 2px 0px ${applyTransparency('#000', 0.4)}`,
     hoverLift: '0 2px 8px rgba(0,0,0,0.6)',
     dangerStack: `0px 2px 0px ${applyTransparency('#000', 0.4)}`,
+    warningStack: `0px 2px 0px ${applyTransparency('#000', 0.4)}`,
     brandStack: `0px 2px 0px ${applyTransparency('#000', 0.4)}`,
     glass: `0 8px 32px ${applyTransparency('#000', 0.5)}`,
     glassActive: `0 2px 6px ${applyTransparency('#000', 0.5)}`,

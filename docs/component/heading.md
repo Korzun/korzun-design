@@ -291,8 +291,10 @@ Also accepts: `HTMLAttributes`.
 | `theme.color.text.muted` | `#6E6E6E` | `#9CA1AB` |
 | `theme.color.text.onDanger` | `#FFFFFF` | `#FFFFFF` |
 | `theme.color.text.onPrimary` | `#FFFFFF` | `#FFFFFF` |
+| `theme.color.text.onWarning` | `#1C1917` | `#1C1917` |
 | `theme.color.text.primary` | `#111` | `#F5F5F7` |
 | `theme.color.text.secondary` | `#5A6375` | `#C8CBD2` |
+| `theme.color.text.warning` | `#A16207` | `#FDE047` |
 | `theme.fontFamily.mono` | `'Cascadia Code', 'Fira Code', monospace` | `'Cascadia Code', 'Fira Code', monospace` |
 | `theme.fontSize.lg` | `1rem` | `1rem` |
 | `theme.fontSize.md` | `0.875rem` | `0.875rem` |

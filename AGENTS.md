@@ -82,8 +82,8 @@ Every component exports its props type as `<Name>Props` (`ButtonProps`,
    `dashed`), not the HTML attribute. For a submit button use `submit` (and
    `form="id"` when the button is outside its form). `onClick` is ignored on a
    submit button. `danger` (on `default` or `primary`) marks a destructive
-   action; `warning` (on `default`) is a button that reports a state, such as
-   "Revoked", not an action. There is no `success`. **Navigation is `to` (or `href`), never `onClick`
+   action; `warning` (on `default` or `primary`) is a button that reports a state,
+   such as "Revoked", not an action. There is no `success`. **Navigation is `to` (or `href`), never `onClick`
    with `navigate()`,** so the link is an `<a>` and middle-click and
    open-in-new-tab work: on `Button`, `TextLink`, `Chip`, `Card` and `CardRow`,
    `Menu` items (which take only `to`), `PageFooterActions` items and page

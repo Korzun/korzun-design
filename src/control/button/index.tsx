@@ -32,7 +32,9 @@ type ButtonBaseProps = React.PropsWithChildren<{
   /** Red treatment for destructive actions, on `default` or `primary`. */
   danger?: boolean;
   /**
-   * The warning chip's yellow (its tint, border and text), on `default` only: a
+   * Marks a button that reports a state, as `danger` marks a destructive one:
+   * on `default`, `text.warning` text and a `color.warning` border on the usual fill;
+   * on `primary`, a solid `color.warning` fill with `text.onWarning`. For a
    * button that reports a state the user should know about and opens more on
    * it, such as "Revoked". Not for an action; with `danger`, `danger` wins.
    */

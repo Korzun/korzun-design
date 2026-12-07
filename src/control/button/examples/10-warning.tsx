@@ -1,5 +1,5 @@
 /** Warning
- * `warning` gives a `default` button the warning chip's yellow, for a button that
+ * `warning` gives a `default` button yellow text and border (a `primary` one a solid yellow fill), for a button that
  * reports a state and opens more on it, such as an assistant's "Revoked" in the
  * page header, where the live one had Revoke. It is not for actions.
  */
