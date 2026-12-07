@@ -46,6 +46,19 @@ describe('useCornerRadius', () => {
     expect(corner()).toBe('9px');
   });
 
+  it('a large CardRow on the page subtracts its larger inset: 16px − (1px + space.xl)', () => {
+    renderWithProviders(
+      <Page>
+        <CardRow size="large">
+          <Corner />
+        </CardRow>
+      </Page>
+    );
+    expect(corner()).toBe(
+      `max(0px, ${lightTheme.radius.lg} - ${sumLengths('1px', lightTheme.space.xl)})`
+    );
+  });
+
   it('is 1px in a CardRow inside a Card: 8px − 7px', () => {
     renderWithProviders(
       <Page>

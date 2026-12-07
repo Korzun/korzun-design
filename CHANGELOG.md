@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.18.0 — 2026-12-06
+
+- [CardRow] New `size` prop. `small`, the default and unchanged, is the compact 6px padding a cover in the corner needs. `large` pads like a large `Card`'s body (`space.xl`), for rows of text only: on the page their text has room and lines up with the cards beside it. `useCornerRadius()` inside a large row subtracts its larger inset. New gallery example, "Rows of text". The `CardRowSize` type is exported. The doc no longer says Bookplate does not use `CardRow`.
+
 ## 0.17.1 — 2026-12-06
 
 - [Modal, ConfirmModal, useModal] Closing a dialog with the pointer (a Cancel or Done click, a backdrop click) gives focus back to the opener without a focus ring. `close()` returns focus by script, which Safari rings as if it came from the keyboard, so a link Button that opened a dialog showed a ring after a plain click on Cancel; the hook now focuses the opener again with `focusVisible: false` (Safari 18.4+, Chromium, Firefox). Closed from the keyboard (Escape, Enter on a button), the ring stays, so a keyboard user still sees where focus went. The opener sees one extra blur and focus pair on a pointer close. A real-browser test (`modal.layout.test.tsx`) covers both. No API change.

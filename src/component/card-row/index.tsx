@@ -11,9 +11,15 @@ import {
   SurfaceDepthProvider,
   useSurfaceDepth,
 } from '../surface/index.js';
-import { cardRowInset, useStyle } from './style.js';
+import { cardRowInset, type CardRowSize, useStyle } from './style.js';
 
 type CardRowBaseProps = {
+  /**
+   * `small` (default): compact 6px padding, for a row with a cover or thumbnail in
+   * its corner. `large`: `space.xl`, a large card's body padding, for a row of text
+   * only, so it lines up with the cards beside it and the text has room.
+   */
+  size?: CardRowSize;
   /** Row content. It sits one surface level deeper than the row. Controls in it stay above a link row's overlay and keep their own clicks. */
   children?: ReactNode;
 };
@@ -60,13 +66,14 @@ export type CardRowProps = CardRowBaseProps &
       }
   );
 
-/** A compact bordered row; its corners follow where it sits. Content in its corner takes `useCornerRadius()`. */
+/** A bordered row, compact or (`size="large"`) roomy; its corners follow where it sits. Content in its corner takes `useCornerRadius()`. */
 export const CardRow = ({
   children,
   external = false,
   href,
   linkLabel,
   onClick,
+  size = 'small',
   to,
 }: CardRowProps) => {
   const styles = useStyle();
@@ -98,6 +105,7 @@ export const CardRow = ({
         [styles.clickable]: onClick !== undefined,
         [styles.linked]: linked,
         [styles.hoverable]: hoverable,
+        [styles.large]: size === 'large',
       })}
       {...hoverSurfaceProps(hoverable)}
       onClick={onClick}
@@ -118,7 +126,7 @@ export const CardRow = ({
       <SurfaceDepthProvider
         depth={depth + 1}
         cornerRadius={radiusForDepth(theme.radius, depth)}
-        cornerInset={cardRowInset(theme)}
+        cornerInset={cardRowInset(theme, size)}
       >
         {children}
       </SurfaceDepthProvider>

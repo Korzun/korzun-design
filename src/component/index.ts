@@ -4,6 +4,7 @@ export { Divider, type DividerAlign, type DividerProps } from './divider/index.j
 export { Code, type CodeProps } from './code/index.js';
 export { CodeBlock, type CodeBlockProps } from './code-block/index.js';
 export { CardRow, type CardRowProps } from './card-row/index.js';
+export type { CardRowSize } from './card-row/style.js';
 export { Chip, type ChipProps, type ChipTone } from './chip/index.js';
 export { CollapsibleSection, type CollapsibleSectionProps } from './collapsible-section/index.js';
 export { DocumentTitleProvider, type DocumentTitleProviderProps } from './document-title/index.js';
