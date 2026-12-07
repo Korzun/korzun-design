@@ -16,6 +16,20 @@ function makeItems(): PageActionItem[] {
 }
 
 describe('PageActionsBar', () => {
+  it('passes warning to the Button of a primary item', () => {
+    renderWithProviders(
+      <PageActionsBar
+        items={[
+          { label: 'Revoked', onClick: vi.fn(), primary: true, warning: true },
+          { label: 'Plain', onClick: vi.fn(), primary: true },
+        ]}
+      />
+    );
+    const bg = (name: string) =>
+      getComputedStyle(screen.getByRole('button', { name })).backgroundColor;
+    expect(bg('Revoked')).not.toBe(bg('Plain'));
+  });
+
   it('renders a primary item with `to` as a link and an overflow one as a menu link', async () => {
     const user = userEvent.setup();
     renderWithProviders(

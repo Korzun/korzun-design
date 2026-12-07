@@ -167,6 +167,28 @@ export const useStyle = createUseStyles((theme: Theme) => ({
       },
       '&$disabled': { cursor: 'not-allowed', filter: 'saturate(0)' },
     },
+    // `warning`: the warning chip's colourway, so it reads as the same state.
+    '&$warning': {
+      color: theme.color.chip.warning.text,
+      backgroundColor: theme.color.chip.warning.bg,
+      borderColor: theme.color.chip.warning.border,
+      '&:focus': {
+        color: theme.color.chip.warning.text,
+        borderColor: theme.color.chip.warning.border,
+        outlineColor: applyTransparency(theme.color.warning, 0.5),
+        boxShadow: `0px 2px 0px transparent`,
+      },
+      '&:hover': {
+        color: theme.color.chip.warning.text,
+        borderColor: theme.color.warning,
+        outlineColor: 'transparent',
+      },
+      '&:active': {
+        color: theme.color.chip.warning.text,
+        borderColor: theme.color.warning,
+      },
+      '&$disabled': { cursor: 'not-allowed', filter: 'saturate(0)' },
+    },
   },
 
   [ButtonType.Dashed]: {
@@ -392,6 +414,7 @@ export const useStyle = createUseStyles((theme: Theme) => ({
     flexShrink: 0,
   },
   danger: {},
+  warning: {},
   disabled: { opacity: 0.5 },
   loading: {},
   spinner: {

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.19.0 — 2026-12-06
+
+- [Button, PageActionsBar] New `warning` on `Button` (`default` type): the warning chip's yellow (its tint, border and text), for a button that reports a state rather than acting and opens more on it, such as "Revoked". With `danger`, `danger` wins. `PageActionItem` takes `warning` too, which `PageActionsBar` passes to a primary item's Button; menus ignore it, so on a phone, where every page action is in the menu, the item shows as plain text. New gallery example, "Warning".
+
 ## 0.18.0 — 2026-12-06
 
 - [CardRow] New `size` prop. `small`, the default and unchanged, is the compact 6px padding a cover in the corner needs. `large` pads like a large `Card`'s body (`space.xl`), for rows of text only: on the page their text has room and lines up with the cards beside it. `useCornerRadius()` inside a large row subtracts its larger inset. New gallery example, "Rows of text". The `CardRowSize` type is exported. The doc no longer says Bookplate does not use `CardRow`.

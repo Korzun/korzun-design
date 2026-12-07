@@ -533,6 +533,24 @@ describe('Button as a link', () => {
     expect(screen.getByTestId('where')).toHaveTextContent('/books');
   });
 
+  it('warning takes the warning chip tint, and danger wins over it', () => {
+    renderWithProviders(
+      <>
+        <Button>Plain</Button>
+        <Button warning>Revoked</Button>
+        <Button danger>Delete</Button>
+        <Button danger warning>
+          Both
+        </Button>
+      </>
+    );
+    const style = (name: string) => getComputedStyle(screen.getByRole('button', { name }));
+    expect(style('Revoked').backgroundColor).not.toBe(style('Plain').backgroundColor);
+    expect(style('Revoked').color).not.toBe(style('Plain').color);
+    expect(style('Both').color).toBe(style('Delete').color);
+    expect(style('Both').backgroundColor).toBe(style('Delete').backgroundColor);
+  });
+
   it('draws no underline on a link button, whatever its type', () => {
     renderWithProviders(
       <>
