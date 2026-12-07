@@ -2,7 +2,7 @@
 
 ## 0.20.0 — 2026-12-06
 
-- [Button, theme] `warning` now works like `danger`. On `default` it keeps the usual fill, no longer the warning chip's tint, with a solid `color.warning` border, a new `color.text.warning` label (`#A16207` in light, 4.9:1 on white, a shade darker than the border), and a new `shadow.warningStack` (the warning colour at 10% in light, as `dangerStack` is red). On `primary` it is a solid `color.warning` fill with dark text, from the new `color.text.onWarning` token. A theme passed to `ThemeProvider` in full now needs the three new tokens.
+- [Button, lightTheme, darkTheme] `warning` now works like `danger`. On `default` it keeps the usual fill, no longer the warning chip's tint, with a solid `color.warning` border, a new `color.text.warning` label (`#A16207` in light, 4.9:1 on white, a shade darker than the border), and a new `shadow.warningStack` (the warning colour at 10% in light, as `dangerStack` is red). On `primary` it is a solid `color.warning` fill with dark text, from the new `color.text.onWarning` token. A theme passed to `ThemeProvider` in full now needs the three new tokens.
 
 ## 0.19.0 — 2026-12-06
 

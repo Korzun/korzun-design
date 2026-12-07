@@ -247,7 +247,7 @@ One page action, shared by `PageActionsBar` and `PageActionsMenu`: an action (`o
 | `primary` | `boolean` |  | `PageActionsBar` only: render as an inline Button instead of in the overflow menu; `PageActionsMenu` ignores it. |
 | `separatorBefore` | `boolean` |  | Divider above this item. Ignored on the first item. |
 | `to` | `string` |  | Router path. Renders a react-router `<Link>`, so middle-click and open-in-new-tab work. Needs a router above the Menu; a Menu of action items only does not. |
-| `warning` | `boolean` |  | `PageActionsBar` primary items only: the warning chip's yellow text and border, for an item that reports a state (see Button `warning`). Menus ignore it. |
+| `warning` | `boolean` |  | `PageActionsBar` primary items only: yellow text and border, for an item that reports a state (see Button `warning`). Menus ignore it. |
 
 <!-- /generated:props -->
 
