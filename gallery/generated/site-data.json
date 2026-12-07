@@ -1,5 +1,5 @@
 {
-  "version": "0.17.1",
+  "version": "0.18.0",
   "modules": [
     {
       "id": "component/card",
@@ -656,6 +656,14 @@
         }
       ],
       "changelog": [
+        {
+          "version": "0.18.0",
+          "date": "2026-12-06",
+          "tags": [
+            "CardRow"
+          ],
+          "text": "New `size` prop. `small`, the default and unchanged, is the compact 6px padding a cover in the corner needs. `large` pads like a large `Card`'s body (`space.xl`), for rows of text only: on the page their text has room and lines up with the cards beside it. `useCornerRadius()` inside a large row subtracts its larger inset. New gallery example, \"Rows of text\". The `CardRowSize` type is exported. The doc no longer says Bookplate does not use `CardRow`."
+        },
         {
           "version": "0.14.0",
           "date": "2026-12-02",
@@ -17721,6 +17729,20 @@
     }
   ],
   "changelog": [
+    {
+      "version": "0.18.0",
+      "date": "2026-12-06",
+      "entries": [
+        {
+          "version": "0.18.0",
+          "date": "2026-12-06",
+          "tags": [
+            "CardRow"
+          ],
+          "text": "New `size` prop. `small`, the default and unchanged, is the compact 6px padding a cover in the corner needs. `large` pads like a large `Card`'s body (`space.xl`), for rows of text only: on the page their text has room and lines up with the cards beside it. `useCornerRadius()` inside a large row subtracts its larger inset. New gallery example, \"Rows of text\". The `CardRowSize` type is exported. The doc no longer says Bookplate does not use `CardRow`."
+        }
+      ]
+    },
     {
       "version": "0.17.1",
       "date": "2026-12-06",
