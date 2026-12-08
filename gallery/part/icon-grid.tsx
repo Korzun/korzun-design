@@ -40,7 +40,7 @@ const useStyle = createUseStyles((theme: Theme) => ({
   },
 }));
 
-/** Every icon in `@korzun/design/icon`, each with its name and a button copying its import. */
+/** Every icon in `@korzun/design/icon` (the spinner and emoji icons; Tabler's are in `icon/outline` and `icon/filled`), each with its name and a button copying its import. */
 export const IconGrid = () => {
   const styles = useStyle();
   return (

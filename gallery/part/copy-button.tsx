@@ -1,5 +1,5 @@
 import { Button } from '@korzun/design/control';
-import { CheckIcon } from '@korzun/design/icon';
+import { CheckFilledIcon } from '@korzun/design/icon/filled';
 import { createUseStyles, type Theme } from '@korzun/design/theme';
 import { useEffect, useRef, useState } from 'react';
 
@@ -27,7 +27,7 @@ const RESET_MS = 2000;
 export type CopyButtonProps = {
   /** The exact text put on the clipboard. */
   text: string;
-  /** The idle button's accessible name ("Copy CheckIcon import", "Copy Basic code"); it reads "Copy". */
+  /** The idle button's accessible name ("Copy CheckFilledIcon import", "Copy Basic code"); it reads "Copy". */
   label: string;
 };
 
@@ -77,7 +77,7 @@ export const CopyButton = ({ text, label }: CopyButtonProps) => {
         type="text"
         // The label is the name while idle; the changing text names it after.
         ariaLabel={state === 'idle' ? label : undefined}
-        prefix={state === 'done' ? CheckIcon : undefined}
+        prefix={state === 'done' ? CheckFilledIcon : undefined}
         className={styles.button}
         onClick={copy}
       >

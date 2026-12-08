@@ -3,7 +3,7 @@
  */
 import { Space } from '@korzun/design/component';
 import { CopyField } from '@korzun/design/control';
-import { KeyIcon } from '@korzun/design/icon';
+import { KeyIcon } from '@korzun/design/icon/outline';
 
 export default function StackedPrefix() {
   return (

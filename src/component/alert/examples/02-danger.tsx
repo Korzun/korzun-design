@@ -4,11 +4,11 @@
  * announced as `role="alert"`, so mount them when the problem happens.
  */
 import { Alert } from '@korzun/design/component';
-import { AlertOctagonIcon } from '@korzun/design/icon';
+import { AlertOctagonFilledIcon } from '@korzun/design/icon/filled';
 
 export default function Danger() {
   return (
-    <Alert tone="danger" title="Upload failed" Icon={AlertOctagonIcon}>
+    <Alert tone="danger" title="Upload failed" Icon={AlertOctagonFilledIcon}>
       The file is larger than 20 MB.
     </Alert>
   );

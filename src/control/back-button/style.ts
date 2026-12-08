@@ -17,7 +17,7 @@ export const useStyle = createUseStyles((theme: Theme) => ({
     userSelect: 'none',
     '-webkit-user-select': 'none',
   },
-  // ChevronIcon points right by default; rotate to point left ("back").
+  // ChevronRightIcon points right by default; rotate to point left ("back").
   icon: {
     transform: 'rotate(180deg)',
   },

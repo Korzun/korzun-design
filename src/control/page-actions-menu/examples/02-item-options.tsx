@@ -8,7 +8,7 @@
  */
 import { Space, Text } from '@korzun/design/component';
 import { PageActionsMenu } from '@korzun/design/control';
-import { BookIcon } from '@korzun/design/icon';
+import { Book2Icon } from '@korzun/design/icon/outline';
 import { useState } from 'react';
 
 export default function ItemOptions() {
@@ -25,7 +25,7 @@ export default function ItemOptions() {
             onClick: () => setChosen('Read'),
             primary: true,
             align: 'leading',
-            Icon: BookIcon,
+            Icon: Book2Icon,
           },
           {
             label: 'Download',

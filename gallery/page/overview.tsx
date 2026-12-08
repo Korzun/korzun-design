@@ -1,6 +1,7 @@
 import { EmptyState, Heading, Page, Space } from '@korzun/design/component';
 import { Button, TextInput } from '@korzun/design/control';
-import { CircleXIcon, SearchIcon } from '@korzun/design/icon';
+import { CircleXFilledIcon } from '@korzun/design/icon/filled';
+import { SearchIcon } from '@korzun/design/icon/outline';
 import { createUseStyles, type Theme } from '@korzun/design/theme';
 import { useRef, useState } from 'react';
 
@@ -43,7 +44,7 @@ const SearchBox = ({ value, onChange }: { value: string; onChange: (v: string) =
           value === ''
             ? undefined
             : {
-                icon: CircleXIcon,
+                icon: CircleXFilledIcon,
                 ariaLabel: 'Clear search',
                 action: () => {
                   onChange('');

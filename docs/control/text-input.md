@@ -355,7 +355,7 @@ export default function FormInCard() {
 ```tsx
 import { Space, Text } from '@korzun/design/component';
 import { TextInput } from '@korzun/design/control';
-import { CircleXIcon } from '@korzun/design/icon';
+import { CircleXFilledIcon } from '@korzun/design/icon/filled';
 import { useState } from 'react';
 
 export default function Action() {
@@ -367,7 +367,11 @@ export default function Action() {
         label="Search"
         value={query}
         onChange={setQuery}
-        action={{ icon: CircleXIcon, ariaLabel: 'Clear search', action: () => setQuery(undefined) }}
+        action={{
+          icon: CircleXFilledIcon,
+          ariaLabel: 'Clear search',
+          action: () => setQuery(undefined),
+        }}
       />
       <Text tone="muted">Query: {query === undefined ? 'none' : `“${query}”`}</Text>
     </Space>
@@ -410,7 +414,8 @@ export default function WithoutLabel() {
 ```tsx
 import { Space, Text } from '@korzun/design/component';
 import { TextInput } from '@korzun/design/control';
-import { CircleXIcon, SearchIcon } from '@korzun/design/icon';
+import { CircleXFilledIcon } from '@korzun/design/icon/filled';
+import { SearchIcon } from '@korzun/design/icon/outline';
 import { useState } from 'react';
 
 export default function SearchField() {
@@ -427,7 +432,11 @@ export default function SearchField() {
         action={
           query === undefined
             ? undefined
-            : { icon: CircleXIcon, ariaLabel: 'Clear search', action: () => setQuery(undefined) }
+            : {
+                icon: CircleXFilledIcon,
+                ariaLabel: 'Clear search',
+                action: () => setQuery(undefined),
+              }
         }
       />
       <Text tone="muted">Query: {query === undefined ? 'none' : `“${query}”`}</Text>
@@ -448,7 +457,8 @@ row without styling the input.
 ```tsx
 import { Space } from '@korzun/design/component';
 import { TextInput } from '@korzun/design/control';
-import { CircleXIcon, SearchIcon } from '@korzun/design/icon';
+import { CircleXFilledIcon } from '@korzun/design/icon/filled';
+import { SearchIcon } from '@korzun/design/icon/outline';
 import { useState } from 'react';
 
 export default function ErrorHelpDisabled() {
@@ -489,7 +499,7 @@ export default function ErrorHelpDisabled() {
         ariaLabel="Search"
         value="dune"
         prefix={SearchIcon}
-        action={{ icon: CircleXIcon, action: () => {}, ariaLabel: 'Clear' }}
+        action={{ icon: CircleXFilledIcon, action: () => {}, ariaLabel: 'Clear' }}
         error="No results"
         fullWidth
       />

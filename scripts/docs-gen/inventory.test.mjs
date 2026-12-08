@@ -42,7 +42,7 @@ test('nav-types join nav-desktop only', () => {
 });
 
 test('single-module areas', () => {
-  assert.ok(byId('icon').values.includes('CheckIcon'));
+  assert.ok(byId('icon').values.includes('SpinnerIcon'));
   assert.ok(byId('theme').values.includes('createUseStyles'));
   assert.equal(byId('toast').docPath, 'docs/toast.md');
   assert.equal(byId('icon').dtsDir, 'dist/icon');

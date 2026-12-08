@@ -2,7 +2,7 @@
  * A chip takes any children and stays one line, with the × beside the label. A "Key value" filter is a `<Space as="span" gap="xs">` of a bold `Text` and the value. An icon in the label is 14px, lowered by `space.xxs` with `-space.xxs` block margins, so it sits on the text without making the chip taller. Icons take a `className`, not a `style`. An `xs` tag takes text only.
  */
 import { Chip, Space, Text } from '@korzun/design/component';
-import { BookIcon, UserIcon } from '@korzun/design/icon';
+import { Book2Icon, UserIcon } from '@korzun/design/icon/outline';
 import { createUseStyles, type Theme } from '@korzun/design/theme';
 import { useState } from 'react';
 
@@ -41,7 +41,7 @@ export default function RichLabels() {
       </Space>
       <Space wrap>
         <Chip tone="book" onClick={() => setLast('opened the book')}>
-          <BookIcon aria-hidden width={14} height={14} className={classes.icon} /> A Wizard of
+          <Book2Icon aria-hidden width={14} height={14} className={classes.icon} /> A Wizard of
           Earthsea
         </Chip>
         <Chip

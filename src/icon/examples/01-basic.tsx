@@ -3,12 +3,12 @@
  */
 import { Space, Text } from '@korzun/design/component';
 import { Button } from '@korzun/design/control';
-import { AlertOctagonIcon, CheckIcon } from '@korzun/design/icon';
+import { AlertOctagonFilledIcon, CheckFilledIcon } from '@korzun/design/icon/filled';
 import { useState } from 'react';
 
 export default function Basic() {
   const [valid, setValid] = useState(true);
-  const Icon = valid ? CheckIcon : AlertOctagonIcon;
+  const Icon = valid ? CheckFilledIcon : AlertOctagonFilledIcon;
   return (
     <Space direction="vertical" gap="md" align="start">
       <Text size="sm" tone="muted">

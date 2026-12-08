@@ -1,6 +1,6 @@
 /** Preview */
 import { Combobox } from '@korzun/design/control';
-import { SearchIcon } from '@korzun/design/icon';
+import { SearchIcon } from '@korzun/design/icon/outline';
 
 export default function Preview() {
   return (

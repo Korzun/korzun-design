@@ -1,5 +1,5 @@
 import { useSurfaceDepth } from '../../component/surface/index.js';
-import { RowRemoveIcon } from '../../icon/index.js';
+import { RowRemoveIcon } from '../../icon/outline/index.js';
 import { Button } from '../button/index.js';
 import { NumberInput } from '../number-input/index.js';
 import { TextInput } from '../text-input/index.js';

@@ -2,7 +2,7 @@ import { screen, within } from '@testing-library/react';
 import { createRef } from 'react';
 import { describe, expect, it } from 'vitest';
 
-import { CheckIcon } from '../../icon/index.js';
+import { CheckFilledIcon } from '../../icon/filled/index.js';
 import { renderWithProviders } from '../../test-utils.js';
 import { darkTheme, lightTheme } from '../../theme/theme.js';
 import { Timeline } from './index.js';
@@ -17,7 +17,7 @@ const channels = (color: string): number[] => {
 const items = [
   { key: 'a', title: 'Published', meta: '2 hours ago', description: 'Went live on the site.' },
   { key: 'b', title: 'Reviewed', tone: 'success' as const },
-  { key: 'c', title: 'Drafted', tone: 'warning' as const, icon: CheckIcon },
+  { key: 'c', title: 'Drafted', tone: 'warning' as const, icon: CheckFilledIcon },
 ];
 
 describe('Timeline', () => {
@@ -126,7 +126,7 @@ describe('Timeline', () => {
         title: 'Imported',
         branches: [
           { key: 'x', title: 'From Kobo', description: 'Progress moved.' },
-          { key: 'y', title: 'From Calibre', icon: CheckIcon },
+          { key: 'y', title: 'From Calibre', icon: CheckFilledIcon },
         ],
       },
     ];

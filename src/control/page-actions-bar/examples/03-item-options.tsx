@@ -6,7 +6,7 @@
  */
 import { Space, Text } from '@korzun/design/component';
 import { PageActionsBar } from '@korzun/design/control';
-import { BookIcon } from '@korzun/design/icon';
+import { Book2Icon } from '@korzun/design/icon/outline';
 import { useState } from 'react';
 
 export default function ItemOptions() {
@@ -20,7 +20,7 @@ export default function ItemOptions() {
           { label: 'Edit', onClick: () => setChosen('Edit'), primary: true },
           { label: 'Publish', onClick: () => setChosen('Publish'), primary: true, disabled: true },
           { label: 'Remove', onClick: () => setChosen('Remove'), primary: true, danger: true },
-          { label: 'Read online', onClick: () => setChosen('Read online'), Icon: BookIcon },
+          { label: 'Read online', onClick: () => setChosen('Read online'), Icon: Book2Icon },
           {
             label: 'Download',
             onClick: () => setChosen('Download'),

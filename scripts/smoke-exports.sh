@@ -19,6 +19,7 @@ if tar -tzf "${tarballs[0]}" | grep -E '\.test\.[cm]?[jt]sx?$'; then
 fi
 listing="$(tar -tzf "${tarballs[0]}")"
 grep -qx 'package/AGENTS.md' <<<"$listing" || { echo "smoke: tarball is missing AGENTS.md"; exit 1; }
+grep -qx 'package/src/icon/TABLER-LICENSE' <<<"$listing" || { echo "smoke: tarball is missing Tabler's MIT licence"; exit 1; }
 while IFS= read -r doc; do
   grep -qx "package/$doc" <<<"$listing" || { echo "smoke: tarball is missing $doc"; exit 1; }
 done < <(find docs -name '*.md' -not -path 'docs/superpowers/*' | sort)
@@ -69,7 +70,9 @@ import { applyTransparency } from '@korzun/design';
 import { Space, DocumentTitleProvider, Alert, Code, Page, Surface, Table, CodeBlock, MetaLine, Timeline, StickyBar, Lightbox, ProgressBar, PullToRefreshIndicator, useSurfaceRadius, type ProgressBarProps, type PullToRefreshIndicatorProps, type LightboxProps, type AlertProps, type AlertTone, type CardProps, type CodeBlockProps, type CodeProps, type ErrorMessageProps, type HeadingProps, type Gap, type SpaceProps, type MetaLineItem, type MetaLinePair, type TimelineItem, type StickyBarProps, type TimelineProps, type SpinnerProps, type TableColumn, type TableProps, type ChipProps, type ChipTone, type TextProps, type DocumentTitleProviderProps, type PageProps, NavDesktop, NAV_DESKTOP_MOBILE_HEIGHT, type NavDesktopProps, type NavIconItem, type NavItem } from '@korzun/design/component';
 import { Anchor, Button, Checkbox, CheckboxGroup, Combobox, CopyField, CopyFieldList, FileDrop, defaultRejectionMessage, Menu, Modal, PickList, RadioGroup, Slider, Tabs, TextLink, useModal, type AnchorItem, type AnchorProps, type ButtonProps, type CheckboxGroupProps, type CheckboxProps, type ChoiceOption, type ComboboxOption, type ComboboxProps, type CopyFieldListProps, type CopyFieldProps, type FileDropProps, type FileRejectReason, type ModalProps, type MenuItem, type MenuProps, type PickListItem, type PickListProps, type PopoverSide, type RadioGroupProps, type SliderDetent, type SliderProps, type TabItem, type TabsProps, type TextLinkProps } from '@korzun/design/control';
 import { PullToRefreshIndicator as PullToRefreshIndicatorFromHooks, useIsStandalone, useOpenKey, useToast as useToastFromHooks } from '@korzun/design/hooks';
-import { CheckIcon, CopyIcon, DownloadIcon, EyeIcon, EyeOffIcon } from '@korzun/design/icon';
+import { HandOkEmojiIcon, SpinnerIcon, type IconProps } from '@korzun/design/icon';
+import { CheckFilledIcon, HomeFilledIcon } from '@korzun/design/icon/filled';
+import { ArrowUpRightIcon, CopyIcon, DownloadIcon, EyeIcon, EyeOffIcon, HomeIcon } from '@korzun/design/icon/outline';
 import { ThemeProvider, type SpaceValue, type Theme, type ThemeExtension } from '@korzun/design/theme';
 import { useToast } from '@korzun/design/toast';
 
@@ -100,10 +103,11 @@ export const textLinkProbe: [TextLinkProps['tone'], typeof TextLink] = ['inherit
 export const progressBarProbe: [ProgressBarProps['tone'], ProgressBarProps['label'], typeof ProgressBar] = ['success', 'none', ProgressBar];
 export const pullIndicatorProbe: [PullToRefreshIndicatorProps['phase'], PullToRefreshIndicatorProps['label'], typeof PullToRefreshIndicator, typeof PullToRefreshIndicatorFromHooks] = ['armed', 'Syncing', PullToRefreshIndicator, PullToRefreshIndicatorFromHooks];
 export const surfaceProbe: [AlertTone, AlertProps['title'], SpaceValue, Theme['space']['sm']] = ['warning', 'Overdue', '1rem', '0.5rem'];
+export const tablerProbe: import('react').ComponentType<IconProps>[] = [HomeIcon, ArrowUpRightIcon, HomeFilledIcon, HandOkEmojiIcon, SpinnerIcon];
 export const extendProbe: ThemeExtension = { color: { brand: { default: '#000' } } };
 export const pageProbe: [PageProps['width'], DocumentTitleProviderProps['appName']] = ['wide', 'Acme'];
-export const navProbe: [NavDesktopProps['variant'], NavDesktopProps['mobile'], NavItem['active'], NavIconItem['Icon'], string, typeof NavDesktop] = ['links', 'scroll', 'section', CheckIcon, NAV_DESKTOP_MOBILE_HEIGHT, NavDesktop];
-export const probe = [Alert, Code, CodeBlock, Surface, Table, Timeline, StickyBar, Lightbox, ProgressBar, PullToRefreshIndicator, useSurfaceRadius, ThemeProvider, Anchor, Button, Checkbox, CheckboxGroup, Combobox, CopyField, CopyFieldList, FileDrop, Menu, Modal, PickList, RadioGroup, Slider, Tabs, TextLink, useModal, Page, DocumentTitleProvider, CheckIcon, CopyIcon, DownloadIcon, EyeIcon, EyeOffIcon, useToast, useToastFromHooks, useIsStandalone, useOpenKey, applyTransparency];
+export const navProbe: [NavDesktopProps['variant'], NavDesktopProps['mobile'], NavItem['active'], NavIconItem['Icon'], string, typeof NavDesktop] = ['links', 'scroll', 'section', CheckFilledIcon, NAV_DESKTOP_MOBILE_HEIGHT, NavDesktop];
+export const probe = [Alert, Code, CodeBlock, Surface, Table, Timeline, StickyBar, Lightbox, ProgressBar, PullToRefreshIndicator, useSurfaceRadius, ThemeProvider, Anchor, Button, Checkbox, CheckboxGroup, Combobox, CopyField, CopyFieldList, FileDrop, Menu, Modal, PickList, RadioGroup, Slider, Tabs, TextLink, useModal, Page, DocumentTitleProvider, CheckFilledIcon, CopyIcon, DownloadIcon, EyeIcon, EyeOffIcon, useToast, useToastFromHooks, useIsStandalone, useOpenKey, applyTransparency];
 TS
 
 # An app adds a label tone of its own: augment ChipTones, pass labelTone's colours
@@ -132,7 +136,7 @@ cd "$tmp/app"
 npm install --silent --no-audit --no-fund
 npx --no-install tsc --noEmit --moduleResolution bundler --module esnext --target es2022 --jsx react-jsx --strict --skipLibCheck index.ts augment.ts
 
-for p in "" /theme /control /component /icon /toast /hooks; do
+for p in "" /theme /control /component /icon /icon/outline /icon/filled /toast /hooks; do
   node --input-type=module -e "await import('@korzun/design$p')" ||
     { echo "smoke: Node could not import @korzun/design$p"; exit 1; }
 done

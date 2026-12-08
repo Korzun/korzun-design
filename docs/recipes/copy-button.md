@@ -20,7 +20,7 @@ A connection URL in Code with a Copy button that turns into Copied, or Could not
 ```tsx
 import { Code, Space } from '@korzun/design/component';
 import { Button } from '@korzun/design/control';
-import { CheckIcon } from '@korzun/design/icon';
+import { CheckFilledIcon } from '@korzun/design/icon/filled';
 import { createUseStyles } from '@korzun/design/theme';
 import { useEffect, useRef, useState } from 'react';
 
@@ -85,7 +85,7 @@ function CopyButton({ text }: { text: string }) {
         type="text"
         // The label is the name while idle; the changing text names it after.
         ariaLabel={state === 'idle' ? 'Copy' : undefined}
-        prefix={state === 'done' ? CheckIcon : undefined}
+        prefix={state === 'done' ? CheckFilledIcon : undefined}
         className={styles.button}
         onClick={copy}
       >
@@ -118,7 +118,7 @@ export default function CopyButtonExample() {
   the only shared part, and it is short enough to own. `CodeBlock` carries the
   same logic for its own `copyable` button.
 - **Three states.** Idle shows `Copy`. A successful write shows `Copied` with a
-  `CheckIcon` prefix, and a failed one shows `Could not copy`; both return to
+  `CheckFilledIcon` prefix, and a failed one shows `Could not copy`; both return to
   idle after two seconds. Pressing again restarts the two seconds.
 - **No toast.** The answer belongs where the press happened. A toast would
   appear away from the button and pile up if pressed repeatedly.

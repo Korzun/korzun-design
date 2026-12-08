@@ -2,7 +2,8 @@
  * `icon` takes an icon component, not an element, and draws it in place of the dot in the entry's tone. The icon is decorative: the title says what happened.
  */
 import { Timeline } from '@korzun/design/component';
-import { CheckIcon, ClockIcon, UploadIcon, XIcon } from '@korzun/design/icon';
+import { CheckFilledIcon } from '@korzun/design/icon/filled';
+import { ClockIcon, UploadIcon, XIcon } from '@korzun/design/icon/outline';
 
 export default function Icons() {
   return (
@@ -12,7 +13,7 @@ export default function Icons() {
           key: 'done',
           title: 'Import finished',
           meta: 'Just now',
-          icon: CheckIcon,
+          icon: CheckFilledIcon,
           tone: 'success',
         },
         {

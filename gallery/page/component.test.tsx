@@ -173,9 +173,9 @@ describe('ComponentPage for the icon module', () => {
     docPath: 'docs/icon.md',
     title: 'Icons',
     category: 'Data display',
-    values: ['CheckIcon'],
+    values: ['HandOkEmojiIcon'],
     types: ['IconProps'],
-    importLine: "import { CheckIcon } from '@korzun/design/icon'",
+    importLine: "import { HandOkEmojiIcon } from '@korzun/design/icon'",
     body: '',
     examples: [],
     tables: [],
@@ -190,7 +190,7 @@ describe('ComponentPage for the icon module', () => {
   it('renders the icon grid', () => {
     mount('icon');
     const grid = screen.getByRole('list', { name: 'Icons' });
-    expect(within(grid).getByText('CheckIcon')).toBeInTheDocument();
+    expect(within(grid).getByText('HandOkEmojiIcon')).toBeInTheDocument();
   });
 
   it('renders no icon grid on other pages', () => {

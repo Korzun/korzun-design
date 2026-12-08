@@ -7,7 +7,8 @@ import { Button } from '../../control/button/index.js';
 import { PageActionsBar } from '../../control/page-actions-bar/index.js';
 import { PageActionsMenu, type PageActionItem } from '../../control/page-actions-menu/index.js';
 import { PageFooterActions, type FooterAction } from '../../control/page-footer-actions/index.js';
-import { ChevronIcon, type IconProps } from '../../icon/index.js';
+import { type IconProps } from '../../icon/index.js';
+import { ChevronRightIcon } from '../../icon/outline/index.js';
 import { useDocumentTitle } from '../document-title/index.js';
 import { PageColumnProvider } from '../space/page-column-context.js';
 import { SurfaceDepthProvider } from '../surface/index.js';
@@ -83,11 +84,11 @@ export type PageProps = PropsWithChildren<{
 // Longer than the transition, so a lost transitionend still ends the easing.
 const EASING_MS = 500;
 
-// ChevronIcon points right; the back button's points left, as BackButton's does.
+// ChevronRightIcon points right; the back button's points left, as BackButton's does.
 // A component, not an element, because Button's `prefix` takes one.
 const BackChevronIcon = ({ className, ...props }: IconProps) => {
   const styles = useStyle();
-  return <ChevronIcon {...props} className={cx(className, styles.backChevron)} />;
+  return <ChevronRightIcon {...props} className={cx(className, styles.backChevron)} />;
 };
 
 /** The `<main>` of every screen: a centred column of Cards, plus back button, header and footer actions. */

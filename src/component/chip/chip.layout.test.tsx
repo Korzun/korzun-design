@@ -5,7 +5,7 @@ import { cleanup } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { BookIcon } from '../../icon/index.js';
+import { Book2Icon } from '../../icon/outline/index.js';
 import { renderWithProviders } from '../../test-utils.js';
 import { Space } from '../space/index.js';
 import { Text } from '../text/index.js';
@@ -23,7 +23,7 @@ type Kind = 'plain' | 'clickable' | 'link';
 const iconCss = '.chip-icon { vertical-align: -2px; margin-block: -2px; }';
 
 const contentsFor = (size: Size): Record<string, ReactNode> => {
-  const icon = <BookIcon aria-hidden width={14} height={14} className="chip-icon" />;
+  const icon = <Book2Icon aria-hidden width={14} height={14} className="chip-icon" />;
   const all: Record<string, ReactNode> = {
     text: 'Adventure',
     'key value (Space)': (

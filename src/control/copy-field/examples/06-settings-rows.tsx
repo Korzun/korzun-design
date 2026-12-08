@@ -3,7 +3,7 @@
  */
 import { Card } from '@korzun/design/component';
 import { CopyField, CopyFieldList } from '@korzun/design/control';
-import { KeyIcon } from '@korzun/design/icon';
+import { KeyIcon } from '@korzun/design/icon/outline';
 
 export default function SettingsRows() {
   return (

@@ -8,7 +8,8 @@
  */
 import { Space } from '@korzun/design/component';
 import { TextInput } from '@korzun/design/control';
-import { CircleXIcon, SearchIcon } from '@korzun/design/icon';
+import { CircleXFilledIcon } from '@korzun/design/icon/filled';
+import { SearchIcon } from '@korzun/design/icon/outline';
 import { useState } from 'react';
 
 export default function ErrorHelpDisabled() {
@@ -49,7 +50,7 @@ export default function ErrorHelpDisabled() {
         ariaLabel="Search"
         value="dune"
         prefix={SearchIcon}
-        action={{ icon: CircleXIcon, action: () => {}, ariaLabel: 'Clear' }}
+        action={{ icon: CircleXFilledIcon, action: () => {}, ariaLabel: 'Clear' }}
         error="No results"
         fullWidth
       />

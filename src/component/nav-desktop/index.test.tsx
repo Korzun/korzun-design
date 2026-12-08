@@ -1,14 +1,14 @@
 import { screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
-import { BookIcon, SettingsIcon, UploadIcon } from '../../icon/index.js';
+import { Book2Icon, SettingsIcon, UploadIcon } from '../../icon/outline/index.js';
 import { renderWithProviders } from '../../test-utils.js';
 import { lightTheme } from '../../theme/theme.js';
 import type { NavItem } from '../nav-types.js';
 import { NAV_DESKTOP_MOBILE_HEIGHT, NavDesktop } from './index.js';
 
 const items: NavItem[] = [
-  { to: '/library', label: 'Library', Icon: BookIcon, active: true },
+  { to: '/library', label: 'Library', Icon: Book2Icon, active: true },
   { to: '/upload', label: 'Upload', Icon: UploadIcon, active: false },
   { to: '/settings', label: 'Settings', Icon: SettingsIcon, active: false },
 ];

@@ -3,7 +3,8 @@
  */
 import { Space, Text } from '@korzun/design/component';
 import { TextInput } from '@korzun/design/control';
-import { CircleXIcon, SearchIcon } from '@korzun/design/icon';
+import { CircleXFilledIcon } from '@korzun/design/icon/filled';
+import { SearchIcon } from '@korzun/design/icon/outline';
 import { useState } from 'react';
 
 export default function SearchField() {
@@ -20,7 +21,11 @@ export default function SearchField() {
         action={
           query === undefined
             ? undefined
-            : { icon: CircleXIcon, ariaLabel: 'Clear search', action: () => setQuery(undefined) }
+            : {
+                icon: CircleXFilledIcon,
+                ariaLabel: 'Clear search',
+                action: () => setQuery(undefined),
+              }
         }
       />
       <Text tone="muted">Query: {query === undefined ? 'none' : `“${query}”`}</Text>

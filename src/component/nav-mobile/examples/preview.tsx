@@ -2,10 +2,16 @@
  * @viewport mobile
  */
 import { NavMobile, type NavIconItem, type NavItem } from '@korzun/design/component';
-import { BookIcon, HomeIcon, ListCheckIcon, SettingsIcon, UploadIcon } from '@korzun/design/icon';
+import {
+  Book2Icon,
+  HomeIcon,
+  ListCheckIcon,
+  SettingsIcon,
+  UploadIcon,
+} from '@korzun/design/icon/outline';
 
 const items: NavItem[] = [
-  { to: '/library', label: 'Library', Icon: BookIcon, active: true },
+  { to: '/library', label: 'Library', Icon: Book2Icon, active: true },
   { to: '/upload', label: 'Upload', Icon: UploadIcon, active: false },
   { to: '/request', label: 'Request', Icon: ListCheckIcon, active: false },
 ];

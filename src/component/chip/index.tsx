@@ -3,7 +3,7 @@ import type { AriaAttributes, MouseEvent } from 'react';
 import { isValidElement, useEffect, useRef } from 'react';
 import { Link } from 'react-router';
 
-import { XIcon } from '../../icon/index.js';
+import { XIcon } from '../../icon/outline/index.js';
 import { isModifiedClick } from '../../shared/modified-click.js';
 import { useDepthClassKey } from '../surface/index.js';
 import { type ChipTone, useStyle } from './style.js';

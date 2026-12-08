@@ -4,7 +4,7 @@
  */
 import { Card, NavMobile, Page, StickyBar, Text } from '@korzun/design/component';
 import { Button } from '@korzun/design/control';
-import { BookIcon, HomeIcon, SettingsIcon, UploadIcon } from '@korzun/design/icon';
+import { Book2Icon, HomeIcon, SettingsIcon, UploadIcon } from '@korzun/design/icon/outline';
 import { useState } from 'react';
 
 export default function AboveNav() {
@@ -14,7 +14,7 @@ export default function AboveNav() {
       <NavMobile
         main={{
           items: [
-            { to: '/library', label: 'Library', Icon: BookIcon, active: true },
+            { to: '/library', label: 'Library', Icon: Book2Icon, active: true },
             { to: '/upload', label: 'Upload', Icon: UploadIcon, active: false },
           ],
           collapsed: { to: '/library', label: 'Back to library', Icon: HomeIcon, active: false },

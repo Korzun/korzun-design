@@ -1,6 +1,6 @@
 ---
 title: Icons
-description: Inline SVG icon components that take the surrounding text colour, with the shared IconProps.
+description: Every Tabler icon, outline and filled, by its Tabler name, plus the spinner and emoji icons; all take the surrounding text colour and the shared IconProps.
 category: Foundations
 ---
 # Icons
@@ -9,38 +9,12 @@ category: Foundations
 
 ```ts
 import {
-  AdjustmentsHorizontalIcon,
-  AlertOctagonIcon,
-  BookIcon,
-  BooksIcon,
-  CheckIcon,
-  ChevronCircleIcon,
-  ChevronIcon,
-  CircleXIcon,
-  ClockIcon,
-  CopyIcon,
-  DeviceIcon,
-  DownloadIcon,
-  EyeIcon,
-  EyeOffIcon,
-  HandLoveYouIcon,
-  HandOkIcon,
-  HandPeaceIcon,
-  HandsClapIcon,
-  HomeIcon,
-  InfoCircleIcon,
-  KeyIcon,
-  ListCheckIcon,
-  MoreIcon,
-  RowRemoveIcon,
-  SearchIcon,
-  SettingsIcon,
+  HandLoveYouEmojiIcon,
+  HandOkEmojiIcon,
+  HandPeaceEmojiIcon,
+  HandsClapEmojiIcon,
   SpinnerIcon,
-  ThumbDownIcon,
-  UploadIcon,
-  UserIcon,
-  UsersIcon,
-  XIcon,
+  ThumbDownEmojiIcon,
   defaultFilledIconProps,
   defaultStrokeIconProps,
   type IconProps,
@@ -49,17 +23,41 @@ import {
 
 <!-- /generated:import -->
 
-Inline SVG icon components, mostly from [Tabler](https://tabler.io/icons) on a
-24×24 view box. Each one paints in `currentColor`, so it takes the text colour
-of wherever it sits, in both themes, including hover and selected states. Put
-one inside a toned `Text` (for example `tone="brand"` or `tone="danger"`) and it
-takes that tone through `currentColor`.
+Inline SVG icon components on a 24×24 view box. Each one paints in
+`currentColor`, so it takes the text colour of wherever it sits, in both
+themes, including hover and selected states. Put one inside a toned `Text`
+(for example `tone="brand"` or `tone="danger"`) and it takes that tone
+through `currentColor`.
 
 Use something else for: a determinate progress mark (`ProgressCircle`), a
 loading state on a button (`Button`'s `loading`, which draws the spinner for
 you).
 
 ## Usage
+
+### Where icons come from
+
+Every drawn icon is a [Tabler](https://tabler.io/icons) icon (Tabler Icons
+3.56.0, MIT licensed), named after its Tabler file, so one name always means
+one drawing:
+
+| Import | Contents | Name |
+|---|---|---|
+| `@korzun/design/icon/outline` | 5,543 stroke icons | Tabler's file name in PascalCase plus `Icon`: `arrow-up-right` → `ArrowUpRightIcon`, `a-b-2` → `AB2Icon` |
+| `@korzun/design/icon/filled` | 1,373 filled icons | The same plus `FilledIcon`: `home` → `HomeFilledIcon` |
+| `@korzun/design/icon` | what Tabler does not draw | `SpinnerIcon`, five `*EmojiIcon`s, `IconProps`, `defaultStrokeIconProps`, `defaultFilledIconProps` |
+
+Find an icon by searching [tabler.io/icons](https://tabler.io/icons) and
+converting its name, or by searching the entry's `index.d.ts`
+(`node_modules/@korzun/design/dist/icon/outline/index.d.ts`), which lists
+every icon with its Tabler name. Each icon is its own export and the package
+has no side effects, so a bundler keeps only the icons you import. The root
+`@korzun/design` entry exports `@korzun/design/icon` only, not the Tabler
+sets.
+
+Before 0.21.0, `@korzun/design/icon` had Tabler drawings under names of its
+own (`ChevronIcon`, `MoreIcon`); [upgrading](upgrading.md) maps each to its
+Tabler name.
 
 ### Props
 
@@ -81,75 +79,60 @@ Components take the icon **component**, never an element:
 
 ```tsx
 <Button prefix={SearchIcon}>Search</Button>                 // ComponentType<IconProps>
-<ConfirmModal icon={AlertOctagonIcon} danger … />
+<ConfirmModal icon={AlertOctagonFilledIcon} danger … />
 const item: NavItem = { to: '/', label: 'Home', Icon: HomeIcon, active };
 options={[{ value: 'grid', label: 'Grid', Icon: BooksIcon }]} // SegmentedControl
 ```
 
 ### Kinds of icon
 
-Every icon is listed in the table below, and the docs site also shows them as a grid. Each is one of three kinds.
-
-- **Stroke** icons draw outlines and take `stroke` and `strokeWidth`.
-- **Filled** icons (`AlertOctagonIcon`, `CheckIcon`, `CircleXIcon`,
-  `InfoCircleIcon`) ignore `stroke` and `strokeWidth`.
-- **Emoji** icons (`HandLoveYouIcon`, `HandOkIcon`, `HandPeaceIcon`,
-  `HandsClapIcon`, `ThumbDownIcon`) draw the platform's colour-emoji glyph as an
-  alpha mask over `currentColor`, so they recolour like the others but their
-  exact shape depends on the OS emoji font. They ignore `fill`, `stroke` and
-  `strokeWidth`.
-
-Two to know: `ChevronIcon` points right, so rotate it via `className` for other
-directions. `SpinnerIcon` is a quarter arc that **does not spin by itself**; use
-`Spinner` (component) for a ready-made loader, not a hand-built `SpinnerIcon`:
+- **Outline** icons draw strokes and take `stroke` and `strokeWidth`.
+- **Filled** icons (`*FilledIcon`) ignore `stroke` and `strokeWidth`.
+- **Emoji** icons (`HandLoveYouEmojiIcon`, `HandOkEmojiIcon`,
+  `HandPeaceEmojiIcon`, `HandsClapEmojiIcon`, `ThumbDownEmojiIcon`) draw the
+  platform's colour-emoji glyph as an alpha mask over `currentColor`, so they
+  recolour like the others but their exact shape depends on the OS emoji font.
+  They ignore `fill`, `stroke` and `strokeWidth`. The docs site shows them as
+  a grid.
+- `SpinnerIcon` is a quarter arc that **does not spin by itself**; use
+  `Spinner` (component) for a ready-made loader, not a hand-built
+  `SpinnerIcon`:
 
 ```tsx
 <Spinner label="Loading books" />
 ```
 
-### Every icon
+### Common meanings
 
-| Export | Kind | Depicts |
+The library, its examples and Bookplate use these icons for these meanings;
+use the same ones for the same meaning in an app.
+
+| Meaning | Icon | Import from |
 |---|---|---|
-| `AdjustmentsHorizontalIcon` | stroke | Three horizontal sliders (general settings, filters). |
-| `AlertOctagonIcon` | filled | Octagon with `!` (danger/warning; confirm modals). |
-| `BookIcon` | stroke | A single book (Tabler `book-2`). |
-| `BooksIcon` | stroke | Books standing on a shelf. |
-| `CheckIcon` | filled | A check mark (success). |
-| `ChevronCircleIcon` | stroke | Right chevron in a circle (Card's collapse toggle). |
-| `ChevronIcon` | stroke | Right-pointing chevron; rotate it via `className` for other directions. |
-| `CircleXIcon` | filled | X in a filled circle (clear, error). |
-| `ClockIcon` | stroke | Clock face (time, pending). |
-| `CopyIcon` | stroke | Two overlapping sheets (copy to clipboard). |
-| `DeviceIcon` | stroke | A tablet / e-reader (Tabler `device-tablet`). |
-| `DownloadIcon` | stroke | Arrow down into a tray (download). |
-| `EyeIcon` | stroke | An open eye (show, reveal a hidden value). |
-| `EyeOffIcon` | stroke | An eye with a slash (hide a value). |
-| `HandLoveYouIcon` | emoji | 🤟 silhouette (rating 5, "Love"). |
-| `HandOkIcon` | emoji | 👌 silhouette (rating 2, "Okay"). |
-| `HandPeaceIcon` | emoji | ✌️ silhouette (rating 3, "Nice"). |
-| `HandsClapIcon` | emoji | 👏 silhouette (rating 4, "Great"). |
-| `HomeIcon` | stroke | A house. |
-| `InfoCircleIcon` | filled | `i` in a filled circle (info). |
-| `KeyIcon` | stroke | A key (passwords, credentials). |
-| `ListCheckIcon` | stroke | Checklist (requests, tasks). |
-| `MoreIcon` | stroke | Three horizontal dots (overflow menu). |
-| `RowRemoveIcon` | stroke | A table row with an X under it (remove row). |
-| `SearchIcon` | stroke | Magnifying glass. |
-| `SettingsIcon` | stroke | Gear. |
-| `SpinnerIcon` | stroke | A quarter arc. **Does not spin by itself**; use `Spinner` (component) for a ready-made loader. |
-| `ThumbDownIcon` | emoji | 👎 silhouette (rating 1, "Bad"). |
-| `UploadIcon` | stroke | Arrow up out of a tray. |
-| `UserIcon` | stroke | One person. |
-| `UsersIcon` | stroke | Two people. |
-| `XIcon` | stroke | An X (close, dismiss, error toast). |
+| Success, done | `CheckFilledIcon` | `icon/filled` |
+| Danger, warning; confirm modals | `AlertOctagonFilledIcon` | `icon/filled` |
+| Info | `InfoCircleFilledIcon` | `icon/filled` |
+| Clear, error | `CircleXFilledIcon` | `icon/filled` |
+| Close, dismiss, error toast | `XIcon` | `icon/outline` |
+| Overflow menu | `DotsIcon` | `icon/outline` |
+| Next, expand; rotate via `className` for other directions | `ChevronRightIcon` | `icon/outline` |
+| Card's collapse toggle | `CircleChevronRightIcon` | `icon/outline` |
+| Copy to clipboard | `CopyIcon` | `icon/outline` |
+| Show or hide a value | `EyeIcon`, `EyeOffIcon` | `icon/outline` |
+| Search | `SearchIcon` | `icon/outline` |
+| Settings | `SettingsIcon` | `icon/outline` |
+| Filters | `AdjustmentsHorizontalIcon` | `icon/outline` |
+| Download, upload | `DownloadIcon`, `UploadIcon` | `icon/outline` |
+| Ratings 1 to 5 ("Bad" to "Love") | `ThumbDownEmojiIcon`, `HandOkEmojiIcon`, `HandPeaceEmojiIcon`, `HandsClapEmojiIcon`, `HandLoveYouEmojiIcon` | `icon` |
 
 ## Do / don't
 
 - Do pass `aria-hidden` when the icon sits next to a text label.
 - Do give a standalone meaningful icon `role` and `aria-label`.
 - Don't pass `<Icon />` elements where a component is expected.
-- Don't import from icon file paths; only `@korzun/design/icon` is exported.
+- Don't draw an icon of your own when Tabler has one; import it by its Tabler name.
+- Don't import from icon file paths; only `@korzun/design/icon`,
+  `@korzun/design/icon/outline` and `@korzun/design/icon/filled` are exported.
 
 <!-- generated:examples -->
 
@@ -162,12 +145,12 @@ An icon next to a text label is decorative, so it takes `aria-hidden`. A standal
 ```tsx
 import { Space, Text } from '@korzun/design/component';
 import { Button } from '@korzun/design/control';
-import { AlertOctagonIcon, CheckIcon } from '@korzun/design/icon';
+import { AlertOctagonFilledIcon, CheckFilledIcon } from '@korzun/design/icon/filled';
 import { useState } from 'react';
 
 export default function Basic() {
   const [valid, setValid] = useState(true);
-  const Icon = valid ? CheckIcon : AlertOctagonIcon;
+  const Icon = valid ? CheckFilledIcon : AlertOctagonFilledIcon;
   return (
     <Space direction="vertical" gap="md" align="start">
       <Text size="sm" tone="muted">
@@ -198,7 +181,7 @@ Size an icon with `width` and `height`, or give it `1em` in a class so it scales
 ```tsx
 import { Space, Text } from '@korzun/design/component';
 import { Button } from '@korzun/design/control';
-import { HomeIcon, SearchIcon, SettingsIcon } from '@korzun/design/icon';
+import { HomeIcon, SearchIcon, SettingsIcon } from '@korzun/design/icon/outline';
 import { createUseStyles, type Theme } from '@korzun/design/theme';
 import { useState } from 'react';
 
@@ -243,12 +226,14 @@ export default function SizeAndColour() {
 
 ### Stroke width and icon kinds
 
-`strokeWidth` thickens a stroke icon. Filled icons such as `CheckIcon` and the emoji icons such as `HandOkIcon` ignore it. The button steps the width.
+`strokeWidth` thickens a stroke icon. Filled icons such as `CheckFilledIcon` and the emoji icons such as `HandOkEmojiIcon` ignore it. The button steps the width.
 
 ```tsx
 import { Space, Text } from '@korzun/design/component';
 import { Button } from '@korzun/design/control';
-import { CheckIcon, HandOkIcon, SearchIcon } from '@korzun/design/icon';
+import { HandOkEmojiIcon } from '@korzun/design/icon';
+import { CheckFilledIcon } from '@korzun/design/icon/filled';
+import { SearchIcon } from '@korzun/design/icon/outline';
 import { useState } from 'react';
 
 const widths = [1, 2, 3] as const;
@@ -265,13 +250,13 @@ export default function Stroke() {
           </Text>
         </Space>
         <Space direction="vertical" gap="xs" align="center">
-          <CheckIcon width={32} height={32} strokeWidth={strokeWidth} aria-hidden />
+          <CheckFilledIcon width={32} height={32} strokeWidth={strokeWidth} aria-hidden />
           <Text size="sm" tone="muted">
             Filled
           </Text>
         </Space>
         <Space direction="vertical" gap="xs" align="center">
-          <HandOkIcon width={32} height={32} strokeWidth={strokeWidth} aria-hidden />
+          <HandOkEmojiIcon width={32} height={32} strokeWidth={strokeWidth} aria-hidden />
           <Text size="sm" tone="muted">
             Emoji
           </Text>
@@ -300,7 +285,7 @@ Components take the icon component, never an element: `prefix={SearchIcon}`, not
 ```tsx
 import { Space, Text } from '@korzun/design/component';
 import { Button } from '@korzun/design/control';
-import { ChevronIcon, SearchIcon } from '@korzun/design/icon';
+import { ChevronRightIcon, SearchIcon } from '@korzun/design/icon/outline';
 import { useState } from 'react';
 
 export default function InComponents() {
@@ -312,13 +297,60 @@ export default function InComponents() {
         <Button prefix={SearchIcon} onClick={() => setSearches((n) => n + 1)}>
           Search
         </Button>
-        <Button suffix={ChevronIcon} onClick={() => setPages((n) => n + 1)}>
+        <Button suffix={ChevronRightIcon} onClick={() => setPages((n) => n + 1)}>
           Next page
         </Button>
       </Space>
       <Text tone="muted">
         Searches: {searches}, page {pages}
       </Text>
+    </Space>
+  );
+}
+```
+
+### Every Tabler icon
+
+`@korzun/design/icon/outline` and `@korzun/design/icon/filled` carry all of Tabler's icons, named after their Tabler file: `heart` is `HeartIcon` in outline and `HeartFilledIcon` in filled. The button swaps the set.
+
+```tsx
+import { Space, Text } from '@korzun/design/component';
+import { Button } from '@korzun/design/control';
+import { BellFilledIcon, HeartFilledIcon, StarFilledIcon } from '@korzun/design/icon/filled';
+import { BellIcon, HeartIcon, StarIcon } from '@korzun/design/icon/outline';
+import { useState } from 'react';
+
+const outline = [
+  ['HeartIcon', HeartIcon],
+  ['StarIcon', StarIcon],
+  ['BellIcon', BellIcon],
+] as const;
+const filled = [
+  ['HeartFilledIcon', HeartFilledIcon],
+  ['StarFilledIcon', StarFilledIcon],
+  ['BellFilledIcon', BellFilledIcon],
+] as const;
+
+export default function TablerSets() {
+  const [isFilled, setFilled] = useState(false);
+  const icons = isFilled ? filled : outline;
+  return (
+    <Space direction="vertical" gap="lg" align="start">
+      <Space gap="xl">
+        {icons.map(([name, Icon]) => (
+          <Space direction="vertical" key={name} gap="xs" align="center">
+            <Icon width={32} height={32} aria-hidden />
+            <Text size="sm" tone="muted">
+              {name}
+            </Text>
+          </Space>
+        ))}
+      </Space>
+      <Space>
+        <Button onClick={() => setFilled(!isFilled)}>
+          {isFilled ? 'Show outline' : 'Show filled'}
+        </Button>
+      </Space>
     </Space>
   );
 }
@@ -358,6 +390,7 @@ This module has no styles of its own.
 
 ## Changelog
 
+- **0.21.0** (2026-12-08): Breaking: every drawn icon is now a Tabler icon under its Tabler name. New entry points `@korzun/design/icon/outline` and `@korzun/design/icon/filled` carry all of Tabler Icons 3.56.0 (MIT): 5,543 outline icons as `<Name>Icon` and 1,373 filled icons as `<Name>FilledIcon`, named after Tabler's file names (`arrow-up-right` is `ArrowUpRightIcon`, filled `home` is `HomeFilledIcon`). They take `IconProps`, and a bundler keeps only the icons used. The 26 Tabler drawings `@korzun/design/icon` had under names of its own moved there, some renamed: `ChevronIcon` is `ChevronRightIcon`, `MoreIcon` is `DotsIcon`, `CheckIcon` is `CheckFilledIcon`, `BookIcon` is `Book2Icon`, and so on. `DeviceTabletIcon`, `ListCheckIcon` and `AlertOctagonFilledIcon` now use Tabler's current drawings, which differ a little. The emoji icons are renamed `*EmojiIcon` (`HandOkEmojiIcon`), so no name is shared between entry points. `@korzun/design/icon` and the root entry keep `SpinnerIcon`, the emoji icons, `IconProps` and the default prop sets. New doc `docs/upgrading.md` has the full rename table and a script to apply it. Tabler's licence ships as `src/icon/TABLER-LICENSE`; `scripts/icons/tabler.mjs` regenerates the sets from a Tabler download. New gallery example, "Every Tabler icon".
 - **0.8.0** (2026-11-28): New `CopyIcon`, `DownloadIcon`, `EyeIcon` and `EyeOffIcon` (Tabler outline icons).
 
 <!-- /generated:changelog -->

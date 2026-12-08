@@ -2,7 +2,7 @@ import cx from 'classnames';
 import type { CSSProperties, Ref } from 'react';
 
 import { PULL_THRESHOLD, type PullPhase } from '../../hooks/use-pull-to-refresh/index.js';
-import { ChevronIcon } from '../../icon/index.js';
+import { ChevronRightIcon } from '../../icon/outline/index.js';
 import { Spinner } from '../spinner/index.js';
 import { useStyle } from './style.js';
 
@@ -60,7 +60,7 @@ export const PullToRefreshIndicator = ({
             className={cx(style.chevron, phase === 'armed' && style.armed)}
             data-testid="pull-chevron"
           >
-            <ChevronIcon aria-hidden={true} />
+            <ChevronRightIcon aria-hidden={true} />
           </span>
         )}
       </div>

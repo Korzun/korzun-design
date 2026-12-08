@@ -2,7 +2,8 @@
 import { useEffect, useRef, useState, type ComponentType } from 'react';
 
 import { Button } from '../control/button/index.js';
-import { CheckIcon, type IconProps } from '../icon/index.js';
+import { CheckFilledIcon } from '../icon/filled/index.js';
+import { type IconProps } from '../icon/index.js';
 import { writeClipboard } from './clipboard.js';
 import { useStyle } from './copy-button-style.js';
 
@@ -71,7 +72,11 @@ export const CopyCodeButton = ({
         type={type}
         ariaLabel={state === 'idle' ? label : undefined}
         prefix={
-          state === 'done' ? CheckIcon : state === 'idle' && type === 'text' ? icon : undefined
+          state === 'done'
+            ? CheckFilledIcon
+            : state === 'idle' && type === 'text'
+              ? icon
+              : undefined
         }
         className={styles.copy}
         onClick={copy}

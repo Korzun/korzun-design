@@ -234,7 +234,7 @@ Inline rows, aligned by a `CopyFieldList`, are the quiet form: a small label, th
 ```tsx
 import { Card } from '@korzun/design/component';
 import { CopyField, CopyFieldList } from '@korzun/design/control';
-import { KeyIcon } from '@korzun/design/icon';
+import { KeyIcon } from '@korzun/design/icon/outline';
 
 export default function SettingsRows() {
   return (
@@ -275,7 +275,7 @@ export default function SettingsRows() {
 ```tsx
 import { Space } from '@korzun/design/component';
 import { CopyField } from '@korzun/design/control';
-import { KeyIcon } from '@korzun/design/icon';
+import { KeyIcon } from '@korzun/design/icon/outline';
 
 export default function StackedPrefix() {
   return (
@@ -305,7 +305,7 @@ Pass `revealed` with `secret` and the app decides when the value shows: here a R
 ```tsx
 import { Card } from '@korzun/design/component';
 import { Button, CopyField } from '@korzun/design/control';
-import { KeyIcon } from '@korzun/design/icon';
+import { KeyIcon } from '@korzun/design/icon/outline';
 import { useState } from 'react';
 
 export default function RevealFromTheCard() {
