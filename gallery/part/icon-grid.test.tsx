@@ -16,8 +16,8 @@ describe('IconGrid', () => {
     mount();
     const items = within(screen.getByRole('list', { name: 'Icons' })).getAllByRole('listitem');
     const names = items.map((i) => i.querySelector('code')!.textContent);
-    expect(names).toContain('CheckIcon');
-    expect(names).toContain('XIcon');
+    expect(names).toContain('HandOkEmojiIcon');
+    expect(names).toContain('SpinnerIcon');
     expect(names.every((n) => n!.endsWith('Icon'))).toBe(true);
     expect(names).toEqual([...names].sort());
     for (const item of items) expect(item.querySelector('svg')).not.toBeNull();
@@ -27,8 +27,8 @@ describe('IconGrid', () => {
     const user = userEvent.setup();
     const write = vi.spyOn(navigator.clipboard, 'writeText');
     mount();
-    await user.click(screen.getByRole('button', { name: 'Copy CheckIcon import' }));
-    expect(write).toHaveBeenCalledWith("import { CheckIcon } from '@korzun/design/icon'");
+    await user.click(screen.getByRole('button', { name: 'Copy HandOkEmojiIcon import' }));
+    expect(write).toHaveBeenCalledWith("import { HandOkEmojiIcon } from '@korzun/design/icon'");
     // The feedback is in the button, named by its text, and announced; no toast.
     expect(await screen.findByRole('button', { name: 'Copied' })).toBeInTheDocument();
     expect(screen.getAllByRole('status').some((s) => s.textContent === 'Copied')).toBe(true);
@@ -38,7 +38,7 @@ describe('IconGrid', () => {
     const user = userEvent.setup();
     vi.spyOn(navigator.clipboard, 'writeText').mockRejectedValue(new Error('denied'));
     mount();
-    await user.click(screen.getByRole('button', { name: 'Copy XIcon import' }));
+    await user.click(screen.getByRole('button', { name: 'Copy SpinnerIcon import' }));
     expect(await screen.findByRole('button', { name: 'Could not copy' })).toBeInTheDocument();
   });
 });

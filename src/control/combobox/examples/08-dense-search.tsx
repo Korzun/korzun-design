@@ -3,7 +3,7 @@
  */
 import { Chip, Space, Text, type ChipTone } from '@korzun/design/component';
 import { Combobox, type ComboboxOption } from '@korzun/design/control';
-import { SearchIcon, UserIcon } from '@korzun/design/icon';
+import { SearchIcon, UserIcon } from '@korzun/design/icon/outline';
 import { useState } from 'react';
 
 type Kind = 'Status' | 'City' | 'Project' | 'Person' | 'File';

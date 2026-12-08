@@ -6,7 +6,7 @@
  */
 import { Space, Text } from '@korzun/design/component';
 import { Button, Menu } from '@korzun/design/control';
-import { MoreIcon } from '@korzun/design/icon';
+import { DotsIcon } from '@korzun/design/icon/outline';
 import { createUseStyles, type Theme } from '@korzun/design/theme';
 import { useState } from 'react';
 
@@ -38,7 +38,7 @@ export default function CustomTrigger() {
       <Space>
         <Menu
           ariaLabel="Row actions"
-          trigger={(p) => <Button {...p} prefix={MoreIcon} ariaLabel="More actions" />}
+          trigger={(p) => <Button {...p} prefix={DotsIcon} ariaLabel="More actions" />}
           items={items}
         />
         <Menu

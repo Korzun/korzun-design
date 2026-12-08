@@ -4,7 +4,7 @@ import { useRef, useState } from 'react';
 import { Route, Routes } from 'react-router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { HomeIcon } from '../../icon/index.js';
+import { HomeIcon } from '../../icon/outline/index.js';
 import { renderWithProviders } from '../../test-utils.js';
 import { ThemeProvider } from '../../theme/provider.js';
 import { Button } from '../button/index.js';

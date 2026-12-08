@@ -4,7 +4,7 @@
  */
 import { Space, Text } from '@korzun/design/component';
 import { Button, Menu } from '@korzun/design/control';
-import { BookIcon, SettingsIcon } from '@korzun/design/icon';
+import { Book2Icon, SettingsIcon } from '@korzun/design/icon/outline';
 import { useState } from 'react';
 
 export default function BookActions() {
@@ -16,7 +16,7 @@ export default function BookActions() {
           align="end"
           trigger={(p) => <Button {...p}>Book</Button>}
           items={[
-            { label: 'Open reader', to: '/books/1/read', Icon: BookIcon },
+            { label: 'Open reader', to: '/books/1/read', Icon: Book2Icon },
             {
               label: 'Edit metadata',
               onClick: () => setChosen('Edit metadata'),

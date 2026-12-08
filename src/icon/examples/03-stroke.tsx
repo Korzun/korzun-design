@@ -1,9 +1,11 @@
 /** Stroke width and icon kinds
- * `strokeWidth` thickens a stroke icon. Filled icons such as `CheckIcon` and the emoji icons such as `HandOkIcon` ignore it. The button steps the width.
+ * `strokeWidth` thickens a stroke icon. Filled icons such as `CheckFilledIcon` and the emoji icons such as `HandOkEmojiIcon` ignore it. The button steps the width.
  */
 import { Space, Text } from '@korzun/design/component';
 import { Button } from '@korzun/design/control';
-import { CheckIcon, HandOkIcon, SearchIcon } from '@korzun/design/icon';
+import { HandOkEmojiIcon } from '@korzun/design/icon';
+import { CheckFilledIcon } from '@korzun/design/icon/filled';
+import { SearchIcon } from '@korzun/design/icon/outline';
 import { useState } from 'react';
 
 const widths = [1, 2, 3] as const;
@@ -20,13 +22,13 @@ export default function Stroke() {
           </Text>
         </Space>
         <Space direction="vertical" gap="xs" align="center">
-          <CheckIcon width={32} height={32} strokeWidth={strokeWidth} aria-hidden />
+          <CheckFilledIcon width={32} height={32} strokeWidth={strokeWidth} aria-hidden />
           <Text size="sm" tone="muted">
             Filled
           </Text>
         </Space>
         <Space direction="vertical" gap="xs" align="center">
-          <HandOkIcon width={32} height={32} strokeWidth={strokeWidth} aria-hidden />
+          <HandOkEmojiIcon width={32} height={32} strokeWidth={strokeWidth} aria-hidden />
           <Text size="sm" tone="muted">
             Emoji
           </Text>

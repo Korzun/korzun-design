@@ -3,7 +3,7 @@
  */
 import { Space, Text } from '@korzun/design/component';
 import { Combobox, type TextInputAction } from '@korzun/design/control';
-import { XIcon } from '@korzun/design/icon';
+import { XIcon } from '@korzun/design/icon/outline';
 import { useRef, useState } from 'react';
 
 const CITIES = ['Lisbon', 'Oslo', 'Kyoto', 'Montréal', 'Nairobi', 'Wellington'];

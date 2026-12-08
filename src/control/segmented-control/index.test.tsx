@@ -2,7 +2,7 @@ import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
-import { HandOkIcon, ThumbDownIcon } from '../../icon/index.js';
+import { HandOkEmojiIcon, ThumbDownEmojiIcon } from '../../icon/index.js';
 import { renderWithProviders } from '../../test-utils.js';
 import { SegmentedControl } from './index.js';
 
@@ -13,8 +13,8 @@ const options = [
 ] as const;
 
 const iconOptions = [
-  { value: 'bad', label: 'Bad', Icon: ThumbDownIcon },
-  { value: 'okay', label: 'Okay', Icon: HandOkIcon },
+  { value: 'bad', label: 'Bad', Icon: ThumbDownEmojiIcon },
+  { value: 'okay', label: 'Okay', Icon: HandOkEmojiIcon },
 ] as const;
 
 const css = () =>

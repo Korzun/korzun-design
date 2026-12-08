@@ -5,7 +5,7 @@ import { createUseStyles, type Theme } from '../../theme/index.js';
 //   starts one disc-height above its rest line (`100%` is its own height);
 // - `0` offsets: the rail pins to the left, right and top edges;
 // - `none` pointer-events: the rail floats over the page and must not eat taps;
-// - `rotate(90deg)` / `rotate(-90deg)`: ChevronIcon points right, so a quarter
+// - `rotate(90deg)` / `rotate(-90deg)`: ChevronRightIcon points right, so a quarter
 //   turn points it down (pull), and the other way points it up (release);
 // - `1px` clip box, `-1px` margin, `hidden` overflow and `nowrap` on the status
 //   text: the standard visually-hidden recipe (the theme has none), so the

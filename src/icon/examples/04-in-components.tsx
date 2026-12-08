@@ -3,7 +3,7 @@
  */
 import { Space, Text } from '@korzun/design/component';
 import { Button } from '@korzun/design/control';
-import { ChevronIcon, SearchIcon } from '@korzun/design/icon';
+import { ChevronRightIcon, SearchIcon } from '@korzun/design/icon/outline';
 import { useState } from 'react';
 
 export default function InComponents() {
@@ -15,7 +15,7 @@ export default function InComponents() {
         <Button prefix={SearchIcon} onClick={() => setSearches((n) => n + 1)}>
           Search
         </Button>
-        <Button suffix={ChevronIcon} onClick={() => setPages((n) => n + 1)}>
+        <Button suffix={ChevronRightIcon} onClick={() => setPages((n) => n + 1)}>
           Next page
         </Button>
       </Space>

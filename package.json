@@ -1,6 +1,6 @@
 {
   "name": "@korzun/design",
-  "version": "0.20.0",
+  "version": "0.21.0",
   "type": "module",
   "license": "SEE LICENSE IN LICENSE",
   "repository": {
@@ -44,6 +44,14 @@
     "./icon": {
       "types": "./dist/icon/index.d.ts",
       "default": "./dist/icon/index.js"
+    },
+    "./icon/outline": {
+      "types": "./dist/icon/outline/index.d.ts",
+      "default": "./dist/icon/outline/index.js"
+    },
+    "./icon/filled": {
+      "types": "./dist/icon/filled/index.d.ts",
+      "default": "./dist/icon/filled/index.js"
     },
     "./toast": {
       "types": "./dist/toast/index.d.ts",

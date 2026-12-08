@@ -7,7 +7,7 @@
  */
 import { Space, Text } from '@korzun/design/component';
 import { Button, Combobox, type SelectOption } from '@korzun/design/control';
-import { SearchIcon } from '@korzun/design/icon';
+import { SearchIcon } from '@korzun/design/icon/outline';
 import { useEffect, useRef, useState } from 'react';
 
 const BOOKS = [

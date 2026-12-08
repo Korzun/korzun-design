@@ -8,7 +8,7 @@ import { CardRow } from '../../component/card-row/index.js';
 import { Card } from '../../component/card/index.js';
 import { Page } from '../../component/page/index.js';
 import { Surface } from '../../component/surface/index.js';
-import { SearchIcon } from '../../icon/index.js';
+import { SearchIcon } from '../../icon/outline/index.js';
 import { renderWithProviders } from '../../test-utils.js';
 import { ThemeProvider } from '../../theme/provider.js';
 import { lightTheme } from '../../theme/theme.js';

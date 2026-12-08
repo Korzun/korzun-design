@@ -1,4 +1,4 @@
-import { MoreIcon } from '../../icon/index.js';
+import { DotsIcon } from '../../icon/outline/index.js';
 import { Menu } from '../menu/index.js';
 import type { PageActionIntentProps, PageActionItem } from './item.js';
 import { useStyle } from './style.js';
@@ -35,7 +35,7 @@ export function PageActionsMenu({ items }: PageActionsMenuProps) {
             aria-controls={ariaControls}
             onClick={onClick}
           >
-            <MoreIcon width={20} height={20} aria-hidden="true" />
+            <DotsIcon width={20} height={20} aria-hidden="true" />
           </button>
         )}
       />

@@ -5,7 +5,7 @@
  */
 import { Space, Text } from '@korzun/design/component';
 import { Button, Menu } from '@korzun/design/control';
-import { BooksIcon, HomeIcon, SettingsIcon } from '@korzun/design/icon';
+import { BooksIcon, HomeIcon, SettingsIcon } from '@korzun/design/icon/outline';
 import { useState } from 'react';
 
 export default function LinksAndIcons() {

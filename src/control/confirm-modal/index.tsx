@@ -29,7 +29,7 @@ export type ConfirmModalProps = {
   danger?: boolean;
   /** Wraps the body in a `<form>` and makes Confirm its submit button, so Enter in a field confirms (once, and not while Confirm is disabled or `loading`). Confirm stays `aria-disabled` and out of the tab order, as in plain mode. */
   form?: boolean;
-  /** Icon component shown before the title (`icon={AlertOctagonIcon}`), not an element. */
+  /** Icon component shown before the title (`icon={AlertOctagonFilledIcon}`), not an element. */
   icon?: React.ComponentType<IconProps>;
   /** Controls visibility. Keep the modal mounted and toggle this; for a fresh body on every open use `keepMounted={false}`. */
   isOpen?: boolean;

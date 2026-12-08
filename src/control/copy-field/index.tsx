@@ -4,7 +4,8 @@ import { useContext, useId, useState, type ComponentType, type ReactNode, type R
 import { Space } from '../../component/space/index.js';
 import { depthClass, useSurfaceDepth } from '../../component/surface/index.js';
 import { Text } from '../../component/text/index.js';
-import { CopyIcon, DownloadIcon, EyeIcon, EyeOffIcon, type IconProps } from '../../icon/index.js';
+import { type IconProps } from '../../icon/index.js';
+import { CopyIcon, DownloadIcon, EyeIcon, EyeOffIcon } from '../../icon/outline/index.js';
 import { CopyCodeButton } from '../../shared/copy-button.js';
 import { PREFIX_SIZE } from '../../shared/field-style.js';
 import { Button } from '../button/index.js';

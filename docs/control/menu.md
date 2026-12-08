@@ -86,7 +86,7 @@ renders a real `<a>`, so middle-click and open-in-new-tab work.
 ## Do / don't
 
 - Do use Menu for any list of actions or links behind a button.
-- Do pass icon components (`Icon: BookIcon`), not elements.
+- Do pass icon components (`Icon: Book2Icon`), not elements.
 - Don't hand-build `role="menu"`, or wire a Popover and buttons yourself.
 - Don't wrap the trigger in another `<button>`; spread the props onto it.
 - Don't use a Menu to pick a value that stays shown; that is a `Select`.
@@ -146,7 +146,7 @@ item needs a router above the Menu, and middle-click opens it in a new tab.
 ```tsx
 import { Space, Text } from '@korzun/design/component';
 import { Button, Menu } from '@korzun/design/control';
-import { BooksIcon, HomeIcon, SettingsIcon } from '@korzun/design/icon';
+import { BooksIcon, HomeIcon, SettingsIcon } from '@korzun/design/icon/outline';
 import { useState } from 'react';
 
 export default function LinksAndIcons() {
@@ -353,7 +353,7 @@ set apart by `separatorBefore`. `align="end"` fits a trigger at the right edge.
 ```tsx
 import { Space, Text } from '@korzun/design/component';
 import { Button, Menu } from '@korzun/design/control';
-import { BookIcon, SettingsIcon } from '@korzun/design/icon';
+import { Book2Icon, SettingsIcon } from '@korzun/design/icon/outline';
 import { useState } from 'react';
 
 export default function BookActions() {
@@ -365,7 +365,7 @@ export default function BookActions() {
           align="end"
           trigger={(p) => <Button {...p}>Book</Button>}
           items={[
-            { label: 'Open reader', to: '/books/1/read', Icon: BookIcon },
+            { label: 'Open reader', to: '/books/1/read', Icon: Book2Icon },
             {
               label: 'Edit metadata',
               onClick: () => setChosen('Edit metadata'),
@@ -396,7 +396,7 @@ native `<button>` styled from theme tokens.
 ```tsx
 import { Space, Text } from '@korzun/design/component';
 import { Button, Menu } from '@korzun/design/control';
-import { MoreIcon } from '@korzun/design/icon';
+import { DotsIcon } from '@korzun/design/icon/outline';
 import { createUseStyles, type Theme } from '@korzun/design/theme';
 import { useState } from 'react';
 
@@ -428,7 +428,7 @@ export default function CustomTrigger() {
       <Space>
         <Menu
           ariaLabel="Row actions"
-          trigger={(p) => <Button {...p} prefix={MoreIcon} ariaLabel="More actions" />}
+          trigger={(p) => <Button {...p} prefix={DotsIcon} ariaLabel="More actions" />}
           items={items}
         />
         <Menu

@@ -52,11 +52,13 @@ export const Providers = ({ children }: { children: React.ReactNode }) => {
 | `@korzun/design/theme` | `ThemeProvider`, `useTheme`, `useThemeSetting`, `GlobalStyles`, `useThemeGlobalStyles`, `createUseStyles`, `lightTheme`, `darkTheme`, types `Theme`, `ThemeMode`, `ThemeSetting`, `ThemeProviderProps` |
 | `@korzun/design/control` | buttons, inputs, select, segmented control, popover, dialogs, page actions |
 | `@korzun/design/component` | card family, empty state, metadata, tag, page, nav layouts, theme setting |
-| `@korzun/design/icon` | all icons, `IconProps`, default icon prop sets |
+| `@korzun/design/icon` | `SpinnerIcon`, emoji icons, `IconProps`, default icon prop sets |
+| `@korzun/design/icon/outline` | every Tabler outline icon, as `<Name>Icon` |
+| `@korzun/design/icon/filled` | every Tabler filled icon, as `<Name>FilledIcon` |
 | `@korzun/design/toast` | `ToastProvider`, `useToast` |
 | `@korzun/design/hooks` | `useMinimizeOnScroll`, `usePullToRefresh`, `useIsStandalone`, `useToast` |
 
-The root export is everything, flat. The `ThemeSetting` type is exported from the root as `ThemeSettingValue`, because the `ThemeSetting` component takes the name; from `@korzun/design/theme` it is still `ThemeSetting`.
+The root export is everything, flat, except the two Tabler icon sets. The `ThemeSetting` type is exported from the root as `ThemeSettingValue`, because the `ThemeSetting` component takes the name; from `@korzun/design/theme` it is still `ThemeSetting`.
 
 ## Coding agents
 

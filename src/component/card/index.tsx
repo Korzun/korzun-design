@@ -2,7 +2,7 @@ import cx from 'classnames';
 import { MouseEvent, ReactNode, ReactElement, useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router';
 
-import { ChevronCircleIcon } from '../../icon/index.js';
+import { CircleChevronRightIcon } from '../../icon/outline/index.js';
 import { hoverSurfaceProps } from '../../shared/hover-border.js';
 import { isModifiedClick } from '../../shared/modified-click.js';
 import { useTheme } from '../../theme/index.js';
@@ -216,7 +216,7 @@ export const Card = ({
                 {title &&
                   (isCollapsible ? (
                     <div className={style.titleWrapper}>
-                      <ChevronCircleIcon
+                      <CircleChevronRightIcon
                         className={cx(
                           style.chevron,
                           isExpanded ? style.chevronExpanded : style.chevronCollapsed

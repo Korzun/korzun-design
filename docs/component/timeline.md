@@ -40,7 +40,7 @@ adds nothing to the tab order.
 
 `tone` takes a `Chip` tone and colours the dot, or the icon, with that tone's
 text colour. An entry with no `tone` is `neutral`. `icon` takes an icon
-component, not an element (`icon: CheckIcon`), and replaces the dot. The node
+component, not an element (`icon: CheckFilledIcon`), and replaces the dot. The node
 is decorative and hidden from screen readers, so the title must say what
 happened.
 
@@ -137,7 +137,8 @@ export default function Tones() {
 
 ```tsx
 import { Timeline } from '@korzun/design/component';
-import { CheckIcon, ClockIcon, UploadIcon, XIcon } from '@korzun/design/icon';
+import { CheckFilledIcon } from '@korzun/design/icon/filled';
+import { ClockIcon, UploadIcon, XIcon } from '@korzun/design/icon/outline';
 
 export default function Icons() {
   return (
@@ -147,7 +148,7 @@ export default function Icons() {
           key: 'done',
           title: 'Import finished',
           meta: 'Just now',
-          icon: CheckIcon,
+          icon: CheckFilledIcon,
           tone: 'success',
         },
         {

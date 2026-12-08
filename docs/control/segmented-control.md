@@ -93,18 +93,18 @@ export default function Basic() {
 An option with an `Icon` draws it above its label, which becomes a small
 caption. `showLabels={false}` drops the captions and leaves icons only; the
 `label` stays each segment's accessible name. `Icon` takes a component
-(`ThumbDownIcon`), not an element.
+(`ThumbDownEmojiIcon`), not an element.
 
 ```tsx
 import { Space, Text } from '@korzun/design/component';
 import { SegmentedControl } from '@korzun/design/control';
-import { HandLoveYouIcon, HandOkIcon, ThumbDownIcon } from '@korzun/design/icon';
+import { HandLoveYouEmojiIcon, HandOkEmojiIcon, ThumbDownEmojiIcon } from '@korzun/design/icon';
 import { useState } from 'react';
 
 const RATINGS = [
-  { value: 'bad', label: 'Bad', Icon: ThumbDownIcon },
-  { value: 'ok', label: 'Okay', Icon: HandOkIcon },
-  { value: 'great', label: 'Great', Icon: HandLoveYouIcon },
+  { value: 'bad', label: 'Bad', Icon: ThumbDownEmojiIcon },
+  { value: 'ok', label: 'Okay', Icon: HandOkEmojiIcon },
+  { value: 'great', label: 'Great', Icon: HandLoveYouEmojiIcon },
 ] as const;
 
 export default function Icons() {
@@ -144,13 +144,13 @@ drawn. Without `clearable`, `onChange` never receives `null`.
 ```tsx
 import { Space, Text } from '@korzun/design/component';
 import { SegmentedControl } from '@korzun/design/control';
-import { HandLoveYouIcon, HandOkIcon, ThumbDownIcon } from '@korzun/design/icon';
+import { HandLoveYouEmojiIcon, HandOkEmojiIcon, ThumbDownEmojiIcon } from '@korzun/design/icon';
 import { useState } from 'react';
 
 const RATINGS = [
-  { value: 'bad', label: 'Bad', Icon: ThumbDownIcon },
-  { value: 'ok', label: 'Okay', Icon: HandOkIcon },
-  { value: 'great', label: 'Great', Icon: HandLoveYouIcon },
+  { value: 'bad', label: 'Bad', Icon: ThumbDownEmojiIcon },
+  { value: 'ok', label: 'Okay', Icon: HandOkEmojiIcon },
+  { value: 'great', label: 'Great', Icon: HandLoveYouEmojiIcon },
 ] as const;
 
 export default function Clearable() {

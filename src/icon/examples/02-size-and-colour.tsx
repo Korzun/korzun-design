@@ -3,7 +3,7 @@
  */
 import { Space, Text } from '@korzun/design/component';
 import { Button } from '@korzun/design/control';
-import { HomeIcon, SearchIcon, SettingsIcon } from '@korzun/design/icon';
+import { HomeIcon, SearchIcon, SettingsIcon } from '@korzun/design/icon/outline';
 import { createUseStyles, type Theme } from '@korzun/design/theme';
 import { useState } from 'react';
 

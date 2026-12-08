@@ -5,7 +5,7 @@
  */
 import { Code, Space } from '@korzun/design/component';
 import { Button } from '@korzun/design/control';
-import { CheckIcon } from '@korzun/design/icon';
+import { CheckFilledIcon } from '@korzun/design/icon/filled';
 import { createUseStyles } from '@korzun/design/theme';
 import { useEffect, useRef, useState } from 'react';
 
@@ -70,7 +70,7 @@ function CopyButton({ text }: { text: string }) {
         type="text"
         // The label is the name while idle; the changing text names it after.
         ariaLabel={state === 'idle' ? 'Copy' : undefined}
-        prefix={state === 'done' ? CheckIcon : undefined}
+        prefix={state === 'done' ? CheckFilledIcon : undefined}
         className={styles.button}
         onClick={copy}
       >

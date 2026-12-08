@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 
-import { CheckIcon, InfoCircleIcon, XIcon } from '../icon/index.js';
+import { CheckFilledIcon, InfoCircleFilledIcon } from '../icon/filled/index.js';
+import { XIcon } from '../icon/outline/index.js';
 import { useStyle } from './style.js';
 
 interface Props {
@@ -26,7 +27,8 @@ export const Toast = ({
 
   const iconClass =
     type === 'success' ? styles.iconSuccess : type === 'error' ? styles.iconError : styles.iconInfo;
-  const Icon = type === 'success' ? CheckIcon : type === 'error' ? XIcon : InfoCircleIcon;
+  const Icon =
+    type === 'success' ? CheckFilledIcon : type === 'error' ? XIcon : InfoCircleFilledIcon;
 
   useEffect(() => {
     if (isDismissing) return;

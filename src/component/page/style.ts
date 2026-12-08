@@ -160,7 +160,7 @@ export const useStyle = createUseStyles((theme: Theme) => ({
       },
     },
   },
-  // ChevronIcon points right; rotated for the back button's prefix.
+  // ChevronRightIcon points right; rotated for the back button's prefix.
   backChevron: {
     transform: 'rotate(180deg)',
   },

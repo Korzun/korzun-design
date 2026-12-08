@@ -4,7 +4,7 @@
  */
 import { Space, Text } from '@korzun/design/component';
 import { Button } from '@korzun/design/control';
-import { ChevronIcon, SearchIcon, SettingsIcon } from '@korzun/design/icon';
+import { ChevronRightIcon, SearchIcon, SettingsIcon } from '@korzun/design/icon/outline';
 import { useState } from 'react';
 
 export default function Icons() {
@@ -15,7 +15,7 @@ export default function Icons() {
         <Button prefix={SearchIcon} onClick={() => setPressed('Search')}>
           Search
         </Button>
-        <Button type="primary" suffix={ChevronIcon} onClick={() => setPressed('Next')}>
+        <Button type="primary" suffix={ChevronRightIcon} onClick={() => setPressed('Next')}>
           Next
         </Button>
         <Button prefix={SettingsIcon} ariaLabel="Settings" onClick={() => setPressed('Settings')} />

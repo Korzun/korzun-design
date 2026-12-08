@@ -67,6 +67,13 @@ export const FORMER_NAMES = {
   Inline: 'Space',
   Tag: 'Chip',
   ProgressIndicator: 'ProgressCircle',
+  // 0.21.0 moved the Tabler drawings to icon/outline and icon/filled, which
+  // have no doc of their own; their history stays on the icon page, whose
+  // entry still exports SpinnerIcon.
+  CopyIcon: 'SpinnerIcon',
+  DownloadIcon: 'SpinnerIcon',
+  EyeIcon: 'SpinnerIcon',
+  EyeOffIcon: 'SpinnerIcon',
 };
 
 /** `versions` with each former-name tag replaced by its current name (deduplicated). */

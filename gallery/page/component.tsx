@@ -188,7 +188,7 @@ export const ComponentPage = () => {
     parts: slug('Parts'),
     examples: slug('Examples'),
     example: new Map(mod.examples.map((e) => [e.slug, slug(e.title)])),
-    icons: slug('All icons'),
+    icons: slug('Spinner and emoji icons'),
     props: slug('Props'),
     tokens: slug('Tokens'),
     changelog: slug('Changelog'),
@@ -265,7 +265,7 @@ export const ComponentPage = () => {
           )}
 
           {mod.id === 'icon' && (
-            <Section title="All icons" id={ids.icons}>
+            <Section title="Spinner and emoji icons" id={ids.icons}>
               <IconGrid />
             </Section>
           )}

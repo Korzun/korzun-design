@@ -57,7 +57,7 @@ a text one. Keyboard focus (`:focus-visible`) on `text` and `link` draws a solid
   yellow fill with dark text; such as "Revoked" opening what that
   means. With `danger`, `danger` wins. Page actions take it too, on primary items.
 - To show an action is done (Copy turning into Copied!), change the label and
-  add a `CheckIcon` prefix; there is no green button.
+  add a `CheckFilledIcon` prefix; there is no green button.
 
 ### Corners
 
@@ -216,7 +216,7 @@ element. An icon-only button needs an `ariaLabel` so it has an accessible name.
 ```tsx
 import { Space, Text } from '@korzun/design/component';
 import { Button } from '@korzun/design/control';
-import { ChevronIcon, SearchIcon, SettingsIcon } from '@korzun/design/icon';
+import { ChevronRightIcon, SearchIcon, SettingsIcon } from '@korzun/design/icon/outline';
 import { useState } from 'react';
 
 export default function Icons() {
@@ -227,7 +227,7 @@ export default function Icons() {
         <Button prefix={SearchIcon} onClick={() => setPressed('Search')}>
           Search
         </Button>
-        <Button type="primary" suffix={ChevronIcon} onClick={() => setPressed('Next')}>
+        <Button type="primary" suffix={ChevronRightIcon} onClick={() => setPressed('Next')}>
           Next
         </Button>
         <Button prefix={SettingsIcon} ariaLabel="Settings" onClick={() => setPressed('Settings')} />
@@ -247,7 +247,7 @@ look, `danger` included. Press Upload to watch one go through it.
 ```tsx
 import { Space, Text } from '@korzun/design/component';
 import { Button } from '@korzun/design/control';
-import { UploadIcon } from '@korzun/design/icon';
+import { UploadIcon } from '@korzun/design/icon/outline';
 import { useState } from 'react';
 
 export default function Loading() {
@@ -517,7 +517,7 @@ Three forms: an action (the default, or `submit`), a router link (`to`) or a pla
 | `ref` | `Ref<HTMLElement>` |  | Ref to the root element (the `<button>` in action and submit modes, or the `<a>` of a link), e.g. to `.focus()` it. A plain prop; no `forwardRef`. |
 | `state` | `unknown` |  | With `to`: router state for the destination, passed to react-router's `Link` and read there with `useLocation().state` (`{ restoreScroll: true }` from a back link). It is still a real `<a href>`, so a modified click opens the path in a new tab, without state. |
 | `submit` | `boolean` | `false` | Render a native `<button type="submit">`. Also shows the spinner while the enclosing form action is pending (`useFormStatus`). `onClick` is then ignored. |
-| `suffix` | `ComponentType<IconProps>` |  | Icon component shown after the label (`suffix={ChevronIcon}`), not an element. |
+| `suffix` | `ComponentType<IconProps>` |  | Icon component shown after the label (`suffix={ChevronRightIcon}`), not an element. |
 | `tabIndex` | `number` | `0` | In action mode the button gets `tabIndex={0}` by default; an explicit value wins, except it is forced to `-1` while `disabled` or `loading`. Submit and link modes pass it through to the native element, which is focusable anyway (a disabled or loading link gets `-1`). |
 | `title` | `string` |  | Native tooltip; passed through. |
 | `to` | `string` |  | Render a react-router `<Link>` to this path, looking like a button. Needs a router above it. `onClick` still runs on click, and also on a modified click (Ctrl, Cmd, Shift, Alt or a non-primary button), which is otherwise left entirely to the browser, as with react-router's `Link`. While `disabled` or `loading` it renders an `<a>` with no `href` and `aria-disabled`. |

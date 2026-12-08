@@ -328,7 +328,7 @@ export default function TakeFirst() {
 ```tsx
 import { Space, Text } from '@korzun/design/component';
 import { FileDrop } from '@korzun/design/control';
-import { UploadIcon } from '@korzun/design/icon';
+import { UploadIcon } from '@korzun/design/icon/outline';
 import { useState } from 'react';
 
 export default function ButtonVariant() {

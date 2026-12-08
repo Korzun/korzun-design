@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { Page } from '../../component/page/index.js';
 import { Surface } from '../../component/surface/index.js';
-import { KeyIcon } from '../../icon/index.js';
+import { KeyIcon } from '../../icon/outline/index.js';
 import { contrast, renderWithProviders } from '../../test-utils.js';
 import { darkTheme, lightTheme } from '../../theme/theme.js';
 import { CopyField } from './index.js';

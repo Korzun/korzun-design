@@ -2,7 +2,7 @@ import { screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
 import { Button } from '../../control/button/index.js';
-import { ClockIcon } from '../../icon/index.js';
+import { ClockIcon } from '../../icon/outline/index.js';
 import { renderWithProviders } from '../../test-utils.js';
 import { lightTheme } from '../../theme/theme.js';
 import { Card } from '../card/index.js';

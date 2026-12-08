@@ -2,7 +2,7 @@ import cx from 'classnames';
 import { useCallback } from 'react';
 import { useNavigate } from 'react-router';
 
-import { ChevronIcon } from '../../icon/index.js';
+import { ChevronRightIcon } from '../../icon/outline/index.js';
 import { useStyle } from './style.js';
 
 export interface BackButtonProps {
@@ -59,7 +59,7 @@ export function BackButton({ to, ariaLabel = 'Back', className }: BackButtonProp
       onClick={handleClick}
       onKeyDown={handleKeyDown}
     >
-      <ChevronIcon className={styles.icon} width={20} height={20} aria-hidden="true" />
+      <ChevronRightIcon className={styles.icon} width={20} height={20} aria-hidden="true" />
     </div>
   );
 }

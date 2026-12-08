@@ -11,13 +11,12 @@
 import { Chip, Space, Text } from '@korzun/design/component';
 import { Combobox, type ComboboxOption } from '@korzun/design/control';
 import {
-  HandLoveYouIcon,
-  HandOkIcon,
-  HandsClapIcon,
-  SearchIcon,
-  ThumbDownIcon,
-  XIcon,
+  HandLoveYouEmojiIcon,
+  HandOkEmojiIcon,
+  HandsClapEmojiIcon,
+  ThumbDownEmojiIcon,
 } from '@korzun/design/icon';
+import { SearchIcon, XIcon } from '@korzun/design/icon/outline';
 import { useState, type FormEvent } from 'react';
 
 type Filter = Exclude<ComboboxOption, string>;
@@ -33,10 +32,10 @@ const STATUSES: Filter[] = ['Active', 'Paused', 'Archived'].map((label) => ({
   group: 'Status',
 }));
 const RATINGS: Filter[] = [
-  { value: 'loved', label: 'Loved', group: 'Rating', icon: HandLoveYouIcon },
-  { value: 'liked', label: 'Liked', group: 'Rating', icon: HandsClapIcon },
-  { value: 'okay', label: 'Okay', group: 'Rating', icon: HandOkIcon },
-  { value: 'disliked', label: 'Disliked', group: 'Rating', icon: ThumbDownIcon },
+  { value: 'loved', label: 'Loved', group: 'Rating', icon: HandLoveYouEmojiIcon },
+  { value: 'liked', label: 'Liked', group: 'Rating', icon: HandsClapEmojiIcon },
+  { value: 'okay', label: 'Okay', group: 'Rating', icon: HandOkEmojiIcon },
+  { value: 'disliked', label: 'Disliked', group: 'Rating', icon: ThumbDownEmojiIcon },
 ];
 const TAGS: Filter[] = ['Design', 'Research', 'Backend', 'Marketing', 'Hiring'].map((label) => ({
   value: label.toLowerCase(),

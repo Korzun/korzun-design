@@ -13,6 +13,7 @@ and a rule in `AGENTS.md`.
 
 ## Checklist
 
+- `from '@korzun/design/icon'` importing anything but `SpinnerIcon`, an `*EmojiIcon`, `IconProps` or the default prop sets, or `ChevronIcon`, `MoreIcon`, `BookIcon`, `DeviceIcon`: since 0.21.0 every drawn icon comes from `@korzun/design/icon/outline` or `/icon/filled` by its Tabler name. See [upgrading](upgrading.md) for the full rename table and a script.
 - `onClick={() => navigate(`: navigation is `to` (a route) or `href` (any other URL), so the link is a real `<a>` that opens in a new tab. Button, Menu items, footer and page actions all take `to`; see [button](control/button.md), [menu](control/menu.md), [page-footer-actions](control/page-footer-actions.md) and [page-actions-bar](control/page-actions-bar.md).
 - `<Button type="link"` inside a sentence, or `<Anchor` used as a link: a link inside text is [TextLink](control/text-link.md); `Anchor` is a page outline ([anchor](control/anchor.md)).
 - `{open && <Modal` or `&& <ConfirmModal`: keep the modal mounted and toggle `open`; for fresh state on every open pass `keepMounted={false}`, and for a confirm per row open one modal for a target row. See [modal](control/modal.md) and [confirm-modal](control/confirm-modal.md).

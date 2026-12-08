@@ -7,13 +7,13 @@
  */
 import { Space, NavDesktop, type NavItem } from '@korzun/design/component';
 import { Button } from '@korzun/design/control';
-import { BookIcon, SettingsIcon, UploadIcon } from '@korzun/design/icon';
+import { Book2Icon, SettingsIcon, UploadIcon } from '@korzun/design/icon/outline';
 import { useState } from 'react';
 
 export default function Badges() {
   const [pending, setPending] = useState(3);
   const items: NavItem[] = [
-    { to: '/library', label: 'Library', Icon: BookIcon, active: true },
+    { to: '/library', label: 'Library', Icon: Book2Icon, active: true },
     {
       to: '/upload',
       label: 'Upload',

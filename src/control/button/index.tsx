@@ -61,7 +61,7 @@ type ButtonBaseProps = React.PropsWithChildren<{
   radius?: ButtonRadiusValue;
   /** Ref to the root element (the `<button>` in action and submit modes, or the `<a>` of a link), e.g. to `.focus()` it. A plain prop; no `forwardRef`. */
   ref?: Ref<HTMLElement>;
-  /** Icon component shown after the label (`suffix={ChevronIcon}`), not an element. */
+  /** Icon component shown after the label (`suffix={ChevronRightIcon}`), not an element. */
   suffix?: ComponentType<IconProps>;
   /**
    * In action mode the button gets `tabIndex={0}` by default; an explicit value

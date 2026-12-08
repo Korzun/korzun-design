@@ -10,7 +10,7 @@ import {
 } from 'react';
 
 import { useModal } from '../../control/use-modal/index.js';
-import { XIcon } from '../../icon/index.js';
+import { XIcon } from '../../icon/outline/index.js';
 import { Text } from '../text/index.js';
 import { useStyle } from './style.js';
 

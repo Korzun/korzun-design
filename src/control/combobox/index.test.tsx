@@ -6,7 +6,7 @@ import { afterEach, describe, expect, expectTypeOf, it, vi } from 'vitest';
 import { Chip } from '../../component/chip/index.js';
 import { Page } from '../../component/page/index.js';
 import { Surface } from '../../component/surface/index.js';
-import { SearchIcon } from '../../icon/index.js';
+import { SearchIcon } from '../../icon/outline/index.js';
 import { contrast, renderWithProviders } from '../../test-utils.js';
 import { darkTheme, lightTheme } from '../../theme/theme.js';
 import { Modal } from '../modal/index.js';

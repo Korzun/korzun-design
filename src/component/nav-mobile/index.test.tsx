@@ -2,7 +2,7 @@ import { act, fireEvent, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { MINIMIZE_SPEED } from '../../hooks/use-minimize-on-scroll/index.js';
-import { BookIcon, SettingsIcon, UploadIcon } from '../../icon/index.js';
+import { Book2Icon, SettingsIcon, UploadIcon } from '../../icon/outline/index.js';
 import { renderWithProviders } from '../../test-utils.js';
 import { lightTheme } from '../../theme/theme.js';
 import type { NavIconItem, NavItem } from '../nav-types.js';
@@ -10,7 +10,7 @@ import { NavMobile, type NavPill } from './index.js';
 
 const items = (activeLabel: string | null): NavItem[] =>
   [
-    { to: '/library', label: 'Library', Icon: BookIcon },
+    { to: '/library', label: 'Library', Icon: Book2Icon },
     { to: '/upload', label: 'Upload', Icon: UploadIcon },
     { to: '/settings', label: 'Settings', Icon: SettingsIcon },
   ].map((item) => ({ ...item, active: item.label === activeLabel }));
@@ -43,7 +43,7 @@ const collectCss = (): string => {
 const HOME: NavIconItem = {
   to: '/library',
   label: 'Back to library',
-  Icon: BookIcon,
+  Icon: Book2Icon,
   active: false,
 };
 // Deliberately NOT 'Settings': `items` already has a tab by that name, and two
@@ -306,7 +306,7 @@ describe('NavMobile minimized by scrolling', () => {
 
   it('carries the active tab badge into the minimized circle', () => {
     renderBar([
-      { to: '/library', label: 'Library', Icon: BookIcon, active: false, badge: 'dot' },
+      { to: '/library', label: 'Library', Icon: Book2Icon, active: false, badge: 'dot' },
       { to: '/upload', label: 'Upload', Icon: UploadIcon, active: true, badge: 4 },
     ]);
     flickDown();
@@ -317,7 +317,7 @@ describe('NavMobile minimized by scrolling', () => {
 
   it('summarises hidden siblings as a dot when the active tab has no badge', () => {
     renderBar([
-      { to: '/library', label: 'Library', Icon: BookIcon, active: true },
+      { to: '/library', label: 'Library', Icon: Book2Icon, active: true },
       { to: '/upload', label: 'Upload', Icon: UploadIcon, active: false, badge: 4 },
     ]);
     flickDown();
@@ -328,7 +328,7 @@ describe('NavMobile minimized by scrolling', () => {
 
   it('gives the minimized button the badge words, so the count is not silent', () => {
     renderBar([
-      { to: '/library', label: 'Library', Icon: BookIcon, active: false },
+      { to: '/library', label: 'Library', Icon: Book2Icon, active: false },
       { to: '/upload', label: 'Upload', Icon: UploadIcon, active: true, badge: 4 },
     ]);
     flickDown();
@@ -353,7 +353,7 @@ describe('NavMobile minimized by scrolling', () => {
     expect(screen.getByRole('button', { name: 'Show navigation, 4 unread' })).toBeInTheDocument();
     unmount();
     renderBar([
-      { to: '/library', label: 'Library', Icon: BookIcon, active: true },
+      { to: '/library', label: 'Library', Icon: Book2Icon, active: true },
       { to: '/upload', label: 'Upload', Icon: UploadIcon, active: false, badge: 4 },
     ]);
     flickDown();

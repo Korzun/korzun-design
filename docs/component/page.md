@@ -271,7 +271,7 @@ floating `NavMobile`. Pass it on every page shown under that bar.
 
 ```tsx
 import { Card, NavMobile, Page, Text } from '@korzun/design/component';
-import { BookIcon, HomeIcon, SettingsIcon, UploadIcon } from '@korzun/design/icon';
+import { Book2Icon, HomeIcon, SettingsIcon, UploadIcon } from '@korzun/design/icon/outline';
 
 export default function BottomNav() {
   return (
@@ -279,7 +279,7 @@ export default function BottomNav() {
       <NavMobile
         main={{
           items: [
-            { to: '/library', label: 'Library', Icon: BookIcon, active: true },
+            { to: '/library', label: 'Library', Icon: Book2Icon, active: true },
             { to: '/upload', label: 'Upload', Icon: UploadIcon, active: false },
           ],
           collapsed: { to: '/library', label: 'Back to library', Icon: HomeIcon, active: false },

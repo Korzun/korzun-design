@@ -73,7 +73,7 @@ export const PullToRefreshIndicator = () => {
     <div style={style}>
       {phase === 'refreshing'
         ? <Spinner label="Refreshing" />
-        : <ChevronIcon aria-hidden className={phase === 'armed' ? styles.up : styles.down} />}
+        : <ChevronRightIcon aria-hidden className={phase === 'armed' ? styles.up : styles.down} />}
     </div>
   );
 };

@@ -57,7 +57,7 @@ No `className`.
 - Do close the modal in both `onCancel` and (after success) `onConfirm`.
 - Don't render it conditionally (`{open && <ConfirmModal …/>}`): focus is lost
   on close. Toggle `isOpen`, with `keepMounted={false}` for a fresh body.
-- Don't pass `icon={<AlertOctagonIcon />}`; pass the component.
+- Don't pass `icon={<AlertOctagonFilledIcon />}`; pass the component.
 
 <!-- generated:examples -->
 
@@ -104,14 +104,14 @@ export default function Basic() {
 ### Destructive confirmation
 
 `danger` turns Confirm red and tints the `icon`, which takes a component
-(`icon={AlertOctagonIcon}`), not an element. While the deletion runs, `loading`
+(`icon={AlertOctagonFilledIcon}`), not an element. While the deletion runs, `loading`
 puts a spinner on Confirm, disables both buttons and ignores Escape and the
 backdrop. `onConfirm` closes the modal itself once the work is done.
 
 ```tsx
 import { Space, Text } from '@korzun/design/component';
 import { Button, ConfirmModal } from '@korzun/design/control';
-import { AlertOctagonIcon } from '@korzun/design/icon';
+import { AlertOctagonFilledIcon } from '@korzun/design/icon/filled';
 import { useState } from 'react';
 
 export default function Danger() {
@@ -137,7 +137,7 @@ export default function Danger() {
         title="Delete book?"
         confirmText="Delete"
         danger
-        icon={AlertOctagonIcon}
+        icon={AlertOctagonFilledIcon}
         loading={deleting}
         onCancel={() => setIsOpen(false)}
         onConfirm={remove}
@@ -328,7 +328,7 @@ export default function FreshOnOpen() {
 | `confirmText` | `string` | `'Confirm'` | Confirm button label. |
 | `danger` | `boolean` | `false` | Red Confirm button; also tints `icon` red. |
 | `form` | `boolean` | `false` | Wraps the body in a `<form>` and makes Confirm its submit button, so Enter in a field confirms (once, and not while Confirm is disabled or `loading`). Confirm stays `aria-disabled` and out of the tab order, as in plain mode. |
-| `icon` | `ComponentType<IconProps>` |  | Icon component shown before the title (`icon={AlertOctagonIcon}`), not an element. |
+| `icon` | `ComponentType<IconProps>` |  | Icon component shown before the title (`icon={AlertOctagonFilledIcon}`), not an element. |
 | `isOpen` | `boolean` | `false` | Controls visibility. Keep the modal mounted and toggle this; for a fresh body on every open use `keepMounted={false}`. |
 | `keepMounted` | `boolean` | `true` | When `false`, the title, body and buttons render only while `isOpen` (the `<dialog>` itself stays mounted), so state in the body starts fresh on every open and a query in a child starts on open. |
 | `loading` | `boolean` | `false` | Spinner on Confirm; disables both buttons and blocks Escape and backdrop dismissal. |

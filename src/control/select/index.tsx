@@ -2,7 +2,8 @@ import cx from 'classnames';
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 
 import { depthClass, useSurfaceDepth } from '../../component/surface/index.js';
-import { ChevronIcon, SpinnerIcon } from '../../icon/index.js';
+import { SpinnerIcon } from '../../icon/index.js';
+import { ChevronRightIcon } from '../../icon/outline/index.js';
 import { highlight, nextEnabled } from '../../shared/listbox.js';
 import { Popover } from '../popover/index.js';
 import { useStyle } from './style.js';
@@ -245,7 +246,7 @@ export const Select = ({
               onMouseDown={(e) => e.preventDefault()}
               onClick={close}
             >
-              <ChevronIcon height={12} width={12} />
+              <ChevronRightIcon height={12} width={12} />
             </span>
           </div>
         ) : (
@@ -288,7 +289,7 @@ export const Select = ({
               </span>
             )}
             <span className={style.chevron}>
-              <ChevronIcon height={12} width={12} />
+              <ChevronRightIcon height={12} width={12} />
             </span>
           </div>
         )}

@@ -108,10 +108,16 @@ import {
   type NavIconItem,
   type NavItem,
 } from '@korzun/design/component';
-import { BookIcon, HomeIcon, ListCheckIcon, SettingsIcon, UploadIcon } from '@korzun/design/icon';
+import {
+  Book2Icon,
+  HomeIcon,
+  ListCheckIcon,
+  SettingsIcon,
+  UploadIcon,
+} from '@korzun/design/icon/outline';
 
 const items: NavItem[] = [
-  { to: '/library', label: 'Library', Icon: BookIcon, active: true },
+  { to: '/library', label: 'Library', Icon: Book2Icon, active: true },
   { to: '/upload', label: 'Upload', Icon: UploadIcon, active: false },
   { to: '/request', label: 'Request', Icon: ListCheckIcon, active: false },
 ];
@@ -157,17 +163,17 @@ import { Card, Space, NavMobile, Page, Text, type NavItem } from '@korzun/design
 import { Button } from '@korzun/design/control';
 import {
   AdjustmentsHorizontalIcon,
-  BookIcon,
+  Book2Icon,
   HomeIcon,
   ListCheckIcon,
   SettingsIcon,
   UploadIcon,
   UsersIcon,
-} from '@korzun/design/icon';
+} from '@korzun/design/icon/outline';
 import { useState } from 'react';
 
 const main: NavItem[] = [
-  { to: '/library', label: 'Library', Icon: BookIcon, active: true },
+  { to: '/library', label: 'Library', Icon: Book2Icon, active: true },
   { to: '/upload', label: 'Upload', Icon: UploadIcon, active: false },
   { to: '/request', label: 'Request', Icon: ListCheckIcon, active: false },
 ];
@@ -217,13 +223,19 @@ the label. An empty `items` makes a side a circle for good.
 ```tsx
 import { Card, Space, NavMobile, Page, Text, type NavItem } from '@korzun/design/component';
 import { Button } from '@korzun/design/control';
-import { BookIcon, HomeIcon, ListCheckIcon, SettingsIcon, UploadIcon } from '@korzun/design/icon';
+import {
+  Book2Icon,
+  HomeIcon,
+  ListCheckIcon,
+  SettingsIcon,
+  UploadIcon,
+} from '@korzun/design/icon/outline';
 import { useState } from 'react';
 
 export default function Badges() {
   const [pending, setPending] = useState(3);
   const items: NavItem[] = [
-    { to: '/library', label: 'Library', Icon: BookIcon, active: true },
+    { to: '/library', label: 'Library', Icon: Book2Icon, active: true },
     { to: '/upload', label: 'Upload', Icon: UploadIcon, active: false, badge: pending },
     { to: '/request', label: 'Request', Icon: ListCheckIcon, active: false, badge: 'dot' },
   ];

@@ -1,12 +1,12 @@
 /** Destructive confirmation
  * `danger` turns Confirm red and tints the `icon`, which takes a component
- * (`icon={AlertOctagonIcon}`), not an element. While the deletion runs, `loading`
+ * (`icon={AlertOctagonFilledIcon}`), not an element. While the deletion runs, `loading`
  * puts a spinner on Confirm, disables both buttons and ignores Escape and the
  * backdrop. `onConfirm` closes the modal itself once the work is done.
  */
 import { Space, Text } from '@korzun/design/component';
 import { Button, ConfirmModal } from '@korzun/design/control';
-import { AlertOctagonIcon } from '@korzun/design/icon';
+import { AlertOctagonFilledIcon } from '@korzun/design/icon/filled';
 import { useState } from 'react';
 
 export default function Danger() {
@@ -32,7 +32,7 @@ export default function Danger() {
         title="Delete book?"
         confirmText="Delete"
         danger
-        icon={AlertOctagonIcon}
+        icon={AlertOctagonFilledIcon}
         loading={deleting}
         onCancel={() => setIsOpen(false)}
         onConfirm={remove}
