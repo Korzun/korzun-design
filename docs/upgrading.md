@@ -75,7 +75,7 @@ but draws Tabler's outline check instead of the filled one.
 
    ```sh
    grep -rlE '\b(AlertOctagon|Book|Check|ChevronCircle|Chevron|CircleX|Device|InfoCircle|More|HandLoveYou|HandOk|HandPeace|HandsClap|ThumbDown)Icon\b' src \
-     | xargs perl -pi -e '
+     | xargs -r perl -pi -e '
        s/\bAlertOctagonIcon\b/AlertOctagonFilledIcon/g;
        s/\bBookIcon\b/Book2Icon/g;
        s/\bCheckIcon\b/CheckFilledIcon/g;
@@ -88,11 +88,14 @@ but draws Tabler's outline check instead of the filled one.
        s/\b(HandLoveYou|HandOk|HandPeace|HandsClap|ThumbDown)Icon\b/$1EmojiIcon/g;'
    ```
 
-   Check the diff for a name of the app's own that matched, such as a local
-   `CheckIcon` component.
+   `-r` skips Perl when nothing matches. Check the diff for a name of the
+   app's own that matched, such as a local `CheckIcon` component.
 2. Move imports. In every `from '@korzun/design/icon'` (or root
    `@korzun/design`) import, move each name whose row says `icon/outline` to
    `from '@korzun/design/icon/outline'`, and each `icon/filled` one to
    `from '@korzun/design/icon/filled'`.
-3. Run `tsc` and the tests. Look at screens that show `DeviceTabletIcon`,
+3. Run the app's formatter (`npm run lint:fix`, or `oxfmt` on `src`): moved
+   imports usually leave import order or quote style off, and the lint check
+   fails until it runs.
+4. Run `tsc` and the tests. Look at screens that show `DeviceTabletIcon`,
    `ListCheckIcon` or `AlertOctagonFilledIcon`, whose drawings changed.
