@@ -327,6 +327,7 @@ One option of a [CheckboxGroup](./checkbox.md) or a [RadioGroup](./radio-group.m
 
 ## Changelog
 
+- **0.21.1** (2026-12-08): A checkbox or radio option takes its row's baseline from its label's text, ticked or not. Before, the row's baseline came from inside the box: an empty box (unticked) has no text, so the browser used its bottom edge, and a ticked one used the tick's. A `Checkbox` set in a line of text, such as inside a `Text` block, sat a few pixels off that text and the line was 2px taller unticked than ticked. Each control now starts with an invisible zero-width character (a `::before`, so no text in the page), aligned to the top of the row as the label is, which gives the row its baseline. The box is still centred where it was. A real-browser test (`checkbox.layout.test.tsx`) covers both controls, ticked and not. No API change.
 - **0.8.0** (2026-11-28): New `Checkbox` (control): `checked`, `onChange`, `label`, optional `description`, `indeterminate`, `disabled`, `name` and `value`, on a native input so it submits with a form. New `CheckboxGroup` (a legend, `options`, an array `value` returned in option order, `direction`). New `ChoiceOption` type export, shared with `RadioGroup`. An `indeterminate` box is mixed through the input's native `indeterminate` state alone (no `aria-checked`). An empty `description` (`''`, `null`, `false`) renders nothing; a numeric `0` is shown. `CheckboxGroup` takes `className` (last on the fieldset) and a `ref` to the fieldset.
 
 <!-- /generated:changelog -->

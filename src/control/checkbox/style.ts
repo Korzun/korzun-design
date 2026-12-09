@@ -29,6 +29,16 @@ export const useStyle = createUseStyles((theme: Theme) => ({
     alignItems: 'center',
     flexShrink: 0,
     height: `${theme.lineHeight.body}em`,
+    // An invisible zero-width character, first in the control, so the row's baseline
+    // is a line of text, the label's. Without it the baseline came from inside the box:
+    // its bottom edge when empty (no text), the glyph's when filled, so the row sat off
+    // surrounding text and changed height as it was ticked. At the top, as the label's
+    // first line is: the control is a fixed line tall for the box, not the label's own
+    // line height, so a centred character would sit below the label's baseline.
+    '&::before': {
+      content: '"\\200B"',
+      alignSelf: 'flex-start',
+    },
   },
   input: {
     position: 'absolute',
