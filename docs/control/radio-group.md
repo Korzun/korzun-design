@@ -254,6 +254,7 @@ export default function InAForm() {
 
 ## Changelog
 
+- **0.21.1** (2026-12-08): A checkbox or radio option takes its row's baseline from its label's text, ticked or not. Before, the row's baseline came from inside the box: an empty box (unticked) has no text, so the browser used its bottom edge, and a ticked one used the tick's. A `Checkbox` set in a line of text, such as inside a `Text` block, sat a few pixels off that text and the line was 2px taller unticked than ticked. Each control now starts with an invisible zero-width character (a `::before`, so no text in the page), aligned to the top of the row as the label is, which gives the row its baseline. The box is still centred where it was. A real-browser test (`checkbox.layout.test.tsx`) covers both controls, ticked and not. No API change.
 - **0.8.0** (2026-11-28): New `RadioGroup` (control): a labelled set of native radios from `options` with one chosen `value`; Tab enters at the chosen option and the arrow keys move and choose, wrapping and skipping disabled ones. Takes `name`, `direction` and `disabled`. The group is named by its legend through `aria-labelledby`. Takes `className` (last on the fieldset) and a `ref` to the fieldset.
 
 <!-- /generated:changelog -->
