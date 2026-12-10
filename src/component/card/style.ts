@@ -45,19 +45,37 @@ export const useStyle = createUseStyles((theme: Theme) => ({
   headerAction: {
     display: 'flex',
     gap: theme.space.sm,
+    flexShrink: 0,
+    // The least room between it and a cut-off title; the spacer adds more when there is space.
+    marginLeft: theme.space.md,
   },
   footer: {
     ...theme.recipe.card.footer,
   },
+  // One line: a long title ends in an ellipsis instead of wrapping, so the header keeps
+  // its height. `minWidth: 0` here and on its flex ancestors lets it shrink below its text.
   title: {
     fontWeight: theme.fontWeight.semibold,
     fontSize: theme.fontSize.md,
     color: theme.color.text.muted,
+    minWidth: 0,
+    whiteSpace: 'nowrap',
+    overflow: 'hidden',
+    textOverflow: 'ellipsis',
+    // `wrapTitle`: every line shows; a word too long for the header breaks rather than overflow.
+    '&$titleWrap': {
+      whiteSpace: 'normal',
+      overflow: 'visible',
+      overflowWrap: 'break-word',
+    },
   },
+  titleWrap: {},
   subTitle: {
     fontSize: theme.fontSize.xs,
     color: theme.color.text.faint,
     marginLeft: theme.space.xs,
+    flexShrink: 0,
+    whiteSpace: 'nowrap',
   },
   spacer: { flexGrow: 1 },
   content: {
@@ -69,11 +87,13 @@ export const useStyle = createUseStyles((theme: Theme) => ({
   titleGroup: {
     display: 'flex',
     alignItems: 'baseline',
+    minWidth: 0,
   },
   titleWrapper: {
     display: 'flex',
     alignItems: 'baseline',
     gap: theme.space.xl,
+    minWidth: 0,
   },
   chevron: {
     position: 'relative',
@@ -83,6 +103,7 @@ export const useStyle = createUseStyles((theme: Theme) => ({
     height: '20px',
     width: '20px',
     margin: '-6px',
+    flexShrink: 0, // a long title must not squeeze it
     transition: `transform ${theme.transition.medium}`,
   },
   chevronCollapsed: {

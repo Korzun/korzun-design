@@ -52,6 +52,8 @@ type CardBaseProps = {
   size?: 'small' | 'large';
   /** Small faint text after the title. */
   subTitle?: string;
+  /** Let a long title wrap onto as many lines as it needs, so all of it shows. Off by default: the title stays on one line and a long one ends in an ellipsis, with the full text as a tooltip when it is a string. */
+  wrapTitle?: boolean;
 };
 
 /** The click and collapse props a link card cannot take: its title is the `<a>`, stretched over the whole card. */
@@ -122,6 +124,7 @@ export const Card = ({
   subTitle,
   title,
   to,
+  wrapTitle = false,
 }: CardProps) => {
   const style = useStyle();
   const theme = useTheme();
@@ -222,10 +225,20 @@ export const Card = ({
                           isExpanded ? style.chevronExpanded : style.chevronCollapsed
                         )}
                       />
-                      <div className={style.title}>{title}</div>
+                      <div
+                        className={cx(style.title, { [style.titleWrap]: wrapTitle })}
+                        title={!wrapTitle && typeof title === 'string' ? title : undefined}
+                      >
+                        {title}
+                      </div>
                     </div>
                   ) : (
-                    <div className={style.title}>{titleContent}</div>
+                    <div
+                      className={cx(style.title, { [style.titleWrap]: wrapTitle })}
+                      title={!wrapTitle && typeof title === 'string' ? title : undefined}
+                    >
+                      {titleContent}
+                    </div>
                   ))}
                 {subTitle && <div className={style.subTitle}>{subTitle}</div>}
               </div>

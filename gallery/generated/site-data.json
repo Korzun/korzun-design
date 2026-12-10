@@ -1,5 +1,5 @@
 {
-  "version": "0.22.0",
+  "version": "0.23.0",
   "modules": [
     {
       "id": "component/card",
@@ -65,6 +65,14 @@
           "title": "Link cards",
           "description": "`to` (or `href`) turns the `title` into a link whose overlay covers the card, so a click\nanywhere follows it, and the border turns `border.hover` under the pointer; a link card needs a\n`title`. A `headerAction` and controls in the body sit\nabove the overlay and keep their own clicks. Tab reaches the link first, then the controls.",
           "code": "import { Card, Space, Text } from '@korzun/design/component';\nimport { Button } from '@korzun/design/control';\nimport { useState } from 'react';\n\nconst projects = [\n  { slug: 'atlas', name: 'Atlas', owner: 'Ada Lovelace', city: 'Lisbon' },\n  { slug: 'beacon', name: 'Beacon', owner: 'Grace Hopper', city: 'Oslo' },\n  { slug: 'compass', name: 'Compass', owner: 'Alan Turing', city: 'Kyoto' },\n];\n\nexport default function LinkCards() {\n  const [starred, setStarred] = useState<string[]>([]);\n  const toggle = (slug: string) =>\n    setStarred(starred.includes(slug) ? starred.filter((s) => s !== slug) : [...starred, slug]);\n  return (\n    <Space direction=\"vertical\">\n      {projects.map((project) => (\n        <Card\n          key={project.slug}\n          title={project.name}\n          subTitle={project.city}\n          to={`/projects/${project.slug}`}\n          headerAction={\n            <Button\n              type=\"link\"\n              ariaPressed={starred.includes(project.slug)}\n              ariaLabel={`Star ${project.name}`}\n              onClick={() => toggle(project.slug)}\n            >\n              {starred.includes(project.slug) ? 'Starred' : 'Star'}\n            </Button>\n          }\n        >\n          <Text tone=\"muted\">Owner: {project.owner}</Text>\n        </Card>\n      ))}\n      <Text tone=\"muted\">Starred: {starred.length === 0 ? 'none' : starred.join(', ')}</Text>\n    </Space>\n  );\n}\n"
+        },
+        {
+          "file": "src/component/card/examples/07-long-title.tsx",
+          "slug": "long-title",
+          "order": 7,
+          "title": "Long titles",
+          "description": "A title stays on one line: one too long for the header ends in an ellipsis, and a string title\nshows in full as a tooltip on hover. The header keeps its height, a collapsible card's chevron\nkeeps its size, and the subtitle and header action stay whole. To show every word instead, pass\n`wrapTitle`, as the last card does: the title wraps onto as many lines as it needs.",
+          "code": "import { Card, Space, Text } from '@korzun/design/component';\nimport { Button } from '@korzun/design/control';\n\nconst long =\n  'Updated “Hiring Manager Interview – Software Engineer, Agentic Core”: details, transcript, speakers, speaker guesses, notes, summary, tags';\n\nexport default function LongTitles() {\n  return (\n    <Space direction=\"vertical\">\n      <Card isCollapsible title=\"Added “Context – Standup”\">\n        <Text>Short title</Text>\n      </Card>\n      <Card isCollapsible title={long}>\n        <Text>Long title</Text>\n      </Card>\n      <Card\n        title={long}\n        subTitle=\"7 fields\"\n        headerAction={<Button onClick={() => {}}>Revert</Button>}\n      >\n        <Text>With a subtitle and a header action</Text>\n      </Card>\n      <Card isCollapsible wrapTitle defaultCollapsed={false} title={long}>\n        <Text>Wrapped title</Text>\n      </Card>\n    </Space>\n  );\n}\n"
         }
       ],
       "preview": {
@@ -167,6 +175,13 @@
               "type": "string",
               "required": false,
               "description": "Render the title as a react-router `<Link>` to this path whose overlay covers the card, so a click anywhere follows it. Needs a router above it. Controls inside stay above the overlay and keep their own clicks; Tab reaches the link first."
+            },
+            {
+              "name": "wrapTitle",
+              "type": "boolean",
+              "required": false,
+              "description": "Let a long title wrap onto as many lines as it needs, so all of it shows. Off by default: the title stays on one line and a long one ends in an ellipsis, with the full text as a tooltip when it is a string.",
+              "default": "false"
             }
           ],
           "description": "A card is plain, clickable (`onClick`, `onClickHeader`), collapsible, or a link (`to` or `href`, which need a `title`). See [Link cards](#link-cards)."
@@ -288,6 +303,12 @@
           "dark": null
         },
         {
+          "path": "space.md",
+          "kind": "value",
+          "light": "0.5rem",
+          "dark": "0.5rem"
+        },
+        {
           "path": "space.sm",
           "kind": "value",
           "light": "0.375rem",
@@ -325,6 +346,14 @@
         }
       ],
       "changelog": [
+        {
+          "version": "0.23.0",
+          "date": "2026-12-09",
+          "tags": [
+            "Card"
+          ],
+          "text": "A card's title stays on one line: one too long for the header ends in an ellipsis instead of wrapping, so the header keeps its height. Before, a long title wrapped onto a second line and, being a flex item beside it, squeezed a collapsible card's chevron smaller. The chevron, the subtitle and the header action no longer shrink, a header action keeps at least `space.md` from the title and subtitle, and a string title shows in full as a tooltip (`title` attribute) on hover. New `wrapTitle` prop: the title wraps onto as many lines as it needs instead, so all of it shows (no tooltip then); the chevron stays its size on the first line. A real-browser test (`card.layout.test.tsx`) covers both. New gallery example, \"Long titles\"."
+        },
         {
           "version": "0.14.0",
           "date": "2026-12-02",
@@ -18118,6 +18147,20 @@
     }
   ],
   "changelog": [
+    {
+      "version": "0.23.0",
+      "date": "2026-12-09",
+      "entries": [
+        {
+          "version": "0.23.0",
+          "date": "2026-12-09",
+          "tags": [
+            "Card"
+          ],
+          "text": "A card's title stays on one line: one too long for the header ends in an ellipsis instead of wrapping, so the header keeps its height. Before, a long title wrapped onto a second line and, being a flex item beside it, squeezed a collapsible card's chevron smaller. The chevron, the subtitle and the header action no longer shrink, a header action keeps at least `space.md` from the title and subtitle, and a string title shows in full as a tooltip (`title` attribute) on hover. New `wrapTitle` prop: the title wraps onto as many lines as it needs instead, so all of it shows (no tooltip then); the chevron stays its size on the first line. A real-browser test (`card.layout.test.tsx`) covers both. New gallery example, \"Long titles\"."
+        }
+      ]
+    },
     {
       "version": "0.22.0",
       "date": "2026-12-09",

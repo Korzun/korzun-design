@@ -309,6 +309,44 @@ export default function LinkCards() {
 }
 ```
 
+### Long titles
+
+A title stays on one line: one too long for the header ends in an ellipsis, and a string title
+shows in full as a tooltip on hover. The header keeps its height, a collapsible card's chevron
+keeps its size, and the subtitle and header action stay whole. To show every word instead, pass
+`wrapTitle`, as the last card does: the title wraps onto as many lines as it needs.
+
+```tsx
+import { Card, Space, Text } from '@korzun/design/component';
+import { Button } from '@korzun/design/control';
+
+const long =
+  'Updated “Hiring Manager Interview – Software Engineer, Agentic Core”: details, transcript, speakers, speaker guesses, notes, summary, tags';
+
+export default function LongTitles() {
+  return (
+    <Space direction="vertical">
+      <Card isCollapsible title="Added “Context – Standup”">
+        <Text>Short title</Text>
+      </Card>
+      <Card isCollapsible title={long}>
+        <Text>Long title</Text>
+      </Card>
+      <Card
+        title={long}
+        subTitle="7 fields"
+        headerAction={<Button onClick={() => {}}>Revert</Button>}
+      >
+        <Text>With a subtitle and a header action</Text>
+      </Card>
+      <Card isCollapsible wrapTitle defaultCollapsed={false} title={long}>
+        <Text>Wrapped title</Text>
+      </Card>
+    </Space>
+  );
+}
+```
+
 <!-- /generated:examples -->
 
 <!-- generated:props -->
@@ -333,6 +371,7 @@ A card is plain, clickable (`onClick`, `onClickHeader`), collapsible, or a link 
 | `subTitle` | `string` |  | Small faint text after the title. |
 | `title` | `string \| ReactNode` |  | Header title. Required with `to` or `href`, where it renders as the link; an empty one renders no link and logs a warning in development. |
 | `to` | `string` |  | Render the title as a react-router `<Link>` to this path whose overlay covers the card, so a click anywhere follows it. Needs a router above it. Controls inside stay above the overlay and keep their own clicks; Tab reaches the link first. |
+| `wrapTitle` | `boolean` | `false` | Let a long title wrap onto as many lines as it needs, so all of it shows. Off by default: the title stays on one line and a long one ends in an ellipsis, with the full text as a tooltip when it is a string. |
 
 <!-- /generated:props -->
 
@@ -361,6 +400,7 @@ A card is plain, clickable (`onClick`, `onClickHeader`), collapsible, or a link 
 | `theme.recipe.card.shell.borderColor` | [recipe](../tokens.md#recipe) | [recipe](../tokens.md#recipe) |
 | `theme.recipe.card.shell.borderWidth` | [recipe](../tokens.md#recipe) | [recipe](../tokens.md#recipe) |
 | `theme.recipe.focusRing` | [recipe](../tokens.md#recipe) | [recipe](../tokens.md#recipe) |
+| `theme.space.md` | `0.5rem` | `0.5rem` |
 | `theme.space.sm` | `0.375rem` | `0.375rem` |
 | `theme.space.xl` | `0.75rem` | `0.75rem` |
 | `theme.space.xs` | `0.25rem` | `0.25rem` |
@@ -374,6 +414,7 @@ A card is plain, clickable (`onClick`, `onClickHeader`), collapsible, or a link 
 
 ## Changelog
 
+- **0.23.0** (2026-12-09): A card's title stays on one line: one too long for the header ends in an ellipsis instead of wrapping, so the header keeps its height. Before, a long title wrapped onto a second line and, being a flex item beside it, squeezed a collapsible card's chevron smaller. The chevron, the subtitle and the header action no longer shrink, a header action keeps at least `space.md` from the title and subtitle, and a string title shows in full as a tooltip (`title` attribute) on hover. New `wrapTitle` prop: the title wraps onto as many lines as it needs instead, so all of it shows (no tooltip then); the chevron stays its size on the first line. A real-browser test (`card.layout.test.tsx`) covers both. New gallery example, "Long titles".
 - **0.14.0** (2026-12-02): A clickable surface shows it can be clicked: under the pointer its border turns `border.hover` (with a `transition.fast` border-colour fade, as on `FileDrop`). That means a `CardRow` with `onClick`, `to` or `href`, and a `Card` with `onClick`, `to` or `href`. A plain row or card, and a card with only `onClickHeader` or `isCollapsible`, are unchanged. The rule outranks the shell's `borderColor` at every depth. While the pointer is on a clickable row or card inside a clickable card, only the inner one lights up (`:has()`; a browser without it lights both). Keyboard focus is unchanged: a link surface keeps its focus ring, and hover adds no focus style. Apps that drew this hover themselves (a wrapper `<div>` around a `CardRow`) can drop it. Visual only, no API change.
 - **0.11.0** (2026-12-02): New `useCornerRadius()` (`@korzun/design/component`): called inside a surface, it returns the radius for content in that surface's corner, against its padding on both sides (a cover or thumbnail in a `CardRow`): the surface's radius minus its inset (border plus padding), as a CSS length clamped at `0px`. In a `CardRow` that is `9px` on the page, `1px` in a Card and `0px` deeper. `CardRow`, `Card` (by `size`) and `Alert` now provide their radius and inset to the content, defined once beside the padding that creates them; the nearest surface wins. Inside `Page`, `Modal`, `Popover` or `Surface` it returns the depth radius, and with no surface `radius.md`. No visual change, and no token or padding changes.
 - **0.10.0** (2026-12-01): **Breaking (TypeScript):** `ChipProps`, `CardProps` and `CardRowProps` are now union types (was an interface for Chip, object types for Card and CardRow), so `interface X extends ChipProps` no longer compiles (TS2312); write a `type` intersection instead (`type X = ChipProps & { … }`). Runtime behaviour is unchanged.
