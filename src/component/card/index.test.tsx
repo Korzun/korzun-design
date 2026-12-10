@@ -44,6 +44,30 @@ describe('Card', () => {
     renderWithProviders(<Card title="Title">Body</Card>);
     expect(screen.queryByRole('button', { name: 'Act' })).not.toBeInTheDocument();
   });
+
+  it('shows a string title in full as a tooltip, since a long one is cut to one line', () => {
+    renderWithProviders(
+      <>
+        <Card title="Plain" />
+        <Card isCollapsible title="Collapsible" />
+        <Card title={<em>Rich</em>} />
+      </>
+    );
+    expect(screen.getByText('Plain')).toHaveAttribute('title', 'Plain');
+    expect(screen.getByText('Collapsible')).toHaveAttribute('title', 'Collapsible');
+    expect(screen.getByText('Rich').parentElement).not.toHaveAttribute('title');
+  });
+
+  it('gives a wrapped title no tooltip, since all of it shows', () => {
+    renderWithProviders(
+      <>
+        <Card wrapTitle title="Plain" />
+        <Card isCollapsible wrapTitle title="Collapsible" />
+      </>
+    );
+    expect(screen.getByText('Plain')).not.toHaveAttribute('title');
+    expect(screen.getByText('Collapsible')).not.toHaveAttribute('title');
+  });
 });
 
 describe('Card corners', () => {
