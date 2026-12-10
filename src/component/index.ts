@@ -31,6 +31,13 @@ export {
 } from './nav-mobile/index.js';
 export type { NavItem } from './nav-types.js';
 export { Page, type PageProps, type PageTypeValue, type PageWidthValue } from './page/index.js';
+export {
+  PixelBackground,
+  type PixelBackgroundProps,
+  type PixelNoise,
+  pixelPalette,
+  type PixelPaletteOptions,
+} from './pixel-background/index.js';
 export { ProgressBar, type ProgressBarProps } from './progress-bar/index.js';
 export {
   PullToRefreshIndicator,

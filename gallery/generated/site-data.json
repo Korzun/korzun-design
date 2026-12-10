@@ -1,5 +1,5 @@
 {
-  "version": "0.21.1",
+  "version": "0.22.0",
   "modules": [
     {
       "id": "component/card",
@@ -2137,6 +2137,271 @@
             "PageFooterActions"
           ],
           "text": "**Breaking** for TypeScript: `FooterAction` takes `to` (a router path): the item renders a link Button instead of an action, so a Cancel that navigates is a real link. `onClick` is optional on a link item, and `to` excludes `submit` and `form` in the types. `FooterAction` is now a union type (was an interface), so `interface X extends FooterAction` no longer compiles."
+        }
+      ]
+    },
+    {
+      "id": "component/pixel-background",
+      "slug": "pixel-background",
+      "entry": "@korzun/design/component",
+      "docPath": "docs/component/pixel-background.md",
+      "title": "PixelBackground",
+      "description": "An animated field of square cells coloured by slowly drifting Perlin noise and lit around the cursor, drawn behind its children.",
+      "category": "Layout",
+      "values": [
+        "PixelBackground",
+        "pixelPalette"
+      ],
+      "types": [
+        "PixelBackgroundProps",
+        "PixelNoise",
+        "PixelPaletteOptions"
+      ],
+      "importLine": "import { PixelBackground, pixelPalette, type PixelBackgroundProps, type PixelNoise, type PixelPaletteOptions } from '@korzun/design/component'",
+      "body": "An animated field of square cells coloured by slowly drifting Perlin noise and\nlit around the cursor, drawn behind its children. It is a `<div>` holding a\ncanvas of fixed-size cells: a larger box shows more of the pattern rather\nthan a larger copy, so a phone and a desktop look alike. Made for a sign-in screen or another sparse page,\nwhere it sits quietly behind a form.\n\nUse something else for: a plain page colour (nothing: the page has\n`bg.page`), a frosted band under the status bar (`TopFade`), a decorative\nimage (an `<img>` or a CSS background in your own sheet).\n\n## Usage\n\n### Placing it\n\n- **Wrap what sits on it.** The root is a block `<div>` that lays out its\n  children as a plain `<div>` would, and the field fills the root's box\n  behind them. For a whole screen, wrap the `Page`:\n  `<PixelBackground><Page type=\"form\">…</Page></PixelBackground>`.\n- **`fixed` for a page that scrolls.** The field then covers the viewport and\n  stays put while the content scrolls over it.\n- **The root is its own stacking context** (`isolation: isolate`), so the field\n  stays behind the children without a `z-index` on them, and over any\n  background painted under the root (the body's).\n- **It has no height of its own.** Without children, or with children that\n  take no room, there is no field to see. Give the root a height through\n  `className` when it is not wrapping a screen.\n\n### Colours\n\n- Unset, the palette is greys that start at `bg.page` and step away from\n  `bg.card` (darker in light mode, lighter in dark mode), and it follows the\n  theme's mode.\n- Keep a card as distinct on the field as on a plain page: the palette's first\n  colour is the page colour (its floor), and every later colour is further\n  from the card's lightness, never back toward it. Then a card contrasts with\n  every cell at least as much as with the page, and about as much at the\n  floor. A palette that crosses the card's lightness lets cards vanish into\n  the field.\n- `pixelPalette({ page, surface, tint, steps, spread })` builds such a\n  palette: `page` exactly first, then `steps - 1` colours moving away from\n  `surface` by up to `spread` in OKLab lightness (0.08 by default), in the\n  hue of `tint` (one colour, or several to pass through) at a low chroma.\n  Pass the theme's `bg.page` and `bg.card` for the current mode, and it\n  follows the mode too. It reads hex and `rgb()`.\n- `colors` runs from the low end of the noise to the high end; the cursor\n  lifts the cells under it toward the last colour, so put the strongest colour\n  last. Two to five colours close in lightness keep it in the background.\n- A fixed palette does not follow the mode; build it with `pixelPalette` from\n  `useTheme()`'s colours, as the Colours example does, or pick one per mode\n  from `useTheme().colorScheme`.\n- Colours are read by a canvas: hex, `rgb()`, `hsl()`, `oklch()` and names\n  work, `var()` does not. A translucent colour is blended over `bg.page`.\n\n### Motion\n\n- The pattern drifts slowly (about half a minute for a blob to change at\n  `speed` 1) and redraws at most 30 times a second, only while the root is on\n  screen and the tab is visible.\n- With `interactive`, the cells around the cursor brighten toward the last\n  colour and the pattern parts around it; the glow trails the pointer and\n  fades out when it leaves the window. A finger lights it only while it is\n  down.\n- **Reduced motion:** when the reader asks for less motion\n  (`prefers-reduced-motion: reduce`), the field draws one still frame and\n  ignores the cursor, whatever `speed` and `interactive` say.\n\n### Cells\n\n- `cellSize` is each cell's side in CSS pixels. Cells, the pattern's features\n  and the cursor glow all keep their size whatever the box, so a larger screen\n  shows more of the pattern, not a larger copy. The grid and pattern are\n  anchored at the box's centre and grow evenly on every side, so a form\n  centred on the page stays fixed against the pattern as the window resizes. Smaller cells draw the same pattern at a\n  finer grain; the work per frame grows with the number of cells.\n- `sizeByShade` (on by default) keeps the grid and draws each cell as a square centred in its\n  place, sized by how far its colour is from the palette's first (the floor,\n  the page colour by default): floor-coloured cells vanish into the\n  background, which takes the floor's colour, and the furthest fill most of\n  the cell. It is measured from the floor, not by darkness, so light and dark\n  mode behave alike, and the cursor glow grows the squares under it in both.\n- With `sizeByShade`, `colorByShade={false}` draws every square in the\n  colour furthest from the floor, so only size shows the shade. It does nothing\n  without `sizeByShade`.\n- `sizeByShade={false}` fills every cell edge to edge with its colour instead,\n  a softer, flatter field.\n\n### Noise\n\n- `noise` picks the pattern: `shimmer` (the default) has no pattern at all:\n  cells rest at the floor and each one now and then rises a little way up\n  the palette and falls back, so with `sizeByShade` small squares come and go\n  across an otherwise plain page; the quietest choice and the cheapest to\n  draw. `perlin` is soft drifting clouds;\n  `cells` is Voronoi noise, a mosaic of flat polygons whose edges slide as it\n  moves, for a more geometric field. `slice` is a flat plane moving through a\n  3D scene of solids (cubes, octahedra, spheres, tori) of widely different\n  sizes, each wandering and turning on its own: a solid's cross-section\n  appears, grows, turns and shrinks as the plane passes, so a cube shows as a\n  square, then a hexagon, then a triangle. Solids pass through one another\n  and are translucent, so overlaps go a step deeper. Its sections are flat\n  shapes with a soft rim, and it has no finer second layer.\n- `noise` also takes your own function, `(x, y, time) => number` (the\n  `PixelNoise` type). Return −1 for the palette's first colour and 1 for its\n  last. `x` and `y` are in pattern units of about 460 CSS pixels, measured\n  from the box's centre with y growing downward, so your pattern keeps its size\n  on any screen; `time` advances about 0.035 a second at `speed` 1 (the\n  built-in kinds drift; yours moves only as you make it). It runs once per\n  cell per frame, so keep it cheap. A new function each render is fine: the\n  field reads the latest one without restarting. The glow, shimmer, `levels`\n  and `sizeByShade` work on top of it.\n- `levels` rounds the noise to that many even bands, so gradients step like\n  terraces; fewer is coarser (`2` is two tones), and `0` leaves it smooth.\n  The cursor glow and each cell's shimmer stay smooth on top.\n\n### Accessibility\n\n- The canvas is `aria-hidden`; the children are not. Keep text on a `Card`\n  or another surface rather than straight on the field, where the cells\n  change the contrast under it.\n\n### Styling\n\n- It takes `className`, on the root. It has no corners: it fills its box\n  edge to edge, so round it from your own sheet if it sits in a rounded box.\n\n## Do / don't\n\n- Do keep the palette close to the page colour; the field is a background,\n  not a picture.\n- Do put forms on a `Card` over it.\n- Don't use it behind dense content (tables, long text): the movement\n  competes with reading.\n- Don't render two on one screen.",
+      "examples": [
+        {
+          "file": "src/component/pixel-background/examples/01-basic.tsx",
+          "slug": "basic",
+          "order": 1,
+          "title": "Basic",
+          "description": "A sign-in screen on the field. `PixelBackground` wraps the `Page`, so the\nfield fills the screen behind it; move the pointer over it to light the\ncells around it.",
+          "code": "import { Card, Heading, Page, PixelBackground, Space } from '@korzun/design/component';\nimport { Button, TextInput } from '@korzun/design/control';\nimport { useState } from 'react';\n\nexport default function Basic() {\n  const [email, setEmail] = useState<string | undefined>();\n  const [password, setPassword] = useState<string | undefined>();\n  const [signedIn, setSignedIn] = useState(false);\n  return (\n    <PixelBackground>\n      <Page type=\"form\" documentTitle=\"Sign in\" header={<Heading level={1}>Acme</Heading>}>\n        <Card>\n          <Space as=\"form\" direction=\"vertical\" gap=\"xxl\" action={() => setSignedIn(true)}>\n            <Space direction=\"vertical\" gap=\"md\">\n              <TextInput\n                name=\"email\"\n                ariaLabel=\"Email\"\n                placeholder=\"Email\"\n                autoComplete=\"username\"\n                value={email}\n                onChange={setEmail}\n              />\n              <TextInput\n                name=\"password\"\n                ariaLabel=\"Password\"\n                placeholder=\"Password\"\n                password\n                autoComplete=\"current-password\"\n                value={password}\n                onChange={setPassword}\n              />\n            </Space>\n            <Button type=\"primary\" submit>\n              {signedIn ? 'Signed in' : 'Sign in'}\n            </Button>\n          </Space>\n        </Card>\n      </Page>\n    </PixelBackground>\n  );\n}\n",
+          "viewport": "screen"
+        },
+        {
+          "file": "src/component/pixel-background/examples/02-colors.tsx",
+          "slug": "colors",
+          "order": 2,
+          "title": "Colours",
+          "description": "`pixelPalette` builds a palette that keeps the card distinct: it starts at the\npage colour and steps away from the card's lightness, in a tint's hue. Built\nfrom `useTheme()`'s colours, it follows the mode. Shown over `perlin` noise,\nwhich spans more of the palette than the default shimmer.",
+          "code": "import { Card, Page, PixelBackground, pixelPalette, Space, Text } from '@korzun/design/component';\nimport { SegmentedControl } from '@korzun/design/control';\nimport { useTheme } from '@korzun/design/theme';\nimport { useState } from 'react';\n\ntype Name = 'default' | 'dusk' | 'sage' | 'ember';\n\nconst tints: Record<Exclude<Name, 'default'>, string | string[]> = {\n  dusk: '#6D5BD0',\n  sage: '#4F9D69',\n  ember: ['#D08A3C', '#C2513A'],\n};\n\nexport default function Colours() {\n  const theme = useTheme();\n  const [name, setName] = useState<Name>('dusk');\n  const colors =\n    name === 'default'\n      ? undefined\n      : pixelPalette({\n          page: theme.color.bg.page,\n          surface: theme.color.bg.card,\n          tint: tints[name],\n        });\n  return (\n    <PixelBackground colors={colors} noise=\"perlin\">\n      <Page type=\"form\" documentTitle=\"Colours\">\n        <Card>\n          <Space direction=\"vertical\" gap=\"md\">\n            <SegmentedControl\n              label=\"Palette\"\n              showLabels\n              value={name}\n              onChange={setName}\n              options={[\n                { value: 'default', label: 'Default' },\n                { value: 'dusk', label: 'Dusk' },\n                { value: 'sage', label: 'Sage' },\n                { value: 'ember', label: 'Ember' },\n              ]}\n            />\n            <Text tone=\"muted\">\n              {colors ? colors.join(' → ') : 'Greys from bg.page, away from bg.card'}\n            </Text>\n          </Space>\n        </Card>\n      </Page>\n    </PixelBackground>\n  );\n}\n",
+          "viewport": "screen"
+        },
+        {
+          "file": "src/component/pixel-background/examples/03-cell-size.tsx",
+          "slug": "cell-size",
+          "order": 3,
+          "title": "Cell size",
+          "description": "`cellSize` is each cell's side in CSS pixels. Cells and the pattern keep their\nsize whatever the box, so a wider screen shows more of the pattern, not a\nlarger copy; smaller cells draw the same pattern at a finer grain.",
+          "code": "import { Card, Page, PixelBackground, Space, Text } from '@korzun/design/component';\nimport { Slider } from '@korzun/design/control';\nimport { useState } from 'react';\n\nexport default function CellSize() {\n  const [size, setSize] = useState(24);\n  return (\n    <PixelBackground cellSize={size}>\n      <Page type=\"form\" documentTitle=\"Cell size\">\n        <Card>\n          <Space direction=\"vertical\" gap=\"md\">\n            <Slider\n              ariaLabel=\"Cell size\"\n              name=\"cellSize\"\n              min={8}\n              max={64}\n              step={4}\n              value={size}\n              onChange={setSize}\n              startLabel=\"Fine\"\n              endLabel=\"Coarse\"\n            />\n            <Text tone=\"muted\" align=\"center\">\n              {size}px cells\n            </Text>\n          </Space>\n        </Card>\n      </Page>\n    </PixelBackground>\n  );\n}\n",
+          "viewport": "screen"
+        },
+        {
+          "file": "src/component/pixel-background/examples/04-motion.tsx",
+          "slug": "motion",
+          "order": 4,
+          "title": "Motion",
+          "description": "`speed` scales how fast the pattern drifts; `0` holds it still while the\ncursor still lights it. `interactive={false}` stops the cursor's glow.",
+          "code": "import { Card, Page, PixelBackground, Space } from '@korzun/design/component';\nimport { SegmentedControl, Switch } from '@korzun/design/control';\nimport { useState } from 'react';\n\ntype Pace = 'still' | 'slow' | 'medium' | 'brisk';\nconst speeds: Record<Pace, number> = { still: 0, slow: 1, medium: 2, brisk: 4 };\n\nexport default function Motion() {\n  const [pace, setPace] = useState<Pace>('brisk');\n  const [interactive, setInteractive] = useState(true);\n  return (\n    <PixelBackground speed={speeds[pace]} interactive={interactive}>\n      <Page type=\"form\" documentTitle=\"Motion\">\n        <Card>\n          <Space direction=\"vertical\" gap=\"md\">\n            <SegmentedControl\n              label=\"Speed\"\n              showLabels\n              value={pace}\n              onChange={setPace}\n              options={[\n                { value: 'still', label: 'Still (0)' },\n                { value: 'slow', label: 'Slow (1)' },\n                { value: 'medium', label: 'Medium (2)' },\n                { value: 'brisk', label: 'Brisk (4)' },\n              ]}\n            />\n            <Switch\n              name=\"interactive\"\n              label=\"Follow the cursor\"\n              checked={interactive}\n              onChange={setInteractive}\n            />\n          </Space>\n        </Card>\n      </Page>\n    </PixelBackground>\n  );\n}\n",
+          "viewport": "screen"
+        },
+        {
+          "file": "src/component/pixel-background/examples/05-fixed.tsx",
+          "slug": "fixed",
+          "order": 5,
+          "title": "Fixed",
+          "description": "`fixed` pins the field to the viewport, so a page longer than the screen\nscrolls over it while the field stays put.",
+          "code": "import { Card, Heading, Page, PixelBackground, Text } from '@korzun/design/component';\nimport { Button } from '@korzun/design/control';\nimport { useState } from 'react';\n\nconst steps = ['Account', 'Profile', 'Library', 'Devices', 'Done'];\n\nexport default function Fixed() {\n  const [done, setDone] = useState<string[]>([]);\n  return (\n    <PixelBackground fixed>\n      <Page documentTitle=\"Fixed\" header={<Heading level={1}>Set up</Heading>}>\n        {steps.map((step) => (\n          <Card\n            key={step}\n            title={step}\n            footer={\n              <Button\n                onClick={() =>\n                  setDone((d) => (d.includes(step) ? d.filter((s) => s !== step) : [...d, step]))\n                }\n              >\n                {done.includes(step) ? 'Undo' : 'Mark done'}\n              </Button>\n            }\n          >\n            <Text tone=\"muted\">{done.includes(step) ? 'Done' : 'Not started'}</Text>\n          </Card>\n        ))}\n      </Page>\n    </PixelBackground>\n  );\n}\n",
+          "viewport": "screen"
+        },
+        {
+          "file": "src/component/pixel-background/examples/06-size-by-shade.tsx",
+          "slug": "size-by-shade",
+          "order": 6,
+          "title": "Size by shade",
+          "description": "`sizeByShade` draws each cell as a square sized by its shade: the further from\nthe palette's first colour (the page colour), the more of its place in the grid\nit fills, and page-coloured cells vanish into the background. The grid stays the same.\n`colorByShade={false}` draws every square in one colour, so only size shows the\nshade. Shown over `perlin` noise, whose shades vary more than the default shimmer.",
+          "code": "import { Card, Page, PixelBackground, Space } from '@korzun/design/component';\nimport { Switch } from '@korzun/design/control';\nimport { useState } from 'react';\n\nexport default function SizeByShade() {\n  const [sized, setSized] = useState(true);\n  const [colored, setColored] = useState(true);\n  const [follow, setFollow] = useState(true);\n  return (\n    <PixelBackground sizeByShade={sized} colorByShade={colored} noise=\"perlin\" interactive={follow}>\n      <Page type=\"form\" documentTitle=\"Size by shade\">\n        <Card>\n          <Space direction=\"vertical\" gap=\"md\">\n            <Switch name=\"sizeByShade\" label=\"Size by shade\" checked={sized} onChange={setSized} />\n            <Switch\n              name=\"colorByShade\"\n              label=\"Colour by shade\"\n              checked={colored}\n              onChange={setColored}\n            />\n            <Switch\n              name=\"interactive\"\n              label=\"Follow the cursor\"\n              checked={follow}\n              onChange={setFollow}\n            />\n          </Space>\n        </Card>\n      </Page>\n    </PixelBackground>\n  );\n}\n",
+          "viewport": "screen"
+        },
+        {
+          "file": "src/component/pixel-background/examples/07-noise.tsx",
+          "slug": "noise",
+          "order": 7,
+          "title": "Noise",
+          "description": "`noise` picks the pattern under the field: `shimmer` (the default) no pattern,\nonly each cell's own slow twinkle; `perlin` soft clouds; `cells` a mosaic of\nflat Voronoi polygons; or `slice` a plane moving through a scene of turning\nsolids. `levels` rounds it to a few bands so the gradients step instead of\nblending; fewer is coarser, `0` or `1` is smooth.",
+          "code": "import { Card, Page, PixelBackground, Space } from '@korzun/design/component';\nimport { SegmentedControl, Slider, Switch } from '@korzun/design/control';\nimport { useState } from 'react';\n\ntype Kind = 'shimmer' | 'perlin' | 'cells' | 'slice';\n\n// A tick for each band count between the ends; every other one labelled, so the\n// labels have room beside \"Smooth\".\nconst BANDS = Array.from({ length: 10 }, (_, i) => ({\n  value: i + 2,\n  label: (i + 2) % 2 === 0 && i + 2 >= 4 ? String(i + 2) : undefined,\n}));\nexport default function Noise() {\n  const [kind, setKind] = useState<Kind>('cells');\n  const [levels, setLevels] = useState(4);\n  const [sized, setSized] = useState(true);\n  return (\n    <PixelBackground noise={kind} levels={levels} sizeByShade={sized}>\n      <Page type=\"form\" documentTitle=\"Noise\">\n        <Card>\n          <Space direction=\"vertical\" gap=\"md\">\n            <SegmentedControl\n              label=\"Noise\"\n              showLabels\n              value={kind}\n              onChange={setKind}\n              options={[\n                { value: 'shimmer', label: 'Shimmer' },\n                { value: 'perlin', label: 'Perlin' },\n                { value: 'cells', label: 'Cells' },\n                { value: 'slice', label: 'Slice' },\n              ]}\n            />\n            <Slider\n              ariaLabel=\"Levels\"\n              name=\"levels\"\n              min={1}\n              max={12}\n              step={1}\n              detents={BANDS}\n              value={levels}\n              onChange={setLevels}\n              startLabel=\"Smooth\"\n              endLabel=\"12\"\n            />\n            <Switch name=\"sizeByShade\" label=\"Size by shade\" checked={sized} onChange={setSized} />\n          </Space>\n        </Card>\n      </Page>\n    </PixelBackground>\n  );\n}\n",
+          "viewport": "screen"
+        },
+        {
+          "file": "src/component/pixel-background/examples/08-custom-noise.tsx",
+          "slug": "custom-noise",
+          "order": 8,
+          "title": "Custom noise",
+          "description": "`noise` also takes your own function of `(x, y, time)`, returning −1 (the\npalette's first colour) to 1 (its last). `x` and `y` are in pattern units of\nabout 460px from the box's centre, so the pattern keeps its size on any\nscreen; `time` advances about 0.035 a second at `speed` 1. It runs once per\ncell per frame, so keep it cheap. The glow, shimmer, `levels` and\n`sizeByShade` all work on top of it.",
+          "code": "import { Card, Page, PixelBackground, type PixelNoise, Space } from '@korzun/design/component';\nimport { SegmentedControl } from '@korzun/design/control';\nimport { useState } from 'react';\n\ntype Name = 'ripples' | 'waves' | 'checks';\n\nconst patterns: Record<Name, PixelNoise> = {\n  // Rings spreading out from the centre.\n  ripples: (x, y, t) => Math.sin(Math.hypot(x, y) * 9 - t * 20),\n  // Diagonal bands that sway as they travel.\n  waves: (x, y, t) => Math.sin((x + y) * 6 + Math.sin(y * 3 + t * 6) * 1.5 - t * 10),\n  // A checkerboard sliding sideways.\n  checks: (x, y, t) => (Math.sin((x + t) * 8) * Math.sin(y * 8) > 0 ? 0.8 : -0.8),\n};\n\nexport default function CustomNoise() {\n  const [name, setName] = useState<Name>('ripples');\n  return (\n    <PixelBackground noise={patterns[name]}>\n      <Page type=\"form\" documentTitle=\"Custom noise\">\n        <Card>\n          <Space direction=\"vertical\" gap=\"md\">\n            <SegmentedControl\n              label=\"Pattern\"\n              showLabels\n              value={name}\n              onChange={setName}\n              options={[\n                { value: 'ripples', label: 'Ripples' },\n                { value: 'waves', label: 'Waves' },\n                { value: 'checks', label: 'Checks' },\n              ]}\n            />\n          </Space>\n        </Card>\n      </Page>\n    </PixelBackground>\n  );\n}\n",
+          "viewport": "screen"
+        }
+      ],
+      "preview": {
+        "file": "src/component/pixel-background/examples/preview.tsx",
+        "slug": "preview",
+        "order": 0,
+        "title": "Preview",
+        "description": "",
+        "code": "import { Card, Page, PixelBackground, Text } from '@korzun/design/component';\n\nexport default function Preview() {\n  return (\n    <PixelBackground cellSize={12}>\n      <Page type=\"form\">\n        <Card>\n          <Text>Sign in</Text>\n        </Card>\n      </Page>\n    </PixelBackground>\n  );\n}\n",
+        "viewport": "screen"
+      },
+      "tables": [
+        {
+          "name": "PixelBackgroundProps",
+          "kind": "props",
+          "rows": [
+            {
+              "name": "children",
+              "type": "ReactNode",
+              "required": false,
+              "description": "The content drawn over the field. It lays out as it would in a plain `<div>`."
+            },
+            {
+              "name": "cellSize",
+              "type": "number",
+              "required": false,
+              "description": "Each cell's side, in CSS pixels. Cells and the pattern keep their size whatever the box, so a larger box shows more of the pattern, not a larger copy, and a phone matches a desktop. Both are anchored at the box's centre, so whatever is centred on it stays fixed against the pattern. The pattern's features keep their size too: smaller cells draw the same pattern at a finer grain.",
+              "default": "24"
+            },
+            {
+              "name": "className",
+              "type": "string",
+              "required": false,
+              "description": "Extra class on the root; win specificity with `'&&'` in your sheet, never `!important`."
+            },
+            {
+              "name": "colorByShade",
+              "type": "boolean",
+              "required": false,
+              "description": "With `sizeByShade`, colours each square by its shade. `false` draws every square in the colour furthest from the first, so only its size shows the shade. Without `sizeByShade` it has no effect.",
+              "default": "true"
+            },
+            {
+              "name": "colors",
+              "type": "readonly string[]",
+              "required": false,
+              "description": "The palette, from the low end of the noise to the high end; the cursor lifts cells toward the last colour. Any colour a canvas understands (hex, `rgb()`, `hsl()`, `oklch()`, a name), not `var()`; one it cannot read draws as black, and a translucent one is blended over `bg.page`. Unset or empty, it is greys from `bg.page` away from `bg.card`, set by the theme's mode. Build your own with `pixelPalette` to keep cards distinct; see [Colours](#colours)."
+            },
+            {
+              "name": "fixed",
+              "type": "boolean",
+              "required": false,
+              "description": "Pins the field to the viewport instead of the root's box, so it stays put while the content scrolls. For a whole-screen background.",
+              "default": "false"
+            },
+            {
+              "name": "interactive",
+              "type": "boolean",
+              "required": false,
+              "description": "Lights and parts the field around the cursor (or a finger while it is down).",
+              "default": "true"
+            },
+            {
+              "name": "levels",
+              "type": "number",
+              "required": false,
+              "description": "Cuts the noise into this many even bands, so its gradients step like terraces instead of blending; fewer is coarser. The cursor glow and the shimmer stay smooth on top. `0` leaves the noise smooth.",
+              "default": "0"
+            },
+            {
+              "name": "noise",
+              "type": "'perlin' | 'cells' | 'slice' | 'shimmer' | (x: number, y: number, time: number) => number",
+              "required": false,
+              "description": "The pattern under the field: `perlin`, soft drifting clouds; `cells`, Voronoi cells, a mosaic of flat polygons whose edges slide as it moves; `slice`, a plane moving through a scene of wandering, turning solids (cubes, octahedra, spheres, tori) that overlap, so their cross-sections grow, turn and shrink; `shimmer`, no pattern at all, only each cell twinkling slowly on its own, rising from the palette's first colour; or your own function of `(x, y, time)` returning −1 (the first colour) to 1 (the last), with `x` and `y` in pattern units of about 460px from the box's centre; see [Noise](#noise).",
+              "default": "'shimmer'"
+            },
+            {
+              "name": "ref",
+              "type": "Ref<HTMLDivElement>",
+              "required": false,
+              "description": "Ref to the root `<div>`, e.g. to measure it. A plain prop; no `forwardRef`."
+            },
+            {
+              "name": "sizeByShade",
+              "type": "boolean",
+              "required": false,
+              "description": "Draws each cell as a square centred in its place in the grid, sized by its shade: the further its colour from the palette's first (the floor), the more of the cell it fills; floor-coloured cells vanish into the background, which takes the floor's colour. The grid itself does not change. `false` fills each cell edge to edge instead.",
+              "default": "true"
+            },
+            {
+              "name": "speed",
+              "type": "number",
+              "required": false,
+              "description": "How fast the pattern drifts and changes, as a multiple of the slow default. `0` holds it still; the cursor still lights it.",
+              "default": "1"
+            }
+          ]
+        },
+        {
+          "name": "PixelPaletteOptions",
+          "kind": "object",
+          "rows": [
+            {
+              "name": "page",
+              "type": "string",
+              "required": true,
+              "description": "The page colour: the palette's first step (its floor), exactly. Hex or `rgb()`."
+            },
+            {
+              "name": "spread",
+              "type": "number",
+              "required": false,
+              "description": "How far the last step's lightness is from the page's, in OKLab L (0–1). Small keeps the field quiet; 0.08 is about the gap from `bg.page` to `gray[200]` in the light theme."
+            },
+            {
+              "name": "steps",
+              "type": "number",
+              "required": false,
+              "description": "How many colours to return, the floor included; at least 2."
+            },
+            {
+              "name": "surface",
+              "type": "string",
+              "required": true,
+              "description": "The colour of what sits on the field (a card's background). The palette moves away from its lightness, so the card stays as distinct as on the page. Hex or `rgb()`."
+            },
+            {
+              "name": "tint",
+              "type": "string | readonly string[]",
+              "required": false,
+              "description": "Hue for the steps above the floor: one colour, or several the steps pass through in order. Only its hue and a little of its chroma are used; the lightness always comes from `page` and `spread`. Unset, the steps stay the page's own hue (grey for a grey page). Hex or `rgb()`."
+            }
+          ],
+          "description": "What `pixelPalette` builds from."
+        },
+        {
+          "name": "PixelNoise",
+          "kind": "alias",
+          "rows": [],
+          "text": "(x: number, y: number, time: number) => number",
+          "description": "Your own noise: a value for a point at a time, −1 (the palette's first colour) to 1 (its last). `x` and `y` are in pattern units of about 460 CSS pixels, measured from the box's centre (y grows downward); `time` advances about 0.035 a second at `speed` 1. Called once per cell per frame, so keep it cheap."
+        }
+      ],
+      "tokens": [
+        {
+          "path": "color.bg.card",
+          "kind": "color",
+          "light": "#FCFCFC",
+          "dark": "#1A1B1E"
+        },
+        {
+          "path": "color.bg.page",
+          "kind": "color",
+          "light": "#F6F6F9",
+          "dark": "#242527"
+        },
+        {
+          "path": "zIndex.behind",
+          "kind": "value",
+          "light": "-1",
+          "dark": "-1"
+        }
+      ],
+      "changelog": [
+        {
+          "version": "0.22.0",
+          "date": "2026-12-09",
+          "tags": [
+            "PixelBackground"
+          ],
+          "text": "New `PixelBackground` (component): an animated field of square cells, shimmering on their own or coloured by slowly drifting noise, lit and parted around the cursor, drawn behind its children for a sign-in or other sparse screen. `colors` sets the palette (unset, greys from `bg.page` stepping away from `bg.card`, following the mode, so a card stays as distinct as on the plain page), and `pixelPalette({ page, surface, tint })` builds such a palette in any hue; `cellSize` each cell's side in CSS pixels (cells and pattern keep their size and are anchored at the box's centre, so a larger box shows more of the pattern around the same middle), `speed` the drift, `interactive` the cursor glow, `fixed` pins the field to the viewport, `sizeByShade` (on by default) draws each cell as a square sized by how far its shade is from the palette's first colour (floor-coloured cells vanish, in light and dark mode alike) in an unchanging grid, with `colorByShade={false}` drawing them in one colour, `noise` picks a pattern-free `shimmer` of cells that rest at the floor and now and then rise and fall back (the default), soft `perlin` clouds, geometric Voronoi `cells`, a `slice` (a plane moving through a scene of wandering, turning, overlapping solids), or your own `(x, y, time)` function (`PixelNoise`), and `levels` rounds the noise into bands for coarser steps. It draws at most 30 times a second and only while on screen, and holds one still frame when the reader asks for reduced motion."
         }
       ]
     },
@@ -17854,6 +18119,20 @@
   ],
   "changelog": [
     {
+      "version": "0.22.0",
+      "date": "2026-12-09",
+      "entries": [
+        {
+          "version": "0.22.0",
+          "date": "2026-12-09",
+          "tags": [
+            "PixelBackground"
+          ],
+          "text": "New `PixelBackground` (component): an animated field of square cells, shimmering on their own or coloured by slowly drifting noise, lit and parted around the cursor, drawn behind its children for a sign-in or other sparse screen. `colors` sets the palette (unset, greys from `bg.page` stepping away from `bg.card`, following the mode, so a card stays as distinct as on the plain page), and `pixelPalette({ page, surface, tint })` builds such a palette in any hue; `cellSize` each cell's side in CSS pixels (cells and pattern keep their size and are anchored at the box's centre, so a larger box shows more of the pattern around the same middle), `speed` the drift, `interactive` the cursor glow, `fixed` pins the field to the viewport, `sizeByShade` (on by default) draws each cell as a square sized by how far its shade is from the palette's first colour (floor-coloured cells vanish, in light and dark mode alike) in an unchanging grid, with `colorByShade={false}` drawing them in one colour, `noise` picks a pattern-free `shimmer` of cells that rest at the floor and now and then rise and fall back (the default), soft `perlin` clouds, geometric Voronoi `cells`, a `slice` (a plane moving through a scene of wandering, turning, overlapping solids), or your own `(x, y, time)` function (`PixelNoise`), and `levels` rounds the noise into bands for coarser steps. It draws at most 30 times a second and only while on screen, and holds one still frame when the reader asks for reduced motion."
+        }
+      ]
+    },
+    {
       "version": "0.21.1",
       "date": "2026-12-08",
       "entries": [
@@ -20023,6 +20302,9 @@
     "PageActionItem": "page-actions-menu",
     "PageFooterActionsProps": "page-footer-actions",
     "FooterAction": "page-footer-actions",
+    "PixelBackgroundProps": "pixel-background",
+    "PixelPaletteOptions": "pixel-background",
+    "PixelNoise": "pixel-background",
     "SpaceProps": "space",
     "Gap": "space",
     "StickyBarProps": "sticky-bar",
